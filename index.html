@@ -111,13 +111,13 @@
     <main id="game-wrap">
       <canvas id="table-canvas"></canvas>
 
-      <!-- Home Menu Overlay (scrollable game picker) -->
+      <!-- Home Menu Overlay (2-layer: Category Picker -> Game Picker) -->
       <section id="home-screen" class="absolute inset-0 z-20 overflow-y-auto px-4 py-5" style="background: radial-gradient(circle at 50% 0%, #245c43 0%, #143326 52%, #0c1f17 100%);">
         <div class="max-w-md mx-auto space-y-4 pb-6">
           <div class="text-center space-y-1 pt-1">
             <div class="text-sm tracking-[0.28em] text-amber-300/90 font-bold">♠ ♥ ♣ ♦</div>
-            <h1 class="text-xl font-bold tracking-wider uppercase text-[#f5eedc]">A Deck of Cards</h1>
-            <p class="text-xs text-[#d6cbb2]">Pick a game — tap for Rules or Play</p>
+            <h1 id="home-heading" class="text-xl font-bold tracking-wider uppercase text-[#f5eedc]">A Deck of Cards</h1>
+            <p id="home-subtitle" class="text-xs text-[#d6cbb2]">Choose Single Player or Multiplayer</p>
           </div>
           <div id="home-game-list" class="space-y-2.5"></div>
           <p class="text-center text-[11px] text-[#b9ae95] pt-1">
@@ -152,7 +152,7 @@
         </div>
       </div>
 
-      <!-- Floating Contextual Action Button (e.g. Nertz START!, Hearts PASS 3, Klondike AUTO) -->
+      <!-- Floating Contextual Action Button (e.g. Hearts PASS 3, Klondike/FreeCell AUTO) -->
       <div id="cta-wrap" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-10">
         <button id="cta-btn" class="pixel-btn active pulse-cta px-4 py-2 rounded-md text-xs font-bold tracking-wider uppercase shadow-lg"></button>
       </div>
@@ -190,6 +190,11 @@
         </div>
 
         <div class="flex items-center justify-between text-xs">
+          <span class="text-[#d6cbb2]">Background Music</span>
+          <button id="btn-music" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold" title="Toggle Music" aria-label="Toggle Music">ON</button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
           <span class="text-[#d6cbb2]">Haptics + Shake</span>
           <button id="toggle-haptics" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
@@ -199,7 +204,7 @@
           <button id="toggle-motion" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
 
-        <div data-modes="klondike hearts holdem nertz" class="settings-mode-row flex items-center justify-between text-xs">
+        <div data-modes="klondike freecell hearts holdem nertz" class="settings-mode-row flex items-center justify-between text-xs">
           <span class="text-[#d6cbb2]">Manual Deal</span>
           <button id="toggle-manual-deal" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
@@ -225,11 +230,17 @@
           </div>
         </div>
 
-        <div data-modes="holdem" class="settings-mode-row flex items-center justify-between text-xs">
-          <span class="text-[#d6cbb2]">Hold'em Blinds</span>
-          <div class="flex gap-1">
-            <button id="blinds-5" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">5/10</button>
-            <button id="blinds-10" class="pixel-btn px-2 py-1 rounded text-xs font-bold">10/20</button>
+        <div data-modes="holdem" class="settings-mode-row space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[#d6cbb2]">Hold'em Blinds</span>
+            <div class="flex gap-1">
+              <button id="blinds-5" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">5/10</button>
+              <button id="blinds-10" class="pixel-btn px-2 py-1 rounded text-xs font-bold">10/20</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[#d6cbb2]">Highlight Best Hand</span>
+            <button id="toggle-holdem-highlight" class="pixel-btn px-2.5 py-1 rounded text-xs font-bold">OFF</button>
           </div>
         </div>
 
@@ -240,6 +251,10 @@
               <button id="nertz-13" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">13</button>
               <button id="nertz-10" class="pixel-btn px-2 py-1 rounded text-xs font-bold">10</button>
             </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[#d6cbb2]">Highlight Playable</span>
+            <button id="toggle-nertz-highlight" class="pixel-btn px-2.5 py-1 rounded text-xs font-bold">OFF</button>
           </div>
           <div class="text-[#d6cbb2]">AI Speed</div>
           <div class="grid grid-cols-4 gap-1">
@@ -394,15 +409,18 @@
       felt: "emerald",
       back: 0,
       sound: true,
+      music: true,
       haptics: true,
       cardMotion: true,
       klondikeDraw: 1,
       jokers: true,
       heartsTarget: 50,
       holdemSB: 5,
+      holdemHighlight: false,
       manualDeal: true,
       nertzPileSize: 13,
-      nertzDiff: 1 // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
+      nertzDiff: 1, // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
+      nertzHighlight: false
     };
 
     const PREFS_KEY = "a_deck_of_cards_prefs_v1";
@@ -421,6 +439,9 @@
           settings.back = Math.max(0, Math.min(3, Number(settings.back) || 0));
           settings.nertzPileSize = settings.nertzPileSize === 10 ? 10 : 13;
           settings.nertzDiff = Math.max(0, Math.min(3, Number(settings.nertzDiff) || 1));
+          settings.music = settings.music !== false;
+          settings.holdemHighlight = !!settings.holdemHighlight;
+          settings.nertzHighlight = !!settings.nertzHighlight;
         }
         if (Array.isArray(data.opponents) && data.opponents.length === 3) {
           for (let i = 0; i < 3; i++) {
@@ -452,6 +473,7 @@
         flip: 0, tflip: 0, // 0 = face down, 1 = face up
         z: 0,
         pulse: 0,
+        highlight: null, // null | "gold" | "playable"
         selected: false,
         owner: null, // logical pile/zone id
         freeMode: false, // velocity-driven physics in Sandbox
@@ -518,33 +540,138 @@
         this.ctx = null;
         this.noiseBuf = null;
         this.pinkBuf = null;
+        this.silentBuf = null;
         this.master = null;
         this.unlocked = false;
+        this._needsRecovery = false;
+        this._frozenCheckTime = 0;
+        this._hiddenReturnMs = 0;
+        this._lastCheckCtxTime = -1;
+        this._lastCheckMs = 0;
+        this.onRebuild = null;
       }
 
-      unlock() {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return false;
-          this.ctx = new AC();
-          this.master = this.ctx.createGain();
-          this.master.gain.value = 0.72;
-          this.master.connect(this.ctx.destination);
-          this._buildBuffers();
+      _createContext() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        const old = this.ctx;
+        if (old) {
+          try { old.onstatechange = null; } catch (_) {}
+          try { if (old.state !== "closed") old.close().catch(() => {}); } catch (_) {}
         }
-        if (this.ctx.state === "suspended") {
-          this.ctx.resume().catch(() => {});
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.72;
+        this.master.connect(this.ctx.destination);
+        this._buildBuffers();
+        this._needsRecovery = false;
+        this._lastCheckCtxTime = this.ctx.currentTime;
+        this._lastCheckMs = performance.now();
+        this.ctx.onstatechange = () => {
+          if (this.ctx && this.ctx.state === "running") {
+            if (this.ctx.currentTime > this._frozenCheckTime + 0.01) this._needsRecovery = false;
+            if (typeof music !== "undefined" && music) music.sync();
+          }
+        };
+        if (this.onRebuild) this.onRebuild(this.ctx);
+        return true;
+      }
+
+      _kickstart() {
+        if (!this.ctx || !this.silentBuf || this.ctx.state === "closed") return;
+        try {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.silentBuf;
+          src.connect(this.ctx.destination);
+          src.start(0);
+        } catch (_) {}
+      }
+
+      unlock(fromGesture = true) {
+        if (!this.ctx || this.ctx.state === "closed") {
+          if (!this._createContext()) return false;
         }
+        const nowMs = performance.now();
+        // Detect frozen or interrupted iOS/Safari audio hardware after backgrounding & rebuild cleanly inside a gesture
+        if (fromGesture && this._needsRecovery) {
+          const waited = nowMs - this._hiddenReturnMs;
+          const clockAdvanced = this.ctx.currentTime > this._frozenCheckTime + 0.01;
+          const stuckTime = this.ctx.state === "running" && waited > 260 && !clockAdvanced;
+          const stuckInterrupted = this.ctx.state === "interrupted";
+          if (stuckTime || stuckInterrupted) {
+            this._createContext();
+          } else if (this.ctx.state === "running" && clockAdvanced) {
+            this._needsRecovery = false;
+          }
+        }
+        // Resume BOTH "suspended" AND iOS Safari's "interrupted" state!
+        if (this.ctx && this.ctx.state !== "running") {
+          try {
+            const p = this.ctx.resume();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                if (this.ctx && this.ctx.state === "running") {
+                  if (this.ctx.currentTime > this._frozenCheckTime + 0.01) this._needsRecovery = false;
+                  if (typeof music !== "undefined" && music) music.sync();
+                } else if (fromGesture) {
+                  this._createContext();
+                  if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+                  this._kickstart();
+                }
+              }).catch(() => {
+                if (fromGesture) {
+                  this._createContext();
+                  if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+                  this._kickstart();
+                }
+              });
+            }
+          } catch (_) {
+            if (fromGesture) this._createContext();
+          }
+        }
+        if (fromGesture) this._kickstart();
         if (!this.unlocked) {
           this.unlocked = true;
           showAudioToast();
         }
+        if (typeof music !== "undefined" && music) music.sync();
         return true;
+      }
+
+      onPageHidden() {
+        this._needsRecovery = true;
+        if (typeof music !== "undefined" && music) music.setPageHidden(true);
+        if (this.ctx && this.ctx.state === "running") {
+          // Cleanly suspend before the OS forcefully interrupts the audio session
+          try { this.ctx.suspend().catch(() => {}); } catch (_) {}
+        }
+      }
+
+      onPageVisible() {
+        this._needsRecovery = true;
+        this._hiddenReturnMs = performance.now();
+        this._frozenCheckTime = this.ctx ? this.ctx.currentTime : 0;
+        if (typeof music !== "undefined" && music) music.setPageHidden(false);
+        if (this.ctx && this.ctx.state !== "closed") {
+          try {
+            const p = this.ctx.resume();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                if (this.ctx && this.ctx.state === "running") {
+                  if (typeof music !== "undefined" && music) music.sync();
+                }
+              }).catch(() => {});
+            }
+          } catch (_) {}
+        }
       }
 
       _buildBuffers() {
         const sr = this.ctx.sampleRate;
         const len = Math.floor(sr * 0.5);
+        // 1-sample silent kickstart buffer for iOS WebKit audio session recovery
+        this.silentBuf = this.ctx.createBuffer(1, 1, sr);
         // White noise buffer for crisp edge snaps
         this.noiseBuf = this.ctx.createBuffer(1, len, sr);
         const w = this.noiseBuf.getChannelData(0);
@@ -578,8 +705,17 @@
         return this.master;
       }
 
+      _ensureRunning() {
+        if (!this.ctx) return false;
+        if (this.ctx.state !== "running") {
+          try { this.ctx.resume().catch(() => {}); } catch (_) {}
+          return false;
+        }
+        return true;
+      }
+
       _burst(buf, dur, freq, q, gainAmt, filterType = "bandpass", pan = 0, pitchEnd = null, delay = 0) {
-        if (!settings.sound || !this.ctx || this.ctx.state !== "running") return;
+        if (!settings.sound || !buf || !this._ensureRunning()) return;
         const now = this.ctx.currentTime + delay;
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
@@ -603,7 +739,7 @@
       }
 
       _tone(freq, dur, gainAmt, type = "triangle", pan = 0, pitchEnd = null, delay = 0) {
-        if (!settings.sound || !this.ctx || this.ctx.state !== "running") return;
+        if (!settings.sound || !this._ensureRunning()) return;
         const now = this.ctx.currentTime + delay;
         const osc = this.ctx.createOscillator();
         osc.type = type;
@@ -679,29 +815,23 @@
         if (foundationCount !== null && foundationCount >= 1) {
           // Continuously escalating musical build across all 52 cards (never stalls at note 9!)
           const progress = Math.max(0, Math.min(1, (foundationCount - 1) / 51));
-          // Major pentatonic intervals climbing steadily across ~2.2 octaves + micro tension lift
           const penta = [0, 2, 4, 7, 9];
           const stepIdx = foundationCount - 1;
-          // Blend overall 52-card progression with gentle streak sparkle
           const effectiveSemis = (stepIdx / 51) * 28 + Math.min(4, streak * 0.28);
           const octaveOffset = Math.floor(effectiveSemis / 12);
           const deg = Math.round(effectiveSemis % 12);
           const snappedDeg = penta.reduce((a, b) => Math.abs(b - deg) < Math.abs(a - deg) ? b : a, 0);
-          // Smooth pitch ratio blends discrete musical steps with continuous upward pull
           const baseFreq = 261.63 * Math.pow(2, (octaveOffset * 12 + snappedDeg) / 12);
           const microLift = 1 + progress * 0.045;
           const f = Math.min(1980, baseFreq * microLift);
 
-          // Warm fundamental + rising harmonic fifth
           this._tone(f, 0.11 + progress * 0.06, 0.085, "triangle", p, f * 1.012);
           this._tone(f * 1.498, 0.085 + progress * 0.05, 0.036 + progress * 0.025, "sine", p, null, 0.02);
 
-          // Past halfway: add shimmering octave bell glow
           if (foundationCount >= 24) {
             const gAmt = 0.022 + ((foundationCount - 24) / 28) * 0.036;
             this._tone(Math.min(2650, f * 2), 0.12, gAmt, "sine", p * 0.6, null, 0.036);
           }
-          // Home stretch (40..52): anticipation major chord shimmer + airy whisper!
           if (foundationCount >= 40) {
             const hAmt = 0.02 + ((foundationCount - 40) / 12) * 0.032;
             this._tone(Math.min(2400, f * 1.2599), 0.15, hAmt, "triangle", -p * 0.5, null, 0.048);
@@ -709,7 +839,6 @@
           }
           return;
         }
-        // Standard quick snap (Hearts pass pick / UI toggle)
         const scale = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0];
         const f = scale[Math.min(scale.length - 1, streak)];
         this._tone(f * 2, 0.09, 0.08, "triangle", p, f * 2.02);
@@ -719,7 +848,6 @@
       chipClick(x, delay = 0, pitchMul = 1) {
         const p = this._panFor(x);
         const r = (0.94 + Math.random() * 0.12) * pitchMul;
-        // Crisp clay/ceramic chip ring + tiny impact transient
         this._tone(3150 * r, 0.036, 0.075, "sine", p, 2880 * r, delay);
         this._tone(4480 * r, 0.022, 0.042, "triangle", p, 4120 * r, delay);
         this._burst(this.noiseBuf, 0.012, 3900 * r, 3.8, 0.16, "bandpass", p, null, delay);
@@ -790,6 +918,721 @@
     }
 
     const sfx = new SoundEngine();
+
+    // =========================================================================
+    // 2B. PROCEDURAL CHILL & UPBEAT TABLETOP MUSIC ENGINE (7 Unique ~1m Loops)
+    // =========================================================================
+    function midiFreq(m) {
+      return 440 * Math.pow(2, (m - 69) / 12);
+    }
+
+    // Helper: transpose chord + melody motif across a progression to build rich 24-32 bar (~55-63s) songs
+    function makeSong(cfg) {
+      const bars = [];
+      cfg.sections.forEach(sec => {
+        sec.chords.forEach((ch, ci) => {
+          const mel = sec.melody[ci % sec.melody.length];
+          bars.push({
+            b: ch[0],
+            c: ch.slice(1),
+            m: mel,
+            arp: !!sec.arp,
+            energy: sec.energy || 1,
+            pad: sec.pad !== false
+          });
+        });
+      });
+      return {
+        name: cfg.name,
+        bpm: cfg.bpm,
+        swing: cfg.swing || 0,
+        leadType: cfg.leadType || "kalimba",
+        groove: cfg.groove || "chill",
+        bars
+      };
+    }
+
+    const MUSIC_TRACKS = {
+      // 1) Home / Rules: Warm F-major Felt Lounge (~62.6s at 92 BPM, 24 bars)
+      home: makeSong({
+        name: "Velvet Felt Lounge",
+        bpm: 92, swing: 0.08, leadType: "rhodes", groove: "lounge",
+        sections: [
+          {
+            energy: 0.85,
+            chords: [
+              [41, 57, 60, 64, 67], [38, 57, 60, 65], [43, 58, 62, 65], [48, 58, 62, 64],
+              [41, 57, 60, 64, 67], [38, 57, 60, 65], [43, 58, 62, 65], [48, 58, 62, 64]
+            ],
+            melody: [
+              [69, null, 72, null, 74, null, 72, 69],
+              [65, null, null, 69, 67, null, 65, null],
+              [67, null, 70, null, 72, null, 70, 67],
+              [64, null, 67, null, 72, null, null, null],
+              [72, null, 74, 77, 76, null, 72, null],
+              [69, null, 72, null, 69, 67, 65, null],
+              [67, null, 70, 74, 72, null, 70, null],
+              [69, null, 67, null, 64, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [46, 58, 62, 65, 69], [45, 57, 60, 64, 67], [43, 58, 62, 65], [48, 58, 62, 64],
+              [46, 58, 62, 65, 69], [45, 57, 60, 64, 67], [38, 57, 60, 65], [48, 58, 62, 64]
+            ],
+            melody: [
+              [74, null, 77, null, 76, null, 74, 72],
+              [72, null, 76, null, 72, null, 69, null],
+              [70, null, 72, 74, 72, null, 70, 67],
+              [69, null, 72, null, 76, null, null, null],
+              [77, null, 76, 74, 72, null, 69, null],
+              [72, null, 74, 72, 69, null, 67, null],
+              [69, null, 72, null, 74, null, 72, null],
+              [72, null, 70, null, 67, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92,
+            chords: [
+              [41, 57, 60, 64, 69], [45, 57, 60, 64, 67], [38, 57, 60, 65], [43, 58, 62, 65],
+              [46, 58, 62, 65, 69], [48, 58, 62, 64, 69], [41, 57, 60, 64, 67], [48, 58, 62, 64]
+            ],
+            melody: [
+              [69, 72, 74, null, 77, null, 76, null],
+              [72, null, 69, null, 67, null, 69, null],
+              [65, 69, 72, null, 74, null, 72, 69],
+              [67, null, 70, null, 72, null, null, null],
+              [74, null, 72, 70, 69, null, 72, null],
+              [76, null, 74, null, 72, null, 70, null],
+              [69, null, 72, null, 69, null, null, null],
+              [67, null, 69, null, 67, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 2) Sandbox: Sunny C-major Lazy Sunday Shuffle (~58.8s at 98 BPM, 24 bars)
+      sandbox: makeSong({
+        name: "Lazy Sunday Shuffle",
+        bpm: 98, swing: 0.05, leadType: "kalimba", groove: "sunny",
+        sections: [
+          {
+            energy: 0.85,
+            chords: [
+              [48, 60, 64, 67, 71], [45, 60, 64, 67], [41, 57, 60, 64], [43, 59, 62, 64],
+              [48, 60, 64, 67, 71], [45, 60, 64, 67], [41, 57, 60, 64], [43, 59, 62, 67]
+            ],
+            melody: [
+              [72, null, 76, 79, 76, null, 74, null],
+              [72, null, 69, null, 72, null, 76, null],
+              [69, null, 72, 76, 74, null, 72, null],
+              [74, null, 71, null, 67, null, null, null],
+              [76, null, 79, 81, 79, null, 76, null],
+              [72, null, 74, 76, 72, null, 69, null],
+              [72, null, 74, null, 76, null, 74, 72],
+              [74, null, 76, null, 74, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [41, 57, 60, 64, 69], [40, 55, 59, 62, 67], [38, 57, 60, 64], [43, 59, 62, 65],
+              [41, 57, 60, 64, 69], [40, 55, 59, 64], [38, 57, 60, 65], [43, 59, 62, 67]
+            ],
+            melody: [
+              [77, null, 76, 74, 72, null, 69, null],
+              [76, null, 74, 71, 67, null, 71, null],
+              [74, null, 72, 69, 72, null, 74, null],
+              [76, null, 74, null, 71, null, null, null],
+              [81, null, 79, 76, 77, null, 74, null],
+              [76, null, 74, 72, 71, null, 67, null],
+              [69, 72, 74, null, 76, null, 74, null],
+              [79, null, 76, null, 74, null, null, null]
+            ]
+          },
+          {
+            energy: 0.9,
+            chords: [
+              [48, 60, 64, 67, 71], [43, 59, 62, 67], [45, 60, 64, 67], [40, 59, 62, 67],
+              [41, 57, 60, 64], [48, 60, 64, 67], [38, 57, 60, 65], [43, 59, 62, 67]
+            ],
+            melody: [
+              [72, 76, 79, null, 81, null, 79, null],
+              [74, null, 76, 74, 71, null, 67, null],
+              [72, 74, 76, null, 79, null, 76, null],
+              [74, null, 71, null, 74, null, null, null],
+              [72, null, 76, 74, 72, null, 69, null],
+              [76, null, 79, null, 76, null, 72, null],
+              [74, null, 72, 69, 74, null, 76, null],
+              [74, null, 71, null, 72, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 3) Klondike: Bright G-major Morning Solitaire (~55.4s at 104 BPM, 24 bars)
+      klondike: makeSong({
+        name: "Green Baize Morning",
+        bpm: 104, swing: 0.04, leadType: "bell", groove: "bright",
+        sections: [
+          {
+            energy: 0.88,
+            chords: [
+              [43, 59, 62, 66, 67], [40, 59, 62, 67], [48, 60, 64, 67, 71], [38, 57, 62, 66],
+              [43, 59, 62, 66, 67], [40, 59, 62, 67], [48, 60, 64, 67, 71], [38, 57, 62, 66]
+            ],
+            melody: [
+              [74, null, 76, 79, 78, null, 74, null],
+              [71, null, 74, null, 76, null, 74, null],
+              [72, null, 76, 79, 76, null, 72, null],
+              [74, null, 71, null, 69, null, null, null],
+              [79, null, 78, 74, 76, null, 74, null],
+              [71, null, 74, 76, 79, null, 76, null],
+              [76, null, 74, 72, 71, null, 72, null],
+              [74, null, 76, null, 74, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [40, 59, 62, 67], [47, 59, 62, 66, 69], [48, 60, 64, 67], [38, 57, 62, 66, 69],
+              [40, 59, 62, 67], [47, 59, 62, 66], [45, 57, 60, 64], [38, 57, 62, 66]
+            ],
+            melody: [
+              [76, null, 79, null, 83, null, 79, null],
+              [78, null, 74, 71, 74, null, 78, null],
+              [79, null, 76, 72, 74, null, 76, null],
+              [78, null, 74, null, 71, null, null, null],
+              [76, 79, 83, null, 81, null, 79, null],
+              [78, null, 76, 74, 71, null, 74, null],
+              [72, null, 76, 79, 76, null, 72, null],
+              [74, null, 78, null, 81, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92,
+            chords: [
+              [43, 59, 62, 66], [38, 57, 62, 66], [40, 59, 62, 67], [47, 59, 62, 66],
+              [48, 60, 64, 67], [43, 59, 62, 67], [45, 57, 60, 64], [38, 57, 62, 66]
+            ],
+            melody: [
+              [79, null, 74, 71, 74, null, 79, null],
+              [78, null, 76, null, 74, null, null, null],
+              [76, null, 74, 71, 74, null, 76, null],
+              [74, null, 71, null, 69, null, null, null],
+              [72, 74, 76, null, 79, null, 76, null],
+              [74, null, 79, null, 74, null, 71, null],
+              [72, null, 74, 76, 74, null, 72, null],
+              [74, null, 76, null, 71, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 4) FreeCell: Clever D-major Clockwork Marimba Groove (~57.6s at 100 BPM, 24 bars)
+      freecell: makeSong({
+        name: "Clockwork Thought",
+        bpm: 100, swing: 0.03, leadType: "kalimba", groove: "clockwork",
+        sections: [
+          {
+            energy: 0.88, arp: true,
+            chords: [
+              [38, 57, 62, 66, 69], [47, 59, 62, 66], [43, 59, 62, 66, 67], [45, 57, 62, 64],
+              [38, 57, 62, 66, 69], [47, 59, 62, 66], [43, 59, 62, 66, 67], [45, 57, 61, 64]
+            ],
+            melody: [
+              [74, null, 78, 74, 81, null, 78, null],
+              [74, 71, 74, null, 78, null, 74, null],
+              [71, null, 74, 78, 76, null, 74, null],
+              [76, null, 73, null, 69, null, null, null],
+              [74, 78, 81, null, 79, null, 78, 74],
+              [71, null, 74, 76, 74, null, 71, null],
+              [74, null, 76, 78, 81, null, 76, null],
+              [73, null, 76, null, 73, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0,
+            chords: [
+              [47, 59, 62, 66], [42, 57, 61, 66], [43, 59, 62, 66], [45, 57, 61, 64, 67],
+              [47, 59, 62, 66], [42, 57, 61, 64], [40, 59, 62, 67], [45, 57, 61, 64]
+            ],
+            melody: [
+              [78, null, 81, 78, 74, null, 71, null],
+              [73, null, 78, null, 76, null, 73, null],
+              [74, null, 78, 81, 79, null, 74, null],
+              [76, null, 73, 76, 81, null, null, null],
+              [83, null, 81, 78, 74, null, 78, null],
+              [76, null, 73, null, 69, null, 73, null],
+              [76, null, 79, 76, 74, null, 71, null],
+              [76, null, 73, null, 74, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92, arp: true,
+            chords: [
+              [38, 57, 62, 66], [45, 57, 61, 64], [47, 59, 62, 66], [42, 57, 61, 66],
+              [43, 59, 62, 67], [38, 57, 62, 66], [40, 59, 62, 67], [45, 57, 61, 64]
+            ],
+            melody: [
+              [74, 78, 81, null, 86, null, 81, null],
+              [76, null, 73, 76, 74, null, 73, null],
+              [74, null, 78, 74, 71, null, 74, null],
+              [73, null, 76, null, 78, null, null, null],
+              [79, null, 78, 74, 71, null, 74, null],
+              [78, null, 81, null, 78, null, 74, null],
+              [76, 74, 71, null, 76, null, 79, null],
+              [76, null, 73, null, 74, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 5) Hearts: Classy Eb-major Parlor Swing (~53.3s at 108 BPM, 24 bars)
+      hearts: makeSong({
+        name: "Parlor Swing",
+        bpm: 108, swing: 0.11, leadType: "rhodes", groove: "swing",
+        sections: [
+          {
+            energy: 0.9,
+            chords: [
+              [39, 58, 62, 63, 67], [48, 58, 60, 63, 67], [41, 56, 60, 63], [46, 56, 60, 62],
+              [39, 58, 62, 63, 67], [48, 58, 60, 63, 67], [41, 56, 60, 63], [46, 56, 60, 62]
+            ],
+            melody: [
+              [70, null, 75, null, 74, 75, 79, null],
+              [75, null, 72, null, 70, null, 67, null],
+              [68, null, 72, null, 75, null, 72, 68],
+              [70, null, 74, null, 70, null, null, null],
+              [75, null, 79, 82, 79, null, 75, null],
+              [72, null, 75, null, 72, 70, 67, null],
+              [72, null, 75, 77, 75, null, 72, null],
+              [74, null, 70, null, 67, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [44, 56, 60, 63, 67], [43, 58, 62, 65], [41, 56, 60, 63], [46, 56, 60, 62],
+              [44, 56, 60, 63, 67], [43, 58, 62, 65], [48, 58, 60, 63], [46, 56, 60, 62]
+            ],
+            melody: [
+              [75, null, 79, null, 77, null, 75, 72],
+              [74, null, 77, null, 74, null, 70, null],
+              [72, null, 75, 77, 75, null, 72, null],
+              [74, null, 70, null, 74, null, null, null],
+              [80, null, 79, 75, 72, null, 75, null],
+              [74, null, 77, 74, 70, null, 67, null],
+              [72, null, 75, null, 79, null, 75, null],
+              [77, null, 74, null, 70, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92,
+            chords: [
+              [39, 58, 62, 67], [43, 58, 62, 65], [48, 58, 60, 63], [41, 56, 60, 63],
+              [44, 56, 60, 67], [46, 56, 60, 62], [39, 58, 62, 67], [46, 56, 60, 62]
+            ],
+            melody: [
+              [75, 77, 79, null, 82, null, 79, null],
+              [74, null, 77, null, 74, null, 70, null],
+              [72, 75, 79, null, 77, null, 75, null],
+              [72, null, 68, null, 72, null, null, null],
+              [75, null, 77, 75, 72, null, 75, null],
+              [74, null, 77, null, 74, null, 70, null],
+              [75, null, 79, null, 75, null, null, null],
+              [74, null, 70, null, 74, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 6) Hold'em: Smooth, Cool A-minor Velvet Poker Groove (~60.0s at 96 BPM, 24 bars)
+      holdem: makeSong({
+        name: "Velvet River",
+        bpm: 96, swing: 0.08, leadType: "rhodes", groove: "velvet",
+        sections: [
+          {
+            energy: 0.86,
+            chords: [
+              [45, 57, 60, 64, 67], [41, 57, 60, 64], [38, 57, 60, 64], [40, 56, 59, 62],
+              [45, 57, 60, 64, 67], [41, 57, 60, 64], [38, 57, 60, 64], [43, 59, 62, 65]
+            ],
+            melody: [
+              [69, null, 72, null, 76, null, 74, 72],
+              [69, null, null, 72, 71, null, 69, null],
+              [74, null, 72, null, 69, null, 67, null],
+              [68, null, 71, null, 76, null, null, null],
+              [76, null, 79, 76, 74, null, 72, null],
+              [69, null, 72, 74, 72, null, 69, null],
+              [74, null, 76, 74, 72, null, 69, null],
+              [71, null, 74, null, 71, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [41, 57, 60, 64, 69], [43, 59, 62, 67], [40, 59, 62, 67], [45, 57, 60, 64, 67],
+              [41, 57, 60, 64, 69], [43, 59, 62, 67], [38, 57, 60, 64], [40, 56, 59, 64]
+            ],
+            melody: [
+              [72, null, 76, null, 79, null, 76, null],
+              [74, null, 79, 76, 74, null, 71, null],
+              [76, null, 74, 71, 74, null, 76, null],
+              [72, null, 69, null, 72, null, null, null],
+              [81, null, 79, 76, 72, null, 76, null],
+              [74, null, 76, 74, 71, null, 67, null],
+              [74, null, 72, 69, 72, null, 74, null],
+              [76, null, 74, null, 71, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92,
+            chords: [
+              [45, 57, 60, 64, 67], [48, 60, 64, 67], [38, 57, 60, 64], [41, 57, 60, 64],
+              [45, 57, 60, 64], [43, 59, 62, 67], [41, 57, 60, 64], [40, 56, 59, 62]
+            ],
+            melody: [
+              [76, null, 72, 69, 72, null, 76, null],
+              [79, null, 76, null, 72, null, null, null],
+              [74, 76, 79, null, 76, null, 74, null],
+              [72, null, 69, null, 72, null, null, null],
+              [76, null, 74, 72, 69, null, 72, null],
+              [74, null, 76, 74, 71, null, 74, null],
+              [72, null, 76, null, 72, null, 69, null],
+              [71, null, 68, null, 71, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 7) Nertz: Upbeat Bb-major Blitz Bounce (~61.9s at 124 BPM, 32 bars!)
+      nertz: makeSong({
+        name: "Blitz Bounce",
+        bpm: 124, swing: 0.04, leadType: "bell", groove: "bounce",
+        sections: [
+          {
+            energy: 0.95,
+            chords: [
+              [46, 58, 62, 65, 69], [43, 58, 62, 65], [39, 58, 62, 67], [41, 57, 60, 65],
+              [46, 58, 62, 65, 69], [43, 58, 62, 65], [39, 58, 62, 67], [41, 57, 60, 65]
+            ],
+            melody: [
+              [70, null, 74, 77, 74, null, 77, null],
+              [79, null, 77, 74, 70, null, 74, null],
+              [75, null, 77, 79, 77, null, 75, null],
+              [77, null, 74, null, 72, null, null, null],
+              [74, 77, 82, null, 79, null, 77, null],
+              [74, null, 77, 79, 77, null, 74, null],
+              [75, null, 79, 77, 75, null, 74, null],
+              [72, null, 77, null, 72, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [39, 58, 62, 67], [41, 57, 60, 65], [38, 57, 60, 65], [43, 58, 62, 65],
+              [48, 58, 60, 63], [41, 57, 60, 65], [46, 58, 62, 65], [41, 57, 60, 63]
+            ],
+            melody: [
+              [79, null, 82, 79, 77, null, 75, null],
+              [77, null, 81, 77, 74, null, 72, null],
+              [77, null, 74, 77, 81, null, 77, null],
+              [79, null, 77, 74, 70, null, null, null],
+              [75, null, 79, 82, 79, null, 75, null],
+              [77, null, 81, null, 77, null, 72, null],
+              [74, 77, 82, null, 81, null, 77, null],
+              [79, null, 77, null, 72, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92,
+            chords: [
+              [46, 58, 62, 65], [38, 57, 60, 65], [43, 58, 62, 65], [39, 58, 62, 67],
+              [46, 58, 62, 65], [41, 57, 60, 65], [43, 58, 62, 65], [41, 57, 60, 65]
+            ],
+            melody: [
+              [82, null, 77, 74, 77, null, 82, null],
+              [81, null, 77, null, 74, null, 77, null],
+              [79, null, 77, 74, 70, null, 74, null],
+              [75, null, 79, null, 77, null, null, null],
+              [82, null, 79, 77, 74, null, 77, null],
+              [81, null, 77, 72, 77, null, 81, null],
+              [79, null, 74, 77, 79, null, 77, null],
+              [77, null, 72, null, 74, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [39, 58, 62, 67], [41, 57, 60, 65], [46, 58, 62, 65], [43, 58, 62, 65],
+              [48, 58, 60, 63], [41, 57, 60, 65], [46, 58, 62, 65, 69], [41, 57, 60, 65]
+            ],
+            melody: [
+              [75, 79, 82, null, 79, null, 77, null],
+              [77, null, 81, 77, 74, null, 72, null],
+              [70, 74, 77, null, 82, null, 79, null],
+              [77, null, 74, null, 70, null, null, null],
+              [75, null, 77, 79, 82, null, 79, null],
+              [81, null, 77, null, 74, null, 72, null],
+              [74, null, 77, 82, 77, null, 74, null],
+              [72, null, 74, null, 72, null, null, null]
+            ]
+          }
+        ]
+      })
+    };
+
+    class MusicEngine {
+      constructor(soundEngine) {
+        this.sfx = soundEngine;
+        this.bus = null;
+        this.filter = null;
+        this.trackId = "home";
+        this.stepIdx = 0;
+        this.nextTime = 0;
+        this.timer = null;
+        this.pageHidden = false;
+        this.sfx.onRebuild = (ctx) => this._attach(ctx);
+      }
+
+      _attach(ctx) {
+        if (!ctx) return;
+        this.bus = ctx.createGain();
+        this.filter = ctx.createBiquadFilter();
+        this.filter.type = "lowpass";
+        this.filter.frequency.value = 2600;
+        this.filter.Q.value = 0.6;
+        this.bus.gain.value = (settings.music && !this.pageHidden) ? 0.165 : 0.0001;
+        this.filter.connect(this.bus);
+        this.bus.connect(ctx.destination);
+        this.nextTime = ctx.currentTime + 0.08;
+      }
+
+      setPageHidden(hidden) {
+        this.pageHidden = !!hidden;
+        this.sync();
+      }
+
+      setTrack(id) {
+        const nextId = MUSIC_TRACKS[id] ? id : "home";
+        if (nextId === this.trackId) {
+          this.sync();
+          return;
+        }
+        this.trackId = nextId;
+        this.stepIdx = 0;
+        const ctx = this.sfx.ctx;
+        if (ctx && this.bus && ctx.state === "running") {
+          const now = ctx.currentTime;
+          this.bus.gain.cancelScheduledValues(now);
+          this.bus.gain.setValueAtTime(Math.max(0.0001, this.bus.gain.value), now);
+          this.bus.gain.linearRampToValueAtTime(0.0001, now + 0.12);
+          if (settings.music && !this.pageHidden) {
+            this.bus.gain.linearRampToValueAtTime(0.165, now + 0.36);
+          }
+          this.nextTime = now + 0.16;
+        }
+        this.sync();
+      }
+
+      sync() {
+        const ctx = this.sfx.ctx;
+        const wantPlay = settings.music && !this.pageHidden && ctx && ctx.state === "running";
+        if (ctx && !this.bus) this._attach(ctx);
+        if (ctx && this.bus) {
+          const now = ctx.currentTime;
+          const tgt = wantPlay ? 0.165 : 0.0001;
+          try {
+            this.bus.gain.cancelScheduledValues(now);
+            this.bus.gain.setTargetAtTime(tgt, now, 0.08);
+          } catch (_) {}
+        }
+        if (wantPlay) {
+          if (this.nextTime < ctx.currentTime - 0.1 || this.nextTime > ctx.currentTime + 2) {
+            this.nextTime = ctx.currentTime + 0.06;
+          }
+          if (!this.timer) {
+            this.timer = setInterval(() => this._schedule(), 75);
+          }
+        } else {
+          if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+        }
+      }
+
+      _schedule() {
+        const ctx = this.sfx.ctx;
+        if (!ctx || ctx.state !== "running" || !settings.music || this.pageHidden || !this.filter) {
+          this.sync();
+          return;
+        }
+        const song = MUSIC_TRACKS[this.trackId] || MUSIC_TRACKS.home;
+        const stepDur = (60 / song.bpm) * 0.5; // Eighth-note grid
+        const horizon = ctx.currentTime + 0.22;
+
+        let guard = 0;
+        while (this.nextTime < horizon && guard++ < 12) {
+          const totalSteps = song.bars.length * 8;
+          const idx = this.stepIdx % totalSteps;
+          const barIdx = Math.floor(idx / 8);
+          const beatStep = idx % 8;
+          const bar = song.bars[barIdx];
+          const swingOff = (beatStep % 2 === 1) ? stepDur * song.swing : 0;
+          const t = this.nextTime + swingOff;
+
+          this._playStep(t, bar, beatStep, stepDur, song);
+
+          this.nextTime += stepDur;
+          this.stepIdx = (this.stepIdx + 1) % totalSteps;
+        }
+      }
+
+      _voice(time, freq, dur, vol, type = "sine", cut = 1800, pan = 0, attack = 0.014) {
+        const ctx = this.sfx.ctx;
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, time);
+
+        const filt = ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.setValueAtTime(cut, time);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol, time + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+        osc.connect(filt);
+        filt.connect(g);
+        if (ctx.createStereoPanner && pan !== 0) {
+          const sp = ctx.createStereoPanner();
+          sp.pan.value = Math.max(-0.6, Math.min(0.6, pan));
+          g.connect(sp);
+          sp.connect(this.filter);
+        } else {
+          g.connect(this.filter);
+        }
+        osc.start(time);
+        osc.stop(time + dur + 0.03);
+      }
+
+      _perc(time, kind, vol) {
+        const ctx = this.sfx.ctx;
+        if (kind === "kick") {
+          const osc = ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(98, time);
+          osc.frequency.exponentialRampToValueAtTime(44, time + 0.09);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(vol, time + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+          osc.connect(g);
+          g.connect(this.filter);
+          osc.start(time);
+          osc.stop(time + 0.13);
+        } else if (kind === "brush" && this.sfx.pinkBuf) {
+          const src = ctx.createBufferSource();
+          src.buffer = this.sfx.pinkBuf;
+          const filt = ctx.createBiquadFilter();
+          filt.type = "bandpass";
+          filt.frequency.setValueAtTime(4200, time);
+          filt.Q.value = 1.6;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(vol, time + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+          src.connect(filt);
+          filt.connect(g);
+          g.connect(this.filter);
+          src.start(time, Math.random() * 0.25, 0.05);
+        } else if (kind === "rim") {
+          this._voice(time, 760, 0.038, vol, "triangle", 1500, 0.18, 0.002);
+        }
+      }
+
+      _playStep(t, bar, step, stepDur, song) {
+        const en = bar.energy || 1;
+        // 1) Warm Rhodes / Pad chords on beat 1 (and syncopated stab on beat 3.5 for bounce/swing)
+        if (bar.pad && step === 0) {
+          const chordDur = stepDur * 7.2;
+          bar.c.forEach((m, idx) => {
+            this._voice(t + idx * 0.012, midiFreq(m), chordDur, 0.105 * en, "sine", 1300, (idx - 1.5) * 0.12, 0.025);
+            this._voice(t + idx * 0.012, midiFreq(m), chordDur * 0.75, 0.032 * en, "triangle", 1050, (idx - 1.5) * 0.12, 0.03);
+          });
+        } else if (bar.pad && step === 5 && (song.groove === "swing" || song.groove === "bounce" || song.groove === "velvet")) {
+          const stabDur = stepDur * 1.9;
+          bar.c.slice(0, 3).forEach((m, idx) => {
+            this._voice(t, midiFreq(m), stabDur, 0.062 * en, "sine", 1250, (idx - 1) * 0.14, 0.012);
+          });
+        }
+
+        // 2) Subtle sparkling arpeggio texture in B / high-energy sections
+        if (bar.arp && (step === 1 || step === 3 || step === 5 || step === 7)) {
+          const note = bar.c[(step >> 1) % bar.c.length] + 12;
+          this._voice(t, midiFreq(note), stepDur * 1.25, 0.042 * en, "sine", 1900, step % 4 === 1 ? -0.25 : 0.25, 0.008);
+        }
+
+        // 3) Round warm bass line
+        if (step === 0) {
+          this._voice(t, midiFreq(bar.b), stepDur * 3.4, 0.24 * en, "sine", 420, 0, 0.012);
+          this._voice(t, midiFreq(bar.b), stepDur * 2.4, 0.06 * en, "triangle", 340, 0, 0.015);
+        } else if (step === 4) {
+          const fifth = bar.b + 7;
+          this._voice(t, midiFreq(song.groove === "bounce" ? bar.b + 12 : fifth), stepDur * 2.2, 0.18 * en, "sine", 420, 0, 0.01);
+        } else if (step === 6 && (song.groove === "bounce" || song.groove === "swing" || song.groove === "velvet")) {
+          this._voice(t, midiFreq(bar.b + 5), stepDur * 1.5, 0.14 * en, "sine", 390, 0, 0.01);
+        }
+
+        // 4) Expressive melody voice
+        const mel = bar.m[step];
+        if (mel != null) {
+          const pan = Math.sin(step * 0.9) * 0.24;
+          if (song.leadType === "kalimba") {
+            this._voice(t, midiFreq(mel), stepDur * 1.7, 0.13 * en, "triangle", 1800, pan, 0.006);
+            this._voice(t, midiFreq(mel + 12), stepDur * 0.55, 0.028 * en, "sine", 2400, pan, 0.004);
+          } else if (song.leadType === "bell") {
+            this._voice(t, midiFreq(mel), stepDur * 1.9, 0.125 * en, "sine", 2200, pan, 0.008);
+            this._voice(t, midiFreq(mel), stepDur * 1.1, 0.045 * en, "triangle", 1600, pan, 0.006);
+          } else {
+            // Warm Rhodes electric piano
+            this._voice(t, midiFreq(mel), stepDur * 2.1, 0.135 * en, "sine", 1600, pan, 0.01);
+            this._voice(t, midiFreq(mel + 12), stepDur * 0.65, 0.024 * en, "sine", 1900, pan, 0.008);
+          }
+        }
+
+        // 5) Gentle brushed tabletop percussion
+        if (step === 0 || (step === 4 && song.groove === "bounce")) {
+          this._perc(t, "kick", song.groove === "bounce" ? 0.14 : 0.10);
+        }
+        if (step === 2 || step === 6) {
+          this._perc(t, "brush", 0.095 * en);
+          if (song.groove === "clockwork" || song.groove === "bounce") {
+            this._perc(t, "rim", 0.05 * en);
+          }
+        } else if (step % 2 === 1 && (song.groove === "swing" || song.groove === "bounce")) {
+          this._perc(t, "brush", 0.055 * en);
+        }
+      }
+    }
+
+    const music = new MusicEngine(sfx);
+
+    // Bulletproof mobile + desktop audio recovery across app switching, lock screen, & tab changes!
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) sfx.onPageHidden();
+      else sfx.onPageVisible();
+    });
+    window.addEventListener("pagehide", () => sfx.onPageHidden());
+    window.addEventListener("pageshow", () => sfx.onPageVisible());
+    window.addEventListener("focus", () => sfx.onPageVisible());
+    ["pointerdown", "touchend", "click", "keydown"].forEach(evt => {
+      window.addEventListener(evt, () => sfx.unlock(true), { capture: true, passive: true });
+    });
 
     // =========================================================================
     // 3. HAPTICS + VISUAL MICRO-JUICE (Works on mobile & felt visually on PC)
@@ -1652,6 +2495,140 @@
     }
 
     // =========================================================================
+    // 6B. DECK-LEVEL FLICK ENGINE (Bog-standard across all current & future games!)
+    // =========================================================================
+    class FlickTracker {
+      constructor() {
+        this.samples = [];
+      }
+
+      reset(x, y) {
+        this.samples = [{ x, y, t: performance.now() }];
+      }
+
+      push(x, y) {
+        const now = performance.now();
+        this.samples.push({ x, y, t: now });
+        // Keep a crisp ~130ms rolling gesture window (at least 2 samples)
+        while (this.samples.length > 8 || (this.samples.length > 2 && now - this.samples[0].t > 135)) {
+          this.samples.shift();
+        }
+      }
+
+      clear() {
+        this.samples = [];
+      }
+
+      getVelocity() {
+        if (this.samples.length < 2) {
+          const p = this.samples[0] || { x: 0, y: 0 };
+          return { vx: 0, vy: 0, speed: 0, ux: 0, uy: 0, ox: p.x, oy: p.y };
+        }
+        const first = this.samples[0];
+        const last = this.samples[this.samples.length - 1];
+        const dt = Math.max(0.012, (last.t - first.t) / 1000);
+        const vx = (last.x - first.x) / dt;
+        const vy = (last.y - first.y) / dt;
+        const speed = Math.hypot(vx, vy);
+        return {
+          vx, vy, speed,
+          ux: speed > 0.001 ? vx / speed : 0,
+          uy: speed > 0.001 ? vy / speed : 0,
+          ox: first.x, oy: first.y
+        };
+      }
+
+      isAimedAt(tx, ty, opts = {}) {
+        const minSpeed = opts.minSpeed ?? 165;
+        const minDot = opts.minDot ?? 0.22;
+        const v = this.getVelocity();
+        if (v.speed < minSpeed) return false;
+        const dx = tx - v.ox;
+        const dy = ty - v.oy;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        return (v.ux * dx + v.uy * dy) / dist >= minDot;
+      }
+
+      pickTarget(targets, opts = {}) {
+        if (!targets || !targets.length) return null;
+        const minSpeed = opts.minSpeed ?? 185;
+        const minDot = opts.minDot ?? 0.34;
+        const minScore = opts.minScore ?? 0.36;
+        const minDist = opts.minDist ?? cardW * 0.25;
+        const enforceReach = opts.enforceReach !== false;
+        const v = this.getVelocity();
+        if (v.speed < minSpeed) return null;
+
+        // Flick power scales reach: gentle flick reaches nearby piles, strong flick crosses the whole table!
+        const maxReach = enforceReach ? Math.max(cardW * 2.6, v.speed * 0.72) : Infinity;
+        let best = null;
+        let bestScore = minScore;
+
+        for (let i = 0; i < targets.length; i++) {
+          const t = targets[i];
+          const dx = t.x - v.ox;
+          const dy = t.y - v.oy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist || dist > maxReach) continue;
+          const dot = (v.ux * dx + v.uy * dy) / dist;
+          if (dot < minDot) continue;
+          const score = dot * 1.15 - Math.min(0.32, dist / (Math.max(viewW, viewH) * 2.2)) + (t.bonus || 0);
+          if (score > bestScore) {
+            bestScore = score;
+            best = t;
+          }
+        }
+        return best;
+      }
+    }
+
+    const deckFlick = new FlickTracker();
+
+    // Shared drop + flick-to-snap resolver usable by every card game mode
+    function resolveCardRelease({ lead, tracker, moved, directTargets = [], flickTargets = null, directRadius = null, flickOpts = {}, onTap, onTarget, onMiss }) {
+      if (!moved) {
+        if (onTap) onTap();
+        return;
+      }
+      const radius = directRadius ?? cardW * 1.15;
+      const rx = (lead.tx != null && lead.tx !== 0) ? lead.tx : lead.x;
+      const ry = (lead.ty != null && lead.ty !== 0) ? lead.ty : lead.y;
+      let bestDirect = null;
+      let bestDist = radius;
+      for (let i = 0; i < directTargets.length; i++) {
+        const t = directTargets[i];
+        const yw = t.yWeight ?? 1;
+        const d = Math.hypot(rx - t.x, (ry - t.y) * yw);
+        if (d < bestDist) {
+          bestDist = d;
+          bestDirect = t;
+        }
+      }
+
+      // On a fast directional flick, check aimed flick targets FIRST so passing near a neighbor doesn't hijack the shot!
+      const vel = tracker ? tracker.getVelocity() : { speed: 0 };
+      const fastFlick = vel.speed >= (flickOpts.fastThreshold ?? 260);
+      if (fastFlick && bestDist > cardW * 0.45) {
+        const bestFlick = tracker.pickTarget(flickTargets || directTargets, flickOpts);
+        if (bestFlick) {
+          if (onTarget) onTarget(bestFlick.data, true);
+          return;
+        }
+      }
+
+      if (bestDirect) {
+        if (onTarget) onTarget(bestDirect.data, false);
+        return;
+      }
+      const bestFlick = tracker ? tracker.pickTarget(flickTargets || directTargets, flickOpts) : null;
+      if (bestFlick) {
+        if (onTarget) onTarget(bestFlick.data, true);
+        return;
+      }
+      if (onMiss) onMiss();
+    }
+
+    // =========================================================================
     // 7. MODE 1 — SANDBOX ("Do anything you can do with a deck of cards")
     // =========================================================================
     class SandboxMode {
@@ -1947,7 +2924,7 @@
         this.dragCard = hit;
         this.dragOffX = hit.x - x;
         this.dragOffY = hit.y - y;
-        this.velSamples = [{ x, y, t: performance.now() }];
+        deckFlick.reset(x, y);
         sfx.pickup(x);
         haptic(6);
       }
@@ -1956,9 +2933,7 @@
         if (this.dragCard) {
           this.dragCard.tx = x + this.dragOffX;
           this.dragCard.ty = y + this.dragOffY;
-          const now = performance.now();
-          this.velSamples.push({ x, y, t: now });
-          while (this.velSamples.length > 5) this.velSamples.shift();
+          deckFlick.push(x, y);
         } else if (this.fanned) {
           const hit = hitTestCard(this.cards, x, y);
           if (hit && hit.uid !== this.lastHoverIdx) {
@@ -1987,17 +2962,9 @@
           return;
         }
 
-        // Compute flick velocity
-        const first = this.velSamples[0];
-        const last = this.velSamples[this.velSamples.length - 1];
-        let vx = 0, vy = 0;
-        if (first && last && last.t > first.t) {
-          const dt = (last.t - first.t) / 1000;
-          vx = (last.x - first.x) / dt;
-          vy = (last.y - first.y) / dt;
-        }
-        const speed = Math.hypot(vx, vy);
-        if (speed > 260) {
+        const { vx, vy, speed } = deckFlick.getVelocity();
+        deckFlick.clear();
+        if (speed > 240) {
           c.freeMode = true;
           c.vx = Math.max(-1300, Math.min(1300, vx * 0.85));
           c.vy = Math.max(-1300, Math.min(1300, vy * 0.85));
@@ -2158,6 +3125,7 @@
         // Crisp riffle shuffle before gliding to Stock & dealing 1 card at a time!
         setStatus("Shuffling deck...");
         this.riffle = new DeckRiffleAnim(this.cards, viewW * 0.5, viewH * 0.44, () => {
+          this.riffle = null;
           this.dealQueue = [];
           for (let r = 0; r < 7; r++) {
             for (let col = r; col < 7; col++) {
@@ -2166,15 +3134,26 @@
           }
           this.dealTimer = 0.06;
           this.layout(false);
-          if (settings.manualDeal) {
-            setStatus(`Tap Stock to deal 1 card (${this.dealQueue.length} left) or Auto Deal`);
-          } else {
-            setStatus("Dealing Klondike...");
-          }
+          this.updateStatus();
           refreshActionBar();
+          updateCTA();
         }, 0.008, 0.12);
         refreshActionBar();
         updateCTA();
+      }
+
+      updateStatus() {
+        if (this.riffle && this.riffle.active) {
+          setStatus("Shuffling deck...");
+        } else if (this.dealQueue.length) {
+          if (settings.manualDeal) {
+            setStatus(`Tap or flick Stock → Col ${this.dealQueue[0].col + 1} (${this.dealQueue.length} left) or Auto Deal`);
+          } else {
+            setStatus("Dealing Klondike...");
+          }
+        } else if (!this.won) {
+          setStatus(`Klondike · Draw ${settings.klondikeDraw}`);
+        }
       }
 
       dealNextCard() {
@@ -2193,10 +3172,11 @@
         this.layout(false);
         if (!this.dealQueue.length) {
           this.pendingTableau = null;
-          setStatus(`Klondike · Draw ${settings.klondikeDraw}`);
+          this.updateStatus();
           refreshActionBar();
+          updateCTA();
         } else if (settings.manualDeal) {
-          setStatus(`Tap Stock → Column ${this.dealQueue[0].col + 1} (${this.dealQueue.length} left)`);
+          this.updateStatus();
         }
       }
 
@@ -2223,7 +3203,7 @@
       }
 
       undo() {
-        if (this.autoRunning || this.riffle || this.dealQueue.length || !this.history.length) return;
+        if (this.autoRunning || (this.riffle && this.riffle.active) || this.dealQueue.length || !this.history.length) return;
         const snap = this.history.pop();
         const byId = new Map(this.cards.map(c => [c.uid, c]));
         const rest = arr => arr.map(e => {
@@ -2247,7 +3227,7 @@
       }
 
       getActions() {
-        if (this.dealQueue.length && settings.manualDeal && !this.riffle) {
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           return [
             { id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }
           ];
@@ -2466,6 +3446,29 @@
         updateCTA();
       }
 
+      _tryTableauSmart(stack, from) {
+        const lead = stack[0];
+        // Non-empty tableau first
+        for (let ti = 0; ti < 7; ti++) {
+          if (from.zone === "tableau" && from.idx === ti) continue;
+          if (this.tableau[ti].length > 0 && this.canMoveToTableau(lead, ti)) {
+            this.executeMove(stack, from, "tableau", ti);
+            return true;
+          }
+        }
+        // Empty tableau (skip moving a King already at row 0 of another column)
+        const alreadyBaseKing = from.zone === "tableau" && from.row === 0 && lead.rank === 13;
+        if (!alreadyBaseKing) {
+          for (let ti = 0; ti < 7; ti++) {
+            if (this.tableau[ti].length === 0 && this.canMoveToTableau(lead, ti)) {
+              this.executeMove(stack, from, "tableau", ti);
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
       smartMove(cards, from) {
         const lead = cards[0];
         // 1) Try foundation (single card only)
@@ -2477,24 +3480,37 @@
             }
           }
         }
-        // 2) Try non-empty tableau
-        for (let ti = 0; ti < 7; ti++) {
-          if (from.zone === "tableau" && from.idx === ti) continue;
-          if (this.tableau[ti].length > 0 && this.canMoveToTableau(lead, ti)) {
-            this.executeMove(cards, from, "tableau", ti);
-            return true;
-          }
-        }
-        // 3) Try empty tableau (don't uselessly move a King from bottom of another empty-backed slot)
-        const alreadyBaseKing = from.zone === "tableau" && from.row === 0 && lead.rank === 13;
-        if (!alreadyBaseKing) {
-          for (let ti = 0; ti < 7; ti++) {
-            if (this.tableau[ti].length === 0 && this.canMoveToTableau(lead, ti)) {
-              this.executeMove(cards, from, "tableau", ti);
-              return true;
+
+        // 2) Quick Stack Moving! Clicking the bottom (or any) card of a face-up stack
+        //    moves the whole legal stack above it (just like Windows Solitaire!)
+        if (from.zone === "tableau") {
+          const col = this.tableau[from.idx];
+          let topRunRow = from.row;
+          while (topRunRow > 0 && this.isValidRun(col, topRunRow - 1)) topRunRow--;
+          const tappedBottom = (from.row === col.length - 1);
+
+          if (tappedBottom) {
+            // Try highest valid stack above first (uncovers hidden cards or moves full stack e.g. Black 9 -> Red 10!)
+            for (let r = topRunRow; r < from.row; r++) {
+              if (this._tryTableauSmart(col.slice(r), { zone: "tableau", idx: from.idx, row: r })) {
+                return true;
+              }
+            }
+            // Otherwise move the single bottom card itself
+            if (this._tryTableauSmart(cards, from)) return true;
+          } else {
+            // Tapped an interior card: try exact slice first, then fall back to parent stack
+            if (this._tryTableauSmart(cards, from)) return true;
+            for (let r = topRunRow; r < from.row; r++) {
+              if (this._tryTableauSmart(col.slice(r), { zone: "tableau", idx: from.idx, row: r })) {
+                return true;
+              }
             }
           }
+        } else {
+          if (this._tryTableauSmart(cards, from)) return true;
         }
+
         sfx.invalid(lead.x);
         haptic([14, 18, 14], 2);
         return false;
@@ -2584,11 +3600,42 @@
         }
       }
 
+      _buildMoveTargets(stack, from) {
+        const lead = stack[0];
+        const direct = [];
+        const flick = [];
+        if (stack.length === 1) {
+          for (let fi = 0; fi < 4; fi++) {
+            if (from.zone === "foundation" && from.idx === fi) continue;
+            if (!this.canMoveToFoundation(lead, fi)) continue;
+            const sl = this.slots.foundations[fi];
+            const entry = { x: sl.x, y: sl.y, bonus: 0.14, data: { stack, from, zone: "foundation", idx: fi } };
+            direct.push(entry);
+            if (from.zone !== "foundation") flick.push(entry);
+          }
+        }
+        const alreadyBaseKing = from.zone === "tableau" && from.row === 0 && lead.rank === 13;
+        for (let ti = 0; ti < 7; ti++) {
+          if (from.zone === "tableau" && from.idx === ti) continue;
+          if (!this.canMoveToTableau(lead, ti)) continue;
+          const sl = this.slots.tableau[ti];
+          const col = this.tableau[ti];
+          const targetY = col.length ? col[col.length - 1].ty : sl.y;
+          const entry = { x: sl.x, y: targetY, yWeight: 0.72, bonus: col.length ? 0.04 : 0, data: { stack, from, zone: "tableau", idx: ti } };
+          direct.push(entry);
+          if (!(col.length === 0 && alreadyBaseKing)) flick.push(entry);
+        }
+        return { direct, flick };
+      }
+
       onPointerDown(x, y) {
-        if (this.won || this.autoRunning || this.riffle) return;
+        if (this.won || this.autoRunning || (this.riffle && this.riffle.active)) return;
         if (this.dealQueue.length) {
-          if (settings.manualDeal && Math.abs(x - this.slots.stock.x) <= cardW * 0.72 && Math.abs(y - this.slots.stock.y) <= cardH * 0.72) {
-            this.dealNextCard();
+          if (settings.manualDeal && Math.abs(x - this.slots.stock.x) <= cardW * 0.78 && Math.abs(y - this.slots.stock.y) <= cardH * 0.78) {
+            this.dealDragging = true;
+            deckFlick.reset(x, y);
+            sfx.pickup(x);
+            haptic(4);
           }
           return;
         }
@@ -2619,7 +3666,7 @@
         this.dragFrom = own;
         this.dragOffX = hit.x - x;
         this.dragOffY = hit.y - y;
-        this.velSamples = [{ x, y, t: performance.now() }];
+        deckFlick.reset(x, y);
         stack.forEach((c, i) => {
           c.dragging = true;
           c.z = topZ + i + 1;
@@ -2632,126 +3679,76 @@
       }
 
       onPointerMove(x, y) {
+        if (this.dealDragging) {
+          deckFlick.push(x, y);
+          return;
+        }
         if (!this.dragStack.length) return;
         const step = Math.round(cardH * 0.28);
         this.dragStack.forEach((c, i) => {
           c.tx = x + this.dragOffX;
           c.ty = y + this.dragOffY + i * step;
         });
-        if (!this.velSamples) this.velSamples = [];
-        this.velSamples.push({ x, y, t: performance.now() });
-        while (this.velSamples.length > 6) this.velSamples.shift();
+        deckFlick.push(x, y);
       }
 
       onPointerUp(x, y, moved) {
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          if (!this.dealQueue.length) { deckFlick.clear(); return; }
+          const tgt = this.slots.tableau[this.dealQueue[0].col];
+          if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
+            this.dealNextCard();
+          }
+          deckFlick.clear();
+          return;
+        }
         if (!this.dragStack.length) return;
         const stack = this.dragStack;
         const from = this.dragFrom;
-        const samples = this.velSamples || [];
         this.dragStack = [];
-        this.velSamples = [];
         stack.forEach(c => {
           c.dragging = false;
           c.tscale = 1;
           c.tlift = 0;
         });
 
-        if (!moved) {
-          this.smartMove(stack, from);
-          return;
-        }
-
         const lead = stack[0];
-        let best = null;
-        let bestDist = cardW * 1.15;
-
-        // 1) Direct drop proximity check
-        if (stack.length === 1) {
-          for (let fi = 0; fi < 4; fi++) {
-            if (from.zone === "foundation" && from.idx === fi) continue;
-            const sl = this.slots.foundations[fi];
-            const d = Math.hypot(lead.x - sl.x, lead.y - sl.y);
-            if (d < bestDist && this.canMoveToFoundation(lead, fi)) {
-              best = { zone: "foundation", idx: fi };
-              bestDist = d;
-            }
-          }
-        }
-        for (let ti = 0; ti < 7; ti++) {
-          if (from.zone === "tableau" && from.idx === ti) continue;
-          const sl = this.slots.tableau[ti];
-          const col = this.tableau[ti];
-          const targetY = col.length ? col[col.length - 1].ty : sl.y;
-          const d = Math.hypot(lead.x - sl.x, (lead.y - targetY) * 0.72);
-          if (d < bestDist && this.canMoveToTableau(lead, ti)) {
-            best = { zone: "tableau", idx: ti };
-            bestDist = d;
+        const { direct, flick } = this._buildMoveTargets(stack, from);
+        // Quick Stack Flick fallback: if flicking a tableau card that has no match, also check parent runs!
+        if (from.zone === "tableau") {
+          const col = this.tableau[from.idx];
+          let topRunRow = from.row;
+          while (topRunRow > 0 && this.isValidRun(col, topRunRow - 1)) topRunRow--;
+          for (let r = topRunRow; r < from.row; r++) {
+            const pStack = col.slice(r);
+            const pFrom = { zone: "tableau", idx: from.idx, row: r };
+            const pt = this._buildMoveTargets(pStack, pFrom);
+            pt.flick.forEach(t => flick.push({ ...t, bonus: (t.bonus || 0) - 0.03 }));
           }
         }
 
-        // 2) Directional flick-to-snap! If flicked hard enough toward a legal pile, snap right in!
-        if (!best && samples.length >= 2) {
-          const first = samples[0];
-          const last = samples[samples.length - 1];
-          const dt = Math.max(0.012, (last.t - first.t) / 1000);
-          const vx = (last.x - first.x) / dt;
-          const vy = (last.y - first.y) / dt;
-          const speed = Math.hypot(vx, vy);
-          if (speed >= 220) {
-            const ux = vx / speed;
-            const uy = vy / speed;
-            let bestScore = 0.42; // Minimum cone alignment threshold (cos ~65 deg)
-            const ox = first.x;
-            const oy = first.y;
-
-            const considerTarget = (zone, idx, tx, ty, bonus = 0) => {
-              const dx = tx - ox;
-              const dy = ty - oy;
-              const dist = Math.hypot(dx, dy);
-              if (dist < cardW * 0.35) return;
-              const dot = (ux * dx + uy * dy) / dist;
-              if (dot < 0.40) return;
-              // Prefer strongly aligned & reasonably close piles (+ small bonus for foundations)
-              const score = dot * 1.15 - Math.min(0.32, dist / (Math.max(viewW, viewH) * 2.2)) + bonus;
-              if (score > bestScore) {
-                bestScore = score;
-                best = { zone, idx };
-              }
-            };
-
-            if (stack.length === 1 && from.zone !== "foundation") {
-              for (let fi = 0; fi < 4; fi++) {
-                if (this.canMoveToFoundation(lead, fi)) {
-                  const sl = this.slots.foundations[fi];
-                  considerTarget("foundation", fi, sl.x, sl.y, 0.14);
-                }
-              }
-            }
-            const alreadyBaseKing = from.zone === "tableau" && from.row === 0 && lead.rank === 13;
-            for (let ti = 0; ti < 7; ti++) {
-              if (from.zone === "tableau" && from.idx === ti) continue;
-              if (!this.canMoveToTableau(lead, ti)) continue;
-              const col = this.tableau[ti];
-              if (col.length === 0 && alreadyBaseKing) continue;
-              const sl = this.slots.tableau[ti];
-              const targetY = col.length ? col[col.length - 1].ty : sl.y;
-              considerTarget("tableau", ti, sl.x, targetY, col.length ? 0.04 : 0);
-            }
+        resolveCardRelease({
+          lead,
+          tracker: deckFlick,
+          moved,
+          directTargets: direct,
+          flickTargets: flick,
+          onTap: () => this.smartMove(stack, from),
+          onTarget: (m) => this.executeMove(m.stack, m.from, m.zone, m.idx),
+          onMiss: () => {
+            sfx.invalid(lead.x);
+            haptic([12, 16, 12], 1.5);
+            this.layout(false);
           }
-        }
-
-        if (best) {
-          this.executeMove(stack, from, best.zone, best.idx);
-        } else {
-          sfx.invalid(lead.x);
-          haptic([12, 16, 12], 1.5);
-          this.layout(false);
-        }
+        });
+        deckFlick.clear();
       }
 
       update(dt) {
         if (this.riffle) {
-          if (!this.riffle.update(dt)) this.riffle = null;
+          const r = this.riffle;
+          if (!r.update(dt) && this.riffle === r) this.riffle = null;
           updateCardsPhysics(this.cards, dt);
           return;
         }
@@ -2814,9 +3811,786 @@
         s.foundations.forEach((f, i) => drawSlot(f.x, f.y, fLabels[i]));
         s.tableau.forEach(t => drawSlot(t.x, t.y, ""));
 
-        if (this.dealQueue.length && settings.manualDeal && !this.riffle) {
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           const tgt = s.tableau[this.dealQueue[0].col];
-          drawDealGuide(ctx, s.stock, tgt, "TAP", s.stock.y + cardH * 0.5 + 11);
+          drawDealGuide(ctx, s.stock, tgt, "DEAL", s.stock.y + cardH * 0.5 + 11);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8B. MODE 2B — FREECELL (Classic 8-Column Strategy Solitaire!)
+    // =========================================================================
+    class FreeCellMode {
+      constructor() {
+        this.id = "freecell";
+        this.cards = [];
+        this.freeCells = [null, null, null, null];
+        this.foundations = [[], [], [], []];
+        this.tableau = [[], [], [], [], [], [], [], []];
+        this.history = [];
+        this.moves = 0;
+        this.elapsed = 0;
+        this.won = false;
+        this.autoRunning = false;
+        this.autoTimer = 0;
+        this.dragStack = [];
+        this.dragFrom = null;
+        this.dragOffX = 0;
+        this.dragOffY = 0;
+        this.dealDragging = false;
+        this.slots = {};
+        this.streak = 0;
+        this.riffle = null;
+        this.dealQueue = [];
+        this.dealDeck = [];
+        this.dealTimer = 0;
+        this.onResize(viewW, viewH);
+        this.newGame();
+      }
+
+      onResize(w, h) {
+        const margin = Math.max(6, Math.round(w * 0.018));
+        const gap = Math.max(3, Math.min(8, Math.round(w * 0.012)));
+        const midGap = Math.max(6, Math.min(14, Math.round(gap * 1.8)));
+        const maxCardByW = Math.floor((w - margin * 2 - gap * 6 - midGap) / 8);
+        const maxCardByH = Math.floor(h * 0.165);
+        cardW = Math.max(36, Math.min(74, maxCardByW, maxCardByH));
+        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+
+        const topTotalW = cardW * 8 + gap * 6 + midGap;
+        const topStartX = Math.round((w - topTotalW) * 0.5) + Math.round(cardW * 0.5);
+        const topY = Math.round(Math.max(36, h * 0.06) + cardH * 0.5);
+
+        const tabGap = Math.max(3, Math.min(9, Math.round(w * 0.013)));
+        const tabTotalW = cardW * 8 + tabGap * 7;
+        const tabStartX = Math.round((w - tabTotalW) * 0.5) + Math.round(cardW * 0.5);
+        const tabY = Math.round(topY + cardH + Math.max(14, Math.min(26, h * 0.03)));
+
+        this.slots = {
+          gap,
+          topY,
+          tabY,
+          deck: { x: Math.round(w * 0.5), y: Math.round(h - cardH * 0.65 - 14) },
+          freeCells: [0, 1, 2, 3].map(i => ({ x: topStartX + i * (cardW + gap), y: topY })),
+          foundations: [0, 1, 2, 3].map(i => ({
+            x: topStartX + 4 * cardW + 3 * gap + midGap + i * (cardW + gap),
+            y: topY
+          })),
+          tableau: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ x: tabStartX + i * (cardW + tabGap), y: tabY }))
+        };
+        if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
+      }
+
+      newGame() {
+        hideOverlay();
+        this.cards = createDeck(false);
+        shuffleArray(this.cards);
+        this.freeCells = [null, null, null, null];
+        this.foundations = [[], [], [], []];
+        this.tableau = [[], [], [], [], [], [], [], []];
+        this.history = [];
+        this.moves = 0;
+        this.elapsed = 0;
+        this.won = false;
+        this.autoRunning = false;
+        this.streak = 0;
+        this.dragStack = [];
+        this.dealDragging = false;
+        this.dealQueue = [];
+        this.dealDeck = [...this.cards];
+
+        this.cards.forEach(c => {
+          c.faceUp = false; c.flip = 0; c.tflip = 0;
+          c.x = viewW * 0.5; c.y = viewH * 0.44;
+          c.highlight = null;
+          c.dim = 0; c.tdim = 0;
+        });
+
+        setStatus("Shuffling FreeCell deck...");
+        this.riffle = new DeckRiffleAnim(this.cards, viewW * 0.5, viewH * 0.44, () => {
+          this.riffle = null;
+          // Standard FreeCell deal: 52 cards face-up left-to-right (cols 0..3 get 7, cols 4..7 get 6)
+          this.dealQueue = [];
+          for (let i = 0; i < 52; i++) {
+            this.dealQueue.push({ col: i % 8 });
+          }
+          this.dealTimer = 0.05;
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        }, 0.008, 0.12);
+        refreshActionBar();
+        updateCTA();
+      }
+
+      updateStatus() {
+        if (this.riffle && this.riffle.active) {
+          setStatus("Shuffling FreeCell deck...");
+        } else if (this.dealQueue.length) {
+          if (settings.manualDeal) {
+            setStatus(`Tap or flick Deck → Col ${this.dealQueue[0].col + 1} (${this.dealQueue.length} left) or Auto Deal`);
+          } else {
+            setStatus("Dealing FreeCell...");
+          }
+        } else if (!this.won) {
+          const maxM = this.maxMovable(false);
+          setStatus(`FreeCell · Max stack move: ${maxM}`);
+        }
+      }
+
+      dealNextCard() {
+        if (!this.dealQueue.length || !this.dealDeck.length) return;
+        const next = this.dealQueue.shift();
+        const c = this.dealDeck.pop();
+        if (c) {
+          c.faceUp = true;
+          c.tflip = 1;
+          this.tableau[next.col].push(c);
+          sfx.deal(this.slots.tableau[next.col].x, next.col);
+          haptic(4);
+        }
+        this.layout(false);
+        if (!this.dealQueue.length) {
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        } else if (settings.manualDeal) {
+          this.updateStatus();
+        }
+      }
+
+      autoFinishDeal() {
+        if (!this.dealQueue.length) return;
+        const step = () => {
+          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
+          this.dealNextCard();
+          if (this.dealQueue.length) setTimeout(step, 24);
+        };
+        step();
+      }
+
+      maxMovable(toEmptyCol = false) {
+        const emptyFree = this.freeCells.filter(c => !c).length;
+        const emptyCols = this.tableau.filter(col => col.length === 0).length;
+        const usableEmptyCols = Math.max(0, toEmptyCol ? emptyCols - 1 : emptyCols);
+        return (1 + emptyFree) * (1 << Math.min(6, usableEmptyCols));
+      }
+
+      canMoveToFoundation(card, fIdx) {
+        const f = this.foundations[fIdx];
+        if (!f.length) return card.rank === 1;
+        const top = f[f.length - 1];
+        return top.suit === card.suit && card.rank === top.rank + 1;
+      }
+
+      canMoveToTableau(card, tIdx) {
+        const col = this.tableau[tIdx];
+        if (!col.length) return true; // Any card (or legal stack) can fill an empty column!
+        const top = col[col.length - 1];
+        return isRed(top) !== isRed(card) && card.rank === top.rank - 1;
+      }
+
+      isValidRun(col, row) {
+        for (let i = row; i < col.length - 1; i++) {
+          const a = col[i], b = col[i + 1];
+          if (isRed(a) === isRed(b) || a.rank !== b.rank + 1) return false;
+        }
+        return true;
+      }
+
+      snapshot() {
+        this.history.push({
+          freeCells: this.freeCells.map(c => c ? c.uid : null),
+          foundations: this.foundations.map(f => f.map(c => c.uid)),
+          tableau: this.tableau.map(col => col.map(c => c.uid)),
+          moves: this.moves
+        });
+        if (this.history.length > 200) this.history.shift();
+      }
+
+      undo() {
+        if (this.autoRunning || (this.riffle && this.riffle.active) || this.dealQueue.length || !this.history.length) return;
+        const snap = this.history.pop();
+        const byId = new Map(this.cards.map(c => [c.uid, c]));
+        this.freeCells = snap.freeCells.map(id => (id != null ? byId.get(id) : null));
+        this.foundations = snap.foundations.map(arr => arr.map(id => byId.get(id)));
+        this.tableau = snap.tableau.map(arr => arr.map(id => byId.get(id)));
+        this.moves = snap.moves;
+        this.won = false;
+        this.streak = 0;
+        this.layout(false);
+        sfx.pickup(viewW * 0.5);
+        haptic(5);
+        updateCTA();
+        setStatus("Undid last move");
+      }
+
+      getActions() {
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
+        }
+        return [
+          { id: "undo", label: "Undo", fn: () => this.undo() },
+          { id: "hint", label: "Hint", fn: () => this.showHint() }
+        ];
+      }
+
+      getStats() {
+        const m = Math.floor(this.elapsed / 60);
+        const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
+        return `${this.moves} mv · ${m}:${s}`;
+      }
+
+      canAutoComplete() {
+        if (this.won || this.dealQueue.length || (this.riffle && this.riffle.active)) return false;
+        // Classic FreeCell safe auto-complete condition: every column is monotonically descending top-to-bottom!
+        const remaining = 52 - this.foundations.reduce((s, f) => s + f.length, 0);
+        if (remaining === 0) return false;
+        return this.tableau.every(col => {
+          for (let i = 0; i < col.length - 1; i++) {
+            if (col[i].rank < col[i + 1].rank) return false;
+          }
+          return true;
+        });
+      }
+
+      getCTA() {
+        if (this.canAutoComplete() && !this.autoRunning) {
+          return { label: "Auto Complete!", fn: () => { this.autoRunning = true; this.autoTimer = 0; } };
+        }
+        return null;
+      }
+
+      layout(instant = false) {
+        let z = 1;
+        // Undealt deck during manual/auto deal
+        this.dealDeck.forEach((c, i) => {
+          c.tx = this.slots.deck.x;
+          c.ty = this.slots.deck.y - Math.min(i * 0.18, 6);
+          c.trot = 0;
+          c.tflip = 0;
+          c.faceUp = false;
+          c.tscale = 0.88;
+          c.tlift = 0;
+          c.z = z++;
+          c.owner = { zone: "deck" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; }
+        });
+
+        // 4 Free Cells
+        this.freeCells.forEach((c, i) => {
+          if (!c) return;
+          const sl = this.slots.freeCells[i];
+          c.tx = sl.x;
+          c.ty = sl.y;
+          c.trot = 0;
+          c.tflip = 1;
+          c.faceUp = true;
+          c.tscale = 1;
+          c.tlift = 0;
+          c.z = z++;
+          c.owner = { zone: "free", idx: i };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+        });
+
+        // 4 Foundations
+        this.foundations.forEach((f, fi) => {
+          const sl = this.slots.foundations[fi];
+          f.forEach((c, i) => {
+            c.tx = sl.x;
+            c.ty = sl.y - Math.min(i * 0.2, 3);
+            c.trot = 0;
+            c.tflip = 1;
+            c.faceUp = true;
+            c.tscale = 1;
+            c.tlift = 0;
+            c.z = z++;
+            c.owner = { zone: "foundation", idx: fi };
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+          });
+        });
+
+        // 8 Tableau columns (dynamically compressed to always clear bottom status bar!)
+        const maxBottom = viewH - cardH * 0.56 - 16;
+        this.tableau.forEach((col, ci) => {
+          const sl = this.slots.tableau[ci];
+          const avail = Math.max(80, maxBottom - sl.y);
+          const count = Math.max(0, col.length - 1);
+          let step = Math.round(cardH * 0.30);
+          if (count * step > avail) {
+            step = Math.max(12, avail / count);
+          }
+          col.forEach((c, ri) => {
+            c.tx = sl.x;
+            c.ty = sl.y + ri * step;
+            c.trot = 0;
+            c.tflip = 1;
+            c.faceUp = true;
+            c.tscale = 1;
+            c.tlift = 0;
+            c.z = z++;
+            c.owner = { zone: "tableau", idx: ci, row: ri };
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+          });
+        });
+        topZ = z + 20;
+      }
+
+      executeMove(cards, from, toZone, toIdx) {
+        this.snapshot();
+        // Remove from source
+        if (from.zone === "free") {
+          this.freeCells[from.idx] = null;
+        } else if (from.zone === "tableau") {
+          const src = this.tableau[from.idx];
+          src.splice(src.length - cards.length, cards.length);
+        }
+
+        // Place at target
+        if (toZone === "foundation") {
+          this.foundations[toIdx].push(cards[0]);
+          const sl = this.slots.foundations[toIdx];
+          const fTotal = this.foundations.reduce((sum, f) => sum + f.length, 0);
+          sfx.snap(sl.x, this.streak, fTotal);
+          this.streak++;
+          haptic(fTotal >= 40 ? [8, 10, 8] : [8, 12, 5], fTotal >= 40 ? 2.1 : 1.5);
+          spawnSpark(sl.x, sl.y, fTotal >= 40 ? 15 : 10, "#ffd966");
+        } else if (toZone === "free") {
+          this.freeCells[toIdx] = cards[0];
+          const sl = this.slots.freeCells[toIdx];
+          sfx.drop(sl.x, 0.78);
+          haptic(6);
+          spawnDust(sl.x, sl.y, 4);
+        } else {
+          this.tableau[toIdx].push(...cards);
+          const sl = this.slots.tableau[toIdx];
+          sfx.drop(sl.x, 0.85);
+          haptic(8, 1);
+          spawnDust(sl.x, sl.y + this.tableau[toIdx].length * 12, 5);
+        }
+        this.moves++;
+        this.layout(false);
+        this.updateStatus();
+        this.checkWin();
+        updateCTA();
+      }
+
+      _tryTableauSmart(stack, from) {
+        const lead = stack[0];
+        // 1) Non-empty matching tableau column
+        if (stack.length <= this.maxMovable(false)) {
+          for (let ti = 0; ti < 8; ti++) {
+            if (from.zone === "tableau" && from.idx === ti) continue;
+            if (this.tableau[ti].length > 0 && this.canMoveToTableau(lead, ti)) {
+              this.executeMove(stack, from, "tableau", ti);
+              return true;
+            }
+          }
+        }
+        // 2) Empty tableau column (avoid uselessly ping-ponging a stack already at row 0!)
+        const alreadyBase = (from.zone === "tableau" && from.row === 0);
+        if (!alreadyBase && stack.length <= this.maxMovable(true)) {
+          for (let ti = 0; ti < 8; ti++) {
+            if (from.zone === "tableau" && from.idx === ti) continue;
+            if (this.tableau[ti].length === 0) {
+              this.executeMove(stack, from, "tableau", ti);
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      smartMove(cards, from) {
+        const lead = cards[0];
+        // 1) Foundation (single card)
+        if (cards.length === 1) {
+          for (let fi = 0; fi < 4; fi++) {
+            if (this.canMoveToFoundation(lead, fi)) {
+              this.executeMove(cards, from, "foundation", fi);
+              return true;
+            }
+          }
+        }
+        // 2) Quick Stack Moving for tableau columns!
+        if (from.zone === "tableau") {
+          const col = this.tableau[from.idx];
+          const maxM = this.maxMovable(false);
+          let topRunRow = from.row;
+          while (topRunRow > 0 && (col.length - (topRunRow - 1)) <= maxM && this.isValidRun(col, topRunRow - 1)) {
+            topRunRow--;
+          }
+          const tappedBottom = (from.row === col.length - 1);
+          if (tappedBottom) {
+            // Try largest valid movable stack onto a non-empty matching column first
+            for (let r = topRunRow; r < from.row; r++) {
+              const run = col.slice(r);
+              for (let ti = 0; ti < 8; ti++) {
+                if (ti === from.idx || !this.tableau[ti].length) continue;
+                if (this.canMoveToTableau(run[0], ti)) {
+                  this.executeMove(run, { zone: "tableau", idx: from.idx, row: r }, "tableau", ti);
+                  return true;
+                }
+              }
+            }
+            if (this._tryTableauSmart(cards, from)) return true;
+          } else {
+            if (this._tryTableauSmart(cards, from)) return true;
+          }
+        } else {
+          if (this._tryTableauSmart(cards, from)) return true;
+        }
+        // 3) Empty Free Cell (single card from tableau only)
+        if (cards.length === 1 && from.zone === "tableau") {
+          const emptyFi = this.freeCells.findIndex(c => !c);
+          if (emptyFi !== -1) {
+            this.executeMove(cards, from, "free", emptyFi);
+            return true;
+          }
+        }
+        sfx.invalid(lead.x);
+        haptic([14, 18, 14], 2);
+        return false;
+      }
+
+      findBestHint() {
+        // 1) FreeCell -> Foundation
+        for (let i = 0; i < 4; i++) {
+          const c = this.freeCells[i];
+          if (!c) continue;
+          for (let fi = 0; fi < 4; fi++) {
+            if (this.canMoveToFoundation(c, fi)) return { c, tx: this.slots.foundations[fi].x, ty: this.slots.foundations[fi].y };
+          }
+        }
+        // 2) Tableau -> Foundation
+        for (let ti = 0; ti < 8; ti++) {
+          const col = this.tableau[ti];
+          if (!col.length) continue;
+          const c = col[col.length - 1];
+          for (let fi = 0; fi < 4; fi++) {
+            if (this.canMoveToFoundation(c, fi)) return { c, tx: this.slots.foundations[fi].x, ty: this.slots.foundations[fi].y };
+          }
+        }
+        // 3) FreeCell -> Non-empty Tableau
+        for (let i = 0; i < 4; i++) {
+          const c = this.freeCells[i];
+          if (!c) continue;
+          for (let dst = 0; dst < 8; dst++) {
+            if (this.tableau[dst].length && this.canMoveToTableau(c, dst)) {
+              return { c, tx: this.slots.tableau[dst].x, ty: this.slots.tableau[dst].y };
+            }
+          }
+        }
+        // 4) Tableau valid movable run -> Non-empty Tableau (that isn't already sitting on a valid parent!)
+        const maxM = this.maxMovable(false);
+        for (let ti = 0; ti < 8; ti++) {
+          const col = this.tableau[ti];
+          for (let r = Math.max(0, col.length - maxM); r < col.length; r++) {
+            if (!this.isValidRun(col, r)) continue;
+            // Skip splitting an already valid run
+            if (r > 0 && isRed(col[r - 1]) !== isRed(col[r]) && col[r - 1].rank === col[r].rank + 1) continue;
+            const c = col[r];
+            for (let dst = 0; dst < 8; dst++) {
+              if (dst === ti || !this.tableau[dst].length) continue;
+              if (this.canMoveToTableau(c, dst)) {
+                return { c, tx: this.slots.tableau[dst].x, ty: this.slots.tableau[dst].y };
+              }
+            }
+          }
+        }
+        // 5) Move blocking top card into an empty column or empty Free Cell
+        const emptyCol = this.tableau.findIndex(col => col.length === 0);
+        if (emptyCol !== -1) {
+          for (let ti = 0; ti < 8; ti++) {
+            if (this.tableau[ti].length > 1) {
+              const c = this.tableau[ti][this.tableau[ti].length - 1];
+              return { c, tx: this.slots.tableau[emptyCol].x, ty: this.slots.tableau[emptyCol].y };
+            }
+          }
+        }
+        const emptyFree = this.freeCells.findIndex(c => !c);
+        if (emptyFree !== -1) {
+          for (let ti = 0; ti < 8; ti++) {
+            if (this.tableau[ti].length > 1) {
+              const c = this.tableau[ti][this.tableau[ti].length - 1];
+              return { c, tx: this.slots.freeCells[emptyFree].x, ty: this.slots.freeCells[emptyFree].y };
+            }
+          }
+        }
+        return null;
+      }
+
+      showHint() {
+        const h = this.findBestHint();
+        if (!h) {
+          setStatus("No legal moves left — try Undo or New Deal");
+          sfx.invalid(viewW * 0.5);
+          return;
+        }
+        h.c.pulse = 1.0;
+        spawnSpark(h.tx, h.ty, 8, "#a6e3ff");
+        setStatus(`Hint: move ${cardLabel(h.c)}`);
+        sfx.hoverTick(h.tx, 6);
+        haptic(5);
+      }
+
+      checkWin() {
+        const total = this.foundations.reduce((s, f) => s + f.length, 0);
+        if (total === 52 && !this.won) {
+          this.won = true;
+          this.autoRunning = false;
+          sfx.win();
+          haptic([20, 30, 20, 30, 40], 4);
+          for (let i = 0; i < 4; i++) {
+            const sl = this.slots.foundations[i];
+            setTimeout(() => spawnSpark(sl.x, sl.y, 18, "#ffd966"), i * 110);
+          }
+          const m = Math.floor(this.elapsed / 60);
+          const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
+          showOverlay("You Won!", `Solved FreeCell in ${this.moves} moves (${m}:${s})!\nMasterful!`, null, "Deal Again", () => this.newGame());
+        }
+      }
+
+      _buildMoveTargets(stack, from) {
+        const lead = stack[0];
+        const direct = [];
+        const flick = [];
+        if (stack.length === 1) {
+          for (let fi = 0; fi < 4; fi++) {
+            if (!this.canMoveToFoundation(lead, fi)) continue;
+            const sl = this.slots.foundations[fi];
+            const entry = { x: sl.x, y: sl.y, bonus: 0.16, data: { stack, from, zone: "foundation", idx: fi } };
+            direct.push(entry);
+            flick.push(entry);
+          }
+          for (let ci = 0; ci < 4; ci++) {
+            if (from.zone === "free" && from.idx === ci) continue;
+            if (this.freeCells[ci]) continue;
+            const sl = this.slots.freeCells[ci];
+            const entry = { x: sl.x, y: sl.y, bonus: -0.02, data: { stack, from, zone: "free", idx: ci } };
+            direct.push(entry);
+            flick.push(entry);
+          }
+        }
+        const alreadyBase = (from.zone === "tableau" && from.row === 0);
+        for (let ti = 0; ti < 8; ti++) {
+          if (from.zone === "tableau" && from.idx === ti) continue;
+          const col = this.tableau[ti];
+          const toEmpty = col.length === 0;
+          if (!this.canMoveToTableau(lead, ti)) continue;
+          if (stack.length > this.maxMovable(toEmpty)) continue;
+          const sl = this.slots.tableau[ti];
+          const targetY = col.length ? col[col.length - 1].ty : sl.y;
+          const entry = { x: sl.x, y: targetY, yWeight: 0.72, bonus: toEmpty ? 0 : 0.05, data: { stack, from, zone: "tableau", idx: ti } };
+          direct.push(entry);
+          if (!(toEmpty && alreadyBase)) flick.push(entry);
+        }
+        return { direct, flick };
+      }
+
+      onPointerDown(x, y) {
+        if (this.won || this.autoRunning || (this.riffle && this.riffle.active)) return;
+        if (this.dealQueue.length) {
+          if (settings.manualDeal && Math.abs(x - this.slots.deck.x) <= cardW * 0.9 && Math.abs(y - this.slots.deck.y) <= cardH * 0.85) {
+            this.dealDragging = true;
+            deckFlick.reset(x, y);
+            sfx.pickup(x);
+            haptic(4);
+          }
+          return;
+        }
+        const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone !== "foundation" && c.owner.zone !== "deck");
+        if (!hit || !hit.owner) return;
+
+        let stack = [];
+        const own = hit.owner;
+        if (own.zone === "free") {
+          stack = [hit];
+        } else if (own.zone === "tableau") {
+          const col = this.tableau[own.idx];
+          if (!this.isValidRun(col, own.row)) {
+            sfx.invalid(hit.x);
+            haptic([10, 14, 10], 1.2);
+            return;
+          }
+          const run = col.slice(own.row);
+          const maxM = this.maxMovable(false);
+          if (run.length > maxM) {
+            sfx.invalid(hit.x);
+            haptic([10, 14, 10], 1.4);
+            setStatus(`Need more free cells/columns to move ${run.length} cards (max ${maxM})`);
+            return;
+          }
+          stack = run;
+        }
+
+        this.dragStack = stack;
+        this.dragFrom = own;
+        this.dragOffX = hit.x - x;
+        this.dragOffY = hit.y - y;
+        deckFlick.reset(x, y);
+        stack.forEach((c, i) => {
+          c.dragging = true;
+          c.z = topZ + i + 1;
+          c.tscale = 1.07;
+          c.tlift = 1;
+        });
+        topZ += stack.length + 2;
+        sfx.pickup(x);
+        haptic(6);
+      }
+
+      onPointerMove(x, y) {
+        if (this.dealDragging) {
+          deckFlick.push(x, y);
+          return;
+        }
+        if (!this.dragStack.length) return;
+        const step = Math.round(cardH * 0.28);
+        this.dragStack.forEach((c, i) => {
+          c.tx = x + this.dragOffX;
+          c.ty = y + this.dragOffY + i * step;
+        });
+        deckFlick.push(x, y);
+      }
+
+      onPointerUp(x, y, moved) {
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          if (!this.dealQueue.length) { deckFlick.clear(); return; }
+          const tgt = this.slots.tableau[this.dealQueue[0].col];
+          if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
+            this.dealNextCard();
+          }
+          deckFlick.clear();
+          return;
+        }
+        if (!this.dragStack.length) return;
+        const stack = this.dragStack;
+        const from = this.dragFrom;
+        this.dragStack = [];
+        stack.forEach(c => {
+          c.dragging = false;
+          c.tscale = 1;
+          c.tlift = 0;
+        });
+
+        const lead = stack[0];
+        const { direct, flick } = this._buildMoveTargets(stack, from);
+        if (from.zone === "tableau") {
+          const col = this.tableau[from.idx];
+          const maxM = this.maxMovable(false);
+          let topRunRow = from.row;
+          while (topRunRow > 0 && (col.length - (topRunRow - 1)) <= maxM && this.isValidRun(col, topRunRow - 1)) {
+            topRunRow--;
+          }
+          for (let r = topRunRow; r < from.row; r++) {
+            const pStack = col.slice(r);
+            const pFrom = { zone: "tableau", idx: from.idx, row: r };
+            const pt = this._buildMoveTargets(pStack, pFrom);
+            pt.flick.forEach(t => flick.push({ ...t, bonus: (t.bonus || 0) - 0.03 }));
+          }
+        }
+
+        resolveCardRelease({
+          lead,
+          tracker: deckFlick,
+          moved,
+          directTargets: direct,
+          flickTargets: flick,
+          onTap: () => this.smartMove(stack, from),
+          onTarget: (m) => this.executeMove(m.stack, m.from, m.zone, m.idx),
+          onMiss: () => {
+            sfx.invalid(lead.x);
+            haptic([12, 16, 12], 1.5);
+            this.layout(false);
+          }
+        });
+        deckFlick.clear();
+      }
+
+      update(dt) {
+        if (this.riffle) {
+          const r = this.riffle;
+          if (!r.update(dt) && this.riffle === r) this.riffle = null;
+          updateCardsPhysics(this.cards, dt);
+          return;
+        }
+        if (this.dealQueue.length && !settings.manualDeal) {
+          this.dealTimer -= dt;
+          if (this.dealTimer <= 0) {
+            this.dealTimer = 0.026;
+            this.dealNextCard();
+          }
+          updateCardsPhysics(this.cards, dt);
+          return;
+        }
+        if (!this.won && !this.dealQueue.length) this.elapsed += dt;
+        if (this.autoRunning && !this.won) {
+          this.autoTimer += dt;
+          if (this.autoTimer >= 0.085) {
+            this.autoTimer = 0;
+            let movedAny = false;
+            // Check Free Cells first
+            for (let ci = 0; ci < 4 && !movedAny; ci++) {
+              const c = this.freeCells[ci];
+              if (!c) continue;
+              for (let fi = 0; fi < 4; fi++) {
+                if (this.canMoveToFoundation(c, fi)) {
+                  this.executeMove([c], { zone: "free", idx: ci }, "foundation", fi);
+                  movedAny = true;
+                  break;
+                }
+              }
+            }
+            // Then Tableau columns
+            for (let ti = 0; ti < 8 && !movedAny; ti++) {
+              const col = this.tableau[ti];
+              if (!col.length) continue;
+              const c = col[col.length - 1];
+              for (let fi = 0; fi < 4; fi++) {
+                if (this.canMoveToFoundation(c, fi)) {
+                  this.executeMove([c], { zone: "tableau", idx: ti, row: col.length - 1 }, "foundation", fi);
+                  movedAny = true;
+                  break;
+                }
+              }
+            }
+            if (!movedAny) this.autoRunning = false;
+          }
+        }
+        updateCardsPhysics(this.cards, dt);
+      }
+
+      drawTableDecor(ctx) {
+        const s = this.slots;
+        const col = FELT_THEMES[settings.felt].slot;
+        const drawSlot = (x, y, label = "", accent = false) => {
+          const rx = Math.round(x - cardW * 0.5);
+          const ry = Math.round(y - cardH * 0.5);
+          ctx.fillStyle = accent ? "rgba(255, 224, 130, 0.08)" : "rgba(0,0,0,0.16)";
+          ctx.fillRect(rx + 2, ry + 2, cardW - 4, cardH - 4);
+          ctx.strokeStyle = accent ? "rgba(255, 224, 130, 0.36)" : col;
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(rx + 1, ry + 1, cardW - 2, cardH - 2);
+          if (label) {
+            ctx.fillStyle = accent ? "rgba(255, 224, 130, 0.45)" : col;
+            ctx.font = `bold ${Math.max(9, Math.round(cardW * 0.23))}px ui-monospace, monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, x, y);
+          }
+        };
+
+        s.freeCells.forEach(fc => drawSlot(fc.x, fc.y, "FREE", false));
+        s.foundations.forEach(f => drawSlot(f.x, f.y, "A", true));
+        s.tableau.forEach(t => drawSlot(t.x, t.y, "", false));
+
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          const tgt = s.tableau[this.dealQueue[0].col];
+          drawDealGuide(ctx, s.deck, tgt, "DEAL", s.deck.y + Math.round(cardH * 0.44) + 10);
         }
       }
     }
@@ -2898,23 +4672,40 @@
 
         this.phase = "deal";
         this.dealSeat = 0;
+        this.dragCard = null;
+        this.dealDragging = false;
         setStatus(`Hand ${this.handNum}: Shuffling...`);
         this.riffle = new DeckRiffleAnim(this.cards, this.center.x, this.center.y, () => {
+          this.riffle = null;
           this.dealTimer = 0.06;
           this.pendingDeal.forEach((c, i) => {
             c.tx = this.center.x;
             c.ty = this.center.y - Math.min(i * 0.2, 8);
             c.trot = 0; c.tscale = 0.85; c.z = i;
           });
-          if (settings.manualDeal) {
-            setStatus(`Tap deck → ${getSeatName(this.dealSeat)} (${this.pendingDeal.length} left) or Auto Deal`);
-          } else {
-            setStatus(`Dealing Hand ${this.handNum}...`);
-          }
+          this.updateStatus();
           refreshActionBar();
+          updateCTA();
         }, 0.008, 0.12);
         refreshActionBar();
         updateCTA();
+      }
+
+      updateStatus() {
+        if (this.riffle && this.riffle.active) {
+          setStatus(`Hand ${this.handNum}: Shuffling...`);
+        } else if (this.phase === "deal") {
+          if (settings.manualDeal) {
+            setStatus(`Tap or flick deck → ${getSeatName(this.dealSeat)} (${this.pendingDeal.length} left) or Auto Deal`);
+          } else {
+            setStatus(`Dealing Hand ${this.handNum}...`);
+          }
+        } else if (this.phase === "pass") {
+          const lbl = this.passDir === 1 ? "LEFT" : (this.passDir === -1 ? "RIGHT" : "ACROSS");
+          setStatus(`Hand ${this.handNum}: Pick or flick 3 cards to pass ${lbl}`);
+        } else if (this.phase === "play") {
+          this.updateTurnStatus();
+        }
       }
 
       dealNextCard() {
@@ -2934,13 +4725,12 @@
             this.beginPlay();
           } else {
             this.phase = "pass";
-            const lbl = this.passDir === 1 ? "LEFT" : (this.passDir === -1 ? "RIGHT" : "ACROSS");
-            setStatus(`Hand ${this.handNum}: Pick 3 cards to pass ${lbl}`);
+            this.updateStatus();
           }
           refreshActionBar();
           updateCTA();
         } else if (settings.manualDeal) {
-          setStatus(`Tap deck → ${getSeatName(this.dealSeat)} (${this.pendingDeal.length} left) or Auto Deal`);
+          this.updateStatus();
         }
       }
 
@@ -2985,14 +4775,14 @@
       updateTurnStatus() {
         if (this.phase !== "play") return;
         if (this.turn === 0) {
-          setStatus(this.trickNum === 0 && this.trick.length === 0 ? "Your lead — play 2♣" : "Your turn — tap a legal card");
+          setStatus(this.trickNum === 0 && this.trick.length === 0 ? "Your lead — play or flick 2♣" : "Your turn — tap or flick a legal card");
         } else {
           setStatus(`${getSeatName(this.turn)} is thinking...`);
         }
       }
 
       getActions() {
-        if (this.phase === "deal" && settings.manualDeal && !this.riffle) {
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
         }
         return [
@@ -3307,22 +5097,14 @@
         }
       }
 
-      onPointerDown(x, y) {
-        if (this.riffle) return;
-        if (this.phase === "deal") {
-          if (settings.manualDeal && Math.hypot(x - this.center.x, y - this.center.y) <= cardW * 0.95) {
-            this.dealNextCard();
-          }
-          return;
-        }
-        if (this.phase === "pass") {
-          const hit = hitTestCard(this.hands[0], x, y);
-          if (!hit) return;
-          if (hit.selected) {
-            hit.selected = false;
-            this.selectedPass = this.selectedPass.filter(c => c.uid !== hit.uid);
-            sfx.pickup(hit.x);
-          } else if (this.selectedPass.length < 3) {
+      _togglePassCard(hit, wantSelect = null) {
+        const shouldSelect = wantSelect !== null ? wantSelect : !hit.selected;
+        if (!shouldSelect && hit.selected) {
+          hit.selected = false;
+          this.selectedPass = this.selectedPass.filter(c => c.uid !== hit.uid);
+          sfx.pickup(hit.x);
+        } else if (shouldSelect && !hit.selected) {
+          if (this.selectedPass.length < 3) {
             hit.selected = true;
             this.selectedPass.push(hit);
             sfx.snap(hit.x, this.selectedPass.length);
@@ -3330,32 +5112,127 @@
             sfx.invalid(hit.x);
             haptic([12, 16, 12], 1.2);
           }
-          haptic(6);
-          this.layout();
-          updateCTA();
+        }
+        haptic(6);
+        this.layout();
+        updateCTA();
+      }
+
+      onPointerDown(x, y) {
+        if (this.riffle && this.riffle.active) return;
+        if (this.phase === "deal") {
+          if (settings.manualDeal && Math.hypot(x - this.center.x, y - this.center.y) <= cardW * 1.05) {
+            this.dealDragging = true;
+            deckFlick.reset(x, y);
+            sfx.pickup(x);
+            haptic(4);
+          }
           return;
         }
-        if (this.phase === "play" && this.turn === 0) {
+        if (this.phase === "pass" || (this.phase === "play" && this.turn === 0)) {
           const hit = hitTestCard(this.hands[0], x, y);
           if (!hit) return;
-          const legal = this.legalCards(0);
-          if (legal.some(c => c.uid === hit.uid)) {
-            this.playCard(0, hit);
-          } else {
-            sfx.invalid(hit.x);
-            haptic([14, 18, 14], 1.8);
-            const reason = this.trickNum === 0 && this.trick.length === 0 ? "Must lead 2♣!" : "Must play a legal card!";
-            setStatus(reason);
-          }
+          this.dragCard = hit;
+          this.dragOffX = hit.x - x;
+          this.dragOffY = hit.y - y;
+          hit.dragging = true;
+          hit.z = topZ++;
+          hit.tscale = 1.08;
+          hit.tlift = 1;
+          deckFlick.reset(x, y);
+          sfx.pickup(x);
+          haptic(5);
         }
       }
 
-      onPointerMove() {}
-      onPointerUp() {}
+      onPointerMove(x, y) {
+        if (this.dealDragging) {
+          deckFlick.push(x, y);
+          return;
+        }
+        if (!this.dragCard) return;
+        this.dragCard.tx = x + this.dragOffX;
+        this.dragCard.ty = y + this.dragOffY;
+        deckFlick.push(x, y);
+      }
+
+      onPointerUp(x, y, moved) {
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          if (!this.pendingDeal.length) { deckFlick.clear(); return; }
+          const tgt = this.seatAnchors[this.dealSeat || 0];
+          if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
+            this.dealNextCard();
+          }
+          deckFlick.clear();
+          return;
+        }
+        if (!this.dragCard) return;
+        const c = this.dragCard;
+        this.dragCard = null;
+        c.dragging = false;
+        c.tlift = 0;
+
+        if (this.phase === "pass") {
+          if (!moved) {
+            this._togglePassCard(c);
+          } else {
+            const v = deckFlick.getVelocity();
+            // Flick or drag upward selects for pass; flick/drag downward deselects!
+            if (v.vy < -150 || c.y < this.seatAnchors[0].y - cardH * 0.55) {
+              this._togglePassCard(c, true);
+            } else if (v.vy > 150 || c.y > this.seatAnchors[0].y + cardH * 0.25) {
+              this._togglePassCard(c, false);
+            } else {
+              this.layout();
+            }
+          }
+          deckFlick.clear();
+          return;
+        }
+
+        if (this.phase === "play" && this.turn === 0) {
+          const legal = this.legalCards(0);
+          const isLegal = legal.some(lc => lc.uid === c.uid);
+          const tryPlay = () => {
+            if (isLegal) {
+              this.playCard(0, c);
+            } else {
+              sfx.invalid(c.x);
+              haptic([14, 18, 14], 1.8);
+              const reason = this.trickNum === 0 && this.trick.length === 0 ? "Must lead 2♣!" : "Must play a legal card!";
+              setStatus(reason);
+              this.layout();
+            }
+          };
+
+          const centerTarget = [{ x: this.center.x, y: this.center.y, data: "play" }];
+          resolveCardRelease({
+            lead: c,
+            tracker: deckFlick,
+            moved,
+            directTargets: centerTarget,
+            flickTargets: centerTarget,
+            directRadius: Math.max(cardW * 1.9, viewH * 0.19),
+            flickOpts: { minSpeed: 165, minDot: 0.28, minScore: 0.25 },
+            onTap: tryPlay,
+            onTarget: tryPlay,
+            onMiss: () => {
+              this.layout();
+            }
+          });
+          deckFlick.clear();
+          return;
+        }
+
+        this.layout();
+        deckFlick.clear();
+      }
 
       update(dt) {
         if (this.riffle) {
-          if (!this.riffle.update(dt)) this.riffle = null;
+          const r = this.riffle;
+          if (!r.update(dt) && this.riffle === r) this.riffle = null;
           updateCardsPhysics(this.cards, dt);
           return;
         }
@@ -3399,9 +5276,9 @@
           ctx.fillText("♥", cx, cy);
         }
 
-        if (this.phase === "deal" && settings.manualDeal && !this.riffle && this.pendingDeal.length) {
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active) && this.pendingDeal.length) {
           const tgt = this.seatAnchors[this.dealSeat || 0];
-          drawDealGuide(ctx, this.center, tgt, `TAP → ${getSeatName(this.dealSeat || 0)}`, cy + cardH * 0.48 + 10);
+          drawDealGuide(ctx, this.center, tgt, `DEAL → ${getSeatName(this.dealSeat || 0)}`, cy + cardH * 0.48 + 10);
         }
         ctx.restore();
       }
@@ -4016,6 +5893,7 @@
         this.phase = "riffle";
         setStatus(`Hand ${this.handNum}: Shuffling...`);
         this.riffle = new DeckRiffleAnim(this.deck, cx, cy, () => {
+          this.riffle = null;
           this.phase = "deal";
           this.dealTimer = 0.28;
           this.layoutCards(); // Smoothly glides deck from center to RIGHT of Your hand (or AI seat!)
@@ -4610,12 +6488,43 @@
         return null;
       }
 
+      getHeroHighlightUids() {
+        const out = new Set();
+        if (!settings.holdemHighlight || this.folded[0] || this.phase === "showdown") return out;
+        const h0 = this.hands[0];
+        if (!h0 || h0.length < 2) return out;
+        if (this.board.length < 3) {
+          if (pkRank(h0[0]) === pkRank(h0[1])) {
+            out.add(h0[0].uid);
+            out.add(h0[1].uid);
+          }
+          return out;
+        }
+        const res = evaluateBestHand([...h0, ...this.board]);
+        if (!res || !res.best5) return out;
+        if (res.cat === 8 || res.cat === 6 || res.cat === 5 || res.cat === 4) {
+          res.best5.forEach(c => out.add(c.uid));
+        } else if (res.cat === 7 || res.cat === 3 || res.cat === 1) {
+          res.best5.forEach(c => { if (pkRank(c) === res.ranks[0]) out.add(c.uid); });
+        } else if (res.cat === 2) {
+          res.best5.forEach(c => {
+            const r = pkRank(c);
+            if (r === res.ranks[0] || r === res.ranks[1]) out.add(c.uid);
+          });
+        } else {
+          const hi = res.best5.find(c => pkRank(c) === res.ranks[0]);
+          if (hi) out.add(hi.uid);
+        }
+        return out;
+      }
+
       layoutCards() {
         let z = 1;
         const L = this.layoutInfo;
         const dPos = this.getDeckAnchor();
         const isShowdown = this.phase === "showdown";
         const winSet = new Set(this.winnerSeats);
+        const heroHi = this.getHeroHighlightUids();
 
         this.deck.forEach((c, i) => {
           c.tx = dPos.x;
@@ -4625,6 +6534,7 @@
           c.tscale = this.isManualDealTurn() ? L.deckScale : Math.min(0.50, L.deckScale);
           c.tlift = 0;
           c.tdim = isShowdown ? 0.55 : 0;
+          c.highlight = null;
           c.z = z++;
           c.owner = { zone: "deck" };
         });
@@ -4637,6 +6547,7 @@
           c.tscale = 0.54;
           c.tlift = 0;
           c.tdim = isShowdown ? 0.55 : 0;
+          c.highlight = null;
           c.z = z++;
           c.owner = { zone: "burn" };
         });
@@ -4644,13 +6555,15 @@
         this.board.forEach((c, i) => {
           const sl = L.boardSlots[i];
           const isWinCard = this.winUids.has(c.uid);
+          const isHi = heroHi.has(c.uid);
           c.tx = sl.x;
           c.ty = sl.y;
           c.trot = 0;
           c.tflip = 1;
           c.tscale = isShowdown && isWinCard ? L.boardScale * 1.07 : L.boardScale;
-          c.tlift = isShowdown && isWinCard ? 0.35 : 0;
+          c.tlift = isShowdown && isWinCard ? 0.35 : (isHi ? 0.22 : 0);
           c.pulse = isWinCard ? 1 : 0;
+          c.highlight = isHi ? "gold" : null;
           c.tdim = (isShowdown && this.winUids.size > 0 && !isWinCard) ? 0.55 : 0;
           c.z = z++;
           c.owner = { zone: "board" };
@@ -4665,13 +6578,15 @@
           h.forEach((c, i) => {
             const off = (i - 0.5) * (s === 0 ? cardW * L.heroScale * 1.06 : cardW * L.botScale * 0.92);
             const isWinCard = this.winUids.has(c.uid);
+            const isHi = (s === 0 && heroHi.has(c.uid));
             c.tx = sa.x + off;
             c.ty = sa.y;
             c.trot = (i - 0.5) * (s === 0 ? 0.05 : 0.10);
             c.tscale = fold ? scBase * 0.70 : (isShowdown && isWinner ? scBase * 1.12 : scBase);
             c.tflip = (!fold && (s === 0 || isShowdown)) ? 1 : 0;
-            c.tlift = (isShowdown && isWinner) ? 0.45 : 0;
+            c.tlift = (isShowdown && isWinner) ? 0.45 : (isHi ? 0.22 : 0);
             c.pulse = (isWinCard || (isShowdown && isWinner)) ? 1 : 0;
+            c.highlight = isHi ? "gold" : null;
             c.tdim = (fold || (isShowdown && !isWinner)) ? 0.62 : 0;
             c.z = z++;
             c.owner = { zone: "hand", seat: s };
@@ -4691,7 +6606,7 @@
           top.tlift = 1;
           this.dragOffX = top.x - x;
           this.dragOffY = top.y - y;
-          this.velSamples = [{ x, y, t: performance.now() }];
+          deckFlick.reset(x, y);
           sfx.pickup(x);
           haptic(6);
         }
@@ -4701,9 +6616,7 @@
         if (!this.dragCard) return;
         this.dragCard.tx = x + this.dragOffX;
         this.dragCard.ty = y + this.dragOffY;
-        const now = performance.now();
-        this.velSamples.push({ x, y, t: now });
-        while (this.velSamples.length > 5) this.velSamples.shift();
+        deckFlick.push(x, y);
       }
 
       onPointerUp(x, y, moved) {
@@ -4713,36 +6626,20 @@
         c.dragging = false;
         c.tlift = 0;
         const tgt = this.currentDealTargetPos();
-        if (!tgt) { this.layoutCards(); return; }
+        if (!tgt) { deckFlick.clear(); this.layoutCards(); return; }
 
         if (!moved) {
-          // Crisp tap on deck deals immediately to the glowing target!
+          deckFlick.clear();
           this.executeNextDeal();
           return;
         }
 
-        // Check proximity OR flick direction toward the target
         const dist = Math.hypot(x - tgt.x, y - tgt.y);
-        const first = this.velSamples[0];
-        const last = this.velSamples[this.velSamples.length - 1];
-        let aimedFlick = false;
-        if (first && last && last.t > first.t) {
-          const dt = (last.t - first.t) / 1000;
-          const vx = (last.x - first.x) / dt;
-          const vy = (last.y - first.y) / dt;
-          const speed = Math.hypot(vx, vy);
-          if (speed > 170) {
-            const dx = tgt.x - first.x;
-            const dy = tgt.y - first.y;
-            const dl = Math.max(1, Math.hypot(dx, dy));
-            const dot = (vx * dx + vy * dy) / (speed * dl);
-            if (dot > 0.22) aimedFlick = true;
-          }
-        }
+        const aimedFlick = deckFlick.isAimedAt(tgt.x, tgt.y, { minSpeed: 165, minDot: 0.22 });
+        deckFlick.clear();
         if (dist < cardW * 1.9 || aimedFlick) {
           this.executeNextDeal();
         } else {
-          // Snap softly back onto deck if flicked wildly off-target
           sfx.invalid(c.x);
           haptic(8);
           this.layoutCards();
@@ -5243,7 +7140,10 @@
         this.roundCenterPts = [0, 0, 0, 0];
         this.dealSteps = [];
         this.dragCard = null;
+        this.dealDragging = false;
         this.deadlockBannerTimer = 0;
+        this.canPlayerReshuffle = false;
+        this.aiReshuffledNames = [];
 
         // Assign 4 unique card backs starting with player's chosen back
         this.players = [0, 1, 2, 3].map(seat => {
@@ -5256,6 +7156,7 @@
             c.faceUp = false;
             c.flip = 0; c.tflip = 0;
             c.dim = 0; c.tdim = 0;
+            c.highlight = null;
           });
           if (!this.eliminated[seat]) {
             this.cards.push(...deck);
@@ -5271,19 +7172,31 @@
           };
         });
 
-        // Pre-deal AI players neatly behind the scenes (hidden compact stacks)
+        // Pre-deal AI players (with opportunity to reshuffle if their 4 work piles total 30+ points!)
         for (let s = 1; s < 4; s++) {
           if (this.eliminated[s]) continue;
-          this.dealPlayerInstant(s);
+          this.dealPlayerInstant(s, true);
         }
 
         // Start player's deck in the center for a crisp riffle shuffle animation!
+        this._beginPlayerRiffleAndDeal(`Nertz Round ${this.roundNum}: Shuffling decks...`);
+      }
+
+      workPileTotal(seat) {
+        const p = this.players[seat];
+        if (!p) return 0;
+        return p.work.reduce((sum, wp) => sum + (wp.length ? nertzCardValue(wp[wp.length - 1]) : 0), 0);
+      }
+
+      _beginPlayerRiffleAndDeal(msg) {
         const p0 = this.players[0];
         const L = this.layoutInfo;
-        p0.stock.forEach(c => { c.x = L.cx; c.y = L.boardY || viewH * 0.5; });
+        this.canPlayerReshuffle = false;
+        p0.stock.forEach(c => { c.x = L.cx; c.y = L.nertz.y; c.highlight = null; });
         this.phase = "riffle";
-        setStatus(`Nertz Round ${this.roundNum}: Shuffling decks...`);
+        setStatus(msg);
         this.riffle = new DeckRiffleAnim(p0.stock, L.cx, L.nertz.y, () => {
+          this.riffle = null;
           const nCount = settings.nertzPileSize;
           this.dealSteps = [];
           for (let i = 0; i < nCount; i++) {
@@ -5295,34 +7208,123 @@
           this.phase = "deal";
           this.dealTimer = 0.08;
           this.layout();
-          if (settings.manualDeal && !this.eliminated[0]) {
-            setStatus(`Tap Stock to deal 1 card (${this.dealSteps.length} left) or Auto Deal`);
-          } else {
-            setStatus("Dealing Nertz...");
-          }
+          this.updateStatus();
           refreshActionBar();
+          updateCTA();
         }, 0.008, 0.12);
         refreshActionBar();
         updateCTA();
       }
 
-      dealPlayerInstant(seat) {
+      reshufflePlayer() {
+        if (this.phase !== "ready" || !this.canPlayerReshuffle) return;
+        const p0 = this.players[0];
+        if (!p0 || p0.eliminated) return;
+        const all = [
+          ...p0.nertz,
+          ...p0.work[0], ...p0.work[1], ...p0.work[2], ...p0.work[3],
+          ...p0.stock,
+          ...p0.waste
+        ];
+        p0.nertz = [];
+        p0.work = [[], [], [], []];
+        p0.waste = [];
+        shuffleArray(all);
+        all.forEach(c => {
+          c.faceUp = false;
+          c.tflip = 0;
+          c.highlight = null;
+        });
+        p0.stock = all;
+        this._beginPlayerRiffleAndDeal("Reshuffling deck (30+ work pile pts)...");
+      }
+
+      dealPlayerInstant(seat, allowAIMulligan = false) {
         const p = this.players[seat];
         const nCount = settings.nertzPileSize;
-        p.nertz = [];
-        p.work = [[], [], [], []];
-        p.waste = [];
-        for (let i = 0; i < nCount && p.stock.length; i++) {
-          const c = p.stock.pop();
-          c.faceUp = (i === nCount - 1);
-          c.tflip = c.faceUp ? 1 : 0;
-          p.nertz.push(c);
+        const dealOnce = () => {
+          const all = [
+            ...p.nertz,
+            ...p.work[0], ...p.work[1], ...p.work[2], ...p.work[3],
+            ...p.stock,
+            ...p.waste
+          ];
+          p.nertz = [];
+          p.work = [[], [], [], []];
+          p.waste = [];
+          p.stock = all;
+          for (let i = 0; i < nCount && p.stock.length; i++) {
+            const c = p.stock.pop();
+            c.faceUp = (i === nCount - 1);
+            c.tflip = c.faceUp ? 1 : 0;
+            p.nertz.push(c);
+          }
+          for (let w = 0; w < 4 && p.stock.length; w++) {
+            const c = p.stock.pop();
+            c.faceUp = true;
+            c.tflip = 1;
+            p.work[w].push(c);
+          }
+        };
+        dealOnce();
+
+        // AI opponents also get the 30+ point work-pile reshuffle opportunity!
+        if (allowAIMulligan && seat !== 0) {
+          const profKey = getBotProfile(seat).key;
+          const wantChance = profKey === "strategist" ? 0.92 : (profKey === "turtle" ? 0.85 : (profKey === "loose" ? 0.50 : 0.78));
+          let didReshuffle = false;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const tot = this.workPileTotal(seat);
+            const hasAce = p.work.some(wp => wp.length && wp[wp.length - 1].rank === 1);
+            if (tot >= 30 && !hasAce && Math.random() < wantChance) {
+              const all = [
+                ...p.nertz,
+                ...p.work[0], ...p.work[1], ...p.work[2], ...p.work[3],
+                ...p.stock,
+                ...p.waste
+              ];
+              p.nertz = [];
+              p.work = [[], [], [], []];
+              p.waste = [];
+              shuffleArray(all);
+              p.stock = all;
+              dealOnce();
+              didReshuffle = true;
+            } else {
+              break;
+            }
+          }
+          if (didReshuffle) this.aiReshuffledNames.push(getSeatName(seat));
         }
-        for (let w = 0; w < 4 && p.stock.length; w++) {
-          const c = p.stock.pop();
-          c.faceUp = true;
-          c.tflip = 1;
-          p.work[w].push(c);
+      }
+
+      updateStatus() {
+        if (this.riffle && this.riffle.active) {
+          setStatus(`Nertz Round ${this.roundNum}: Shuffling decks...`);
+        } else if (this.phase === "deal") {
+          if (settings.manualDeal && !this.eliminated[0] && this.dealSteps.length) {
+            const next = this.dealSteps[0];
+            const destLbl = next.target === "nertz" ? "Nertz" : `W${next.idx + 1}`;
+            setStatus(`Tap or flick Stock → ${destLbl} (${this.dealSteps.length} left) or Auto Deal`);
+          } else {
+            setStatus("Dealing Nertz...");
+          }
+        } else if (this.phase === "ready") {
+          if (this.canPlayerReshuffle) {
+            const wTot = this.workPileTotal(0);
+            setStatus(`Work piles are ${wTot} pts (30+). Reshuffle?`);
+          } else if (this.aiReshuffledNames.length) {
+            setStatus(`${this.aiReshuffledNames.join(", ")} reshuffled (30+ pts) · Press START!`);
+          } else {
+            setStatus("Ready! Press START! when you're set to race!");
+          }
+        } else if (this.phase === "play") {
+          const p0 = this.players[0];
+          if (p0 && p0.nertz.length === 0 && !p0.eliminated) {
+            setStatus("★ NERTZ PILE EMPTY — TAP NERTZ! ★");
+          } else {
+            setStatus("GO! Tap, drag, or flick cards to Center (A→K by suit)");
+          }
         }
       }
 
@@ -5357,26 +7359,26 @@
         }
         this.layout();
         if (!this.dealSteps.length) {
-          // Pause cleanly in "ready" state so player can inspect board and press START!
+          // Pause cleanly in "ready" state and check 30+ point Work Pile reshuffle rule!
           this.phase = "ready";
-          setStatus("Ready! Press START! when you're set to race!");
+          this.canPlayerReshuffle = !this.eliminated[0] && this.workPileTotal(0) >= 30;
+          this.updateStatus();
           sfx.snap(viewW * 0.5, 2);
           haptic(8);
           refreshActionBar();
           updateCTA();
         } else if (settings.manualDeal) {
-          const next = this.dealSteps[0];
-          const destLbl = next.target === "nertz" ? "Nertz" : `W${next.idx + 1}`;
-          setStatus(`Tap Stock → ${destLbl} (${this.dealSteps.length} left) or Auto Deal`);
+          this.updateStatus();
         }
       }
 
       startPlay() {
         if (this.phase !== "ready") return;
+        this.canPlayerReshuffle = false;
         this.phase = "play";
         this.countdownTimer = 0.0;
         this.aiTimers = [0, 0.75, 0.90, 1.05];
-        setStatus("GO! Build A→K by suit in the Center · Empty Work slots auto-refill from Nertz");
+        this.updateStatus();
         sfx.snap(viewW * 0.5, 4);
         haptic([10, 15, 10], 1.5);
         spawnSpark(this.layoutInfo.cx, this.layoutInfo.dividerY - 20, 14, "#ffd966");
@@ -5395,11 +7397,16 @@
       }
 
       getActions() {
-        if (this.phase === "deal" && settings.manualDeal && !this.riffle) {
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
         }
         if (this.phase === "ready") {
-          return [{ id: "start", label: "START!", primary: true, fn: () => this.startPlay() }];
+          const btns = [];
+          if (this.canPlayerReshuffle) {
+            btns.push({ id: "reshuffle", label: "Reshuffle", fn: () => this.reshufflePlayer() });
+          }
+          btns.push({ id: "start", label: "START!", primary: true, fn: () => this.startPlay() });
+          return btns;
         }
         if (this.phase === "play") {
           const p0 = this.players[0];
@@ -5422,9 +7429,7 @@
       }
 
       getCTA() {
-        if (this.phase === "ready") {
-          return { label: "START!", fn: () => this.startPlay() };
-        }
+        // Single START! button lives cleanly in the bottom action bar (no duplicate top CTA!)
         return null;
       }
 
@@ -5624,21 +7629,21 @@
           const pen = nVal * 2;
           const rScore = cPts - pen;
           this.scores[s] += rScore;
-          if (this.scores[s] <= -200) this.eliminated[s] = true;
+          if (this.scores[s] <= -100) this.eliminated[s] = true;
           const sign = rScore >= 0 ? "+" : "";
           details.push({ label: getSeatName(s), val: `${this.scores[s]} (${sign}${rScore})` });
         }
 
         const alive = [0, 1, 2, 3].filter(s => !this.eliminated[s]);
-        const reached200 = alive.filter(s => this.scores[s] >= 200);
+        const reached500 = alive.filter(s => this.scores[s] >= 500);
         const body = `${getSeatName(callerSeat)} called NERTZ!\nCenter pts − 2× remaining Nertz value.`;
 
-        if (reached200.length > 0) {
+        if (reached500.length > 0) {
           this.phase = "gameOver";
-          const best = Math.max(...reached200.map(s => this.scores[s]));
-          const winners = reached200.filter(s => this.scores[s] === best).map(getSeatName).join(" & ");
+          const best = Math.max(...reached500.map(s => this.scores[s]));
+          const winners = reached500.filter(s => this.scores[s] === best).map(getSeatName).join(" & ");
           sfx.win();
-          showOverlay(reached200.includes(0) && this.scores[0] === best ? "Victory!" : "Match Over", `${winners} wins with ${best} pts!\n${body}`, details, "New Match", () => this.newMatch());
+          showOverlay(reached500.includes(0) && this.scores[0] === best ? "Victory!" : "Match Over", `${winners} wins with ${best} pts!\n${body}`, details, "New Match", () => this.newMatch());
         } else if (alive.length <= 1) {
           this.phase = "gameOver";
           const w = alive[0] ?? 0;
@@ -5818,16 +7823,38 @@
         topZ = z + 20;
       }
 
+      refreshPlayableHighlights() {
+        for (let i = 0; i < this.cards.length; i++) this.cards[i].highlight = null;
+        if (!settings.nertzHighlight || this.phase !== "play") return;
+        const p0 = this.players[0];
+        if (!p0 || p0.eliminated) return;
+        const exposed = [];
+        if (p0.nertz.length) exposed.push(p0.nertz[p0.nertz.length - 1]);
+        for (let wi = 0; wi < 4; wi++) {
+          const wp = p0.work[wi];
+          if (wp.length) exposed.push(wp[wp.length - 1]);
+        }
+        if (p0.waste.length) exposed.push(p0.waste[p0.waste.length - 1]);
+        for (let i = 0; i < exposed.length; i++) {
+          if (this.findCenterSlot(exposed[i]) !== -1) {
+            exposed[i].highlight = "playable";
+          }
+        }
+      }
+
       onPointerDown(x, y) {
-        if (this.riffle) return;
+        if (this.riffle && this.riffle.active) return;
         const L = this.layoutInfo;
         const p0 = this.players[0];
         if (!p0) return;
 
-        // Manual Deal phase: tap stock to shoot out Nertz + 4 Work cards!
+        // Manual Deal phase: tap OR flick stock to shoot out Nertz + 4 Work cards!
         if (this.phase === "deal") {
-          if (settings.manualDeal && Math.hypot(x - L.stock.x, y - L.stock.y) <= cardW * 0.8) {
-            this.doNextPlayerDealStep();
+          if (settings.manualDeal && Math.hypot(x - L.stock.x, y - L.stock.y) <= cardW * 0.85) {
+            this.dealDragging = true;
+            deckFlick.reset(x, y);
+            sfx.pickup(x);
+            haptic(4);
           }
           return;
         }
@@ -5870,6 +7897,7 @@
         this.dragFrom = best.from;
         this.dragOffX = best.c.x - x;
         this.dragOffY = best.c.y - y;
+        deckFlick.reset(x, y);
         best.c.dragging = true;
         best.c.z = topZ++;
         best.c.tscale = 1.08;
@@ -5879,12 +7907,29 @@
       }
 
       onPointerMove(x, y) {
+        if (this.dealDragging) {
+          deckFlick.push(x, y);
+          return;
+        }
         if (!this.dragCard) return;
         this.dragCard.tx = x + this.dragOffX;
         this.dragCard.ty = y + this.dragOffY;
+        deckFlick.push(x, y);
       }
 
       onPointerUp(x, y, moved) {
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          if (!this.dealSteps.length) { deckFlick.clear(); return; }
+          const L = this.layoutInfo;
+          const next = this.dealSteps[0];
+          const tgt = next.target === "nertz" ? L.nertz : L.work[next.idx];
+          if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
+            this.doNextPlayerDealStep();
+          }
+          deckFlick.clear();
+          return;
+        }
         if (!this.dragCard) return;
         const c = this.dragCard;
         const from = this.dragFrom;
@@ -5892,53 +7937,46 @@
         c.dragging = false;
         c.tlift = 0;
 
-        if (!moved) {
-          this.smartPlayHuman(c, from);
-          return;
+        const L = this.layoutInfo;
+        const centerTargets = [];
+        for (let ci = 0; ci < 16; ci++) {
+          if (!this.canPlayOnCenter(c, ci)) continue;
+          const sl = L.centerSlots[ci];
+          centerTargets.push({ x: sl.x, y: sl.y, bonus: this.center[ci].cards.length ? 0.12 : 0.04, data: ci });
         }
 
-        // Direct drop onto Center slot or Work pile
-        const L = this.layoutInfo;
-        let bestDist = cardW * 0.98;
-        let hitTarget = null;
-        for (let ci = 0; ci < 16; ci++) {
-          const sl = L.centerSlots[ci];
-          const d = Math.hypot(c.x - sl.x, c.y - sl.y);
-          if (d < bestDist && this.canPlayOnCenter(c, ci)) {
-            bestDist = d;
-            hitTarget = { kind: "center", idx: ci };
+        resolveCardRelease({
+          lead: c,
+          tracker: deckFlick,
+          moved,
+          directTargets: centerTargets,
+          flickTargets: centerTargets,
+          directRadius: cardW * 1.05,
+          flickOpts: { minSpeed: 170, minDot: 0.30, minScore: 0.28 },
+          onTap: () => this.smartPlayHuman(c, from),
+          onTarget: (ci) => this.executeCenterPlay(0, c, from, ci),
+          onMiss: () => {
+            // Friendly upward-flick / center-drop fallback for fast mobile play
+            const v = deckFlick.getVelocity();
+            const aimedUp = v.speed >= 170 && v.uy < -0.45;
+            if ((c.y < L.dividerY || aimedUp) && this.findCenterSlot(c) !== -1) {
+              this.executeCenterPlay(0, c, from, this.findCenterSlot(c));
+            } else {
+              sfx.invalid(c.x);
+              haptic(8);
+              this.layout();
+            }
           }
-        }
-        for (let wi = 0; wi < 4; wi++) {
-          if (from.zone === "work" && from.idx === wi) continue;
-          const wp = this.players[0].work[wi];
-          if (from.zone === "waste" && wp.length === 0) continue;
-          const sl = L.work[wi];
-          const ty = wp.length ? wp[wp.length - 1].ty : sl.y;
-          const d = Math.hypot(c.x - sl.x, c.y - ty);
-          if (d < bestDist && this.canPlayOnWork(c, 0, wi)) {
-            bestDist = d;
-            hitTarget = { kind: "work", idx: wi };
-          }
-        }
-        if (hitTarget) {
-          if (hitTarget.kind === "center") this.executeCenterPlay(0, c, from, hitTarget.idx);
-          else this.executeWorkPlay(0, c, from, hitTarget.idx);
-        } else {
-          // Friendly fallback: if dropped upward in center zone and card has a legal center play, snap there!
-          if (c.y < L.work[0].y - cardH * 0.5 && this.findCenterSlot(c) !== -1) {
-            this.executeCenterPlay(0, c, from, this.findCenterSlot(c));
-          } else {
-            this.layout();
-          }
-        }
+        });
+        deckFlick.clear();
       }
 
       update(dt) {
         if (this.deadlockBannerTimer > 0) this.deadlockBannerTimer = Math.max(0, this.deadlockBannerTimer - dt);
 
         if (this.riffle) {
-          if (!this.riffle.update(dt)) this.riffle = null;
+          const r = this.riffle;
+          if (!r.update(dt) && this.riffle === r) this.riffle = null;
           updateCardsPhysics(this.cards, dt);
           return;
         }
@@ -5986,6 +8024,7 @@
           }
         }
 
+        this.refreshPlayableHighlights();
         updateCardsPhysics(this.cards, dt);
       }
 
@@ -6047,10 +8086,10 @@
         drawSlot(L.stock.x, L.stock.y, p0 && p0.stock.length ? "" : "↺", 1);
         drawSlot(L.waste.x, L.waste.y, "DRAW 3", 1, false, L.wasteFanW || cardW);
 
-        if (this.phase === "deal" && settings.manualDeal && !this.riffle && this.dealSteps.length) {
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active) && this.dealSteps.length) {
           const next = this.dealSteps[0];
           const tgt = next.target === "nertz" ? L.nertz : L.work[next.idx];
-          drawDealGuide(ctx, L.stock, tgt, "TAP", L.stock.y + Math.round(cardH * 0.5) + 10);
+          drawDealGuide(ctx, L.stock, tgt, "DEAL", L.stock.y + Math.round(cardH * 0.5) + 10);
         }
         ctx.restore();
       }
@@ -6246,7 +8285,17 @@
         // Draw crisp pixel card sprite
         ctx.drawImage(sprite, Math.round(-cardW * 0.5), Math.round(-cardH * 0.5), cardW, cardH);
 
-        // Subtle hint / selection glow rim
+        // Subtle hint / selection / assist highlight glow rim
+        if (c.highlight && showFace) {
+          const glow = 0.72 + Math.sin(wigClock * 5.2) * 0.24;
+          const isGold = c.highlight === "gold";
+          ctx.strokeStyle = isGold ? `rgba(255, 217, 102, ${glow})` : `rgba(110, 245, 198, ${glow})`;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(Math.round(-cardW * 0.5) - 1, Math.round(-cardH * 0.5) - 1, cardW + 2, cardH + 2);
+          ctx.strokeStyle = isGold ? `rgba(255, 246, 200, ${glow * 0.55})` : `rgba(215, 255, 240, ${glow * 0.55})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.round(-cardW * 0.5) - 3, Math.round(-cardH * 0.5) - 3, cardW + 6, cardH + 6);
+        }
         if (c.pulse > 0 || c.selected) {
           ctx.strokeStyle = c.selected ? "#ffd966" : `rgba(166, 227, 255, ${Math.min(1, c.pulse)})`;
           ctx.lineWidth = c.selected ? 3 : 2;
@@ -6424,25 +8473,105 @@
     });
 
     const MODE_TIPS = {
-      home:     "Tip: Customize your felt, card backs, SFX, and 4P AI opponents anytime!",
+      home:     "Tip: Customize felt, card backs, SFX, music, and 4P AI opponents anytime!",
       sandbox:  "Tip: Drag, flick, or tap cards to flip. Use Straighten to rotate all cards upright!",
-      klondike: "Tip: Tap to auto-move, drag stacks, or flick a card toward any legal pile to snap it in!",
-      hearts:   "Tip: Tap 3 cards to pass, then follow suit. Avoid Hearts and the Queen of Spades!",
-      holdem:   "Tip: When you hold D, flick or tap the deck to deal hole cards, burn, flop, turn, and river!",
-      nertz:    "Tip: Real-time race! Tap or drag top cards to Center (A→K by suit) or Work (alt colors ↓). Hit NERTZ! when empty!"
+      klondike: "Tip: Tap any card (even the bottom of a stack!) to quick-move, or flick toward any legal pile!",
+      freecell: "Tip: Use the 4 Free Cells as temporary parking! Tap, drag, or flick cards & valid runs!",
+      hearts:   "Tip: Tap or flick 3 cards to pass, then tap, drag, or flick legal cards into the center trick!",
+      holdem:   "Tip: When you hold D, flick or tap the deck to deal! Toggle Best Hand Highlight in Settings.",
+      nertz:    "Tip: Real-time race! Tap, drag, or flick cards to Center (A→K by suit). Toggle Playable Highlight in Settings!"
     };
 
     const RESET_LABELS = {
       sandbox:  "Reset Deck",
       klondike: "New Deal",
+      freecell: "New Deal",
       hearts:   "New Match",
       holdem:   "New Match",
       nertz:    "New Match"
     };
 
+    const HOME_CATEGORIES = [
+      {
+        id: "single",
+        title: "Single Player",
+        subtitle: "1P · Solitaire & Free Play",
+        suit: "♠",
+        suitColor: "#1b1d28",
+        tagline: "Relaxing solo classics and a full sandbox deck at your own pace."
+      },
+      {
+        id: "multi",
+        title: "Multiplayer",
+        subtitle: "4P · Table vs AI Opponents",
+        suit: "♥",
+        suitColor: "#bf2633",
+        tagline: "Face off against 3 customizable AI opponents with distinct personalities."
+      }
+    ];
+
     const GAME_CATALOG = [
       {
+        id: "klondike",
+        category: "single",
+        title: "Klondike",
+        players: "1P · Solitaire",
+        suit: "♠",
+        suitColor: "#e8e0cc",
+        tagline: "The classic solitaire — build all four suits from Ace to King.",
+        rules: [
+          { h: "Goal", p: "Move all 52 cards into the four foundation piles at the top right, ordered A → 2 → 3 → … → K by matching suit." },
+          { h: "Setup", items: [
+            "7 columns are dealt left to right (1 to 7 cards). Only the top card of each column is face-up.",
+            "Remaining cards form your Stock pile at the top left.",
+            "When Manual Deal is ON, tap or flick Stock to deal 1 card at a time — or press Auto Deal."
+          ]},
+          { h: "How to Play", items: [
+            "Build columns downward in alternating colors (e.g., Red 7 on Black 8).",
+            "Only a King (or stack starting with a King) can fill an empty column.",
+            "Move Aces onto empty foundations and build upward by matching suit.",
+            "Tap Stock to draw 1 or 3 cards (set in Settings). Recycle Waste back when Stock empties."
+          ]},
+          { h: "Controls & Tips", items: [
+            "Quick Stack Moving: tap the bottom card of a face-up stack to move the whole stack onto a legal column!",
+            "Tap any single card to auto-move it to the best legal pile.",
+            "Drag stacks directly, or flick a card toward a legal pile to snap it in.",
+            "Once all face-down cards are uncovered, hit Auto Complete to finish!"
+          ]}
+        ]
+      },
+      {
+        id: "freecell",
+        category: "single",
+        title: "FreeCell",
+        players: "1P · Strategy Solitaire",
+        suit: "♣",
+        suitColor: "#e8e0cc",
+        tagline: "All 52 cards face-up — plan ahead using 4 Free Cells to solve every deal.",
+        rules: [
+          { h: "Goal", p: "Move all 52 cards into the four Foundation piles at the top right, building each suit up from Ace to King (A → 2 → … → K)." },
+          { h: "Setup", items: [
+            "All 52 cards are dealt face-up into 8 columns (four columns of 7 cards, four columns of 6 cards).",
+            "Top left has 4 empty Free Cells (each holds up to 1 temporary card).",
+            "Top right has 4 empty Foundation piles.",
+            "When Manual Deal is ON, tap or flick the deck to deal 1 card at a time — or press Auto Deal."
+          ]},
+          { h: "How to Play", items: [
+            "Build columns downward in alternating colors (e.g., Red 7 on Black 8).",
+            "Any single card (or legal ordered stack) can move into an empty column.",
+            "Park any exposed card into an empty Free Cell to uncover cards buried beneath it.",
+            "Supermoves: you may move an ordered alternating-color run all at once if enough empty Free Cells and empty columns exist: max stack = (1 + empty Free Cells) × 2^(other empty columns)."
+          ]},
+          { h: "Controls & Tips", items: [
+            "Tap a card (or the bottom of an ordered stack) to smart-move it to Foundation, Tableau, or an open Free Cell.",
+            "Drag cards or flick them toward any legal Free Cell, Foundation, or Column to snap them right in.",
+            "Once every column is ordered cleanly with no buried lower cards, hit Auto Complete to zip them all home!"
+          ]}
+        ]
+      },
+      {
         id: "sandbox",
+        category: "single",
         title: "Sandbox",
         players: "1P · Free Play",
         suit: "♦",
@@ -6459,34 +8588,8 @@
         ]
       },
       {
-        id: "klondike",
-        title: "Klondike",
-        players: "1P · Solitaire",
-        suit: "♠",
-        suitColor: "#e8e0cc",
-        tagline: "The classic solitaire — build all four suits from Ace to King.",
-        rules: [
-          { h: "Goal", p: "Move all 52 cards into the four foundation piles at the top right, ordered A → 2 → 3 → … → K by matching suit." },
-          { h: "Setup", items: [
-            "7 columns are dealt left to right (1 to 7 cards). Only the top card of each column is face-up.",
-            "Remaining cards form your Stock pile at the top left.",
-            "When Manual Deal is ON, tap Stock to deal 1 card at a time — or press Auto Deal."
-          ]},
-          { h: "How to Play", items: [
-            "Build columns downward in alternating colors (e.g., Red 7 on Black 8).",
-            "Only a King (or stack starting with a King) can fill an empty column.",
-            "Move Aces onto empty foundations and build upward by matching suit.",
-            "Tap Stock to draw 1 or 3 cards (set in Settings). Recycle Waste back when Stock empties."
-          ]},
-          { h: "Controls & Tips", items: [
-            "Tap a card to auto-move it to the best legal pile.",
-            "Drag stacks directly, or flick a card toward a legal pile to snap it in.",
-            "Once all face-down cards are uncovered, hit Auto Complete to finish!"
-          ]}
-        ]
-      },
-      {
         id: "hearts",
+        category: "multi",
         title: "Hearts",
         players: "4P · Trick-Taking",
         suit: "♥",
@@ -6500,6 +8603,7 @@
           ]},
           { h: "How to Play", items: [
             "Whoever holds the 2♣ leads the first trick.",
+            "Tap, drag, or flick a legal card toward the center to play it.",
             "You must follow the led suit if you can. If not, play any card.",
             "The highest card of the led suit wins the trick and leads next.",
             "You cannot lead Hearts until Hearts are \"broken\" (a Heart was played on another suit)."
@@ -6513,6 +8617,7 @@
       },
       {
         id: "holdem",
+        category: "multi",
         title: "Texas Hold'em",
         players: "4P · No-Limit Poker",
         suit: "♣",
@@ -6527,7 +8632,8 @@
           ]},
           { h: "Betting Rounds", items: [
             "Pre-flop → Flop → Turn → River → Showdown.",
-            "On your turn: Fold (give up hand), Check (pass if no bet), Call (match bet), or Bet/Raise using the slider."
+            "On your turn: Fold (give up hand), Check (pass if no bet), Call (match bet), or Bet/Raise using the slider.",
+            "Optional clarity aid: turn ON \"Highlight Best Hand\" in Settings to glow the cards forming your strongest hand!"
           ]},
           { h: "Hand Rankings (High → Low)", items: [
             "Royal / Straight Flush · Four of a Kind · Full House · Flush · Straight · Three of a Kind · Two Pair · One Pair · High Card."
@@ -6536,36 +8642,41 @@
       },
       {
         id: "nertz",
+        category: "multi",
         title: "Nertz",
         players: "4P · Real-Time Speed",
         suit: "★",
         suitColor: "#ffd966",
         tagline: "Fast-paced race to empty your Nertz pile before anyone else!",
         rules: [
-          { h: "Goal", p: "Be the first player to reach 200 points (or the last player left above −200)." },
-          { h: "Setup", items: [
+          { h: "Goal", p: "Be the first player to reach 500 points (or the last player left above −100)." },
+          { h: "Setup & 30+ Point Reshuffle", items: [
             "Everyone plays with their own 52-card deck with a unique card back color.",
             "Deal 13 cards (or 10 in Settings) face-down into your Nertz pile. Once all are dealt, the top card flips face-up.",
             "Deal 4 face-up Work piles below, and hold the rest as your Draw Stock.",
+            "30+ Point Reshuffle: if your 4 Work piles total 30 or more points (A = 1, 2–10 = face value, J/Q/K = 10), you — and the AI opponents — get the chance to Reshuffle and re-deal before starting!",
             "After dealing finishes, everything pauses until you press START!"
           ]},
           { h: "How to Play (All at Once!)", items: [
             "Shared Center (2×8 grid): Any Ace (A) starts a new pile. Build UP by matching suit (A → 2 → … → K). Kings flip face-down and lock the pile!",
             "Your Work Piles: 4 single exposed cards — no cards can be stacked onto them. Whenever you play a Work card into the Center, it automatically refills from the top of your Nertz pile!",
             "Draw 3: Tap Stock to flip 3 cards into your wide Waste fan (only the top card is playable onto Center piles). When Stock runs out, flip Waste straight back over without shuffling.",
+            "Tap, drag, or flick any exposed card toward a Center pile to snap it in! Turn ON \"Highlight Playable\" in Settings for an optional handicap glow.",
             "Human Tie-Breaker: If you and an AI go for the same Center spot at the same time, you win it!"
           ]},
           { h: "Calling NERTZ! & Scoring", items: [
             "As soon as your Nertz pile hits 0, hit the glowing NERTZ! button to stop the round immediately (in-flight moves don't count).",
             "Center Points: A = 1, 2–10 = face value, J/Q/K = 10 for every card you played to Center.",
             "Penalty (non-callers only): Subtract 2× the total value of cards left in your Nertz pile.",
-            "At −200 or lower you are eliminated; first to +200 wins (highest score wins ties)!"
+            "At −100 or lower you are eliminated; first to +500 wins (highest score wins ties)!"
           ]}
         ]
       }
     ];
 
     const homeScreen = document.getElementById("home-screen");
+    const homeHeading = document.getElementById("home-heading");
+    const homeSubtitle = document.getElementById("home-subtitle");
     const homeGameList = document.getElementById("home-game-list");
     const rulesScreen = document.getElementById("rules-screen");
     const rulesContent = document.getElementById("rules-content");
@@ -6578,8 +8689,9 @@
     const settingsResetWrap = document.getElementById("settings-reset-wrap");
 
     let appView = "home"; // "home" | "rules" | "game"
-    let selectedHomeGame = "sandbox";
-    let rulesGameId = "sandbox";
+    let homeCategory = null; // null (root) | "single" | "multi"
+    let selectedHomeGame = "klondike";
+    let rulesGameId = "klondike";
     const savedGames = {}; // In-memory only: cleared on page reload!
     const savedUI = {};    // In-memory UI snapshot per paused game
 
@@ -6626,7 +8738,93 @@
     function renderHome() {
       if (!homeGameList) return;
       homeGameList.innerHTML = "";
-      GAME_CATALOG.forEach(g => {
+
+      // Layer 1: Single Player vs Multiplayer Category Picker
+      if (!homeCategory) {
+        if (homeHeading) homeHeading.textContent = "A Deck of Cards";
+        if (homeSubtitle) homeSubtitle.textContent = "Choose Single Player or Multiplayer";
+        HOME_CATEGORIES.forEach(cat => {
+          const games = GAME_CATALOG.filter(g => g.category === cat.id);
+          const pausedCount = games.filter(g => !!savedGames[g.id]).length;
+
+          const card = document.createElement("div");
+          card.className = "rounded-lg border border-amber-200/30 bg-[#0e221a]/92 hover:border-amber-300 hover:bg-[#17382a]/95 transition-colors p-4 cursor-pointer shadow-lg";
+          card.dataset.category = cat.id;
+          card.addEventListener("click", () => {
+            sfx.unlock();
+            sfx.snap(viewW * 0.5, 3);
+            haptic(5);
+            openHome(cat.id);
+          });
+
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-3";
+
+          const left = document.createElement("div");
+          left.className = "flex items-center gap-3 min-w-0";
+
+          const icon = document.createElement("div");
+          icon.className = "shrink-0 w-11 h-14 rounded border border-amber-100/40 bg-[#f5eedc] flex items-center justify-center text-2xl font-bold shadow";
+          icon.style.color = cat.suitColor;
+          icon.textContent = cat.suit;
+          left.appendChild(icon);
+
+          const meta = document.createElement("div");
+          meta.className = "min-w-0 space-y-0.5";
+          const titleRow = document.createElement("div");
+          titleRow.className = "flex items-center gap-2 flex-wrap";
+          const t = document.createElement("span");
+          t.className = "text-base font-bold tracking-wide text-[#f5eedc]";
+          t.textContent = cat.title;
+          titleRow.appendChild(t);
+          if (pausedCount > 0) {
+            const pill = document.createElement("span");
+            pill.className = "px-1.5 py-0.5 rounded bg-amber-300/20 border border-amber-300/50 text-[10px] font-bold uppercase tracking-wider text-amber-200";
+            pill.textContent = pausedCount === 1 ? "1 Paused" : `${pausedCount} Paused`;
+            titleRow.appendChild(pill);
+          }
+          meta.appendChild(titleRow);
+
+          const sub = document.createElement("div");
+          sub.className = "text-[11px] font-bold text-amber-200/85";
+          sub.textContent = cat.subtitle;
+          meta.appendChild(sub);
+
+          const listTxt = document.createElement("div");
+          listTxt.className = "text-xs text-[#d6cbb2] pt-0.5";
+          listTxt.textContent = games.map(g => g.title).join(" · ");
+          meta.appendChild(listTxt);
+
+          left.appendChild(meta);
+          row.appendChild(left);
+
+          const arrow = document.createElement("span");
+          arrow.className = "shrink-0 text-amber-300 font-bold text-base";
+          arrow.textContent = "→";
+          row.appendChild(arrow);
+
+          card.appendChild(row);
+
+          const desc = document.createElement("p");
+          desc.className = "text-xs text-[#c7bca1] mt-2.5 leading-snug";
+          desc.textContent = cat.tagline;
+          card.appendChild(desc);
+
+          homeGameList.appendChild(card);
+        });
+        return;
+      }
+
+      // Layer 2: Games inside Single Player or Multiplayer
+      const catMeta = HOME_CATEGORIES.find(c => c.id === homeCategory) || HOME_CATEGORIES[0];
+      const games = GAME_CATALOG.filter(g => g.category === homeCategory);
+      if (!games.some(g => g.id === selectedHomeGame) && games.length) {
+        selectedHomeGame = games[0].id;
+      }
+      if (homeHeading) homeHeading.textContent = catMeta.title;
+      if (homeSubtitle) homeSubtitle.textContent = "Pick a game — tap for Rules or Play";
+
+      games.forEach(g => {
         const isSel = selectedHomeGame === g.id;
         const hasSave = !!savedGames[g.id];
 
@@ -6636,6 +8834,7 @@
             ? "bg-[#1a3f2f]/95 border-amber-300 shadow-lg"
             : "bg-[#0e221a]/88 border-amber-100/20 hover:border-amber-200/45"
         );
+        card.dataset.gameId = g.id;
         card.addEventListener("click", () => {
           sfx.unlock();
           if (selectedHomeGame !== g.id) {
@@ -6722,7 +8921,7 @@
       });
     }
 
-    function openHome() {
+    function openHome(category = null) {
       if (appView === "game" && activeGame) {
         snapshotCurrentGameUI();
       }
@@ -6730,22 +8929,32 @@
       hideBetBar();
       hideOverlay();
       appView = "home";
+      homeCategory = (category === "single" || category === "multi") ? category : null;
       homeScreen.classList.remove("hidden");
       rulesScreen.classList.add("hidden");
       hudTop.classList.add("hidden");
       ctaWrap.classList.add("hidden");
       statusBar.classList.add("hidden");
       actionBar.classList.add("hidden");
-      btnBack.classList.add("hidden");
-      brandMark.classList.remove("hidden");
-      headerTitle.textContent = "A Deck of Cards";
+      if (homeCategory) {
+        btnBack.classList.remove("hidden");
+        brandMark.classList.add("hidden");
+        headerTitle.textContent = homeCategory === "single" ? "Single Player" : "Multiplayer";
+      } else {
+        btnBack.classList.add("hidden");
+        brandMark.classList.remove("hidden");
+        headerTitle.textContent = "A Deck of Cards";
+      }
+      homeScreen.scrollTop = 0;
       renderHome();
       syncSettingsUI();
+      music.setTrack("home");
     }
 
     function openRules(mode) {
       const g = GAME_CATALOG.find(x => x.id === mode) || GAME_CATALOG[0];
       rulesGameId = g.id;
+      homeCategory = g.category;
       appView = "rules";
       settingsSheet.classList.add("hidden");
       homeScreen.classList.add("hidden");
@@ -6794,6 +9003,7 @@
       });
       rulesScroll.scrollTop = 0;
       syncSettingsUI();
+      music.setTrack("home");
     }
 
     function switchMode(mode) {
@@ -6804,6 +9014,7 @@
       hideBetBar();
       const meta = GAME_CATALOG.find(x => x.id === mode) || GAME_CATALOG[0];
       selectedHomeGame = mode;
+      homeCategory = meta.category;
       appView = "game";
 
       homeScreen.classList.add("hidden");
@@ -6830,6 +9041,7 @@
         hideOverlay();
         if (mode === "sandbox") activeGame = new SandboxMode();
         else if (mode === "klondike") activeGame = new KlondikeMode();
+        else if (mode === "freecell") activeGame = new FreeCellMode();
         else if (mode === "hearts") activeGame = new HeartsMode();
         else if (mode === "holdem") activeGame = new HoldemMode();
         else if (mode === "nertz") activeGame = new NertzMode();
@@ -6840,6 +9052,7 @@
       refreshActionBar();
       updateCTA();
       syncSettingsUI();
+      music.setTrack(mode);
     }
 
     function updatePersonalityDesc(key) {
@@ -6950,6 +9163,18 @@
       mdBtn.textContent = settings.manualDeal ? "ON" : "OFF";
       mdBtn.classList.toggle("active", settings.manualDeal);
 
+      const hhBtn = document.getElementById("toggle-holdem-highlight");
+      if (hhBtn) {
+        hhBtn.textContent = settings.holdemHighlight ? "ON" : "OFF";
+        hhBtn.classList.toggle("active", settings.holdemHighlight);
+      }
+
+      const nhBtn = document.getElementById("toggle-nertz-highlight");
+      if (nhBtn) {
+        nhBtn.textContent = settings.nertzHighlight ? "ON" : "OFF";
+        nhBtn.classList.toggle("active", settings.nertzHighlight);
+      }
+
       document.getElementById("draw-1").classList.toggle("active", settings.klondikeDraw === 1);
       document.getElementById("draw-3").classList.toggle("active", settings.klondikeDraw === 3);
       document.getElementById("hearts-50").classList.toggle("active", settings.heartsTarget === 50);
@@ -6966,6 +9191,12 @@
       sBtn.classList.toggle("active", settings.sound);
       sBtn.textContent = settings.sound ? "ON" : "OFF";
 
+      const mBtn = document.getElementById("btn-music");
+      if (mBtn) {
+        mBtn.classList.toggle("active", settings.music);
+        mBtn.textContent = settings.music ? "ON" : "OFF";
+      }
+
       if (refreshAI) renderAIEditor();
     }
 
@@ -6974,14 +9205,25 @@
       sfx.unlock();
       haptic(5);
       sfx.pickup(viewW * 0.2);
-      openHome();
+      if (appView === "home" && homeCategory) {
+        openHome(null);
+      } else if (appView === "rules") {
+        const g = GAME_CATALOG.find(x => x.id === rulesGameId);
+        openHome(g ? g.category : null);
+      } else if (appView === "game" && activeGame) {
+        const g = GAME_CATALOG.find(x => x.id === activeGame.id);
+        openHome(g ? g.category : null);
+      } else {
+        openHome(null);
+      }
     });
 
     document.getElementById("rules-back-btn").addEventListener("click", () => {
       sfx.unlock();
       haptic(5);
       sfx.pickup(viewW * 0.2);
-      openHome();
+      const g = GAME_CATALOG.find(x => x.id === rulesGameId);
+      openHome(g ? g.category : null);
     });
 
     document.getElementById("rules-play-btn").addEventListener("click", () => {
@@ -6997,6 +9239,15 @@
       savePrefs();
       syncSettingsUI();
       if (settings.sound) sfx.snap(viewW * 0.5, 3);
+    });
+
+    document.getElementById("btn-music").addEventListener("click", () => {
+      sfx.unlock();
+      settings.music = !settings.music;
+      savePrefs();
+      syncSettingsUI();
+      music.sync();
+      sfx.hoverTick(viewW * 0.5, settings.music ? 6 : 1);
     });
 
     document.getElementById("btn-settings").addEventListener("click", () => {
@@ -7099,6 +9350,15 @@
       syncSettingsUI();
     });
 
+    document.getElementById("toggle-holdem-highlight").addEventListener("click", () => {
+      settings.holdemHighlight = !settings.holdemHighlight;
+      savePrefs();
+      syncSettingsUI();
+      if (activeGame && activeGame.id === "holdem") activeGame.layoutCards();
+      sfx.hoverTick(viewW * 0.5, settings.holdemHighlight ? 6 : 2);
+      haptic(5);
+    });
+
     document.getElementById("nertz-13").addEventListener("click", () => {
       settings.nertzPileSize = 13;
       savePrefs();
@@ -7108,6 +9368,16 @@
       settings.nertzPileSize = 10;
       savePrefs();
       syncSettingsUI();
+    });
+    document.getElementById("toggle-nertz-highlight").addEventListener("click", () => {
+      settings.nertzHighlight = !settings.nertzHighlight;
+      savePrefs();
+      syncSettingsUI();
+      if (activeGame && activeGame.id === "nertz" && activeGame.refreshPlayableHighlights) {
+        activeGame.refreshPlayableHighlights();
+      }
+      sfx.hoverTick(viewW * 0.5, settings.nertzHighlight ? 6 : 2);
+      haptic(5);
     });
     document.querySelectorAll(".ndiff-btn").forEach(el => {
       el.addEventListener("click", () => {
@@ -7136,7 +9406,7 @@
       hideBetBar();
       if (!activeGame) return;
       if (activeGame.id === "sandbox") activeGame.resetDeck();
-      else if (activeGame.id === "klondike") activeGame.newGame();
+      else if (activeGame.id === "klondike" || activeGame.id === "freecell") activeGame.newGame();
       else if (activeGame.newMatch) activeGame.newMatch();
       refreshActionBar();
       updateCTA();
