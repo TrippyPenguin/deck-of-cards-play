@@ -417,6 +417,23 @@
       return (o && o.name.trim()) ? o.name.trim().slice(0, 8) : AI_DEFAULTS[seat - 1].name;
     }
 
+    function seatPoss(seat, cap = false) {
+      if (seat === 0) return cap ? "Your" : "your";
+      return `${getSeatName(seat)}'s`;
+    }
+
+    function seatObj(seat) {
+      return seat === 0 ? "you" : getSeatName(seat);
+    }
+
+    function seatVerb(seat, secondPerson, thirdPerson) {
+      return seat === 0 ? secondPerson : thirdPerson;
+    }
+
+    function seatListVerb(seats, pluralOrYou, singularThird) {
+      return (seats.length === 1 && seats[0] !== 0) ? singularThird : pluralOrYou;
+    }
+
     function getBotProfile(seat) {
       const o = opponents[seat - 1] || AI_DEFAULTS[seat - 1];
       const p = AI_PERSONALITIES[o.personality] || AI_PERSONALITIES.balanced;
@@ -6972,7 +6989,7 @@
           this.phase = "resolve";
           this.resolveTimer = 0.85;
           const pts = this.trick.reduce((s, e) => s + heartsValue(e.card), 0);
-          setStatus(`${getSeatName(win.seat)} takes the trick${pts ? ` (+${pts})` : ""}`);
+          setStatus(`${getSeatName(win.seat)} ${seatVerb(win.seat, "take", "takes")} the trick${pts ? ` (+${pts})` : ""}`);
         } else {
           this.turn = (this.turn + 1) % 4;
           this.aiTimer = 0.56;
@@ -7029,9 +7046,10 @@
         if (maxS >= settings.heartsTarget) {
           this.phase = "gameOver";
           const minS = Math.min(...this.scores);
-          const winners = [0, 1, 2, 3].filter(i => this.scores[i] === minS).map(getSeatName).join(" & ");
+          const winSeats = [0, 1, 2, 3].filter(i => this.scores[i] === minS);
+          const winners = winSeats.map(getSeatName).join(" & ");
           sfx.win();
-          showOverlay(minS === this.scores[0] ? "Victory!" : "Match Over", `${winners} wins with ${minS} pts!\n${note}`, scorePairs, "New Match", () => this.newMatch());
+          showOverlay(minS === this.scores[0] ? "Victory!" : "Match Over", `${winners} ${seatListVerb(winSeats, "win", "wins")} with ${minS} pts!\n${note}`, scorePairs, "New Match", () => this.newMatch());
         } else {
           this.phase = "roundOver";
           this.handNum++;
@@ -7829,9 +7847,10 @@
         if (alive.length <= 1) {
           this.phase = "gameOver";
           const champ = alive.length === 1 ? getSeatName(alive[0]) : "Nobody";
+          const verb = (alive.length === 1 && alive[0] === 0) ? "take" : "takes";
           const scores = [0, 1, 2, 3].map(i => ({ label: getSeatName(i), val: `$${this.stacks[i]}` }));
           sfx.win();
-          showOverlay(alive[0] === 0 ? "You Win the Table!" : "Match Over", `${champ} takes all the chips ($${this.stacks[alive[0]] || 0})!`, scores, "New Match", () => this.newMatch());
+          showOverlay(alive[0] === 0 ? "You Win the Table!" : "Match Over", `${champ} ${verb} all the chips ($${this.stacks[alive[0]] || 0})!`, scores, "New Match", () => this.newMatch());
           refreshActionBar();
           updateCTA();
           return;
@@ -8080,7 +8099,7 @@
           this.phase = "showdown";
           this.awardPotTo(w, winAmt, true);
           this.layoutCards();
-          this.showdownNote = `${getSeatName(w)} wins $${winAmt} — ${this.winSubtitle}`;
+          this.showdownNote = `${getSeatName(w)} ${seatVerb(w, "win", "wins")} $${winAmt} — ${this.winSubtitle}`;
           sfx.chipSplash(this.layoutInfo.seats[w].chipX, 6);
           haptic([12, 20, 14], 2.5);
           setStatus(this.showdownNote);
@@ -8230,8 +8249,8 @@
             const hTxt = p ? p.handWithTag : (evals[w] ? evals[w].name : "");
             this.winTitle = w === 0 ? `YOU WIN $${wonAmt}!` : `${getSeatName(w).toUpperCase()} WINS $${wonAmt}!`;
             this.winSubtitle = hTxt;
-            this.winDetail = uncalledInfo && uncalledInfo.seat !== w ? `(Uncalled $${uncalledInfo.amount} back to ${getSeatName(uncalledInfo.seat)})` : "";
-            this.showdownNote = `${getSeatName(w)} wins $${wonAmt} — ${hTxt}` + (this.winDetail ? ` · ${this.winDetail}` : "");
+            this.winDetail = uncalledInfo && uncalledInfo.seat !== w ? `(Uncalled $${uncalledInfo.amount} back to ${seatObj(uncalledInfo.seat)})` : "";
+            this.showdownNote = `${getSeatName(w)} ${seatVerb(w, "win", "wins")} $${wonAmt} — ${hTxt}` + (this.winDetail ? ` · ${this.winDetail}` : "");
           }
         } else {
           // Multiple contested pots (All-In Main Pot + Side Pot(s)!)
@@ -8241,7 +8260,7 @@
             this.winTitle = w === 0 ? `YOU WIN $${contestedTotal}!` : `${getSeatName(w).toUpperCase()} WINS $${contestedTotal}!`;
             this.winSubtitle = contestedPots[0].handWithTag;
             this.winDetail = `Swept Main ($${contestedPots[0].amount}) + Side Pot`;
-            this.showdownNote = `${getSeatName(w)} sweeps Main & Side Pots ($${contestedTotal}) — ${contestedPots[0].handName}`;
+            this.showdownNote = `${getSeatName(w)} ${seatVerb(w, "sweep", "sweeps")} Main & Side Pots ($${contestedTotal}) — ${contestedPots[0].handName}`;
           } else {
             const fmtPot = (p) => {
               const who = fmtNames(p.winners);
@@ -8290,7 +8309,7 @@
           this.acted[seat] = true;
           this.lastActionTxt[seat] = "FOLD";
           this.lastActionKind[seat] = "fold";
-          announce = `${getSeatName(seat)} folds`;
+          announce = `${getSeatName(seat)} ${seatVerb(seat, "fold", "folds")}`;
           this.hands[seat].forEach(c => {
             c.faceUp = false; c.tflip = 0; c.tscale = 0.62;
           });
@@ -8300,7 +8319,7 @@
           this.acted[seat] = true;
           this.lastActionTxt[seat] = "CHECK";
           this.lastActionKind[seat] = "check";
-          announce = `${getSeatName(seat)} checks`;
+          announce = `${getSeatName(seat)} ${seatVerb(seat, "check", "checks")}`;
           sfx.drop(this.layoutInfo.seats[seat].x, 0.55);
           if (seat === 0) haptic(5);
         } else if (type === "call") {
@@ -8309,12 +8328,12 @@
           if (this.allIn[seat]) {
             this.lastActionTxt[seat] = `ALL-IN $${this.streetBet[seat]}`;
             this.lastActionKind[seat] = "allin";
-            announce = `${getSeatName(seat)} goes ALL-IN $${this.streetBet[seat]}!`;
+            announce = `${getSeatName(seat)} ${seatVerb(seat, "go", "goes")} ALL-IN $${this.streetBet[seat]}!`;
             sfx.allIn();
           } else {
             this.lastActionTxt[seat] = `CALL $${paid}`;
             this.lastActionKind[seat] = "call";
-            announce = `${getSeatName(seat)} calls $${paid}`;
+            announce = `${getSeatName(seat)} ${seatVerb(seat, "call", "calls")} $${paid}`;
             sfx.chipSplash(this.layoutInfo.seats[seat].betX, 3);
           }
           if (seat === 0) haptic(9, 1.2);
@@ -8334,19 +8353,19 @@
           if (this.allIn[seat]) {
             this.lastActionTxt[seat] = `ALL-IN $${this.streetBet[seat]}`;
             this.lastActionKind[seat] = "allin";
-            announce = `${getSeatName(seat)} goes ALL-IN $${this.streetBet[seat]}!`;
+            announce = `${getSeatName(seat)} ${seatVerb(seat, "go", "goes")} ALL-IN $${this.streetBet[seat]}!`;
             sfx.allIn();
             haptic([18, 16, 24], 3.5);
           } else if (toCall === 0) {
             this.lastActionTxt[seat] = `BET $${this.streetBet[seat]}`;
             this.lastActionKind[seat] = "raise";
-            announce = `${getSeatName(seat)} bets $${this.streetBet[seat]}`;
+            announce = `${getSeatName(seat)} ${seatVerb(seat, "bet", "bets")} $${this.streetBet[seat]}`;
             sfx.chipSplash(this.layoutInfo.seats[seat].betX, 5);
             haptic([10, 14], 1.8);
           } else {
             this.lastActionTxt[seat] = `RAISE $${this.streetBet[seat]}`;
             this.lastActionKind[seat] = "raise";
-            announce = `${getSeatName(seat)} raises to $${this.streetBet[seat]}`;
+            announce = `${getSeatName(seat)} ${seatVerb(seat, "raise", "raises")} to $${this.streetBet[seat]}`;
             sfx.chipSplash(this.layoutInfo.seats[seat].betX, 5);
             haptic([10, 14], 1.8);
           }
@@ -8506,7 +8525,7 @@
             const tgt = this.currentDealTargetPos();
             setStatus(tgt ? `${tgt.label} (${this.dealQueue.length} left)` : "Dealing...");
           } else {
-            setStatus(`${getSeatName(this.dealer)} dealing...`);
+            setStatus(this.dealer === 0 ? "Dealing..." : `${getSeatName(this.dealer)} is dealing...`);
           }
           return;
         }
@@ -9477,7 +9496,7 @@
         } else if (this.phase === "play") {
           const p0 = this.players[0];
           if (p0 && p0.eliminated) {
-            setStatus("Knocked out — Watching AIs play until a winner!");
+            setStatus("Knocked out — Watching the AIs finish the match!");
           } else if (p0 && p0.nertz.length === 0) {
             setStatus("★ NERTZ PILE EMPTY — TAP NERTZ! ★");
           } else {
@@ -9810,14 +9829,15 @@
         if (reached500.length > 0) {
           this.phase = "gameOver";
           const best = Math.max(...reached500.map(s => this.scores[s]));
-          const winners = reached500.filter(s => this.scores[s] === best).map(getSeatName).join(" & ");
+          const winSeats = reached500.filter(s => this.scores[s] === best);
+          const winners = winSeats.map(getSeatName).join(" & ");
           sfx.win();
-          showOverlay(reached500.includes(0) && this.scores[0] === best ? "Victory!" : "Match Over", `${winners} wins with ${best} pts!\n${body}`, details, "New Match", () => this.newMatch());
+          showOverlay(reached500.includes(0) && this.scores[0] === best ? "Victory!" : "Match Over", `${winners} ${seatListVerb(winSeats, "win", "wins")} with ${best} pts!\n${body}`, details, "New Match", () => this.newMatch());
         } else if (alive.length <= 1) {
           this.phase = "gameOver";
           const w = alive[0] ?? 0;
           sfx.win();
-          showOverlay(w === 0 ? "Last Standing!" : "Match Over", `${getSeatName(w)} is the last player standing!\n${body}`, details, "New Match", () => this.newMatch());
+          showOverlay(w === 0 ? "Last Standing!" : "Match Over", `${getSeatName(w)} ${seatVerb(w, "are", "is")} the last player standing!\n${body}`, details, "New Match", () => this.newMatch());
         } else if (!humanWasOut && this.eliminated[0]) {
           showOverlay(
             "Knocked Out!",
@@ -11044,7 +11064,7 @@
             this.rememberForAI(seat, pick.card);
             pick.card.pulse = 1.0;
             sfx.hoverTick(this.getSlotPos(pick.seat, pick.slot).x, 6);
-            this.endTurn(`${name} used ${lbl} to peek at ${getSeatName(pick.seat)}'s card`);
+            this.endTurn(`${name} used ${lbl} to peek at ${seatPoss(pick.seat)} card`);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
           }
@@ -11067,7 +11087,7 @@
             });
             const a = mine[0], b = foes[0];
             this.swapGridLocations(a, b);
-            this.endTurn(`${name} used ${lbl} (Blind Swap) with ${getSeatName(b.seat)}!`);
+            this.endTurn(`${name} used ${lbl} (Blind Swap) with ${seatObj(b.seat)}!`);
           } else {
             const all = this.allEligibleTableSlots(-1);
             if (all.length >= 2) {
@@ -11093,7 +11113,7 @@
             this.rememberForAI(seat, b.card);
             if (flippyCardPoints(b.card) < flippyCardPoints(a.card)) {
               this.swapGridLocations(a, b);
-              this.endTurn(`${name} used ${lbl} (Black K) & swapped with ${getSeatName(b.seat)}!`);
+              this.endTurn(`${name} used ${lbl} (Black K) & swapped with ${seatObj(b.seat)}!`);
             } else {
               a.card.pulse = 0.8; b.card.pulse = 0.8;
               sfx.hoverTick(this.layoutInfo.cx, 4);
@@ -11127,7 +11147,7 @@
           if (flipper === 0) {
             sfx.invalid(this.layoutInfo.discardPos.x);
             haptic(8);
-            setStatus(`Cannot flip ${getSeatName(targetSeat)}'s frozen cards!`);
+            setStatus(`Cannot flip ${seatPoss(targetSeat)} frozen cards!`);
           }
           return false;
         }
@@ -11165,7 +11185,7 @@
           if (this.turn !== 0) this.aiTimer = Math.max(this.aiTimer, 1.0);
 
           if (flipper === targetSeat) {
-            setStatus(`★ ${getSeatName(flipper)} flipped out their ${cardLabel(card)}!`);
+            setStatus(`★ ${getSeatName(flipper)} flipped out ${flipper === 0 ? "your" : "their"} ${cardLabel(card)}!`);
           } else {
             const flipperCards = this.activeGridSlots(flipper);
             if (flipperCards.length === 0) {
@@ -11174,7 +11194,7 @@
                 const extra = this.ensureDrawCard();
                 if (extra) this.addCardToGrid(targetSeat, extra);
               }
-              setStatus(`★ ${getSeatName(flipper)} flipped ${getSeatName(targetSeat)}'s ${cardLabel(card)}! ${getSeatName(targetSeat)} draws 2!`);
+              setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${cardLabel(card)}! ${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2!`);
             } else {
               // Target draws 1 face-down card AND flipper gives 1 of their own face-down cards!
               const extra = this.ensureDrawCard();
@@ -11182,7 +11202,7 @@
 
               if (flipper === 0) {
                 this.pendingGift = { toSeat: targetSeat, label: cardLabel(card) };
-                setStatus(`Nice flip on ${getSeatName(targetSeat)}'s ${cardLabel(card)}! Tap 1 of YOUR cards to give them!`);
+                setStatus(`Nice flip on ${seatPoss(targetSeat)} ${cardLabel(card)}! Tap 1 of YOUR cards to give them!`);
               } else {
                 // AI gives away its worst known card (or unknown if all known are <= 2)
                 flipperCards.sort((a, b) => {
@@ -11193,7 +11213,7 @@
                 const gift = flipperCards[0];
                 this.removeCardFromGrid(flipper, gift.slot);
                 this.addCardToGrid(targetSeat, gift.card);
-                setStatus(`★ ${getSeatName(flipper)} flipped ${getSeatName(targetSeat)}'s ${cardLabel(card)} & gave them a card (+1 draw)!`);
+                setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${cardLabel(card)} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!`);
               }
             }
           }
@@ -11212,7 +11232,7 @@
 
         sfx.invalid(this.layoutInfo.discardPos.x);
         haptic([16, 20, 16], 2.2);
-        setStatus(`Wrong flip! ${cardLabel(card)} stays (everyone saw it!) · ${getSeatName(flipper)} draws +1 penalty`);
+        setStatus(`Wrong flip! ${cardLabel(card)} stays (everyone saw it!) · ${getSeatName(flipper)} ${seatVerb(flipper, "draw", "draws")} +1 penalty`);
         this.layout(false);
         refreshActionBar();
         return false;
@@ -11388,7 +11408,7 @@
         sfx.flip(this.layoutInfo.cx);
         haptic([12, 16, 12], 2.0);
         setStatus(knockerPen
-          ? `Round ${this.roundNum} over! ${getSeatName(k)} gets +13 knock penalty!`
+          ? `Round ${this.roundNum} over! ${getSeatName(k)} ${seatVerb(k, "get", "gets")} +13 knock penalty!`
           : `Round ${this.roundNum} over! Flipping all cards for scoring...`);
         this.layout(false);
         refreshActionBar();
@@ -11406,14 +11426,14 @@
 
         let roundHeadline = "";
         if (!knockerPen && k !== -1 && lowSeats.includes(k)) {
-          const tieNote = lowSeats.length > 1 ? " (wins tie as knocker!)" : "";
-          roundHeadline = `${getSeatName(k)} wins Round ${this.roundNum} with ${base[k]} pts${tieNote}!`;
+          const tieNote = lowSeats.length > 1 ? ` (${seatVerb(k, "win", "wins")} tie as knocker)` : "";
+          roundHeadline = `${getSeatName(k)} ${seatVerb(k, "win", "wins")} Round ${this.roundNum} with ${base[k]} pts${tieNote}!`;
         } else if (lowSeats.length === 1) {
-          roundHeadline = `${getSeatName(lowSeats[0])} wins Round ${this.roundNum} with ${minBase} pts!`;
+          roundHeadline = `${getSeatName(lowSeats[0])} ${seatVerb(lowSeats[0], "win", "wins")} Round ${this.roundNum} with ${minBase} pts!`;
         } else {
           roundHeadline = `Round ${this.roundNum} tie (${minBase} pts): ${lowSeats.map(getSeatName).join(" & ")}`;
         }
-        const penLine = knockerPen ? `\n${getSeatName(k)} knocked and was beaten → +13 penalty!` : "";
+        const penLine = knockerPen ? `\n${getSeatName(k)} knocked and ${seatVerb(k, "were", "was")} beaten → +13 penalty!` : "";
 
         const details = [0, 1, 2, 3].map(s => {
           const penTag = (s === k && knockerPen) ? " +13" : "";
@@ -11441,7 +11461,7 @@
             const w = champs[0];
             showOverlay(
               w === 0 ? "You Win!" : "Match Over",
-              `${getSeatName(w)} wins after 3 rounds with ${minTot} pts!\n${roundHeadline}${penLine}`,
+              `${getSeatName(w)} ${seatVerb(w, "win", "wins")} after 3 rounds with ${minTot} pts!\n${roundHeadline}${penLine}`,
               details,
               "New Match",
               () => this.newMatch()
@@ -11511,7 +11531,7 @@
             }
           } else if (this.turnSub !== "aiPause") {
             const flipHint = this.discard.length && !this.flippedThisTurn ? " · Flick any match to Flip Out!" : "";
-            setStatus(`${getSeatName(this.turn)}'s turn...${flipHint}`);
+            setStatus(`${seatPoss(this.turn, true)} turn...${flipHint}`);
           }
         }
       }
@@ -11764,7 +11784,7 @@
         if (this.frozen[hit.owner.seat]) {
           sfx.invalid(hit.x);
           haptic(6);
-          setStatus(`${getSeatName(hit.owner.seat)} knocked — their cards are frozen!`);
+          setStatus(`${getSeatName(hit.owner.seat)} knocked — ${hit.owner.seat === 0 ? "your" : "their"} cards are frozen!`);
           return;
         }
 
@@ -11811,7 +11831,10 @@
             const p1 = this.powerPick1;
             this.powerPick1 = null;
             this.swapGridLocations(p1, { seat, slot, card: hit });
-            this.endTurn(`Blind-swapped ${getSeatName(p1.seat)}'s & ${getSeatName(seat)}'s cards!`);
+            const msg = p1.seat === seat
+              ? `Blind-swapped two of ${seatPoss(seat)} cards!`
+              : `Blind-swapped ${seatPoss(p1.seat)} & ${seatPoss(seat)} cards!`;
+            this.endTurn(msg);
             return;
           }
         } else if (this.turnSub === "power_infSwap1") {
