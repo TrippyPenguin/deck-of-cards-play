@@ -215,7 +215,7 @@
           <button id="toggle-motion" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
 
-        <div data-modes="klondike freecell hearts holdem nertz" class="settings-mode-row flex items-center justify-between text-xs">
+        <div data-modes="klondike freecell spider pyramid hearts holdem nertz" class="settings-mode-row flex items-center justify-between text-xs">
           <span class="text-[#d6cbb2]">Manual Deal</span>
           <button id="toggle-manual-deal" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
@@ -225,6 +225,24 @@
           <div class="flex gap-1">
             <button id="draw-1" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">1</button>
             <button id="draw-3" class="pixel-btn px-2 py-1 rounded text-xs font-bold">3</button>
+          </div>
+        </div>
+
+        <div data-modes="spider" class="settings-mode-row flex items-center justify-between text-xs">
+          <span class="text-[#d6cbb2]">Spider Suits</span>
+          <div class="flex gap-1">
+            <button id="spider-1" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">1</button>
+            <button id="spider-2" class="pixel-btn px-2 py-1 rounded text-xs font-bold">2</button>
+            <button id="spider-4" class="pixel-btn px-2 py-1 rounded text-xs font-bold">4</button>
+          </div>
+        </div>
+
+        <div data-modes="pyramid" class="settings-mode-row flex items-center justify-between text-xs">
+          <span class="text-[#d6cbb2]">Stock Passes</span>
+          <div class="flex gap-1">
+            <button id="pyramid-1" class="pixel-btn px-2 py-1 rounded text-xs font-bold">1</button>
+            <button id="pyramid-3" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">3</button>
+            <button id="pyramid-inf" class="pixel-btn px-2 py-1 rounded text-xs font-bold">∞</button>
           </div>
         </div>
 
@@ -425,6 +443,8 @@
       haptics: true,
       cardMotion: true,
       klondikeDraw: 1,
+      spiderSuits: 1, // 1 | 2 | 4
+      pyramidPasses: 3, // 1 | 3 | 0 (unlimited)
       jokers: true,
       heartsTarget: 50,
       holdemSB: 5,
@@ -450,6 +470,8 @@
           Object.assign(settings, data.settings);
           settings.front = settings.front === "simple" ? "simple" : "classic";
           settings.back = Math.max(0, Math.min(3, Number(settings.back) || 0));
+          settings.spiderSuits = (settings.spiderSuits === 2 || settings.spiderSuits === 4) ? settings.spiderSuits : 1;
+          settings.pyramidPasses = (settings.pyramidPasses === 1 || settings.pyramidPasses === 0) ? settings.pyramidPasses : 3;
           settings.nertzPileSize = settings.nertzPileSize === 10 ? 10 : 13;
           const nd = Number(settings.nertzDiff);
           settings.nertzDiff = Math.max(0, Math.min(3, Number.isFinite(nd) ? nd : 1));
@@ -1198,6 +1220,124 @@
               [78, null, 81, null, 78, null, 74, null],
               [76, 74, 71, null, 76, null, 79, null],
               [76, null, 73, null, 74, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 4B) Spider: Sleek A-minor / C-major Velvet Groove (~60.0s at 96 BPM, 24 bars)
+      spider: makeSong({
+        name: "Silk & Shadow",
+        bpm: 96, swing: 0.06, leadType: "rhodes", groove: "velvet",
+        sections: [
+          {
+            energy: 0.88,
+            chords: [
+              [45, 57, 60, 64, 67], [41, 57, 60, 64], [38, 57, 60, 65], [43, 57, 59, 62, 65],
+              [45, 57, 60, 64, 67], [41, 57, 60, 64], [48, 59, 60, 64, 67], [40, 59, 62, 64, 67]
+            ],
+            melody: [
+              [76, null, 72, null, 69, 72, 74, null],
+              [72, null, 69, null, 64, null, null, null],
+              [69, null, 72, 74, 76, null, 74, 72],
+              [71, null, 74, null, 71, null, 67, null],
+              [76, 79, 81, null, 79, null, 76, 72],
+              [74, null, 72, null, 69, null, 72, null],
+              [76, null, 74, 72, 71, null, 67, null],
+              [71, null, 74, null, 76, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [48, 59, 60, 64, 67], [43, 59, 62, 67], [45, 57, 60, 64, 67], [40, 59, 62, 64, 67],
+              [41, 57, 60, 64], [48, 59, 60, 64, 67], [38, 57, 60, 65], [43, 57, 59, 62, 65]
+            ],
+            melody: [
+              [79, null, 76, 79, 81, null, 76, null],
+              [74, null, 71, null, 74, 76, 79, null],
+              [81, null, 79, 76, 72, null, 69, null],
+              [71, null, 74, null, 76, null, null, null],
+              [72, 76, 79, null, 76, null, 72, 69],
+              [76, null, 79, null, 81, null, 79, null],
+              [74, null, 72, 69, 72, null, 74, null],
+              [71, null, 74, null, 71, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92,
+            chords: [
+              [45, 57, 60, 64, 67], [40, 59, 62, 64, 67], [41, 57, 60, 64], [48, 59, 60, 64, 67],
+              [38, 57, 60, 65], [45, 57, 60, 64, 67], [43, 57, 59, 62, 65], [45, 57, 60, 64, 67]
+            ],
+            melody: [
+              [76, null, 74, 72, 69, null, 72, null],
+              [74, null, 71, null, 76, null, null, null],
+              [72, null, 76, null, 79, null, 76, 72],
+              [76, null, 74, null, 72, null, null, null],
+              [74, 76, 79, null, 76, null, 74, null],
+              [72, null, 69, 72, 76, null, 72, null],
+              [74, null, 71, null, 67, null, 71, null],
+              [69, null, 72, null, 76, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 4C) Pyramid: Sunlit G-major / Bell Groove (~58.8s at 98 BPM, 24 bars)
+      pyramid: makeSong({
+        name: "Golden Sandstone",
+        bpm: 98, swing: 0.05, leadType: "bell", groove: "clockwork",
+        sections: [
+          {
+            energy: 0.88, arp: true,
+            chords: [
+              [43, 59, 62, 66, 69], [38, 57, 62, 66], [40, 59, 62, 66, 67], [48, 59, 60, 64, 67],
+              [43, 59, 62, 66, 69], [38, 57, 62, 66], [45, 57, 60, 64, 67], [38, 57, 60, 62, 66]
+            ],
+            melody: [
+              [74, null, 79, null, 78, 79, 81, null],
+              [78, null, 74, null, 69, null, null, null],
+              [71, null, 74, 76, 79, null, 76, 74],
+              [76, null, 79, null, 74, null, null, null],
+              [79, null, 81, 83, 81, null, 79, 74],
+              [78, null, 74, null, 76, null, 74, null],
+              [72, null, 76, 79, 76, null, 72, null],
+              [74, null, 78, null, 74, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0,
+            chords: [
+              [48, 59, 60, 64, 67], [43, 59, 62, 67], [45, 57, 60, 64, 67], [40, 59, 62, 67],
+              [48, 59, 60, 64, 67], [43, 59, 62, 66], [45, 57, 60, 64, 67], [38, 57, 60, 62, 66]
+            ],
+            melody: [
+              [79, null, 76, 79, 83, null, 79, null],
+              [78, null, 74, null, 79, null, 74, null],
+              [76, 79, 81, null, 79, null, 76, 72],
+              [74, null, 71, null, 74, null, null, null],
+              [83, null, 81, 79, 76, null, 79, null],
+              [78, null, 74, 78, 81, null, 78, null],
+              [76, null, 72, null, 76, null, 79, null],
+              [78, null, 74, null, 69, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92, arp: true,
+            chords: [
+              [43, 59, 62, 66, 69], [40, 59, 62, 67], [48, 59, 60, 64, 67], [38, 57, 62, 66],
+              [43, 59, 62, 67], [45, 57, 60, 64, 67], [38, 57, 60, 62, 66], [43, 59, 62, 66, 69]
+            ],
+            melody: [
+              [79, 81, 83, null, 86, null, 83, null],
+              [79, null, 76, 79, 74, null, 71, null],
+              [76, null, 79, null, 81, null, 79, 76],
+              [78, null, 74, null, 69, null, null, null],
+              [79, null, 78, 74, 71, null, 74, null],
+              [76, null, 79, null, 76, null, 72, null],
+              [74, 76, 78, null, 81, null, 78, null],
+              [79, null, 74, null, 79, null, null, null]
             ]
           }
         ]
@@ -4771,6 +4911,1591 @@
         if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           const tgt = s.tableau[this.dealQueue[0].col];
           drawDealGuide(ctx, s.deck, tgt, "DEAL", s.deck.y + Math.round(cardH * 0.44) + 10);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8C. MODE 2C — SPIDER SOLITAIRE (1 / 2 / 4 Suits · 10-Column Classic!)
+    // =========================================================================
+    function createSpiderDeck(suitCount) {
+      const suitList = suitCount === 4 ? [0, 1, 2, 3, 0, 1, 2, 3]
+        : (suitCount === 2 ? [0, 1, 0, 1, 0, 1, 0, 1] : [0, 0, 0, 0, 0, 0, 0, 0]);
+      const deck = [];
+      for (const s of suitList) {
+        for (let r = 1; r <= 13; r++) deck.push(makeCard(s, r));
+      }
+      return deck;
+    }
+
+    class SpiderMode {
+      constructor() {
+        this.id = "spider";
+        this.cards = [];
+        this.stock = [];
+        this.completed = []; // Array of completed 13-card K->A runs (up to 8)
+        this.tableau = Array.from({ length: 10 }, () => []);
+        this.suitMode = settings.spiderSuits || 1;
+        this.history = [];
+        this.moves = 0;
+        this.score = 500;
+        this.elapsed = 0;
+        this.won = false;
+        this.dragStack = [];
+        this.dragFrom = null;
+        this.dragOffX = 0;
+        this.dragOffY = 0;
+        this.dealDragging = false;
+        this.emptyWarnTimer = 0;
+        this.slots = {};
+        this.riffle = null;
+        this.dealQueue = [];
+        this.dealTimer = 0;
+        this.onResize(viewW, viewH);
+        this.newGame();
+      }
+
+      onResize(w, h) {
+        const margin = Math.max(4, Math.round(w * 0.012));
+        const gap = w < 410 ? 2 : Math.max(2, Math.min(7, Math.round(w * 0.01)));
+        const maxCardByW = Math.floor((w - margin * 2 - gap * 9) / 10);
+        const maxCardByH = Math.floor(h * 0.155);
+        cardW = Math.max(28, Math.min(72, maxCardByW, maxCardByH));
+        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+
+        const totalW = cardW * 10 + gap * 9;
+        const startX = Math.round((w - totalW) * 0.5) + Math.round(cardW * 0.5);
+        const topY = Math.round(Math.max(34, h * 0.055) + cardH * 0.5);
+        const tabY = Math.round(topY + cardH + Math.max(12, Math.min(24, h * 0.026)));
+
+        const stockStep = Math.max(6, Math.min(14, Math.round(cardW * 0.25)));
+        const stockX = startX + 9 * (cardW + gap);
+        const compAvail = Math.max(cardW * 2.5, (stockX - stockStep * 4 - cardW * 1.15) - startX);
+        const compStep = Math.max(8, Math.min(Math.round(cardW * 0.72), Math.floor(compAvail / 7)));
+
+        this.slots = {
+          gap,
+          topY,
+          tabY,
+          stockStep,
+          stock: { x: stockX, y: topY },
+          completed: Array.from({ length: 8 }, (_, i) => ({ x: startX + i * compStep, y: topY })),
+          tableau: Array.from({ length: 10 }, (_, i) => ({ x: startX + i * (cardW + gap), y: tabY }))
+        };
+        if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
+      }
+
+      newGame() {
+        hideOverlay();
+        this.suitMode = (settings.spiderSuits === 2 || settings.spiderSuits === 4) ? settings.spiderSuits : 1;
+        this.cards = createSpiderDeck(this.suitMode);
+        shuffleArray(this.cards);
+        this.stock = [...this.cards];
+        this.completed = [];
+        this.tableau = Array.from({ length: 10 }, () => []);
+        this.history = [];
+        this.moves = 0;
+        this.score = 500;
+        this.elapsed = 0;
+        this.won = false;
+        this.dragStack = [];
+        this.dragFrom = null;
+        this.dealDragging = false;
+        this.emptyWarnTimer = 0;
+        this.dealQueue = [];
+
+        this.cards.forEach(c => {
+          c.faceUp = false; c.flip = 0; c.tflip = 0;
+          c.x = viewW * 0.5; c.y = viewH * 0.44;
+          c.highlight = null;
+          c.dim = 0; c.tdim = 0;
+          c.selected = false;
+        });
+
+        setStatus(`Shuffling Spider (${this.suitMode} ${this.suitMode === 1 ? "Suit" : "Suits"})...`);
+        this.riffle = new DeckRiffleAnim(this.cards, viewW * 0.5, viewH * 0.44, () => {
+          this.riffle = null;
+          // Standard Spider deal: 54 cards across 10 columns (cols 0..3 get 6, cols 4..9 get 5; top card face-up)
+          this.dealQueue = [];
+          for (let i = 0; i < 54; i++) {
+            this.dealQueue.push({ col: i % 10, flip: i >= 44 });
+          }
+          this.dealTimer = 0.04;
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        }, 0.0045, 0.11);
+        refreshActionBar();
+        updateCTA();
+      }
+
+      updateStatus() {
+        const suitLbl = this.suitMode === 1 ? "1 Suit" : `${this.suitMode} Suits`;
+        if (this.riffle && this.riffle.active) {
+          setStatus(`Shuffling Spider (${suitLbl})...`);
+        } else if (this.dealQueue.length) {
+          if (settings.manualDeal) {
+            setStatus(`Tap or flick Stock → Col ${this.dealQueue[0].col + 1} (${this.dealQueue.length} left) or Auto Deal`);
+          } else {
+            setStatus(`Dealing Spider (${suitLbl})...`);
+          }
+        } else if (!this.won) {
+          const dealsLeft = Math.ceil(this.stock.length / 10);
+          setStatus(`Spider · ${suitLbl} · ${this.completed.length}/8 suits · ${dealsLeft} stock deal${dealsLeft === 1 ? "" : "s"}`);
+        }
+      }
+
+      dealNextCard() {
+        if (!this.dealQueue.length || !this.stock.length) return;
+        const next = this.dealQueue.shift();
+        const c = this.stock.pop();
+        if (c) {
+          c.faceUp = next.flip;
+          c.tflip = next.flip ? 1 : 0;
+          this.tableau[next.col].push(c);
+          sfx.deal(this.slots.tableau[next.col].x, next.col % 6);
+          if (next.flip) sfx.flip(this.slots.tableau[next.col].x);
+          haptic(4);
+        }
+        this.layout(false);
+        if (!this.dealQueue.length) {
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        } else if (settings.manualDeal) {
+          this.updateStatus();
+        }
+      }
+
+      autoFinishDeal() {
+        if (!this.dealQueue.length) return;
+        const step = () => {
+          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
+          this.dealNextCard();
+          if (this.dealQueue.length) setTimeout(step, 20);
+        };
+        step();
+      }
+
+      isMovableRun(col, row) {
+        if (row < 0 || row >= col.length || !col[row].faceUp) return false;
+        for (let i = row; i < col.length - 1; i++) {
+          const a = col[i], b = col[i + 1];
+          if (!a.faceUp || !b.faceUp || a.suit !== b.suit || a.rank !== b.rank + 1) return false;
+        }
+        return true;
+      }
+
+      canPlaceOn(card, colIdx) {
+        const col = this.tableau[colIdx];
+        if (!col.length) return true;
+        const top = col[col.length - 1];
+        return top.faceUp && top.rank === card.rank + 1;
+      }
+
+      snapshot() {
+        this.history.push({
+          stock: this.stock.map(c => c.uid),
+          completed: this.completed.map(run => run.map(c => c.uid)),
+          tableau: this.tableau.map(col => col.map(c => ({ id: c.uid, up: c.faceUp }))),
+          score: this.score,
+          moves: this.moves
+        });
+        if (this.history.length > 200) this.history.shift();
+      }
+
+      undo() {
+        if ((this.riffle && this.riffle.active) || this.dealQueue.length || !this.history.length) return;
+        const snap = this.history.pop();
+        const byId = new Map(this.cards.map(c => [c.uid, c]));
+        this.stock = snap.stock.map(id => {
+          const c = byId.get(id);
+          c.faceUp = false; c.tflip = 0;
+          return c;
+        });
+        this.completed = snap.completed.map(arr => arr.map(id => {
+          const c = byId.get(id);
+          c.faceUp = true; c.tflip = 1;
+          return c;
+        }));
+        this.tableau = snap.tableau.map(col => col.map(o => {
+          const c = byId.get(o.id);
+          c.faceUp = o.up; c.tflip = o.up ? 1 : 0;
+          return c;
+        }));
+        this.score = snap.score;
+        this.moves = snap.moves;
+        this.won = false;
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+        sfx.pickup(viewW * 0.5);
+        haptic(5);
+        setStatus("Undid last move");
+      }
+
+      getActions() {
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
+        }
+        const btns = [{ id: "undo", label: "Undo", fn: () => this.undo() }];
+        if (!this.dealQueue.length && this.stock.length > 0 && !this.won) {
+          btns.push({ id: "dealrow", label: `Deal Row (${Math.ceil(this.stock.length / 10)})`, primary: true, fn: () => this.dealRowFromStock() });
+        }
+        btns.push({ id: "hint", label: "Hint", fn: () => this.showHint() });
+        return btns;
+      }
+
+      getStats() {
+        return `${this.completed.length}/8 · ${this.score} pts · ${this.moves} mv`;
+      }
+
+      getCTA() {
+        return null;
+      }
+
+      dealRowFromStock() {
+        if (this.won || this.dealQueue.length || (this.riffle && this.riffle.active) || !this.stock.length) return;
+        const totalTab = this.tableau.reduce((s, col) => s + col.length, 0);
+        if (totalTab >= 10 && this.tableau.some(col => col.length === 0)) {
+          this.emptyWarnTimer = 1.6;
+          sfx.invalid(this.slots.stock.x);
+          haptic([14, 18, 14], 2);
+          setStatus("Fill every empty column before dealing a new row!");
+          return;
+        }
+        this.snapshot();
+        this.moves++;
+        this.score = Math.max(0, this.score - 1);
+        for (let ci = 0; ci < 10 && this.stock.length; ci++) {
+          const c = this.stock.pop();
+          c.faceUp = true;
+          c.tflip = 1;
+          this.tableau[ci].push(c);
+          const tx = this.slots.tableau[ci].x;
+          setTimeout(() => {
+            if (activeGame === this) sfx.deal(tx, ci % 6);
+          }, ci * 28);
+        }
+        haptic([8, 12, 8], 1.4);
+        this.checkCompletedSuits();
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+      }
+
+      checkCompletedSuits() {
+        let completedAny = false;
+        for (let ci = 0; ci < 10; ci++) {
+          const col = this.tableau[ci];
+          while (col.length >= 13) {
+            const start = col.length - 13;
+            const lead = col[start];
+            if (!lead.faceUp || lead.rank !== 13) break;
+            let ok = true;
+            for (let k = 0; k < 13; k++) {
+              const card = col[start + k];
+              if (!card.faceUp || card.suit !== lead.suit || card.rank !== 13 - k) {
+                ok = false;
+                break;
+              }
+            }
+            if (!ok) break;
+            const run = col.splice(start, 13);
+            this.completed.push(run);
+            this.score += 100;
+            completedAny = true;
+
+            // Flip newly exposed card if face-down
+            if (col.length && !col[col.length - 1].faceUp) {
+              col[col.length - 1].faceUp = true;
+              col[col.length - 1].tflip = 1;
+              sfx.flip(this.slots.tableau[ci].x);
+            }
+            const compSl = this.slots.completed[Math.min(7, this.completed.length - 1)];
+            sfx.snap(compSl.x, this.completed.length + 2, this.completed.length * 6);
+            haptic([12, 16, 12, 16], 2.5);
+            spawnSpark(compSl.x, compSl.y, 18, "#ffd966");
+          }
+        }
+        if (completedAny) {
+          setStatus(`Completed K→A suit (${this.completed.length}/8)! +100 pts`);
+          this.checkWin();
+        }
+        return completedAny;
+      }
+
+      checkWin() {
+        if (this.completed.length === 8 && !this.won) {
+          this.won = true;
+          sfx.win();
+          haptic([20, 30, 20, 30, 40], 4);
+          for (let i = 0; i < 8; i++) {
+            const sl = this.slots.completed[i];
+            setTimeout(() => spawnSpark(sl.x, sl.y, 14, "#ffd966"), i * 75);
+          }
+          const m = Math.floor(this.elapsed / 60);
+          const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
+          const suitLbl = this.suitMode === 1 ? "1-Suit" : `${this.suitMode}-Suit`;
+          showOverlay("You Won!", `Solved ${suitLbl} Spider in ${this.moves} moves (${m}:${s})!\nFinal score: ${this.score} pts`, null, "Deal Again", () => this.newGame());
+          refreshActionBar();
+        }
+      }
+
+      layout(instant = false) {
+        let z = 1;
+        const s = this.slots;
+
+        // Completed suits shelf (King shown cleanly on top!)
+        this.completed.forEach((run, ci) => {
+          const sl = s.completed[Math.min(7, ci)];
+          // Place Ace..Queen under King so King sits at the highest z
+          for (let k = run.length - 1; k >= 0; k--) {
+            const c = run[k];
+            c.tx = sl.x;
+            c.ty = sl.y - Math.min((run.length - 1 - k) * 0.16, 2.5);
+            c.trot = 0;
+            c.tflip = 1;
+            c.faceUp = true;
+            c.tscale = 0.96;
+            c.tlift = 0;
+            c.tdim = 0;
+            c.z = z++;
+            c.owner = { zone: "completed", idx: ci };
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+          }
+        });
+
+        // Stock pile: single stack during initial deal, classic 5 fanned stacks of 10 during play
+        const dealingInit = this.dealQueue.length > 0;
+        this.stock.forEach((c, i) => {
+          const stackIdx = dealingInit ? 0 : Math.floor(i / 10);
+          const inStack = dealingInit ? i : (i % 10);
+          c.tx = s.stock.x - stackIdx * s.stockStep;
+          c.ty = s.stock.y - Math.min(inStack * 0.18, 4);
+          c.trot = 0;
+          c.tflip = 0;
+          c.faceUp = false;
+          c.tscale = 0.96;
+          c.tlift = 0;
+          c.tdim = 0;
+          c.z = z++;
+          c.owner = { zone: "stock" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; }
+        });
+
+        // 10 Tableau columns with smart vertical compression so long stacks stay clear of bottom bar
+        const maxBottom = viewH - cardH * 0.56 - 14;
+        const baseDown = Math.max(5, Math.round(cardH * 0.14));
+        const baseUp = Math.max(13, Math.round(cardH * 0.30));
+
+        this.tableau.forEach((col, ci) => {
+          const sl = s.tableau[ci];
+          let downCnt = 0, upCnt = 0;
+          for (let ri = 0; ri < col.length - 1; ri++) {
+            if (col[ri].faceUp) upCnt++;
+            else downCnt++;
+          }
+          const avail = Math.max(76, maxBottom - sl.y);
+          let stepDown = baseDown;
+          let stepUp = baseUp;
+          const totalH = downCnt * stepDown + upCnt * stepUp;
+          if (totalH > avail && totalH > 0) {
+            const ratio = avail / totalH;
+            stepDown = Math.max(3.5, stepDown * ratio);
+            stepUp = Math.max(9.5, stepUp * ratio);
+          }
+
+          let cy = sl.y;
+          col.forEach((c, ri) => {
+            c.tx = sl.x;
+            c.ty = cy;
+            c.trot = 0;
+            c.tflip = c.faceUp ? 1 : 0;
+            c.tscale = 1;
+            c.tlift = 0;
+            c.tdim = 0;
+            c.z = z++;
+            c.owner = { zone: "tableau", idx: ci, row: ri };
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; }
+            cy += c.faceUp ? stepUp : stepDown;
+          });
+        });
+
+        topZ = z + 20;
+      }
+
+      executeMove(cards, fromIdx, toIdx) {
+        this.snapshot();
+        const src = this.tableau[fromIdx];
+        src.splice(src.length - cards.length, cards.length);
+        const dst = this.tableau[toIdx];
+        const sameSuitLanding = dst.length > 0 && dst[dst.length - 1].suit === cards[0].suit;
+        dst.push(...cards);
+
+        if (src.length && !src[src.length - 1].faceUp) {
+          src[src.length - 1].faceUp = true;
+          src[src.length - 1].tflip = 1;
+          sfx.flip(this.slots.tableau[fromIdx].x);
+        }
+
+        const sl = this.slots.tableau[toIdx];
+        if (sameSuitLanding) {
+          sfx.snap(sl.x, Math.min(10, cards.length + 1));
+          spawnSpark(sl.x, sl.y + Math.min(dst.length * 14, 160), 6, "#ffe799");
+        } else {
+          sfx.drop(sl.x, 0.85);
+          spawnDust(sl.x, sl.y + Math.min(dst.length * 14, 160), 4);
+        }
+        haptic(sameSuitLanding ? 8 : 6, sameSuitLanding ? 1.1 : 0.8);
+
+        this.moves++;
+        this.score = Math.max(0, this.score - 1);
+        const didComplete = this.checkCompletedSuits();
+        this.layout(false);
+        if (!didComplete) this.updateStatus();
+      }
+
+      _findBestTargetCol(stack, fromIdx, fromRow, mode) {
+        // mode: "same" | "any" | "empty"
+        const lead = stack[0];
+        let bestIdx = -1;
+        let bestLen = -1;
+        for (let ti = 0; ti < 10; ti++) {
+          if (ti === fromIdx) continue;
+          const col = this.tableau[ti];
+          if (mode === "empty") {
+            if (col.length === 0 && fromRow > 0) return ti;
+            continue;
+          }
+          if (!col.length || !this.canPlaceOn(lead, ti)) continue;
+          const top = col[col.length - 1];
+          const same = top.suit === lead.suit;
+          if (mode === "same" && !same) continue;
+          if (mode === "any" && same) continue;
+          // Prefer landing on a longer existing same-suit sequence
+          let runLen = 1;
+          for (let k = col.length - 1; k > 0; k--) {
+            if (col[k - 1].faceUp && col[k - 1].suit === col[k].suit && col[k - 1].rank === col[k].rank + 1) runLen++;
+            else break;
+          }
+          if (runLen > bestLen) { bestLen = runLen; bestIdx = ti; }
+        }
+        return bestIdx;
+      }
+
+      smartMove(cards, from) {
+        const col = this.tableau[from.idx];
+        // Quick Stack Moving: find highest row of the same-suit run containing from.row
+        let topRunRow = from.row;
+        while (topRunRow > 0 && this.isMovableRun(col, topRunRow - 1)) {
+          topRunRow--;
+        }
+        const tappedBottom = (from.row === col.length - 1);
+        const candidates = [];
+        if (tappedBottom && topRunRow < from.row) {
+          for (let r = topRunRow; r <= from.row; r++) {
+            candidates.push({ row: r, stack: col.slice(r) });
+          }
+        } else {
+          candidates.push({ row: from.row, stack: cards });
+        }
+
+        // Priority: 1) Same-suit parent, 2) Off-suit parent, 3) Empty column
+        for (const pass of ["same", "any", "empty"]) {
+          for (const cand of candidates) {
+            // Avoid moving a run to an off-suit parent if it is already sitting on a same-suit parent
+            if (pass !== "same" && cand.row > 0) {
+              const above = col[cand.row - 1];
+              if (above.faceUp && above.suit === cand.stack[0].suit && above.rank === cand.stack[0].rank + 1) {
+                continue;
+              }
+            }
+            const ti = this._findBestTargetCol(cand.stack, from.idx, cand.row, pass);
+            if (ti !== -1) {
+              this.executeMove(cand.stack, from.idx, ti);
+              return true;
+            }
+          }
+        }
+        sfx.invalid(cards[0].x);
+        haptic([14, 18, 14], 1.8);
+        return false;
+      }
+
+      findBestHint() {
+        // 1) Same-suit connection that doesn't needlessly break an equal/longer same-suit bond
+        for (let ci = 0; ci < 10; ci++) {
+          const col = this.tableau[ci];
+          for (let r = 0; r < col.length; r++) {
+            if (!this.isMovableRun(col, r)) continue;
+            const lead = col[r];
+            const bondedSame = r > 0 && col[r - 1].faceUp && col[r - 1].suit === lead.suit && col[r - 1].rank === lead.rank + 1;
+            if (bondedSame) continue;
+            for (let dst = 0; dst < 10; dst++) {
+              if (dst === ci || !this.tableau[dst].length) continue;
+              const top = this.tableau[dst][this.tableau[dst].length - 1];
+              if (top.faceUp && top.suit === lead.suit && top.rank === lead.rank + 1) {
+                return { c: lead, tx: this.slots.tableau[dst].x, ty: top.ty, text: `Hint: move ${cardLabel(lead)} onto ${cardLabel(top)}` };
+              }
+            }
+          }
+        }
+        // 2) Move that exposes a face-down card or creates an empty column
+        for (let ci = 0; ci < 10; ci++) {
+          const col = this.tableau[ci];
+          for (let r = 0; r < col.length; r++) {
+            if (!this.isMovableRun(col, r)) continue;
+            const lead = col[r];
+            const bondedSame = r > 0 && col[r - 1].faceUp && col[r - 1].suit === lead.suit && col[r - 1].rank === lead.rank + 1;
+            if (bondedSame) continue;
+            const exposes = (r > 0 && !col[r - 1].faceUp);
+            for (let dst = 0; dst < 10; dst++) {
+              if (dst === ci || !this.tableau[dst].length) continue;
+              const top = this.tableau[dst][this.tableau[dst].length - 1];
+              if (top.faceUp && top.rank === lead.rank + 1) {
+                if (exposes || r === 0) {
+                  return { c: lead, tx: this.slots.tableau[dst].x, ty: top.ty, text: `Hint: move ${cardLabel(lead)} onto ${cardLabel(top)}` };
+                }
+              }
+            }
+          }
+        }
+        // 3) Any non-bonded off-suit move
+        for (let ci = 0; ci < 10; ci++) {
+          const col = this.tableau[ci];
+          for (let r = 0; r < col.length; r++) {
+            if (!this.isMovableRun(col, r)) continue;
+            const lead = col[r];
+            const bondedAny = r > 0 && col[r - 1].faceUp && col[r - 1].rank === lead.rank + 1;
+            if (bondedAny) continue;
+            for (let dst = 0; dst < 10; dst++) {
+              if (dst === ci || !this.tableau[dst].length) continue;
+              const top = this.tableau[dst][this.tableau[dst].length - 1];
+              if (top.faceUp && top.rank === lead.rank + 1) {
+                return { c: lead, tx: this.slots.tableau[dst].x, ty: top.ty, text: `Hint: move ${cardLabel(lead)} onto ${cardLabel(top)}` };
+              }
+            }
+          }
+        }
+        // 4) Move into an empty column
+        const emptyCol = this.tableau.findIndex(c => c.length === 0);
+        if (emptyCol !== -1) {
+          for (let ci = 0; ci < 10; ci++) {
+            const col = this.tableau[ci];
+            for (let r = 1; r < col.length; r++) {
+              if (!this.isMovableRun(col, r)) continue;
+              const lead = col[r];
+              const bondedSame = col[r - 1].faceUp && col[r - 1].suit === lead.suit && col[r - 1].rank === lead.rank + 1;
+              if (bondedSame) continue;
+              return { c: lead, tx: this.slots.tableau[emptyCol].x, ty: this.slots.tableau[emptyCol].y, text: `Hint: move ${cardLabel(lead)} to empty column` };
+            }
+          }
+        }
+        // 5) Suggest Stock deal
+        if (this.stock.length > 0) {
+          const topS = this.stock[this.stock.length - 1];
+          return { c: topS, tx: topS.tx, ty: topS.ty, text: "Hint: tap Stock (or Deal Row) for 10 new cards" };
+        }
+        return null;
+      }
+
+      showHint() {
+        const h = this.findBestHint();
+        if (!h) {
+          setStatus("No legal moves left — try Undo or New Deal");
+          sfx.invalid(viewW * 0.5);
+          return;
+        }
+        h.c.pulse = 1.0;
+        spawnSpark(h.tx, h.ty, 8, "#a6e3ff");
+        setStatus(h.text);
+        sfx.hoverTick(h.tx, 6);
+        haptic(5);
+      }
+
+      _buildMoveTargets(stack, fromIdx, fromRow) {
+        const lead = stack[0];
+        const direct = [];
+        const flick = [];
+        for (let ti = 0; ti < 10; ti++) {
+          if (ti === fromIdx) continue;
+          const col = this.tableau[ti];
+          if (!this.canPlaceOn(lead, ti)) continue;
+          const toEmpty = col.length === 0;
+          const sameSuit = !toEmpty && col[col.length - 1].suit === lead.suit;
+          const sl = this.slots.tableau[ti];
+          const targetY = col.length ? col[col.length - 1].ty : sl.y;
+          const bonus = sameSuit ? 0.16 : (toEmpty ? -0.02 : 0.05);
+          const entry = { x: sl.x, y: targetY, yWeight: 0.72, bonus, data: { stack, fromIdx, toIdx: ti } };
+          direct.push(entry);
+          if (!(toEmpty && fromRow === 0)) flick.push(entry);
+        }
+        return { direct, flick };
+      }
+
+      _hitStock(x, y) {
+        const s = this.slots;
+        const deals = this.dealQueue.length > 0 ? 1 : Math.max(1, Math.ceil(this.stock.length / 10));
+        const leftX = s.stock.x - (deals - 1) * s.stockStep - cardW * 0.6;
+        const rightX = s.stock.x + cardW * 0.6;
+        return x >= leftX && x <= rightX && Math.abs(y - s.stock.y) <= cardH * 0.65;
+      }
+
+      onPointerDown(x, y) {
+        if (this.won || (this.riffle && this.riffle.active)) return;
+        if (this.dealQueue.length) {
+          if (settings.manualDeal && this._hitStock(x, y)) {
+            this.dealDragging = true;
+            deckFlick.reset(x, y);
+            sfx.pickup(x);
+            haptic(4);
+          }
+          return;
+        }
+        // Check Stock pile tap -> Deal a row of 10 cards!
+        if (this.stock.length > 0 && this._hitStock(x, y)) {
+          this.dealRowFromStock();
+          return;
+        }
+
+        const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone === "tableau" && c.faceUp);
+        if (!hit || !hit.owner) return;
+        const own = hit.owner;
+        const col = this.tableau[own.idx];
+        if (!this.isMovableRun(col, own.row)) {
+          sfx.invalid(hit.x);
+          haptic([10, 14, 10], 1.2);
+          setStatus("Only same-suit descending runs can move together!");
+          return;
+        }
+
+        const stack = col.slice(own.row);
+        this.dragStack = stack;
+        this.dragFrom = own;
+        this.dragOffX = hit.x - x;
+        this.dragOffY = hit.y - y;
+        deckFlick.reset(x, y);
+        stack.forEach((c, i) => {
+          c.dragging = true;
+          c.z = topZ + i + 1;
+          c.tscale = 1.08;
+          c.tlift = 1;
+        });
+        topZ += stack.length + 2;
+        sfx.pickup(x);
+        haptic(6);
+      }
+
+      onPointerMove(x, y) {
+        if (this.dealDragging) {
+          deckFlick.push(x, y);
+          return;
+        }
+        if (!this.dragStack.length) return;
+        const step = Math.max(12, Math.round(cardH * 0.28));
+        this.dragStack.forEach((c, i) => {
+          c.tx = x + this.dragOffX;
+          c.ty = y + this.dragOffY + i * step;
+        });
+        deckFlick.push(x, y);
+      }
+
+      onPointerUp(x, y, moved) {
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          if (!this.dealQueue.length) { deckFlick.clear(); return; }
+          const tgt = this.slots.tableau[this.dealQueue[0].col];
+          if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.4) {
+            this.dealNextCard();
+          }
+          deckFlick.clear();
+          return;
+        }
+        if (!this.dragStack.length) return;
+        const stack = this.dragStack;
+        const from = this.dragFrom;
+        this.dragStack = [];
+        stack.forEach(c => {
+          c.dragging = false;
+          c.tscale = 1;
+          c.tlift = 0;
+        });
+
+        const lead = stack[0];
+        const { direct, flick } = this._buildMoveTargets(stack, from.idx, from.row);
+        // Quick Stack Flick support: also allow flicking from the bottom card to carry the full same-suit run!
+        const col = this.tableau[from.idx];
+        let topRunRow = from.row;
+        while (topRunRow > 0 && this.isMovableRun(col, topRunRow - 1)) topRunRow--;
+        for (let r = topRunRow; r < from.row; r++) {
+          const pStack = col.slice(r);
+          const pt = this._buildMoveTargets(pStack, from.idx, r);
+          pt.flick.forEach(t => flick.push({ ...t, bonus: (t.bonus || 0) - 0.02 }));
+        }
+
+        resolveCardRelease({
+          lead,
+          tracker: deckFlick,
+          moved,
+          directTargets: direct,
+          flickTargets: flick,
+          directRadius: cardW * 1.15,
+          onTap: () => this.smartMove(stack, from),
+          onTarget: (m) => this.executeMove(m.stack, m.fromIdx, m.toIdx),
+          onMiss: () => {
+            sfx.invalid(lead.x);
+            haptic([12, 16, 12], 1.5);
+            this.layout(false);
+          }
+        });
+        deckFlick.clear();
+      }
+
+      update(dt) {
+        if (this.emptyWarnTimer > 0) this.emptyWarnTimer = Math.max(0, this.emptyWarnTimer - dt);
+        if (this.riffle) {
+          const r = this.riffle;
+          if (!r.update(dt) && this.riffle === r) this.riffle = null;
+          updateCardsPhysics(this.cards, dt);
+          return;
+        }
+        if (this.dealQueue.length && !settings.manualDeal) {
+          this.dealTimer -= dt;
+          if (this.dealTimer <= 0) {
+            this.dealTimer = 0.022;
+            this.dealNextCard();
+          }
+          updateCardsPhysics(this.cards, dt);
+          return;
+        }
+        if (!this.won && !this.dealQueue.length) this.elapsed += dt;
+        updateCardsPhysics(this.cards, dt);
+      }
+
+      drawTableDecor(ctx) {
+        const s = this.slots;
+        const col = FELT_THEMES[settings.felt].slot;
+        const drawSlot = (x, y, label = "", accent = false, warn = false) => {
+          const rx = Math.round(x - cardW * 0.5);
+          const ry = Math.round(y - cardH * 0.5);
+          ctx.fillStyle = warn ? "rgba(255, 217, 102, 0.22)" : (accent ? "rgba(255, 224, 130, 0.07)" : "rgba(0,0,0,0.16)");
+          ctx.fillRect(rx + 1, ry + 1, cardW - 2, cardH - 2);
+          ctx.strokeStyle = warn ? "#ffd966" : (accent ? "rgba(255, 224, 130, 0.34)" : col);
+          ctx.lineWidth = warn ? 2.2 : 1.5;
+          ctx.strokeRect(rx + 1, ry + 1, cardW - 2, cardH - 2);
+          if (label) {
+            ctx.fillStyle = warn ? "#fff2b3" : (accent ? "rgba(255, 224, 130, 0.42)" : col);
+            ctx.font = `bold ${Math.max(8, Math.round(cardW * 0.24))}px ui-monospace, monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, x, y);
+          }
+        };
+
+        // 8 completed-suit foundation markers on top left
+        s.completed.forEach((sl, i) => {
+          if (i >= this.completed.length) drawSlot(sl.x, sl.y, i === 0 ? "K→A" : "", true);
+        });
+        // Stock slot on top right
+        drawSlot(s.stock.x, s.stock.y, this.stock.length ? "" : "✓", false);
+        // 10 tableau column outlines
+        s.tableau.forEach((t, i) => {
+          const warn = this.emptyWarnTimer > 0 && this.tableau[i].length === 0;
+          drawSlot(t.x, t.y, "", false, warn);
+        });
+
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          const tgt = s.tableau[this.dealQueue[0].col];
+          drawDealGuide(ctx, s.stock, tgt, "DEAL", s.stock.y + Math.round(cardH * 0.5) + 9);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8D. MODE 2D — PYRAMID SOLITAIRE (7-Row Sum-to-13 Classic!)
+    // =========================================================================
+    const PYRAMID_ROW_BONUS = [500, 250, 150, 100, 75, 50, 25];
+
+    function pyramidIdx(row, col) {
+      return ((row * (row + 1)) >> 1) + col;
+    }
+
+    class PyramidMode {
+      constructor() {
+        this.id = "pyramid";
+        this.cards = [];
+        this.pyramid = Array(28).fill(null);
+        this.stock = [];
+        this.waste = [];
+        this.cleared = [];
+        this.rowCleared = Array(7).fill(false);
+        this.selectedCard = null;
+        this.passNum = 1;
+        this.history = [];
+        this.moves = 0;
+        this.score = 0;
+        this.streak = 0;
+        this.elapsed = 0;
+        this.won = false;
+        this.dragCard = null;
+        this.dragOffX = 0;
+        this.dragOffY = 0;
+        this.dealDragging = false;
+        this.slots = {};
+        this.riffle = null;
+        this.dealQueue = [];
+        this.dealTimer = 0;
+        this.onResize(viewW, viewH);
+        this.newGame();
+      }
+
+      onResize(w, h) {
+        const margin = Math.max(8, Math.round(w * 0.025));
+        const gapX = Math.max(4, Math.min(12, Math.round(w * 0.016)));
+        const topPad = Math.max(36, Math.round(h * 0.058));
+        const botPad = Math.max(12, Math.round(h * 0.024));
+
+        const maxCardByW = Math.floor((w - margin * 2 - gapX * 6) / 7);
+        const maxCardByH = Math.floor(((h - topPad - botPad) / 4.95) * (SPRITE_W / SPRITE_H));
+        cardW = Math.max(36, Math.min(74, maxCardByW, maxCardByH));
+        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+
+        // Adapt vertical row overlap slightly to take advantage of taller screens cleanly
+        const availForPyr = h - topPad - botPad - cardH - Math.max(14, Math.round(cardH * 0.28));
+        const idealStepY = Math.round(cardH * 0.48);
+        const maxStepY = Math.floor((availForPyr - cardH) / 6);
+        const rowStepY = Math.max(Math.round(cardH * 0.38), Math.min(idealStepY, maxStepY));
+
+        const pyrH = 6 * rowStepY + cardH;
+        const trayGap = Math.max(14, Math.min(28, Math.round((h - topPad - botPad - pyrH - cardH) * 0.45)));
+        const totalBlockH = pyrH + trayGap + cardH;
+        const startTop = Math.max(topPad, Math.round((h - totalBlockH) * 0.5));
+        const pyrTopY = Math.round(startTop + cardH * 0.5);
+        const trayY = Math.round(startTop + pyrH + trayGap + cardH * 0.5);
+
+        const cx = Math.round(w * 0.5);
+        const stepX = cardW + gapX;
+        const pyrSlots = [];
+        for (let r = 0; r < 7; r++) {
+          const rowW = r * stepX;
+          for (let c = 0; c <= r; c++) {
+            pyrSlots.push({
+              row: r,
+              col: c,
+              x: Math.round(cx - rowW * 0.5 + c * stepX),
+              y: Math.round(pyrTopY + r * rowStepY)
+            });
+          }
+        }
+
+        const traySpread = Math.min(Math.round(w * 0.34), Math.round(cardW * 1.45));
+        this.slots = {
+          pyrSlots,
+          stock: { x: cx - traySpread, y: trayY },
+          waste: { x: cx - Math.round(traySpread * 0.16), y: trayY },
+          cleared: { x: cx + traySpread, y: trayY }
+        };
+        if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
+      }
+
+      newGame() {
+        hideOverlay();
+        this.cards = createDeck(false);
+        shuffleArray(this.cards);
+        this.pyramid = Array(28).fill(null);
+        this.stock = [...this.cards];
+        this.waste = [];
+        this.cleared = [];
+        this.rowCleared = Array(7).fill(false);
+        this.selectedCard = null;
+        this.passNum = 1;
+        this.history = [];
+        this.moves = 0;
+        this.score = 0;
+        this.streak = 0;
+        this.elapsed = 0;
+        this.won = false;
+        this.dragCard = null;
+        this.dealDragging = false;
+        this.dealQueue = [];
+
+        this.cards.forEach(c => {
+          c.faceUp = false; c.flip = 0; c.tflip = 0;
+          c.x = viewW * 0.5; c.y = viewH * 0.44;
+          c.highlight = null;
+          c.selected = false;
+          c.dim = 0; c.tdim = 0;
+        });
+
+        setStatus("Shuffling Pyramid deck...");
+        this.riffle = new DeckRiffleAnim(this.cards, viewW * 0.5, viewH * 0.44, () => {
+          this.riffle = null;
+          this.dealQueue = [];
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c <= r; c++) {
+              this.dealQueue.push({ row: r, col: c, idx: pyramidIdx(r, c) });
+            }
+          }
+          this.dealTimer = 0.05;
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        }, 0.008, 0.12);
+        refreshActionBar();
+        updateCTA();
+      }
+
+      pyramidRemaining() {
+        let n = 0;
+        for (let i = 0; i < 28; i++) if (this.pyramid[i]) n++;
+        return n;
+      }
+
+      isExposed(row, col) {
+        const idx = pyramidIdx(row, col);
+        if (!this.pyramid[idx]) return false;
+        if (row === 6) return true;
+        return !this.pyramid[pyramidIdx(row + 1, col)] && !this.pyramid[pyramidIdx(row + 1, col + 1)];
+      }
+
+      getPlayableCards() {
+        const out = [];
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c <= r; c++) {
+            if (this.isExposed(r, c)) out.push(this.pyramid[pyramidIdx(r, c)]);
+          }
+        }
+        if (this.waste.length) out.push(this.waste[this.waste.length - 1]);
+        return out;
+      }
+
+      isCardPlayable(card) {
+        if (!card || !card.owner) return false;
+        if (card.owner.zone === "pyramid") return this.isExposed(card.owner.row, card.owner.col);
+        if (card.owner.zone === "waste") return this.waste.length > 0 && this.waste[this.waste.length - 1].uid === card.uid;
+        return false;
+      }
+
+      canRecycleStock() {
+        const maxP = settings.pyramidPasses;
+        return this.stock.length === 0 && this.waste.length > 0 && (maxP === 0 || this.passNum < maxP);
+      }
+
+      hasAnyLegalMove() {
+        const playable = this.getPlayableCards();
+        for (let i = 0; i < playable.length; i++) {
+          if (playable[i].rank === 13) return true;
+          for (let j = i + 1; j < playable.length; j++) {
+            if (playable[i].rank + playable[j].rank === 13) return true;
+          }
+        }
+        if (this.stock.length > 0 || this.canRecycleStock()) return true;
+        return false;
+      }
+
+      updateStatus() {
+        if (this.riffle && this.riffle.active) {
+          setStatus("Shuffling Pyramid deck...");
+        } else if (this.dealQueue.length) {
+          if (settings.manualDeal) {
+            setStatus(`Tap or flick Stock → Row ${this.dealQueue[0].row + 1} (${this.dealQueue.length} left) or Auto Deal`);
+          } else {
+            setStatus("Dealing Pyramid...");
+          }
+        } else if (this.won) {
+          setStatus(`Pyramid Cleared! Final Score: ${this.score}`);
+        } else if (this.selectedCard) {
+          const need = 13 - this.selectedCard.rank;
+          setStatus(`Selected ${cardLabel(this.selectedCard)} — pair with any ${RANKS[need]} (sum = 13)`);
+        } else if (!this.hasAnyLegalMove()) {
+          setStatus("No moves left — tap Undo or New Deal");
+        } else {
+          setStatus("Pair exposed cards summing to 13 (Kings clear alone!)");
+        }
+      }
+
+      dealNextCard() {
+        if (!this.dealQueue.length || !this.stock.length) return;
+        const next = this.dealQueue.shift();
+        const c = this.stock.pop();
+        if (c) {
+          c.faceUp = true;
+          c.tflip = 1;
+          this.pyramid[next.idx] = c;
+          const sl = this.slots.pyrSlots[next.idx];
+          sfx.deal(sl.x, next.row);
+          haptic(4);
+        }
+        this.layout(false);
+        if (!this.dealQueue.length) {
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        } else if (settings.manualDeal) {
+          this.updateStatus();
+        }
+      }
+
+      autoFinishDeal() {
+        if (!this.dealQueue.length) return;
+        const step = () => {
+          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
+          this.dealNextCard();
+          if (this.dealQueue.length) setTimeout(step, 30);
+        };
+        step();
+      }
+
+      snapshot() {
+        this.history.push({
+          pyramid: this.pyramid.map(c => c ? c.uid : null),
+          stock: this.stock.map(c => c.uid),
+          waste: this.waste.map(c => c.uid),
+          cleared: this.cleared.map(c => c.uid),
+          rowCleared: [...this.rowCleared],
+          passNum: this.passNum,
+          score: this.score,
+          moves: this.moves
+        });
+        if (this.history.length > 200) this.history.shift();
+      }
+
+      undo() {
+        if ((this.riffle && this.riffle.active) || this.dealQueue.length || !this.history.length) return;
+        const snap = this.history.pop();
+        const byId = new Map(this.cards.map(c => [c.uid, c]));
+        this.pyramid = snap.pyramid.map(id => (id != null ? byId.get(id) : null));
+        this.stock = snap.stock.map(id => byId.get(id));
+        this.waste = snap.waste.map(id => byId.get(id));
+        this.cleared = snap.cleared.map(id => byId.get(id));
+        this.rowCleared = [...snap.rowCleared];
+        this.passNum = snap.passNum;
+        this.score = snap.score;
+        this.moves = snap.moves;
+        this.streak = 0;
+        this.won = false;
+        this.selectedCard = null;
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+        sfx.pickup(viewW * 0.5);
+        haptic(5);
+        setStatus("Undid last move");
+      }
+
+      getActions() {
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
+        }
+        const btns = [{ id: "undo", label: "Undo", fn: () => this.undo() }];
+        if (!this.dealQueue.length && !this.won) {
+          if (this.stock.length > 0) {
+            btns.push({ id: "draw", label: `Draw (${this.stock.length})`, primary: true, fn: () => this.drawFromStock() });
+          } else if (this.canRecycleStock()) {
+            btns.push({ id: "recycle", label: "Recycle Stock", primary: true, fn: () => this.drawFromStock() });
+          }
+        }
+        btns.push({ id: "hint", label: "Hint", fn: () => this.showHint() });
+        return btns;
+      }
+
+      getStats() {
+        const rem = this.pyramidRemaining();
+        const maxP = settings.pyramidPasses;
+        const pStr = maxP === 0 ? `P${this.passNum}` : `P${this.passNum}/${maxP}`;
+        return `${28 - rem}/28 · ${pStr} · ${this.score} pts`;
+      }
+
+      getCTA() {
+        return null;
+      }
+
+      drawFromStock() {
+        if (this.won || this.dealQueue.length || (this.riffle && this.riffle.active)) return;
+        if (this.stock.length > 0) {
+          this.snapshot();
+          if (this.selectedCard && this.selectedCard.owner && this.selectedCard.owner.zone === "waste") {
+            this.selectedCard = null;
+          }
+          const c = this.stock.pop();
+          c.faceUp = true;
+          c.tflip = 1;
+          this.waste.push(c);
+          this.moves++;
+          this.streak = 0;
+          sfx.deal(this.slots.waste.x, 1);
+          haptic(5);
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+        } else if (this.canRecycleStock()) {
+          this.snapshot();
+          if (this.selectedCard && this.selectedCard.owner && this.selectedCard.owner.zone === "waste") {
+            this.selectedCard = null;
+          }
+          this.stock = this.waste.reverse();
+          this.waste = [];
+          this.stock.forEach(c => { c.faceUp = false; c.tflip = 0; });
+          this.passNum++;
+          this.moves++;
+          this.streak = 0;
+          sfx.shuffleBridge();
+          haptic(7);
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+        } else {
+          sfx.invalid(this.slots.stock.x);
+          haptic([12, 16, 12], 1.5);
+          setStatus("No stock passes remaining — try Undo or New Deal");
+        }
+      }
+
+      _removeCardFromBoard(card) {
+        if (!card || !card.owner) return false;
+        if (card.owner.zone === "pyramid") {
+          const idx = pyramidIdx(card.owner.row, card.owner.col);
+          if (this.pyramid[idx] && this.pyramid[idx].uid === card.uid) {
+            this.pyramid[idx] = null;
+            return "pyramid";
+          }
+        } else if (card.owner.zone === "waste") {
+          if (this.waste.length && this.waste[this.waste.length - 1].uid === card.uid) {
+            this.waste.pop();
+            return "waste";
+          }
+        }
+        return false;
+      }
+
+      clearCards(cards) {
+        if (this.won || !cards.length) return;
+        this.snapshot();
+        this.selectedCard = null;
+        let pyrClearedNow = 0;
+        cards.forEach(c => {
+          const srcZone = this._removeCardFromBoard(c);
+          if (srcZone) {
+            c.selected = false;
+            c.faceUp = true;
+            c.tflip = 1;
+            this.cleared.push(c);
+            if (srcZone === "pyramid") {
+              this.score += 10;
+              pyrClearedNow++;
+            } else {
+              this.score += 5;
+            }
+          }
+        });
+
+        this.moves++;
+        this.streak++;
+
+        // Check row-clear bonuses (from base row 6 up to peak row 0!)
+        let bonusNote = "";
+        for (let r = 6; r >= 0; r--) {
+          if (this.rowCleared[r]) continue;
+          let empty = true;
+          for (let col = 0; col <= r; col++) {
+            if (this.pyramid[pyramidIdx(r, col)]) { empty = false; break; }
+          }
+          if (empty) {
+            this.rowCleared[r] = true;
+            const bonus = PYRAMID_ROW_BONUS[r] || 50;
+            this.score += bonus;
+            bonusNote = r === 0 ? `Peak cleared! +${bonus} pts` : `Row ${r + 1} cleared! +${bonus} pts`;
+            spawnSpark(viewW * 0.5, this.slots.pyrSlots[pyramidIdx(r, 0)].y, 16, "#ffd966");
+          }
+        }
+
+        const cl = this.slots.cleared;
+        sfx.snap(cl.x, Math.min(12, this.streak + 1), this.cleared.length);
+        haptic(bonusNote ? [10, 14, 10] : 8, bonusNote ? 1.8 : 1.1);
+        spawnSpark(cl.x, cl.y, pyrClearedNow ? 12 : 7, "#ffd966");
+
+        this.layout(false);
+        this.checkWin();
+        if (!this.won) {
+          if (bonusNote) setStatus(bonusNote);
+          else this.updateStatus();
+        }
+        refreshActionBar();
+      }
+
+      checkWin() {
+        if (this.pyramidRemaining() === 0 && !this.won) {
+          this.won = true;
+          const stockBonus = this.stock.length * 10;
+          this.score += stockBonus;
+          sfx.win();
+          haptic([20, 30, 20, 30, 40], 4);
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => spawnSpark(viewW * (0.2 + i * 0.2), viewH * 0.32, 18, "#ffd966"), i * 110);
+          }
+          const m = Math.floor(this.elapsed / 60);
+          const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
+          const bonusTxt = stockBonus > 0 ? ` (+${stockBonus} stock bonus)` : "";
+          showOverlay("Pyramid Cleared!", `Cleared all 28 cards in ${this.moves} moves (${m}:${s})!\nScore: ${this.score} pts${bonusTxt}`, null, "Deal Again", () => this.newGame());
+          refreshActionBar();
+        }
+      }
+
+      layout(instant = false) {
+        let z = 1;
+        const s = this.slots;
+
+        // 7-Row Pyramid (rows 0..6, higher rows drawn beneath lower covering rows!)
+        for (let r = 0; r < 7; r++) {
+          for (let col = 0; col <= r; col++) {
+            const idx = pyramidIdx(r, col);
+            const c = this.pyramid[idx];
+            if (!c) continue;
+            const sl = s.pyrSlots[idx];
+            const exposed = this.isExposed(r, col);
+            const isSel = this.selectedCard && this.selectedCard.uid === c.uid;
+            c.tx = sl.x;
+            c.ty = sl.y;
+            c.trot = 0;
+            c.tflip = 1;
+            c.faceUp = true;
+            c.tscale = isSel ? 1.05 : 1;
+            c.tlift = isSel ? 0.5 : 0;
+            c.selected = !!isSel;
+            c.tdim = (this.dealQueue.length > 0 || exposed) ? 0 : 0.22;
+            c.z = z++;
+            c.owner = { zone: "pyramid", row: r, col, idx };
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+          }
+        }
+
+        // Stock pile (face-down)
+        this.stock.forEach((c, i) => {
+          c.tx = s.stock.x;
+          c.ty = s.stock.y - Math.min(i * 0.2, 5);
+          c.trot = 0;
+          c.tflip = 0;
+          c.faceUp = false;
+          c.tscale = 1;
+          c.tlift = 0;
+          c.selected = false;
+          c.tdim = 0;
+          c.z = z++;
+          c.owner = { zone: "stock" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; }
+        });
+
+        // Waste pile (face-up, top card exposed & playable)
+        this.waste.forEach((c, i) => {
+          const isTop = (i === this.waste.length - 1);
+          const isSel = isTop && this.selectedCard && this.selectedCard.uid === c.uid;
+          c.tx = s.waste.x + Math.min(i, 2) * 1.2;
+          c.ty = s.waste.y - Math.min(i * 0.16, 3);
+          c.trot = 0;
+          c.tflip = 1;
+          c.faceUp = true;
+          c.tscale = isSel ? 1.05 : 1;
+          c.tlift = isSel ? 0.5 : 0;
+          c.selected = !!isSel;
+          c.tdim = 0;
+          c.z = z++;
+          c.owner = { zone: "waste", idx: i };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+        });
+
+        // Cleared pile (13)
+        this.cleared.forEach((c, i) => {
+          c.tx = s.cleared.x;
+          c.ty = s.cleared.y - Math.min(i * 0.14, 4);
+          c.trot = ((i % 5) - 2) * 0.025;
+          c.tflip = 1;
+          c.faceUp = true;
+          c.tscale = 0.94;
+          c.tlift = 0;
+          c.selected = false;
+          c.tdim = 0.2;
+          c.z = z++;
+          c.owner = { zone: "cleared" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+        });
+
+        topZ = z + 20;
+      }
+
+      findBestHint() {
+        const pyrExposed = [];
+        for (let r = 0; r < 7; r++) {
+          for (let col = 0; col <= r; col++) {
+            if (this.isExposed(r, col)) pyrExposed.push(this.pyramid[pyramidIdx(r, col)]);
+          }
+        }
+        const wasteTop = this.waste.length ? this.waste[this.waste.length - 1] : null;
+
+        // 1) Exposed King in Pyramid (prefer higher rows)
+        for (const c of pyrExposed) {
+          if (c.rank === 13) return { cards: [c], text: `Hint: tap ${cardLabel(c)} to clear it` };
+        }
+        // 2) Two exposed Pyramid cards summing to 13
+        for (let i = 0; i < pyrExposed.length; i++) {
+          for (let j = i + 1; j < pyrExposed.length; j++) {
+            if (pyrExposed[i].rank + pyrExposed[j].rank === 13) {
+              return { cards: [pyrExposed[i], pyrExposed[j]], text: `Hint: pair ${cardLabel(pyrExposed[i])} + ${cardLabel(pyrExposed[j])}` };
+            }
+          }
+        }
+        // 3) Exposed Pyramid card + top of Waste
+        if (wasteTop) {
+          for (const c of pyrExposed) {
+            if (c.rank + wasteTop.rank === 13) {
+              return { cards: [c, wasteTop], text: `Hint: pair ${cardLabel(c)} + ${cardLabel(wasteTop)}` };
+            }
+          }
+          if (wasteTop.rank === 13) {
+            return { cards: [wasteTop], text: `Hint: tap ${cardLabel(wasteTop)} to clear it` };
+          }
+        }
+        // 4) Draw or recycle Stock
+        if (this.stock.length > 0) {
+          return { cards: [this.stock[this.stock.length - 1]], text: "Hint: tap Stock to flip a new card" };
+        }
+        if (this.canRecycleStock()) {
+          return { cards: [], tx: this.slots.stock.x, ty: this.slots.stock.y, text: "Hint: tap Stock to recycle Waste" };
+        }
+        return null;
+      }
+
+      showHint() {
+        const h = this.findBestHint();
+        if (!h) {
+          setStatus("No moves left — tap Undo or New Deal");
+          sfx.invalid(viewW * 0.5);
+          return;
+        }
+        if (h.cards.length) {
+          h.cards.forEach(c => {
+            c.pulse = 1.0;
+            spawnSpark(c.x, c.y, 7, "#a6e3ff");
+          });
+          sfx.hoverTick(h.cards[0].x, 6);
+        } else if (h.tx != null) {
+          spawnSpark(h.tx, h.ty, 9, "#a6e3ff");
+          sfx.hoverTick(h.tx, 6);
+        }
+        setStatus(h.text);
+        haptic(5);
+      }
+
+      handleTapCard(card) {
+        if (!this.isCardPlayable(card)) return;
+        // Single tap on King clears immediately!
+        if (card.rank === 13) {
+          this.clearCards([card]);
+          return;
+        }
+        if (this.selectedCard) {
+          if (this.selectedCard.uid === card.uid) {
+            this.selectedCard = null;
+            sfx.pickup(card.x);
+            haptic(4);
+            this.layout(false);
+            this.updateStatus();
+            return;
+          }
+          if (this.selectedCard.rank + card.rank === 13 && this.isCardPlayable(this.selectedCard)) {
+            this.clearCards([this.selectedCard, card]);
+            return;
+          }
+        }
+        // Select new card
+        this.selectedCard = card;
+        sfx.pickup(card.x);
+        haptic(5);
+        this.layout(false);
+        this.updateStatus();
+      }
+
+      onPointerDown(x, y) {
+        if (this.won || (this.riffle && this.riffle.active)) return;
+        const s = this.slots;
+        if (this.dealQueue.length) {
+          if (settings.manualDeal && Math.abs(x - s.stock.x) <= cardW * 0.78 && Math.abs(y - s.stock.y) <= cardH * 0.78) {
+            this.dealDragging = true;
+            deckFlick.reset(x, y);
+            sfx.pickup(x);
+            haptic(4);
+          }
+          return;
+        }
+
+        // Check Stock pile tap -> draw or recycle
+        if (Math.abs(x - s.stock.x) <= cardW * 0.58 && Math.abs(y - s.stock.y) <= cardH * 0.58) {
+          this.drawFromStock();
+          return;
+        }
+
+        // Hit-test exposed playable cards (Pyramid exposed + Waste top)
+        const hit = hitTestCard(this.cards, x, y, c => this.isCardPlayable(c));
+        if (!hit) {
+          // If tapping a covered pyramid card, give gentle feedback
+          const covered = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone === "pyramid");
+          if (covered) {
+            sfx.invalid(covered.x);
+            haptic(6);
+            setStatus("Uncover both cards below it first!");
+          } else if (this.selectedCard) {
+            this.selectedCard = null;
+            this.layout(false);
+            this.updateStatus();
+          }
+          return;
+        }
+
+        this.dragCard = hit;
+        this.dragOffX = hit.x - x;
+        this.dragOffY = hit.y - y;
+        deckFlick.reset(x, y);
+        hit.dragging = true;
+        hit.z = topZ++;
+        hit.tscale = 1.08;
+        hit.tlift = 1;
+        sfx.pickup(x);
+        haptic(5);
+      }
+
+      onPointerMove(x, y) {
+        if (this.dealDragging) {
+          deckFlick.push(x, y);
+          return;
+        }
+        if (!this.dragCard) return;
+        this.dragCard.tx = x + this.dragOffX;
+        this.dragCard.ty = y + this.dragOffY;
+        deckFlick.push(x, y);
+      }
+
+      onPointerUp(x, y, moved) {
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          if (!this.dealQueue.length) { deckFlick.clear(); return; }
+          const tgt = this.slots.pyrSlots[this.dealQueue[0].idx];
+          if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.4) {
+            this.dealNextCard();
+          }
+          deckFlick.clear();
+          return;
+        }
+        if (!this.dragCard) return;
+        const c = this.dragCard;
+        this.dragCard = null;
+        c.dragging = false;
+        c.tscale = 1;
+        c.tlift = 0;
+
+        // Build direct & flick targets: Kings -> Cleared slot; A..Q -> any exposed partner summing to 13!
+        const targets = [];
+        if (c.rank === 13) {
+          targets.push({ x: this.slots.cleared.x, y: this.slots.cleared.y, bonus: 0.2, data: { kind: "king" } });
+        } else {
+          const playable = this.getPlayableCards();
+          for (const other of playable) {
+            if (other.uid !== c.uid && c.rank + other.rank === 13) {
+              targets.push({ x: other.tx, y: other.ty, bonus: 0.14, data: { kind: "pair", partner: other } });
+            }
+          }
+        }
+
+        resolveCardRelease({
+          lead: c,
+          tracker: deckFlick,
+          moved,
+          directTargets: targets,
+          flickTargets: targets,
+          directRadius: cardW * 1.15,
+          flickOpts: { minSpeed: 165, minDot: 0.30, minScore: 0.28 },
+          onTap: () => this.handleTapCard(c),
+          onTarget: (m) => {
+            if (m.kind === "king") this.clearCards([c]);
+            else this.clearCards([c, m.partner]);
+          },
+          onMiss: () => {
+            // Friendly flick-off for Kings in any fast direction
+            const v = deckFlick.getVelocity();
+            if (c.rank === 13 && v.speed >= 220) {
+              this.clearCards([c]);
+              return;
+            }
+            sfx.invalid(c.x);
+            haptic([10, 14, 10], 1.3);
+            this.layout(false);
+          }
+        });
+        deckFlick.clear();
+      }
+
+      update(dt) {
+        if (this.riffle) {
+          const r = this.riffle;
+          if (!r.update(dt) && this.riffle === r) this.riffle = null;
+          updateCardsPhysics(this.cards, dt);
+          return;
+        }
+        if (this.dealQueue.length && !settings.manualDeal) {
+          this.dealTimer -= dt;
+          if (this.dealTimer <= 0) {
+            this.dealTimer = 0.032;
+            this.dealNextCard();
+          }
+          updateCardsPhysics(this.cards, dt);
+          return;
+        }
+        if (!this.won && !this.dealQueue.length) this.elapsed += dt;
+        updateCardsPhysics(this.cards, dt);
+      }
+
+      drawTableDecor(ctx) {
+        const s = this.slots;
+        const col = FELT_THEMES[settings.felt].slot;
+        const drawSlot = (x, y, label = "", accent = false) => {
+          const rx = Math.round(x - cardW * 0.5);
+          const ry = Math.round(y - cardH * 0.5);
+          ctx.fillStyle = accent ? "rgba(255, 224, 130, 0.08)" : "rgba(0,0,0,0.16)";
+          ctx.fillRect(rx + 2, ry + 2, cardW - 4, cardH - 4);
+          ctx.strokeStyle = accent ? "rgba(255, 224, 130, 0.36)" : col;
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(rx + 1, ry + 1, cardW - 2, cardH - 2);
+          if (label) {
+            ctx.fillStyle = accent ? "rgba(255, 224, 130, 0.52)" : col;
+            ctx.font = `bold ${Math.max(10, Math.round(cardW * 0.25))}px ui-monospace, monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, x, y);
+          }
+        };
+
+        // Subtle faint peak silhouette while dealing
+        if (this.dealQueue.length > 0) {
+          s.pyrSlots.forEach((sl, idx) => {
+            if (!this.pyramid[idx]) {
+              const rx = Math.round(sl.x - cardW * 0.5);
+              const ry = Math.round(sl.y - cardH * 0.5);
+              ctx.strokeStyle = "rgba(235, 244, 214, 0.11)";
+              ctx.lineWidth = 1;
+              ctx.strokeRect(rx + 2, ry + 2, cardW - 4, cardH - 4);
+            }
+          });
+        }
+
+        const stockLbl = this.stock.length ? "" : (this.canRecycleStock() ? "↺" : "✕");
+        drawSlot(s.stock.x, s.stock.y, stockLbl, false);
+        drawSlot(s.waste.x, s.waste.y, "WASTE", false);
+        drawSlot(s.cleared.x, s.cleared.y, "13", true);
+
+        if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          const tgt = s.pyrSlots[this.dealQueue[0].idx];
+          drawDealGuide(ctx, s.stock, tgt, "DEAL", s.stock.y + Math.round(cardH * 0.5) + 9);
         }
       }
     }
@@ -8857,6 +10582,8 @@
       sandbox:  "Tip: Drag, flick, or tap cards to flip. Use Straighten to rotate all cards upright!",
       klondike: "Tip: Tap any card (even the bottom of a stack!) to quick-move, or flick toward any legal pile!",
       freecell: "Tip: Use the 4 Free Cells as temporary parking! Tap, drag, or flick cards & valid runs!",
+      spider:   "Tip: Build K→A runs in the same suit! Choose 1, 2, or 4 Suits in Settings.",
+      pyramid:  "Tip: Tap, drag, or flick pairs that sum to 13 (Kings clear alone!). Adjust Stock Passes in Settings.",
       hearts:   "Tip: Tap or flick 3 cards to pass, then tap, drag, or flick legal cards into the center trick!",
       holdem:   "Tip: When you hold D, flick or tap the deck to deal! Toggle Best Hand Highlight in Settings.",
       nertz:    "Tip: Real-time race! Tap, drag, or flick cards to Center (A→K by suit). Toggle Playable Highlight in Settings!"
@@ -8866,6 +10593,8 @@
       sandbox:  "Reset Deck",
       klondike: "New Deal",
       freecell: "New Deal",
+      spider:   "New Deal",
+      pyramid:  "New Deal",
       hearts:   "New Match",
       holdem:   "New Match",
       nertz:    "New Match"
@@ -8946,6 +10675,62 @@
             "Tap a card (or the bottom of an ordered stack) to smart-move it to Foundation, Tableau, or an open Free Cell.",
             "Drag cards or flick them toward any legal Free Cell, Foundation, or Column to snap them right in.",
             "Once every column is ordered cleanly with no buried lower cards, hit Auto Complete to zip them all home!"
+          ]}
+        ]
+      },
+      {
+        id: "spider",
+        category: "single",
+        title: "Spider",
+        players: "1P · 2-Deck Solitaire",
+        suit: "♠",
+        suitColor: "#e8e0cc",
+        tagline: "Weave 8 full K→A runs across 10 columns — playable in 1, 2, or 4 suits.",
+        rules: [
+          { h: "Goal", p: "Build 8 complete descending sequences from King down to Ace (K → Q → … → A) in the same suit. Completed runs sweep cleanly off the board!" },
+          { h: "Setup", items: [
+            "Played with 104 cards (two full decks). Pick 1 Suit (easiest), 2 Suits, or 4 Suits (classic challenge) in Settings.",
+            "54 cards are dealt into 10 columns (4 columns of 6 cards, 6 columns of 5 cards), with only the bottom card of each column face-up.",
+            "The remaining 50 cards form 5 Stock deals of 10 cards in the top right.",
+            "When Manual Deal is ON, tap or flick Stock to deal 1 card at a time — or press Auto Deal."
+          ]},
+          { h: "How to Play", items: [
+            "Place any card onto a card exactly 1 rank higher, regardless of suit (e.g., 7♥ on 8♠) — or onto any empty column.",
+            "Only descending runs of the SAME suit can be picked up and moved together as a stack.",
+            "Whenever a column finishes a full same-suit run from K down to A, all 13 cards clear automatically (+100 pts)!",
+            "Need more cards? Tap Stock (or Deal Row) to deal 1 face-up card onto all 10 columns. Every column must have at least 1 card before dealing from Stock."
+          ]},
+          { h: "Controls & Tips", items: [
+            "Quick Stack Moving: tap the bottom card of a same-suit stack to automatically move the whole run to the best match!",
+            "Drag runs directly or flick them toward any legal column to snap them in.",
+            "Prioritize building same-suit runs and opening empty columns to untangle trapped suits."
+          ]}
+        ]
+      },
+      {
+        id: "pyramid",
+        category: "single",
+        title: "Pyramid",
+        players: "1P · Sum-to-13 Solitaire",
+        suit: "▲",
+        suitColor: "#ffd966",
+        tagline: "Pair exposed cards summing to 13 to dismantle the 7-row pyramid.",
+        rules: [
+          { h: "Goal", p: "Clear all 28 cards in the 7-row pyramid by pairing exposed cards whose values add up to 13." },
+          { h: "Card Values (Sum to 13)", items: [
+            "Ace = 1 · 2–10 = face value · Jack = 11 · Queen = 12 · King = 13.",
+            "Valid pairs: A + Q · 2 + J · 3 + 10 · 4 + 9 · 5 + 8 · 6 + 7 (any suits!).",
+            "Kings equal 13 on their own — tap or flick any exposed King to clear it immediately!"
+          ]},
+          { h: "How to Play", items: [
+            "A pyramid card is playable only when BOTH cards directly below it have been cleared (covered cards appear slightly dimmed).",
+            "Pair any two exposed pyramid cards, or pair an exposed pyramid card with the top card of your Waste pile.",
+            "Tap Stock (bottom left) to flip 1 card onto Waste. When Stock runs out, tap it again to recycle Waste (default 3 passes; choose 1, 3, or ∞ in Settings).",
+            "When Manual Deal is ON, tap or flick Stock to deal 1 card at a time into the pyramid — or press Auto Deal."
+          ]},
+          { h: "Controls & Tips", items: [
+            "Tap one card to select it, then tap its matching partner to clear both — or drag/flick one card right onto its partner!",
+            "Clear entire rows for big point bonuses (+25 up to +500 for the Peak) plus bonus points for leftover Stock cards."
           ]}
         ]
       },
@@ -9435,6 +11220,8 @@
         if (mode === "sandbox") activeGame = new SandboxMode();
         else if (mode === "klondike") activeGame = new KlondikeMode();
         else if (mode === "freecell") activeGame = new FreeCellMode();
+        else if (mode === "spider") activeGame = new SpiderMode();
+        else if (mode === "pyramid") activeGame = new PyramidMode();
         else if (mode === "hearts") activeGame = new HeartsMode();
         else if (mode === "holdem") activeGame = new HoldemMode();
         else if (mode === "nertz") activeGame = new NertzMode();
@@ -9573,6 +11360,12 @@
 
       document.getElementById("draw-1").classList.toggle("active", settings.klondikeDraw === 1);
       document.getElementById("draw-3").classList.toggle("active", settings.klondikeDraw === 3);
+      document.getElementById("spider-1").classList.toggle("active", settings.spiderSuits === 1);
+      document.getElementById("spider-2").classList.toggle("active", settings.spiderSuits === 2);
+      document.getElementById("spider-4").classList.toggle("active", settings.spiderSuits === 4);
+      document.getElementById("pyramid-1").classList.toggle("active", settings.pyramidPasses === 1);
+      document.getElementById("pyramid-3").classList.toggle("active", settings.pyramidPasses === 3);
+      document.getElementById("pyramid-inf").classList.toggle("active", settings.pyramidPasses === 0);
       document.getElementById("hearts-50").classList.toggle("active", settings.heartsTarget === 50);
       document.getElementById("hearts-100").classList.toggle("active", settings.heartsTarget === 100);
       document.getElementById("blinds-5").classList.toggle("active", settings.holdemSB === 5);
@@ -9734,6 +11527,37 @@
       if (activeGame && activeGame.id === "klondike") refreshActionBar();
     });
 
+    [1, 2, 4].forEach(n => {
+      document.getElementById(`spider-${n}`).addEventListener("click", () => {
+        settings.spiderSuits = n;
+        savePrefs();
+        syncSettingsUI();
+        sfx.hoverTick(viewW * 0.5, 2 + n);
+        haptic(5);
+        if (activeGame && activeGame.id === "spider") {
+          if (activeGame.moves === 0 && !activeGame.won) {
+            activeGame.newGame();
+          } else {
+            setStatus(`Spider set to ${n} ${n === 1 ? "Suit" : "Suits"} (applies on New Deal)`);
+          }
+        }
+      });
+    });
+
+    [["pyramid-1", 1], ["pyramid-3", 3], ["pyramid-inf", 0]].forEach(([id, val]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        settings.pyramidPasses = val;
+        savePrefs();
+        syncSettingsUI();
+        sfx.hoverTick(viewW * 0.5, val === 0 ? 7 : 3 + val);
+        haptic(5);
+        if (activeGame && activeGame.id === "pyramid") {
+          activeGame.updateStatus();
+          refreshActionBar();
+        }
+      });
+    });
+
     document.getElementById("hearts-50").addEventListener("click", () => {
       settings.heartsTarget = 50;
       savePrefs();
@@ -9812,7 +11636,7 @@
       hideBetBar();
       if (!activeGame) return;
       if (activeGame.id === "sandbox") activeGame.resetDeck();
-      else if (activeGame.id === "klondike" || activeGame.id === "freecell") activeGame.newGame();
+      else if (activeGame.id === "klondike" || activeGame.id === "freecell" || activeGame.id === "spider" || activeGame.id === "pyramid") activeGame.newGame();
       else if (activeGame.newMatch) activeGame.newMatch();
       refreshActionBar();
       updateCTA();
