@@ -360,7 +360,7 @@
     </div>
 
     <!-- Bottom Contextual Action Bar (mobile thumb-friendly) -->
-    <footer id="action-bar" class="hidden shrink-0 flex items-center justify-center gap-1.5 px-2 py-2 border-t border-[var(--border)] bg-[var(--card)] z-20 overflow-x-auto">
+    <footer id="action-bar" class="hidden shrink-0 flex items-center justify-start gap-1.5 px-2 py-2 border-t border-[var(--border)] bg-[var(--card)] z-20 overflow-x-auto">
       <!-- Populated dynamically per active game mode -->
     </footer>
   </div>
@@ -552,6 +552,7 @@
         selected: false,
         owner: null, // logical pile/zone id
         freeMode: false, // velocity-driven physics in Sandbox
+        springFlick: null, // two-phase spring overshoot physics on card flick
         dragging: false,
         spring: 1,
         // Independent alive wiggle state
@@ -617,6 +618,8 @@
         this.pinkBuf = null;
         this.silentBuf = null;
         this.master = null;
+        this._panners = null;
+        this._activeVoices = 0;
         this.unlocked = false;
         this._needsRecovery = false;
         this._frozenCheckTime = 0;
@@ -638,6 +641,17 @@
         this.master = this.ctx.createGain();
         this.master.gain.value = 0.72;
         this.master.connect(this.ctx.destination);
+        this._activeVoices = 0;
+        this._panners = null;
+        if (this.ctx.createStereoPanner) {
+          this._panners = new Array(11);
+          for (let i = 0; i < 11; i++) {
+            const sp = this.ctx.createStereoPanner();
+            sp.pan.value = ((i - 5) / 5) * 0.75;
+            sp.connect(this.master);
+            this._panners[i] = sp;
+          }
+        }
         this._buildBuffers();
         this._needsRecovery = false;
         this._lastCheckCtxTime = this.ctx.currentTime;
@@ -771,11 +785,10 @@
 
       _route(pan = 0) {
         if (!this.ctx || !this.master) return null;
-        if (this.ctx.createStereoPanner) {
-          const sp = this.ctx.createStereoPanner();
-          sp.pan.value = Math.max(-0.75, Math.min(0.75, pan));
-          sp.connect(this.master);
-          return sp;
+        if (this._panners) {
+          const clamped = Math.max(-0.75, Math.min(0.75, pan));
+          const idx = Math.max(0, Math.min(10, Math.round((clamped / 0.75) * 5) + 5));
+          return this._panners[idx];
         }
         return this.master;
       }
@@ -790,7 +803,10 @@
       }
 
       _burst(buf, dur, freq, q, gainAmt, filterType = "bandpass", pan = 0, pitchEnd = null, delay = 0) {
-        if (!settings.sound || !buf || !this._ensureRunning()) return;
+        if (!settings.sound || !buf || !this._ensureRunning() || this._activeVoices >= 28) return;
+        const dest = this._route(pan);
+        if (!dest) return;
+        this._activeVoices++;
         const now = this.ctx.currentTime + delay;
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
@@ -809,12 +825,23 @@
 
         src.connect(filt);
         filt.connect(g);
-        g.connect(this._route(pan));
-        src.start(now, offset, dur + 0.01);
+        g.connect(dest);
+        src.onended = () => {
+          this._activeVoices = Math.max(0, this._activeVoices - 1);
+          try { src.disconnect(); filt.disconnect(); g.disconnect(); } catch (_) {}
+        };
+        try {
+          src.start(now, offset, dur + 0.01);
+        } catch (_) {
+          this._activeVoices = Math.max(0, this._activeVoices - 1);
+        }
       }
 
       _tone(freq, dur, gainAmt, type = "triangle", pan = 0, pitchEnd = null, delay = 0) {
-        if (!settings.sound || !this._ensureRunning()) return;
+        if (!settings.sound || !this._ensureRunning() || this._activeVoices >= 28) return;
+        const dest = this._route(pan);
+        if (!dest) return;
+        this._activeVoices++;
         const now = this.ctx.currentTime + delay;
         const osc = this.ctx.createOscillator();
         osc.type = type;
@@ -827,9 +854,17 @@
         g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
         osc.connect(g);
-        g.connect(this._route(pan));
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
+        g.connect(dest);
+        osc.onended = () => {
+          this._activeVoices = Math.max(0, this._activeVoices - 1);
+          try { osc.disconnect(); g.disconnect(); } catch (_) {}
+        };
+        try {
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {
+          this._activeVoices = Math.max(0, this._activeVoices - 1);
+        }
       }
 
       _panFor(x) {
@@ -990,6 +1025,20 @@
           this._burst(this.pinkBuf, 0.03, 2500 + i * 220, 2.2, 0.09, "bandpass", (i / 6 - 0.5) * 0.8, 4200, i * 0.085);
         });
       }
+
+      explode(x) {
+        const p = this._panFor(x);
+        // Punchy felt boom + airy burst whoosh + rapid stereo cardstock flutter
+        this._tone(135, 0.20, 0.26, "sine", p, 38);
+        this._tone(88, 0.16, 0.18, "triangle", p, 32, 0.01);
+        this._burst(this.pinkBuf, 0.24, 950, 0.7, 0.34, "lowpass", p, 240);
+        this._burst(this.noiseBuf, 0.18, 2200, 0.9, 0.26, "bandpass", p, 680);
+        for (let i = 0; i < 8; i++) {
+          const pan = ((i / 7) - 0.5) * 1.3;
+          const t = 0.02 + i * 0.022 + Math.random() * 0.012;
+          this._burst(this.noiseBuf, 0.022, 2400 + Math.random() * 1800, 2.4, 0.17, "bandpass", pan, 1200, t);
+        }
+      }
     }
 
     const sfx = new SoundEngine();
@@ -997,8 +1046,10 @@
     // =========================================================================
     // 2B. PROCEDURAL CHILL & UPBEAT TABLETOP MUSIC ENGINE (7 Unique ~1m Loops)
     // =========================================================================
+    const MIDI_FREQ = new Float32Array(128);
+    for (let i = 0; i < 128; i++) MIDI_FREQ[i] = 440 * Math.pow(2, (i - 69) / 12);
     function midiFreq(m) {
-      return 440 * Math.pow(2, (m - 69) / 12);
+      return (m >= 0 && m < 128 && (m | 0) === m) ? MIDI_FREQ[m] : 440 * Math.pow(2, (m - 69) / 12);
     }
 
     // Helper: transpose chord + melody motif across a progression to build rich 24-32 bar (~55-63s) songs
@@ -1659,7 +1710,23 @@
         this.bus.gain.value = (settings.music && !this.pageHidden) ? 0.165 : 0.0001;
         this.filter.connect(this.bus);
         this.bus.connect(ctx.destination);
+        this._panners = null;
+        if (ctx.createStereoPanner) {
+          this._panners = new Array(9);
+          for (let i = 0; i < 9; i++) {
+            const sp = ctx.createStereoPanner();
+            sp.pan.value = ((i - 4) / 4) * 0.6;
+            sp.connect(this.filter);
+            this._panners[i] = sp;
+          }
+        }
         this.nextTime = ctx.currentTime + 0.08;
+      }
+
+      _panDest(pan) {
+        if (!this._panners || pan === 0) return this.filter;
+        const idx = Math.max(0, Math.min(8, Math.round((pan / 0.6) * 4) + 4));
+        return this._panners[idx];
       }
 
       setPageHidden(hidden) {
@@ -1760,14 +1827,10 @@
 
         osc.connect(filt);
         filt.connect(g);
-        if (ctx.createStereoPanner && pan !== 0) {
-          const sp = ctx.createStereoPanner();
-          sp.pan.value = Math.max(-0.6, Math.min(0.6, pan));
-          g.connect(sp);
-          sp.connect(this.filter);
-        } else {
-          g.connect(this.filter);
-        }
+        g.connect(this._panDest(pan));
+        osc.onended = () => {
+          try { osc.disconnect(); filt.disconnect(); g.disconnect(); } catch (_) {}
+        };
         osc.start(time);
         osc.stop(time + dur + 0.03);
       }
@@ -1785,6 +1848,7 @@
           g.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
           osc.connect(g);
           g.connect(this.filter);
+          osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (_) {} };
           osc.start(time);
           osc.stop(time + 0.13);
         } else if (kind === "brush" && this.sfx.pinkBuf) {
@@ -1801,6 +1865,7 @@
           src.connect(filt);
           filt.connect(g);
           g.connect(this.filter);
+          src.onended = () => { try { src.disconnect(); filt.disconnect(); g.disconnect(); } catch (_) {} };
           src.start(time, Math.random() * 0.25, 0.05);
         } else if (kind === "rim") {
           this._voice(time, 760, 0.038, vol, "triangle", 1500, 0.18, 0.002);
@@ -1893,6 +1958,17 @@
     let tableShakeX = 0;
     let tableShakeY = 0;
     const particles = [];
+    const particlePool = [];
+    const MAX_PARTICLES = 220;
+
+    function allocParticle(x, y, vx, vy, life, maxLife, size, color, gravity) {
+      if (particles.length >= MAX_PARTICLES) return;
+      const p = particlePool.length ? particlePool.pop() : {};
+      p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+      p.life = life; p.maxLife = maxLife;
+      p.size = size; p.color = color; p.gravity = gravity;
+      particles.push(p);
+    }
 
     function haptic(pattern, shakeAmp = 0) {
       if (!settings.haptics) return;
@@ -1908,16 +1984,16 @@
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
         const sp = (0.35 + Math.random() * 0.85) * speed;
-        particles.push({
+        allocParticle(
           x, y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 15,
-          life: 0.28 + Math.random() * 0.24,
-          maxLife: 0.52,
-          size: Math.random() < 0.5 ? 2 : 3,
+          Math.cos(a) * sp,
+          Math.sin(a) * sp - 15,
+          0.28 + Math.random() * 0.24,
+          0.52,
+          Math.random() < 0.5 ? 2 : 3,
           color,
-          gravity: 110
-        });
+          110
+        );
       }
     }
 
@@ -1925,16 +2001,16 @@
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + Math.random() * 0.35;
         const sp = 55 + Math.random() * 95;
-        particles.push({
+        allocParticle(
           x, y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 30,
-          life: 0.4 + Math.random() * 0.32,
-          maxLife: 0.72,
-          size: Math.random() < 0.4 ? 3 : 4,
-          color: i % 3 === 0 ? "#fff6d8" : color,
-          gravity: 165
-        });
+          Math.cos(a) * sp,
+          Math.sin(a) * sp - 30,
+          0.4 + Math.random() * 0.32,
+          0.72,
+          Math.random() < 0.4 ? 3 : 4,
+          i % 3 === 0 ? "#fff6d8" : color,
+          165
+        );
       }
     }
 
@@ -2647,16 +2723,31 @@
     }
 
     function initAtlas() {
+      atlas.faceArr = new Array(66);
+      atlas.faceSimpleArr = new Array(66);
       for (let s = 0; s < 4; s++) {
         for (let r = 1; r <= 13; r++) {
-          atlas.faces.set(`${s}-${r}`, buildCardFace(s, r));
-          atlas.facesSimple.set(`${s}-${r}`, buildSimpleCardFace(s, r));
+          const fc = buildCardFace(s, r);
+          const fs = buildSimpleCardFace(s, r);
+          atlas.faces.set(`${s}-${r}`, fc);
+          atlas.facesSimple.set(`${s}-${r}`, fs);
+          const idx = (s << 4) | r;
+          atlas.faceArr[idx] = fc;
+          atlas.faceSimpleArr[idx] = fs;
         }
       }
-      atlas.faces.set("joker-0", buildCardFace(4, 0, true, 0));
-      atlas.faces.set("joker-1", buildCardFace(4, 0, true, 1));
-      atlas.facesSimple.set("joker-0", buildSimpleCardFace(4, 0, true, 0));
-      atlas.facesSimple.set("joker-1", buildSimpleCardFace(4, 0, true, 1));
+      const j0 = buildCardFace(4, 0, true, 0);
+      const j1 = buildCardFace(4, 0, true, 1);
+      const js0 = buildSimpleCardFace(4, 0, true, 0);
+      const js1 = buildSimpleCardFace(4, 0, true, 1);
+      atlas.faces.set("joker-0", j0);
+      atlas.faces.set("joker-1", j1);
+      atlas.facesSimple.set("joker-0", js0);
+      atlas.facesSimple.set("joker-1", js1);
+      atlas.faceArr[64] = j0;
+      atlas.faceArr[65] = j1;
+      atlas.faceSimpleArr[64] = js0;
+      atlas.faceSimpleArr[65] = js1;
       atlas.backs = BACK_THEMES.map((_, i) => buildCardBack(i));
       Object.keys(FELT_THEMES).forEach(k => {
         atlas.feltTiles[k] = buildFeltTile(k);
@@ -2664,9 +2755,9 @@
     }
 
     function getFaceSprite(card) {
-      const map = settings.front === "simple" ? atlas.facesSimple : atlas.faces;
-      if (card.isJoker) return map.get(`joker-${card.jokerColor}`);
-      return map.get(`${card.suit}-${card.rank}`);
+      const arr = settings.front === "simple" ? atlas.faceSimpleArr : atlas.faceArr;
+      if (card.isJoker) return arr[64 + (card.jokerColor ? 1 : 0)];
+      return arr[(card.suit << 4) | card.rank];
     }
 
     // =========================================================================
@@ -2682,18 +2773,72 @@
     let cardW = 58;
     let cardH = Math.round(58 * SPRITE_H / SPRITE_W);
     let feltPattern = null;
+    const TABLE_BG_BLEED = 12;
+    let tableBgCanvas = null;
+    let tableBgCtx = null;
+
+    function rebuildTableBg() {
+      if (!viewW || !viewH) return;
+      const th = FELT_THEMES[settings.felt];
+      const bw = Math.floor((viewW + TABLE_BG_BLEED * 2) * dpr);
+      const bh = Math.floor((viewH + TABLE_BG_BLEED * 2) * dpr);
+      if (!tableBgCanvas) {
+        tableBgCanvas = document.createElement("canvas");
+        tableBgCtx = tableBgCanvas.getContext("2d");
+      }
+      if (tableBgCanvas.width !== bw || tableBgCanvas.height !== bh) {
+        tableBgCanvas.width = bw;
+        tableBgCanvas.height = bh;
+      }
+      const bctx = tableBgCtx;
+      if (!bctx) return;
+      bctx.setTransform(dpr, 0, 0, dpr, TABLE_BG_BLEED * dpr, TABLE_BG_BLEED * dpr);
+      bctx.imageSmoothingEnabled = false;
+
+      // Dithered pixel felt tile across full bleed region
+      const tile = atlas.feltTiles[settings.felt];
+      const pat = tile ? bctx.createPattern(tile, "repeat") : null;
+      bctx.fillStyle = pat || th.base;
+      bctx.fillRect(-TABLE_BG_BLEED, -TABLE_BG_BLEED, viewW + TABLE_BG_BLEED * 2, viewH + TABLE_BG_BLEED * 2);
+
+      // Warm overhead lamp radial glow (baked once on resize / felt change instead of 60fps!)
+      const grad = bctx.createRadialGradient(viewW * 0.5, viewH * 0.44, 10, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.72);
+      grad.addColorStop(0, "rgba(255, 240, 195, 0.11)");
+      grad.addColorStop(0.55, "rgba(0, 0, 0, 0)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0.46)");
+      bctx.fillStyle = grad;
+      bctx.fillRect(-TABLE_BG_BLEED, -TABLE_BG_BLEED, viewW + TABLE_BG_BLEED * 2, viewH + TABLE_BG_BLEED * 2);
+
+      // Subtle tactile wood border rail around canvas edge
+      bctx.strokeStyle = th.rail;
+      bctx.lineWidth = 8;
+      bctx.strokeRect(0, 0, viewW, viewH);
+      bctx.strokeStyle = th.railHi;
+      bctx.lineWidth = 2;
+      bctx.strokeRect(5, 5, viewW - 10, viewH - 10);
+    }
 
     function refreshFeltPattern() {
       const tile = atlas.feltTiles[settings.felt];
       if (!tile) return;
       feltPattern = ctx.createPattern(tile, "repeat");
+      rebuildTableBg();
     }
 
+    let lastResizeW = 0, lastResizeH = 0, lastResizeDpr = 0;
     function resize() {
       const rect = gameWrap.getBoundingClientRect();
-      viewW = Math.max(240, Math.floor(rect.width));
-      viewH = Math.max(260, Math.floor(rect.height));
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      const nw = Math.max(240, Math.floor(rect.width));
+      const nh = Math.max(260, Math.floor(rect.height));
+      const ndpr = Math.min(2, window.devicePixelRatio || 1);
+      if (nw === lastResizeW && nh === lastResizeH && ndpr === lastResizeDpr) {
+        if (typeof syncCanvasRect === "function") syncCanvasRect();
+        return;
+      }
+      lastResizeW = nw; lastResizeH = nh; lastResizeDpr = ndpr;
+      viewW = nw;
+      viewH = nh;
+      dpr = ndpr;
       canvas.width = Math.floor(viewW * dpr);
       canvas.height = Math.floor(viewH * dpr);
       canvas.style.width = viewW + "px";
@@ -2701,6 +2846,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = false;
       refreshFeltPattern();
+      if (typeof syncCanvasRect === "function") syncCanvasRect();
 
       if (activeGame && activeGame.onResize) {
         activeGame.onResize(viewW, viewH);
@@ -2713,6 +2859,10 @@
     let topZ = 10;
 
     let wigClock = 0;
+    let lastWallSfxMs = 0;
+    let stackedBuf = new Uint8Array(256);
+    let stackGridNext = new Int16Array(256);
+    const stackGridHead = new Map();
 
     function updateCardsPhysics(cards, dt) {
       wigClock += dt;
@@ -2720,38 +2870,80 @@
       const kf = 1 - Math.exp(-18 * dt);
       const kw = 1 - Math.exp(-7 * dt);
 
-      // Detect cards tightly stacked in piles of >1 (within 6px target spacing).
+      // Detect cards tightly stacked in piles of >1 (within 6px target spacing) in O(N) via 6px spatial hash.
       // Cascading stacks (e.g. Klondike tableau) are spaced >=12px apart, so they STILL wiggle!
       const n = cards.length;
-      const stacked = new Uint8Array(n);
-      if (settings.cardMotion) {
+      if (stackedBuf.length < n) {
+        stackedBuf = new Uint8Array(n);
+        stackGridNext = new Int16Array(n);
+      }
+      const stacked = stackedBuf;
+      stacked.fill(0, 0, n);
+      if (settings.cardMotion && n > 1) {
+        stackGridHead.clear();
+        for (let i = 0; i < n; i++) {
+          const a = cards[i];
+          if (a.dragging || a.freeMode || a.springFlick) continue;
+          const cx = Math.floor(a.tx / 6) + 4096;
+          const cy = Math.floor(a.ty / 6) + 4096;
+          const key = (cx << 14) | (cy & 0x3fff);
+          const prev = stackGridHead.get(key);
+          stackGridNext[i] = prev !== undefined ? prev : -1;
+          stackGridHead.set(key, i);
+        }
         for (let i = 0; i < n; i++) {
           if (stacked[i]) continue;
           const a = cards[i];
-          if (a.dragging || a.freeMode) continue;
-          for (let j = i + 1; j < n; j++) {
-            const b = cards[j];
-            if (b.dragging || b.freeMode) continue;
-            const dx = a.tx - b.tx;
-            const dy = a.ty - b.ty;
-            if (dx * dx + dy * dy < 36) {
-              stacked[i] = 1;
-              stacked[j] = 1;
+          if (a.dragging || a.freeMode || a.springFlick) continue;
+          const cx = Math.floor(a.tx / 6) + 4096;
+          const cy = Math.floor(a.ty / 6) + 4096;
+          let found = false;
+          for (let ox = -1; ox <= 1 && !found; ox++) {
+            const bx = (cx + ox) << 14;
+            for (let oy = -1; oy <= 1 && !found; oy++) {
+              let j = stackGridHead.get(bx | ((cy + oy) & 0x3fff));
+              while (j !== undefined && j !== -1) {
+                if (j !== i) {
+                  const b = cards[j];
+                  const dx = a.tx - b.tx;
+                  const dy = a.ty - b.ty;
+                  if (dx * dx + dy * dy < 36) {
+                    stacked[i] = 1;
+                    stacked[j] = 1;
+                    found = true;
+                    break;
+                  }
+                }
+                j = stackGridNext[j];
+              }
             }
           }
         }
       }
 
+      const dragLerp = 1 - Math.exp(-28 * dt);
+      const dragRotLerp = 1 - Math.exp(-16 * dt);
+      const freeDamp = Math.exp(-4.4 * dt);
+      const freeRotDamp = Math.exp(-3.9 * dt);
+      const dimLerp = 1 - Math.exp(-8 * dt);
+      const liftFlickLerp = 1 - Math.exp(-20 * dt);
+      // Precompute rotational spring coefficients for springFlick (wR=22, zR=0.62)
+      const wR = 22, zR = 0.62, aR = wR * zR, wdR = wR * Math.sqrt(1 - zR * zR);
+      const eR = Math.exp(-aR * dt), cR = Math.cos(wdR * dt), sR = Math.sin(wdR * dt);
+
       for (let i = 0; i < n; i++) {
         const c = cards[i];
         if (c.dragging) {
           c.flight = null;
-          c.x += (c.tx - c.x) * (1 - Math.exp(-28 * dt));
-          c.y += (c.ty - c.y) * (1 - Math.exp(-28 * dt));
+          c.springFlick = null;
+          c.vx = 0; c.vy = 0; c.vrot = 0;
+          c.x += (c.tx - c.x) * dragLerp;
+          c.y += (c.ty - c.y) * dragLerp;
           const dvx = c.tx - c.x;
           c.trot = Math.max(-0.28, Math.min(0.28, dvx * 0.011));
-          c.rot += (c.trot - c.rot) * (1 - Math.exp(-16 * dt));
+          c.rot += (c.trot - c.rot) * dragRotLerp;
         } else if (c.flight) {
+          c.springFlick = null;
           const fl = c.flight;
           fl.t += dt;
           if (fl.t < 0) {
@@ -2779,41 +2971,107 @@
             }
           }
         } else if (c.freeMode) {
+          c.springFlick = null;
           c.x += c.vx * dt;
           c.y += c.vy * dt;
           c.rot += c.vrot * dt;
-          const damp = Math.exp(-5.4 * dt);
-          c.vx *= damp;
-          c.vy *= damp;
-          c.vrot *= Math.exp(-4.8 * dt);
-          // Bounce softly off felt rails
+          c.vx *= freeDamp;
+          c.vy *= freeDamp;
+          c.vrot *= freeRotDamp;
+          // Bounce softly off felt rails (rate-limit wall SFX so bursts like Explode sound crisp)
           const padX = cardW * 0.55;
           const padY = cardH * 0.55;
-          if (c.x < padX) { c.x = padX; c.vx = Math.abs(c.vx) * 0.55; sfx.drop(c.x, Math.min(0.8, Math.abs(c.vx) / 400)); }
-          if (c.x > viewW - padX) { c.x = viewW - padX; c.vx = -Math.abs(c.vx) * 0.55; sfx.drop(c.x, Math.min(0.8, Math.abs(c.vx) / 400)); }
-          if (c.y < padY + 26) { c.y = padY + 26; c.vy = Math.abs(c.vy) * 0.55; sfx.drop(c.x, Math.min(0.8, Math.abs(c.vy) / 400)); }
-          if (c.y > viewH - padY) { c.y = viewH - padY; c.vy = -Math.abs(c.vy) * 0.55; sfx.drop(c.x, Math.min(0.8, Math.abs(c.vy) / 400)); }
-          if (Math.hypot(c.vx, c.vy) < 6 && Math.abs(c.vrot) < 0.05) {
+          let hitSpeed = 0;
+          if (c.x < padX) { c.x = padX; hitSpeed = Math.abs(c.vx); c.vx = hitSpeed * 0.60; }
+          else if (c.x > viewW - padX) { c.x = viewW - padX; hitSpeed = Math.abs(c.vx); c.vx = -hitSpeed * 0.60; }
+          if (c.y < padY + 26) { c.y = padY + 26; hitSpeed = Math.max(hitSpeed, Math.abs(c.vy)); c.vy = Math.abs(c.vy) * 0.60; }
+          else if (c.y > viewH - padY) { c.y = viewH - padY; hitSpeed = Math.max(hitSpeed, Math.abs(c.vy)); c.vy = -Math.abs(c.vy) * 0.60; }
+          if (hitSpeed > 45) {
+            const nowMs = performance.now();
+            if (nowMs - lastWallSfxMs > 28) {
+              lastWallSfxMs = nowMs;
+              sfx.drop(c.x, Math.min(0.85, hitSpeed / 420));
+            }
+          }
+          if (c.vx * c.vx + c.vy * c.vy < 36 && Math.abs(c.vrot) < 0.05) {
             c.vx = 0; c.vy = 0; c.vrot = 0;
             c.tx = c.x; c.ty = c.y; c.trot = c.rot;
             c.freeMode = false;
           }
+        } else if (c.springFlick) {
+          const sf = c.springFlick;
+          sf.t += dt;
+          const rx = c.x - c.tx;
+          const ry = c.y - c.ty;
+          const dot = rx * c.vx + ry * c.vy;
+          if (dot > 20) sf.overshot = true;
+          else if (sf.overshot && dot <= 0) sf.snapping = true;
+          if (sf.t > 0.28 && !sf.overshot) sf.snapping = true;
+
+          // Exact analytical damped harmonic oscillator (unconditionally stable for any dt)
+          const omega = sf.snapping ? sf.wBack : sf.wOut;
+          const zeta = sf.snapping ? sf.zBack : sf.zOut;
+          const alpha = zeta * omega;
+          const wd = omega * Math.sqrt(Math.max(0.01, 1 - zeta * zeta));
+          const e = Math.exp(-alpha * dt);
+          const cs = Math.cos(wd * dt);
+          const sn = Math.sin(wd * dt);
+          const w2 = omega * omega;
+
+          const nrx = e * (rx * cs + ((c.vx + alpha * rx) / wd) * sn);
+          const nvx = e * (c.vx * cs - ((alpha * c.vx + w2 * rx) / wd) * sn);
+          const nry = e * (ry * cs + ((c.vy + alpha * ry) / wd) * sn);
+          const nvy = e * (c.vy * cs - ((alpha * c.vy + w2 * ry) / wd) * sn);
+          c.x = c.tx + nrx;
+          c.y = c.ty + nry;
+          c.vx = nvx;
+          c.vy = nvy;
+
+          // Soft viewport cushion so hard edge flicks rebound cleanly instead of vanishing off-screen
+          const mX = cardW * 0.26;
+          const mY = cardH * 0.26;
+          if (c.x < mX) { c.x = mX; c.vx = Math.abs(c.vx) * 0.35; sf.overshot = true; sf.snapping = true; }
+          else if (c.x > viewW - mX) { c.x = viewW - mX; c.vx = -Math.abs(c.vx) * 0.35; sf.overshot = true; sf.snapping = true; }
+          if (c.y < mY) { c.y = mY; c.vy = Math.abs(c.vy) * 0.35; sf.overshot = true; sf.snapping = true; }
+          else if (c.y > viewH - mY) { c.y = viewH - mY; c.vy = -Math.abs(c.vy) * 0.35; sf.overshot = true; sf.snapping = true; }
+
+          // Springy rotational whip settling cleanly into c.trot
+          const dr = c.rot - c.trot;
+          const ndr = eR * (dr * cR + ((c.vrot + aR * dr) / wdR) * sR);
+          const nvr = eR * (c.vrot * cR - ((aR * c.vrot + wR * wR * dr) / wdR) * sR);
+          c.rot = c.trot + ndr;
+          c.vrot = nvr;
+
+          // Dynamic airborne lift proportional to flight speed
+          const spdSq = c.vx * c.vx + c.vy * c.vy;
+          const flightLift = Math.min(1.25, Math.sqrt(spdSq) / 1050);
+          c.lift += (Math.max(c.tlift || 0, flightLift) - c.lift) * liftFlickLerp;
+
+          const errSq = (c.x - c.tx) * (c.x - c.tx) + (c.y - c.ty) * (c.y - c.ty);
+          if ((sf.t > 0.08 && errSq < 2.25 && spdSq < 900 && Math.abs(ndr) < 0.015 && Math.abs(nvr) < 0.14) || sf.t > 1.15) {
+            c.x = c.tx;
+            c.y = c.ty;
+            c.rot = c.trot;
+            c.vx = 0; c.vy = 0; c.vrot = 0;
+            c.springFlick = null;
+          }
         } else {
           const sp = c.spring || 1;
-          const kk = 1 - Math.exp(-15 * sp * dt);
+          const kk = sp === 1 ? k : (1 - Math.exp(-15 * sp * dt));
           c.x += (c.tx - c.x) * kk;
           c.y += (c.ty - c.y) * kk;
           c.rot += (c.trot - c.rot) * kk;
         }
         c.scale += (c.tscale - c.scale) * kf;
-        if (!c.flight) c.lift += (c.tlift - c.lift) * kf;
-        const flipRate = (c.flight && c.flight.flipSlow) ? 10.5 : 16;
+        if (!c.flight && !c.springFlick) c.lift += (c.tlift - c.lift) * kf;
+        const flipSlow = (c.flight && c.flight.flipSlow) || (c.springFlick && c.springFlick.flipSlow);
+        const flipRate = flipSlow ? 10.5 : 16;
         c.flip += (c.tflip - c.flip) * (1 - Math.exp(-flipRate * dt));
-        c.dim += ((c.tdim || 0) - c.dim) * (1 - Math.exp(-8 * dt));
+        c.dim += ((c.tdim || 0) - c.dim) * dimLerp;
         if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - dt * 2.2);
 
-        // Alive gentle wiggle (disabled when toggled off, dragging, moving freely, or in a tight stack >1)
-        const wantWig = (settings.cardMotion && !c.dragging && !c.freeMode && !stacked[i]) ? 1 : 0;
+        // Alive gentle wiggle (disabled when toggled off, dragging, moving freely, spring-flicking, or in a tight stack >1)
+        const wantWig = (settings.cardMotion && !c.dragging && !c.freeMode && !c.springFlick && !stacked[i]) ? 1 : 0;
         c.wigAmt += (wantWig - c.wigAmt) * kw;
         if (c.wigAmt > 0.01) {
           c.wigRot = Math.sin(wigClock * c.wigSpeed * 1.45 + c.wigPhase) * 0.024 * c.wigAmt;
@@ -3031,8 +3289,78 @@
 
     const deckFlick = new FlickTracker();
 
+    // Launch one or more cards with springy overshoot momentum toward their target (tx, ty)
+    function launchSpringFlick(cards, vel, opts = {}) {
+      if (!cards || !vel) return;
+      const list = Array.isArray(cards) ? cards : [cards];
+      const minSpeed = opts.minSpeed ?? 205;
+      if (vel.speed < minSpeed) return;
+      const isMiss = !!opts.isMiss;
+      const overrideFlight = !!opts.overrideFlight;
+      const p = Math.max(0, Math.min(1, (vel.speed - minSpeed) / 1150));
+      const scaleRef = Math.max(0.75, Math.min(1.45, Math.min(viewW, viewH) / 480));
+      const mult = isMiss ? (1.08 + p * 0.28) : (1.30 + p * 0.56);
+      const maxSpd = (isMiss ? 1550 : 2600) * scaleRef;
+      const minLaunch = (580 + p * 440) * scaleRef;
+
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        if (!c || c.freeMode || c.dragging) continue;
+        let flipSlow = false;
+        if (c.flight) {
+          if (!overrideFlight) continue;
+          flipSlow = !!c.flight.flipSlow;
+          c.flight = null;
+        }
+        const stackDecay = 1 - Math.min(0.18, i * 0.032);
+        let lvx = vel.vx * mult * stackDecay;
+        let lvy = vel.vy * mult * stackDecay;
+        const dx = c.tx - c.x;
+        const dy = c.ty - c.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (!isMiss && dist > 12) {
+          const tux = dx / dist;
+          const tuy = dy / dist;
+          let spd = Math.hypot(lvx, lvy);
+          if (spd < minLaunch * stackDecay) spd = minLaunch * stackDecay;
+          const fux = vel.speed > 0.001 ? vel.ux : tux;
+          const fuy = vel.speed > 0.001 ? vel.uy : tuy;
+          let bx = fux * 0.70 + tux * 0.30;
+          let by = fuy * 0.70 + tuy * 0.30;
+          const bLen = Math.hypot(bx, by) || 1;
+          lvx = (bx / bLen) * spd;
+          lvy = (by / bLen) * spd;
+        }
+
+        const curSpd = Math.hypot(lvx, lvy);
+        if (curSpd > maxSpd) {
+          const r = maxSpd / curSpd;
+          lvx *= r;
+          lvy *= r;
+        }
+
+        c.vx = lvx;
+        c.vy = lvy;
+        const cross = dx * lvy - dy * lvx;
+        const whipSign = cross !== 0 ? Math.sign(cross) : (lvx !== 0 ? Math.sign(lvx) : 1);
+        c.vrot = Math.max(-7.5, Math.min(7.5, lvx * 0.0028 + whipSign * (0.9 + p * 2.4)));
+        c.lift = Math.max(c.lift || 0, Math.min(1.15, (0.35 + p * 0.7) * stackDecay));
+        c.springFlick = {
+          wOut: (isMiss ? 17.5 : (17.4 - p * 4.2)) + Math.min(1.8, i * 0.28),
+          zOut: isMiss ? 0.44 : (0.50 - p * 0.22),
+          wBack: isMiss ? 26 : 25,
+          zBack: 0.78,
+          overshot: false,
+          snapping: false,
+          t: 0,
+          flipSlow
+        };
+      }
+    }
+
     // Shared drop + flick-to-snap resolver usable by every card game mode
-    function resolveCardRelease({ lead, tracker, moved, directTargets = [], flickTargets = null, directRadius = null, flickOpts = {}, onTap, onTarget, onMiss }) {
+    function resolveCardRelease({ lead, cards = null, tracker, moved, directTargets = [], flickTargets = null, directRadius = null, flickOpts = {}, onTap, onTarget, onMiss }) {
       if (!moved) {
         if (onTap) onTap();
         return;
@@ -3053,26 +3381,42 @@
       }
 
       // On a fast directional flick, check aimed flick targets FIRST so passing near a neighbor doesn't hijack the shot!
-      const vel = tracker ? tracker.getVelocity() : { speed: 0 };
+      const vel = tracker ? tracker.getVelocity() : { vx: 0, vy: 0, speed: 0, ux: 0, uy: 0, ox: rx, oy: ry };
+      const applyTargetFlick = (data, isFlick) => {
+        if (isFlick || vel.speed >= 230) {
+          const movedCards = (data && Array.isArray(data.stack)) ? data.stack : (cards || [lead]);
+          launchSpringFlick(movedCards, vel, { overrideFlight: isFlick || vel.speed >= 300 });
+        }
+      };
+
       const fastFlick = vel.speed >= (flickOpts.fastThreshold ?? 260);
       if (fastFlick && bestDist > cardW * 0.45) {
         const bestFlick = tracker.pickTarget(flickTargets || directTargets, flickOpts);
         if (bestFlick) {
           if (onTarget) onTarget(bestFlick.data, true);
+          applyTargetFlick(bestFlick.data, true);
           return;
         }
       }
 
       if (bestDirect) {
         if (onTarget) onTarget(bestDirect.data, false);
+        applyTargetFlick(bestDirect.data, false);
         return;
       }
       const bestFlick = tracker ? tracker.pickTarget(flickTargets || directTargets, flickOpts) : null;
       if (bestFlick) {
         if (onTarget) onTarget(bestFlick.data, true);
+        applyTargetFlick(bestFlick.data, true);
         return;
       }
       if (onMiss) onMiss();
+      if (vel.speed >= 240) {
+        // Distinguish fallback moves inside onMiss (e.g. Nertz upward play / Pyramid King clear) from true rubber-band misses
+        const proj = (lead.tx - vel.ox) * vel.ux + (lead.ty - vel.oy) * vel.uy;
+        const movedForward = proj > cardW * 0.9 && Math.hypot(lead.tx - lead.x, lead.ty - lead.y) > cardW * 0.7;
+        launchSpringFlick(cards || [lead], vel, { isMiss: !movedForward, overrideFlight: movedForward });
+      }
     }
 
     // =========================================================================
@@ -3093,6 +3437,7 @@
         this.shuffleRight = [];
         this.fanned = false;
         this.lastHoverIdx = -1;
+        this.explodeFlips = [];
         this.onResize(viewW, viewH);
         this.resetDeck();
       }
@@ -3106,6 +3451,7 @@
       resetDeck() {
         this.shuffling = false;
         this.shuffleQueue = [];
+        this.explodeFlips = [];
         this.cards = createDeck(settings.jokers);
         shuffleArray(this.cards);
         const cx = viewW * 0.5;
@@ -3136,12 +3482,14 @@
           { id: "straighten", label: "Straighten", fn: () => this.straighten() },
           { id: "deal4",      label: "Deal 4",     fn: () => this.dealFour() },
           { id: "flipall",    label: "Flip",       fn: () => this.flipTopOrAll() },
+          { id: "explode",    label: "Explode",    fn: () => this.explodeCards() },
           { id: "gather",     label: "Gather",     fn: () => this.gather() }
         ];
       }
 
       straighten() {
         if (this.shuffling) return;
+        this.explodeFlips = [];
         this.cards.forEach(c => {
           c.freeMode = false;
           c.vx = 0; c.vy = 0; c.vrot = 0;
@@ -3167,6 +3515,7 @@
       startRiffle() {
         if (this.shuffling) return;
         this.fanned = false;
+        this.explodeFlips = [];
         const ordered = this.sorted();
         const cx = viewW * 0.5;
         const cy = viewH * 0.54;
@@ -3216,6 +3565,7 @@
       cutDeck() {
         if (this.shuffling) return;
         this.fanned = false;
+        this.explodeFlips = [];
         const ordered = this.sorted();
         const cut = Math.floor(ordered.length * (0.35 + Math.random() * 0.3));
         const bottom = ordered.slice(0, cut);
@@ -3248,6 +3598,7 @@
       fanCards() {
         if (this.shuffling) return;
         this.fanned = true;
+        this.explodeFlips = [];
         const ordered = this.sorted();
         const cx = viewW * 0.5;
         const cy = viewH * 0.62;
@@ -3277,6 +3628,7 @@
       dealFour() {
         if (this.shuffling) return;
         this.fanned = false;
+        this.explodeFlips = [];
         const ordered = this.sorted().reverse(); // top first
         const cx = viewW * 0.5;
         const cy = viewH * 0.5;
@@ -3324,6 +3676,7 @@
 
       flipTopOrAll() {
         if (this.shuffling) return;
+        this.explodeFlips = [];
         const ordered = this.sorted();
         const anyDown = ordered.some(c => !c.faceUp);
         ordered.forEach((c, i) => {
@@ -3335,9 +3688,82 @@
         setStatus(anyDown ? "Flipped all cards face up" : "Flipped all cards face down");
       }
 
+      explodeCards() {
+        this.shuffling = false;
+        this.fanned = false;
+        this.dragCard = null;
+        this.explodeFlips = [];
+        const n = this.cards.length;
+        if (!n) return;
+
+        // Compute card centroid; if tightly clustered near center, blast from centroid so a stacked deck explodes 360°
+        let avgX = 0, avgY = 0;
+        for (let i = 0; i < n; i++) { avgX += this.cards[i].x; avgY += this.cards[i].y; }
+        avgX /= n; avgY /= n;
+        let spreadSq = 0;
+        for (let i = 0; i < n; i++) {
+          const dx = this.cards[i].x - avgX, dy = this.cards[i].y - avgY;
+          spreadSq += dx * dx + dy * dy;
+        }
+        const clustered = (spreadSq / n) < (cardW * cardW * 1.4);
+        const cx = clustered ? avgX : viewW * 0.5 + (Math.random() - 0.5) * cardW * 0.5;
+        const cy = clustered ? avgY : viewH * 0.52 + (Math.random() - 0.5) * cardH * 0.4;
+        const ref = Math.max(360, Math.min(viewW, viewH));
+        const baseAngleOff = Math.random() * Math.PI * 2;
+
+        // Randomize z-order interleaving for a chaotic pile-up
+        const order = this.cards.slice();
+        shuffleArray(order);
+        let flipSoundCount = 0;
+
+        for (let i = 0; i < n; i++) {
+          const c = order[i];
+          c.dragging = false;
+          c.flight = null;
+          c.springFlick = null;
+          c.freeMode = true;
+          c.tscale = 1;
+          c.tlift = 0;
+
+          const dx = c.x - cx;
+          const dy = c.y - cy;
+          const dist = Math.hypot(dx, dy);
+          // Evenly-jittered radial burst for stacked cards; blast-away + scatter for already spread cards
+          const angle = dist < cardW * 0.45
+            ? baseAngleOff + (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.55
+            : Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.05;
+
+          const speed = ref * (1.2 + Math.random() * 2.25);
+          c.vx = Math.cos(angle) * speed;
+          c.vy = Math.sin(angle) * speed;
+          c.vrot = (Math.random() < 0.5 ? -1 : 1) * (4.5 + Math.random() * 14);
+          c.lift = 0.65 + Math.random() * 1.15;
+          c.scale = 1.0 + Math.random() * 0.14;
+          c.z = i + Math.floor(Math.random() * 18);
+
+          // ~56% of cards flip mid-air (and ~16% flutter-flip twice!) for a lively scattered mess
+          if (Math.random() < 0.56) {
+            const delay1 = 0.02 + Math.random() * 0.22;
+            const playSfx = flipSoundCount < 10 && (i % 3 === 0);
+            if (playSfx) flipSoundCount++;
+            this.explodeFlips.push({ c, t: delay1, sfx: playSfx });
+            if (Math.random() < 0.28) {
+              this.explodeFlips.push({ c, t: delay1 + 0.14 + Math.random() * 0.14, sfx: false });
+            }
+          }
+        }
+        topZ = n + 30;
+        sfx.explode(cx);
+        haptic([18, 22, 12], 7.5);
+        spawnDust(cx, cy, 22, "#f4ebd0", 145);
+        spawnSpark(cx, cy, 18, "#f5d478");
+        setStatus("BOOM! Cards everywhere — hit Gather to clean up!");
+      }
+
       gather() {
         this.shuffling = false;
         this.fanned = false;
+        this.explodeFlips = [];
         const ordered = this.sorted();
         const cx = viewW * 0.5;
         const cy = viewH * 0.52;
@@ -3411,11 +3837,12 @@
 
         const { vx, vy, speed } = deckFlick.getVelocity();
         deckFlick.clear();
-        if (speed > 240) {
+        if (speed > 180) {
           c.freeMode = true;
-          c.vx = Math.max(-1300, Math.min(1300, vx * 0.85));
-          c.vy = Math.max(-1300, Math.min(1300, vy * 0.85));
-          c.vrot = (Math.random() - 0.5) * Math.min(10, speed / 120);
+          c.vx = Math.max(-1950, Math.min(1950, vx * 1.18));
+          c.vy = Math.max(-1950, Math.min(1950, vy * 1.18));
+          c.vrot = (Math.random() - 0.5) * Math.min(13, speed / 95);
+          c.lift = Math.min(0.9, speed / 1200);
           sfx.deal(c.x, 1);
           haptic(5);
         } else {
@@ -3427,6 +3854,20 @@
       }
 
       update(dt) {
+        if (this.explodeFlips && this.explodeFlips.length) {
+          for (let i = this.explodeFlips.length - 1; i >= 0; i--) {
+            const ef = this.explodeFlips[i];
+            ef.t -= dt;
+            if (ef.t <= 0) {
+              this.explodeFlips.splice(i, 1);
+              if (!ef.c.dragging) {
+                ef.c.faceUp = !ef.c.faceUp;
+                ef.c.tflip = ef.c.faceUp ? 1 : 0;
+                if (ef.sfx) sfx.flip(ef.c.x);
+              }
+            }
+          }
+        }
         if (this.shuffling) {
           this.shuffleTimer += dt;
           while (this.shuffling && this.shuffleTimer >= 0.017) {
@@ -3603,7 +4044,7 @@
         }
       }
 
-      dealNextCard() {
+      dealNextCard(flickVel = null) {
         if (!this.dealQueue.length || !this.pendingTableau) return;
         const next = this.dealQueue.shift();
         const col = next.col;
@@ -3617,6 +4058,7 @@
           haptic(4);
         }
         this.layout(false);
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
         if (!this.dealQueue.length) {
           this.pendingTableau = null;
           this.updateStatus();
@@ -4145,7 +4587,7 @@
           if (!this.dealQueue.length) { deckFlick.clear(); return; }
           const tgt = this.slots.tableau[this.dealQueue[0].col];
           if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
-            this.dealNextCard();
+            this.dealNextCard(moved ? deckFlick.getVelocity() : null);
           }
           deckFlick.clear();
           return;
@@ -4177,6 +4619,7 @@
 
         resolveCardRelease({
           lead,
+          cards: stack,
           tracker: deckFlick,
           moved,
           directTargets: direct,
@@ -4387,7 +4830,7 @@
         }
       }
 
-      dealNextCard() {
+      dealNextCard(flickVel = null) {
         if (!this.dealQueue.length || !this.dealDeck.length) return;
         const next = this.dealQueue.shift();
         const c = this.dealDeck.pop();
@@ -4399,6 +4842,7 @@
           haptic(4);
         }
         this.layout(false);
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
         if (!this.dealQueue.length) {
           this.updateStatus();
           refreshActionBar();
@@ -4909,7 +5353,7 @@
           if (!this.dealQueue.length) { deckFlick.clear(); return; }
           const tgt = this.slots.tableau[this.dealQueue[0].col];
           if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
-            this.dealNextCard();
+            this.dealNextCard(moved ? deckFlick.getVelocity() : null);
           }
           deckFlick.clear();
           return;
@@ -4943,6 +5387,7 @@
 
         resolveCardRelease({
           lead,
+          cards: stack,
           tracker: deckFlick,
           moved,
           directTargets: direct,
@@ -5173,7 +5618,7 @@
         }
       }
 
-      dealNextCard() {
+      dealNextCard(flickVel = null) {
         if (!this.dealQueue.length || !this.stock.length) return;
         const next = this.dealQueue.shift();
         const c = this.stock.pop();
@@ -5186,6 +5631,7 @@
           haptic(4);
         }
         this.layout(false);
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
         if (!this.dealQueue.length) {
           this.updateStatus();
           refreshActionBar();
@@ -5735,7 +6181,7 @@
           if (!this.dealQueue.length) { deckFlick.clear(); return; }
           const tgt = this.slots.tableau[this.dealQueue[0].col];
           if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.4) {
-            this.dealNextCard();
+            this.dealNextCard(moved ? deckFlick.getVelocity() : null);
           }
           deckFlick.clear();
           return;
@@ -5764,6 +6210,7 @@
 
         resolveCardRelease({
           lead,
+          cards: stack,
           tracker: deckFlick,
           moved,
           directTargets: direct,
@@ -6044,7 +6491,7 @@
         }
       }
 
-      dealNextCard() {
+      dealNextCard(flickVel = null) {
         if (!this.dealQueue.length || !this.stock.length) return;
         const next = this.dealQueue.shift();
         const c = this.stock.pop();
@@ -6057,6 +6504,7 @@
           haptic(4);
         }
         this.layout(false);
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
         if (!this.dealQueue.length) {
           this.updateStatus();
           refreshActionBar();
@@ -6509,7 +6957,7 @@
           if (!this.dealQueue.length) { deckFlick.clear(); return; }
           const tgt = this.slots.pyrSlots[this.dealQueue[0].idx];
           if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.4) {
-            this.dealNextCard();
+            this.dealNextCard(moved ? deckFlick.getVelocity() : null);
           }
           deckFlick.clear();
           return;
@@ -6740,7 +7188,7 @@
         }
       }
 
-      dealNextCard() {
+      dealNextCard(flickVel = null) {
         if (!this.pendingDeal.length) return;
         const s = this.dealSeat;
         const c = this.pendingDeal.pop();
@@ -6751,6 +7199,7 @@
         this.dealSeat = (this.dealSeat + 1) % 4;
         this.sortHands();
         this.layout();
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
         if (settings.manualDeal) haptic(4);
         if (!this.pendingDeal.length) {
           if (this.passDir === 0) {
@@ -7195,7 +7644,7 @@
           if (!this.pendingDeal.length) { deckFlick.clear(); return; }
           const tgt = this.seatAnchors[this.dealSeat || 0];
           if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
-            this.dealNextCard();
+            this.dealNextCard(moved ? deckFlick.getVelocity() : null);
           }
           deckFlick.clear();
           return;
@@ -7214,10 +7663,13 @@
             // Flick or drag upward selects for pass; flick/drag downward deselects!
             if (v.vy < -150 || c.y < this.seatAnchors[0].y - cardH * 0.55) {
               this._togglePassCard(c, true);
+              if (v.speed >= 200) launchSpringFlick(c, v);
             } else if (v.vy > 150 || c.y > this.seatAnchors[0].y + cardH * 0.25) {
               this._togglePassCard(c, false);
+              if (v.speed >= 200) launchSpringFlick(c, v);
             } else {
               this.layout();
+              if (v.speed >= 240) launchSpringFlick(c, v, { isMiss: true });
             }
           }
           deckFlick.clear();
@@ -7362,8 +7814,21 @@
       { val: 1,   fill: "#ebe4d2", dark: "#b5ab96", edge: "#627182" }
     ];
 
+    const HOLDEM_KIND_COLORS = {
+      fold:  { bg: "rgba(62, 62, 68, 0.94)",  bd: "#9a9aa6", fg: "#e2e2ea" },
+      check: { bg: "rgba(38, 78, 114, 0.94)", bd: "#8ec5f0", fg: "#eaf5ff" },
+      call:  { bg: "rgba(32, 104, 68, 0.94)", bd: "#80e0a8", fg: "#ecfff4" },
+      raise: { bg: "rgba(196, 122, 24, 0.96)", bd: "#ffe28a", fg: "#fff8e0" },
+      allin: { bg: "rgba(176, 36, 48, 0.96)", bd: "#ff9aa2", fg: "#fff0f2" },
+      blind: { bg: "rgba(28, 32, 34, 0.88)",  bd: "rgba(255,255,255,0.22)", fg: "#dfd5bc" }
+    };
+
+    const _chipBreakCache = new Map();
     function breakChips(amount, maxChipsPerStack = 7, maxStacks = 3) {
       let rem = Math.max(0, Math.floor(amount));
+      const key = (rem << 8) | (maxChipsPerStack << 4) | maxStacks;
+      const hit = _chipBreakCache.get(key);
+      if (hit !== undefined) return hit;
       const stacks = [];
       for (const d of CHIP_DENOMS) {
         if (rem < d.val) continue;
@@ -7376,6 +7841,8 @@
           left -= take;
         }
       }
+      if (_chipBreakCache.size > 96) _chipBreakCache.clear();
+      _chipBreakCache.set(key, stacks);
       return stacks;
     }
 
@@ -7418,7 +7885,8 @@
       const ry = Math.round(3.5 * scale);
       const gap = Math.round(rx * 2 + 2);
       const startX = x - ((stacks.length - 1) * gap) * 0.5;
-      stacks.forEach((st, si) => {
+      for (let si = 0; si < stacks.length; si++) {
+        const st = stacks[si];
         const sx = startX + si * gap;
         // Soft shadow under stack
         ctx.fillStyle = "rgba(0,0,0,0.34)";
@@ -7426,7 +7894,7 @@
         for (let k = 0; k < st.count; k++) {
           drawPixelChip(ctx, sx, y - k * 3, st.denom, rx, ry);
         }
-      });
+      }
     }
 
     function drawPokerToken(ctx, x, y, kind) {
@@ -7458,6 +7926,55 @@
 
     function pkRank(c) {
       return c.rank === 1 ? 14 : c.rank;
+    }
+
+    // Zero-allocation fast numeric 5-card scorer matching eval5Cards().score identically
+    const _pkCnt = new Uint8Array(15);
+    function eval5Score(c0, c1, c2, c3, c4) {
+      const r0 = c0.rank === 1 ? 14 : c0.rank;
+      const r1 = c1.rank === 1 ? 14 : c1.rank;
+      const r2 = c2.rank === 1 ? 14 : c2.rank;
+      const r3 = c3.rank === 1 ? 14 : c3.rank;
+      const r4 = c4.rank === 1 ? 14 : c4.rank;
+      const s0 = c0.suit;
+      const isFlush = (c1.suit === s0 && c2.suit === s0 && c3.suit === s0 && c4.suit === s0);
+
+      _pkCnt[r0]++; _pkCnt[r1]++; _pkCnt[r2]++; _pkCnt[r3]++; _pkCnt[r4]++;
+      let quad = 0, trips = 0, pair1 = 0, pair2 = 0;
+      let k0 = 0, k1 = 0, k2 = 0, k3 = 0, k4 = 0, kLen = 0, uniq = 0;
+      for (let r = 14; r >= 2; r--) {
+        const cnt = _pkCnt[r];
+        if (!cnt) continue;
+        _pkCnt[r] = 0;
+        uniq++;
+        if (cnt === 4) quad = r;
+        else if (cnt === 3) trips = r;
+        else if (cnt === 2) { if (!pair1) pair1 = r; else pair2 = r; }
+        else {
+          if (kLen === 0) k0 = r;
+          else if (kLen === 1) k1 = r;
+          else if (kLen === 2) k2 = r;
+          else if (kLen === 3) k3 = r;
+          else k4 = r;
+          kLen++;
+        }
+      }
+
+      let isStraight = false, straightHigh = 0;
+      if (uniq === 5) {
+        if (k0 - k4 === 4) { isStraight = true; straightHigh = k0; }
+        else if (k0 === 14 && k1 === 5 && k4 === 2) { isStraight = true; straightHigh = 5; }
+      }
+
+      if (isStraight && isFlush) return 80000000000 + straightHigh * 100000000;
+      if (quad) return 70000000000 + quad * 100000000 + k0 * 1000000;
+      if (trips && pair1) return 60000000000 + trips * 100000000 + pair1 * 1000000;
+      if (isFlush) return 50000000000 + k0 * 100000000 + k1 * 1000000 + k2 * 10000 + k3 * 100 + k4;
+      if (isStraight) return 40000000000 + straightHigh * 100000000;
+      if (trips) return 30000000000 + trips * 100000000 + k0 * 1000000 + k1 * 10000;
+      if (pair2) return 20000000000 + pair1 * 100000000 + pair2 * 1000000 + k0 * 10000;
+      if (pair1) return 10000000000 + pair1 * 100000000 + k0 * 1000000 + k1 * 10000 + k2 * 100;
+      return k0 * 100000000 + k1 * 1000000 + k2 * 10000 + k3 * 100 + k4;
     }
 
     function eval5Cards(cards) {
@@ -7532,19 +8049,31 @@
     }
 
     function evaluateBestHand(cards) {
-      if (cards.length < 5) return null;
-      if (cards.length === 5) return eval5Cards(cards);
-      let best = null;
       const n = cards.length;
-      for (let a = 0; a < n - 4; a++)
-        for (let b = a + 1; b < n - 3; b++)
-          for (let c = b + 1; c < n - 2; c++)
-            for (let d = c + 1; d < n - 1; d++)
+      if (n < 5) return null;
+      if (n === 5) return eval5Cards(cards);
+      let bestScore = -1;
+      let ba = 0, bb = 1, bc = 2, bd = 3, be = 4;
+      for (let a = 0; a < n - 4; a++) {
+        const ca = cards[a];
+        for (let b = a + 1; b < n - 3; b++) {
+          const cb = cards[b];
+          for (let c = b + 1; c < n - 2; c++) {
+            const cc = cards[c];
+            for (let d = c + 1; d < n - 1; d++) {
+              const cd = cards[d];
               for (let e = d + 1; e < n; e++) {
-                const res = eval5Cards([cards[a], cards[b], cards[c], cards[d], cards[e]]);
-                if (!best || res.score > best.score) best = res;
+                const sc = eval5Score(ca, cb, cc, cd, cards[e]);
+                if (sc > bestScore) {
+                  bestScore = sc;
+                  ba = a; bb = b; bc = c; bd = d; be = e;
+                }
               }
-      return best;
+            }
+          }
+        }
+      }
+      return eval5Cards([cards[ba], cards[bb], cards[bc], cards[bd], cards[be]]);
     }
 
     function preflopStrength(hole) {
@@ -8812,14 +9341,17 @@
         }
 
         const dist = Math.hypot(x - tgt.x, y - tgt.y);
+        const vel = deckFlick.getVelocity();
         const aimedFlick = deckFlick.isAimedAt(tgt.x, tgt.y, { minSpeed: 165, minDot: 0.22 });
         deckFlick.clear();
         if (dist < cardW * 1.9 || aimedFlick) {
           this.executeNextDeal();
+          if (vel.speed >= 200) launchSpringFlick(c, vel);
         } else {
           sfx.invalid(c.x);
           haptic(8);
           this.layoutCards();
+          if (vel.speed >= 240) launchSpringFlick(c, vel, { isMiss: true });
         }
       }
 
@@ -8964,7 +9496,6 @@
 
       drawOverlay(ctx) {
         const L = this.layoutInfo;
-        const winSet = new Set(this.winnerSeats);
         const now = performance.now();
         ctx.save();
 
@@ -8987,21 +9518,13 @@
           ctx.fillText(pl, px + tw * 0.5, py + 10);
         }
 
-        // Action callout color palette
-        const KIND_COLORS = {
-          fold:  { bg: "rgba(62, 62, 68, 0.94)",  bd: "#9a9aa6", fg: "#e2e2ea" },
-          check: { bg: "rgba(38, 78, 114, 0.94)", bd: "#8ec5f0", fg: "#eaf5ff" },
-          call:  { bg: "rgba(32, 104, 68, 0.94)", bd: "#80e0a8", fg: "#ecfff4" },
-          raise: { bg: "rgba(196, 122, 24, 0.96)", bd: "#ffe28a", fg: "#fff8e0" },
-          allin: { bg: "rgba(176, 36, 48, 0.96)", bd: "#ff9aa2", fg: "#fff0f2" },
-          blind: { bg: "rgba(28, 32, 34, 0.88)",  bd: "rgba(255,255,255,0.22)", fg: "#dfd5bc" }
-        };
+        const KIND_COLORS = HOLDEM_KIND_COLORS;
 
         // Seat plates, thinking bar, chip stacks, and action callout bubbles
         for (let s = 0; s < 4; s++) {
           const sa = L.seats[s];
           const isTurn = this.phase === "bet" && this.turn === s && !this.folded[s];
-          const isWinner = this.phase === "showdown" && winSet.has(s);
+          const isWinner = this.phase === "showdown" && this.winnerSeats.includes(s);
           const isFolded = this.folded[s];
           const isBust = this.busted[s];
 
@@ -9563,7 +10086,7 @@
         }
       }
 
-      doNextPlayerDealStep() {
+      doNextPlayerDealStep(flickVel = null) {
         const p = this.players[0];
         if (!p || p.eliminated) return;
         const step = this.dealSteps.shift();
@@ -9594,6 +10117,7 @@
           haptic(4);
         }
         this.layout();
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
         if (!this.dealSteps.length) {
           // Pause cleanly in "ready" state and check 30+ point Work Pile reshuffle rule!
           this.phase = "ready";
@@ -9612,6 +10136,7 @@
         if (this.phase !== "ready") return;
         this.canPlayerReshuffle = false;
         this.phase = "play";
+        this._highlightsDirty = true;
         this.countdownTimer = 0.0;
         this.aiTimers = [0, 0.75, 0.90, 1.05];
         this.updateStatus();
@@ -9858,6 +10383,7 @@
         // Cancel all in-flight pending moves immediately (they do not count!)
         this.aiPendingPlays = [];
         this.phase = "roundOver";
+        this._highlightsDirty = true;
         sfx.nertzCall();
         haptic([24, 24, 24, 30], 4);
         spawnSpark(this.layoutInfo.cx, this.layoutInfo.nertz.y, 24, "#ffd966");
@@ -10091,25 +10617,32 @@
         });
 
         topZ = z + 20;
+        this._highlightsDirty = true;
       }
 
       refreshPlayableHighlights() {
-        for (let i = 0; i < this.cards.length; i++) this.cards[i].highlight = null;
+        const prev = this._highlightedCards;
+        if (prev && prev.length) {
+          for (let i = 0; i < prev.length; i++) prev[i].highlight = null;
+          prev.length = 0;
+        } else {
+          this._highlightedCards = [];
+        }
         if (!settings.nertzHighlight || this.phase !== "play") return;
         const p0 = this.players[0];
         if (!p0 || p0.eliminated) return;
-        const exposed = [];
-        if (p0.nertz.length) exposed.push(p0.nertz[p0.nertz.length - 1]);
+        const check = (c) => {
+          if (c && this.findCenterSlot(c) !== -1) {
+            c.highlight = "playable";
+            this._highlightedCards.push(c);
+          }
+        };
+        if (p0.nertz.length) check(p0.nertz[p0.nertz.length - 1]);
         for (let wi = 0; wi < 4; wi++) {
           const wp = p0.work[wi];
-          if (wp.length) exposed.push(wp[wp.length - 1]);
+          if (wp.length) check(wp[wp.length - 1]);
         }
-        if (p0.waste.length) exposed.push(p0.waste[p0.waste.length - 1]);
-        for (let i = 0; i < exposed.length; i++) {
-          if (this.findCenterSlot(exposed[i]) !== -1) {
-            exposed[i].highlight = "playable";
-          }
-        }
+        if (p0.waste.length) check(p0.waste[p0.waste.length - 1]);
       }
 
       onPointerDown(x, y) {
@@ -10195,7 +10728,7 @@
           const next = this.dealSteps[0];
           const tgt = next.target === "nertz" ? L.nertz : L.work[next.idx];
           if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.2) {
-            this.doNextPlayerDealStep();
+            this.doNextPlayerDealStep(moved ? deckFlick.getVelocity() : null);
           }
           deckFlick.clear();
           return;
@@ -10295,7 +10828,10 @@
           }
         }
 
-        this.refreshPlayableHighlights();
+        if (this._highlightsDirty) {
+          this._highlightsDirty = false;
+          this.refreshPlayableHighlights();
+        }
         updateCardsPhysics(this.cards, dt);
       }
 
@@ -10524,10 +11060,10 @@
     };
 
     const FLIPPY_SPEED_PRESETS = [
-      { label: "Easy",  turnMul: 1.75, flipMul: 2.35, telegraph: 1.05 },
-      { label: "Norm",  turnMul: 1.38, flipMul: 1.65, telegraph: 0.80 },
-      { label: "Hard",  turnMul: 1.00, flipMul: 1.00, telegraph: 0.58 },
-      { label: "Blitz", turnMul: 0.78, flipMul: 0.68, telegraph: 0.44 }
+      { label: "Easy",  turnMul: 1.38, flipMul: 1.65, telegraph: 0.80 },
+      { label: "Norm",  turnMul: 1.00, flipMul: 1.00, telegraph: 0.58 },
+      { label: "Hard",  turnMul: 0.78, flipMul: 0.68, telegraph: 0.44 },
+      { label: "Blitz", turnMul: 0.58, flipMul: 0.46, telegraph: 0.34 }
     ];
 
     const FLIPPY_MEM_PRESETS = [
@@ -10953,7 +11489,7 @@
         }
       }
 
-      dealNextCard() {
+      dealNextCard(flickVel = null) {
         if (!this.dealQueue.length || !this.drawPile.length) return;
         const step = this.dealQueue.shift();
         const c = this.drawPile.pop();
@@ -10966,6 +11502,7 @@
           haptic(4);
         }
         this.layout(false);
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
         if (!this.dealQueue.length) {
           // Enter initial peek phase: each player peeks at the 2 cards closest to their own edge!
           this.phase = "peek";
@@ -12534,7 +13071,7 @@
           const next = this.dealQueue[0];
           const tgt = this.getSlotPos(next.seat, next.slot);
           if (!moved || deckFlick.isAimedAt(tgt.x, tgt.y) || Math.hypot(x - tgt.x, y - tgt.y) < cardW * 2.4) {
-            this.dealNextCard();
+            this.dealNextCard(moved ? deckFlick.getVelocity() : null);
           }
           deckFlick.clear();
           return;
@@ -13194,55 +13731,92 @@
     }
 
     // =========================================================================
-    // 10. RENDERER (Crisp pixel cards + dithered felt + wood vignette + sparks)
+    // 10. RENDERER (Pre-baked felt + zero-alloc sort + exact occlusion culling)
     // =========================================================================
+    const renderOrder = [];
+    let renderSkip = new Uint8Array(256);
+    const renderOcc = new Map();
+    const effCardZ = (c) => c.z + (c.dragging ? 100000 : c.springFlick ? 50000 : 0);
+    const compareRenderZ = (a, b) => effCardZ(a) - effCardZ(b);
+
     function renderTable() {
-      const th = FELT_THEMES[settings.felt];
+      const hasShake = (tableShakeX !== 0 || tableShakeY !== 0);
       ctx.save();
-      ctx.translate(tableShakeX, tableShakeY);
+      if (hasShake) ctx.translate(tableShakeX, tableShakeY);
 
-      // Dithered pixel felt background
-      if (feltPattern) {
-        ctx.fillStyle = feltPattern;
-        ctx.fillRect(-10, -10, viewW + 20, viewH + 20);
+      // Single-blit pre-baked dithered felt + warm radial lamp vignette + wood rail border
+      if (tableBgCanvas) {
+        ctx.drawImage(tableBgCanvas, -TABLE_BG_BLEED, -TABLE_BG_BLEED, viewW + TABLE_BG_BLEED * 2, viewH + TABLE_BG_BLEED * 2);
       } else {
-        ctx.fillStyle = th.base;
-        ctx.fillRect(0, 0, viewW, viewH);
+        const th = FELT_THEMES[settings.felt];
+        ctx.fillStyle = feltPattern || th.base;
+        ctx.fillRect(-10, -10, viewW + 20, viewH + 20);
       }
-
-      // Warm overhead lamp radial glow
-      const grad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.44, 10, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.72);
-      grad.addColorStop(0, "rgba(255, 240, 195, 0.11)");
-      grad.addColorStop(0.55, "rgba(0, 0, 0, 0)");
-      grad.addColorStop(1, "rgba(0, 0, 0, 0.46)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, viewW, viewH);
-
-      // Subtle tactile wood border rail around canvas edge
-      ctx.strokeStyle = th.rail;
-      ctx.lineWidth = 8;
-      ctx.strokeRect(0, 0, viewW, viewH);
-      ctx.strokeStyle = th.railHi;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(5, 5, viewW - 10, viewH - 10);
 
       // Mode-specific table graphics (slots / circle / seat badges)
       if (activeGame && activeGame.drawTableDecor) {
         activeGame.drawTableDecor(ctx);
       }
 
-      // Sort cards by z and draw with crisp pixel scaling + foreshortened flip
-      const cards = activeGame ? [...activeGame.cards].sort((a, b) => a.z - b.z) : [];
+      // Zero-allocation z-sort (skips Array.sort on steady frames when already ordered)
+      const srcCards = activeGame ? activeGame.cards : null;
+      const n = srcCards ? srcCards.length : 0;
+      renderOrder.length = n;
+      if (n > 0) {
+        let sorted = true;
+        let prevZ = -Infinity;
+        for (let i = 0; i < n; i++) {
+          const c = srcCards[i];
+          renderOrder[i] = c;
+          const z = effCardZ(c);
+          if (z < prevZ) sorted = false;
+          prevZ = z;
+        }
+        if (!sorted) renderOrder.sort(compareRenderZ);
+
+        // Exact pixel-identical occlusion culling: skip buried cards 100% covered by an opaque higher-z card at the same pixel
+        if (renderSkip.length < n) renderSkip = new Uint8Array(n);
+        renderSkip.fill(0, 0, n);
+        renderOcc.clear();
+        for (let i = n - 1; i >= 0; i--) {
+          const c = renderOrder[i];
+          if (c.scale < 0.05) { renderSkip[i] = 1; continue; }
+          if (c.owner && c.owner.zone === "won") {
+            const dx = c.x - c.tx, dy = c.y - c.ty;
+            if (dx * dx + dy * dy < 64) { renderSkip[i] = 1; continue; }
+          }
+          const rot = c.rot + (c.wigRot || 0);
+          const flatRot = (rot > -0.015 && rot < 0.015);
+          const fullFaceOrBack = (c.flip <= 0.02 || c.flip >= 0.98);
+          const opaque = (c.dim || 0) < 0.005;
+          const ix = Math.round(c.x);
+          const iy = Math.round(c.y - c.lift * 9 + (c.wigY || 0));
+          const key = (ix + 4096) * 16384 + (iy + 4096);
+          if (flatRot && !c.highlight && c.pulse <= 0 && !c.selected) {
+            const occScale = renderOcc.get(key);
+            if (occScale !== undefined && occScale >= c.scale - 0.002) {
+              renderSkip[i] = 1;
+              continue;
+            }
+          }
+          if (flatRot && fullFaceOrBack && opaque && c.lift < 0.05) {
+            const prevScale = renderOcc.get(key);
+            if (prevScale === undefined || c.scale > prevScale) {
+              renderOcc.set(key, c.scale);
+            }
+          }
+        }
+      }
+
       const defaultBack = atlas.backs[settings.back] || atlas.backs[0];
+      const halfW = Math.round(-cardW * 0.5);
+      const halfH = Math.round(-cardH * 0.5);
+      const hlGlow = 0.72 + Math.sin(wigClock * 5.2) * 0.24;
 
       ctx.imageSmoothingEnabled = false;
-      for (let i = 0; i < cards.length; i++) {
-        const c = cards[i];
-        if (c.scale < 0.05) continue;
-        if (c.owner && c.owner.zone === "won") {
-          // Fade out trick cards tucked under seats after arriving
-          if (Math.hypot(c.x - c.tx, c.y - c.ty) < 8) continue;
-        }
+      for (let i = 0; i < n; i++) {
+        if (renderSkip[i]) continue;
+        const c = renderOrder[i];
         const flipCos = Math.cos((1 - c.flip) * Math.PI); // -1 (back) -> +1 (face)
         const scaleX = Math.max(0.06, Math.abs(flipCos));
         const showFace = flipCos >= 0;
@@ -13250,20 +13824,23 @@
         const sprite = showFace ? getFaceSprite(c) : cardBack;
 
         const liftPx = c.lift * 9;
-        const shX = 2 + c.lift * 9;
+        const shX = 2 + liftPx;
         const shY = 3 + c.lift * 12;
+        const totalRot = c.rot + (c.wigRot || 0);
+        const sx = c.scale * scaleX;
+        const sy = c.scale;
 
         ctx.save();
-        ctx.globalAlpha = Math.max(0.28, 1 - (c.dim || 0));
+        if (c.dim > 0.005) ctx.globalAlpha = Math.max(0.28, 1 - c.dim);
         ctx.translate(Math.round(c.x), Math.round(c.y - liftPx + (c.wigY || 0)));
-        ctx.rotate(c.rot + (c.wigRot || 0));
-        ctx.scale(c.scale * scaleX, c.scale);
+        if (totalRot > 0.0005 || totalRot < -0.0005) ctx.rotate(totalRot);
+        if (sx < 0.9995 || sx > 1.0005 || sy < 0.9995 || sy > 1.0005) ctx.scale(sx, sy);
 
         // Soft drop shadow
         ctx.fillStyle = c.lift > 0.1 ? "rgba(0,0,0,0.34)" : "rgba(0,0,0,0.28)";
         ctx.fillRect(
-          Math.round(-cardW * 0.5 + shX / Math.max(0.25, scaleX)),
-          Math.round(-cardH * 0.5 + shY),
+          Math.round(halfW + shX / Math.max(0.25, scaleX)),
+          Math.round(halfH + shY),
           cardW,
           cardH
         );
@@ -13271,40 +13848,41 @@
         // Card edge depth when flipping past 90°
         if (scaleX < 0.35) {
           ctx.fillStyle = "#dfd4b8";
-          ctx.fillRect(Math.round(-cardW * 0.5) - 2, Math.round(-cardH * 0.5), cardW + 4, cardH);
+          ctx.fillRect(halfW - 2, halfH, cardW + 4, cardH);
         }
 
         // Draw crisp pixel card sprite
-        ctx.drawImage(sprite, Math.round(-cardW * 0.5), Math.round(-cardH * 0.5), cardW, cardH);
+        ctx.drawImage(sprite, halfW, halfH, cardW, cardH);
 
         // Subtle hint / selection / assist highlight glow rim (works on face-up AND face-down target cards!)
         if (c.highlight) {
-          const glow = 0.72 + Math.sin(wigClock * 5.2) * 0.24;
           const isGold = c.highlight === "gold";
-          ctx.strokeStyle = isGold ? `rgba(255, 217, 102, ${glow})` : `rgba(110, 245, 198, ${glow})`;
+          ctx.strokeStyle = isGold ? `rgba(255, 217, 102, ${hlGlow})` : `rgba(110, 245, 198, ${hlGlow})`;
           ctx.lineWidth = 3;
-          ctx.strokeRect(Math.round(-cardW * 0.5) - 1, Math.round(-cardH * 0.5) - 1, cardW + 2, cardH + 2);
-          ctx.strokeStyle = isGold ? `rgba(255, 246, 200, ${glow * 0.55})` : `rgba(215, 255, 240, ${glow * 0.55})`;
+          ctx.strokeRect(halfW - 1, halfH - 1, cardW + 2, cardH + 2);
+          ctx.strokeStyle = isGold ? `rgba(255, 246, 200, ${hlGlow * 0.55})` : `rgba(215, 255, 240, ${hlGlow * 0.55})`;
           ctx.lineWidth = 1;
-          ctx.strokeRect(Math.round(-cardW * 0.5) - 3, Math.round(-cardH * 0.5) - 3, cardW + 6, cardH + 6);
+          ctx.strokeRect(halfW - 3, halfH - 3, cardW + 6, cardH + 6);
         }
         if (c.pulse > 0 || c.selected) {
           ctx.strokeStyle = c.selected ? "#ffd966" : `rgba(166, 227, 255, ${Math.min(1, c.pulse)})`;
           ctx.lineWidth = c.selected ? 3 : 2;
-          ctx.strokeRect(Math.round(-cardW * 0.5) - 1, Math.round(-cardH * 0.5) - 1, cardW + 2, cardH + 2);
+          ctx.strokeRect(halfW - 1, halfH - 1, cardW + 2, cardH + 2);
         }
 
         ctx.restore();
       }
 
       // Crisp square pixel particles (dust & sparks)
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(Math.round(p.x - p.size * 0.5), Math.round(p.y - p.size * 0.5), p.size, p.size);
+      if (particles.length > 0) {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x - p.size * 0.5), Math.round(p.y - p.size * 0.5), p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
 
       // On-top UI overlays (seat plates, tokens, action callout pills, flying chips)
       if (activeGame && activeGame.drawOverlay) {
@@ -13347,8 +13925,13 @@
       toastTimer = setTimeout(() => audioToast.classList.add("hidden"), 1800);
     }
 
+    let lastStatusTxt = "";
     function setStatus(txt) {
-      statusPill.textContent = txt;
+      if (txt !== lastStatusTxt) {
+        lastStatusTxt = txt;
+        statusPill.textContent = txt;
+      }
+      statsDirty = true;
     }
 
     function minimizeOverlay() {
@@ -13436,7 +14019,7 @@
       if (!activeGame) return;
       activeGame.getActions().forEach(a => {
         const b = document.createElement("button");
-        b.className = "pixel-btn px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap" + (a.primary ? " active" : "");
+        b.className = "pixel-btn px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap first:ml-auto last:mr-auto" + (a.primary ? " active" : "");
         b.textContent = a.label;
         b.addEventListener("click", () => {
           sfx.unlock();
@@ -14288,6 +14871,7 @@
       }
 
       lastStats = "";
+      statsDirty = true;
       refreshActionBar();
       updateCTA();
       syncSettingsUI();
@@ -14763,8 +15347,12 @@
     let pointerMoved = false;
     let activePointerId = null;
 
+    let canvasRect = null;
+    function syncCanvasRect() {
+      canvasRect = canvas.getBoundingClientRect();
+    }
     function getCanvasPt(ev) {
-      const r = canvas.getBoundingClientRect();
+      const r = canvasRect || (canvasRect = canvas.getBoundingClientRect());
       return { x: ev.clientX - r.left, y: ev.clientY - r.top };
     }
 
@@ -14772,6 +15360,7 @@
       if (activePointerId !== null) return;
       if (!settingsSheet.classList.contains("hidden")) settingsSheet.classList.add("hidden");
       sfx.unlock();
+      syncCanvasRect();
       activePointerId = ev.pointerId;
       canvas.setPointerCapture(ev.pointerId);
       const { x, y } = getCanvasPt(ev);
@@ -14786,7 +15375,8 @@
     canvas.addEventListener("pointermove", ev => {
       const { x, y } = getCanvasPt(ev);
       if (pointerDown && ev.pointerId === activePointerId) {
-        if (Math.hypot(x - pointerStartX, y - pointerStartY) > 7) pointerMoved = true;
+        const dx = x - pointerStartX, dy = y - pointerStartY;
+        if (dx * dx + dy * dy > 49) pointerMoved = true;
       }
       if (activeGame && activeGame.onPointerMove) activeGame.onPointerMove(x, y);
     });
@@ -14798,22 +15388,36 @@
       activePointerId = null;
       canvas.classList.remove("dragging");
       if (activeGame && activeGame.onPointerUp) activeGame.onPointerUp(x, y, pointerMoved);
+      statsDirty = true;
     }
     canvas.addEventListener("pointerup", endPointer);
     canvas.addEventListener("pointercancel", endPointer);
+    window.addEventListener("scroll", syncCanvasRect, { passive: true });
 
     // Main RAF Loop
     let lastTs = 0;
     let lastStats = "";
+    let lastStatsMs = 0;
+    let statsDirty = true;
     function tick(ts) {
       const dt = Math.min(0.05, Math.max(0.001, (ts - (lastTs || ts)) / 1000));
       lastTs = ts;
 
-      // Update particles
+      if (document.hidden) {
+        requestAnimationFrame(tick);
+        return;
+      }
+
+      // Update pooled particles with O(1) swap-and-pop removal
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= dt;
-        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        if (p.life <= 0) {
+          const last = particles.pop();
+          if (i < particles.length) particles[i] = last;
+          if (particlePool.length < 240) particlePool.push(p);
+          continue;
+        }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.vy += p.gravity * dt;
@@ -14824,17 +15428,21 @@
         tableShakeX = (Math.random() - 0.5) * 2 * tableShake;
         tableShakeY = (Math.random() - 0.5) * 2 * tableShake;
         tableShake *= Math.exp(-20 * dt);
-      } else {
+      } else if (tableShake !== 0) {
         tableShake = 0; tableShakeX = 0; tableShakeY = 0;
       }
 
       if (appView === "game" && activeGame) {
         activeGame.update(dt);
-        const st = activeGame.getStats ? activeGame.getStats() : "";
-        if (st !== lastStats) {
-          lastStats = st;
-          statsPill.textContent = st;
-          statsPill.classList.toggle("hidden", !st);
+        if (statsDirty || ts - lastStatsMs >= 150) {
+          statsDirty = false;
+          lastStatsMs = ts;
+          const st = activeGame.getStats ? activeGame.getStats() : "";
+          if (st !== lastStats) {
+            lastStats = st;
+            statsPill.textContent = st;
+            statsPill.classList.toggle("hidden", !st);
+          }
         }
         renderTable();
       }
