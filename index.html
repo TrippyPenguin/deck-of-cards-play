@@ -117,7 +117,7 @@
           <div class="text-center space-y-1 pt-1">
             <div class="text-sm tracking-[0.28em] text-amber-300/90 font-bold">♠ ♥ ♣ ♦</div>
             <h1 id="home-heading" class="text-xl font-bold tracking-wider uppercase text-[#f5eedc]">A Deck of Cards</h1>
-            <p id="home-subtitle" class="text-xs text-[#d6cbb2]">Choose Single Player or Multiplayer</p>
+            <p id="home-subtitle" class="text-xs text-[#d6cbb2]">Choose Solitaire or Table Games</p>
           </div>
           <div id="home-game-list" class="space-y-2.5"></div>
           <p class="text-center text-[11px] text-[#b9ae95] pt-1">
@@ -10495,10 +10495,10 @@
     };
 
     const FLIPPY_SPEED_PRESETS = [
-      { label: "Easy",  turnMul: 1.38, flipMul: 1.65, telegraph: 0.80 },
-      { label: "Norm",  turnMul: 1.00, flipMul: 1.00, telegraph: 0.58 },
-      { label: "Hard",  turnMul: 0.78, flipMul: 0.68, telegraph: 0.44 },
-      { label: "Blitz", turnMul: 0.58, flipMul: 0.46, telegraph: 0.34 }
+      { label: "Easy",  turnMul: 1.75, flipMul: 2.35, telegraph: 1.05 },
+      { label: "Norm",  turnMul: 1.38, flipMul: 1.65, telegraph: 0.80 },
+      { label: "Hard",  turnMul: 1.00, flipMul: 1.00, telegraph: 0.58 },
+      { label: "Blitz", turnMul: 0.78, flipMul: 0.68, telegraph: 0.44 }
     ];
 
     const FLIPPY_MEM_PRESETS = [
@@ -10590,57 +10590,63 @@
       }
 
       onResize(w, h) {
-        cardW = Math.max(38, Math.min(62, Math.floor(w * 0.135), Math.floor(h * 0.118)));
+        // Uniform full-size cards for ALL 4 players (AI grids match player's full card size without cramping!)
+        const centerScale = 0.88;
+        const maxWByWidth = Math.floor((w - 84) / (4 + 2 * centerScale));
+        const maxHByHeight = Math.floor((h - 140) / (4 + centerScale));
+        const maxWByHeight = Math.floor(maxHByHeight * SPRITE_W / SPRITE_H);
+        cardW = Math.max(36, Math.min(58, maxWByWidth, maxWByHeight));
         cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
-        const cx = Math.round(w * 0.5);
-        const cy = Math.round(h * 0.45);
+
         const heroScale = 1.0;
-        const botScale = w < 440 ? 0.62 : 0.72;
-        const centerScale = 0.94;
-        const bw = Math.round(cardW * botScale);
-        const bh = Math.round(cardH * botScale);
-        const hw = Math.round(cardW * heroScale);
-        const hh = Math.round(cardH * heroScale);
+        const botScale = 1.0;
+        const cw = cardW;
+        const ch = cardH;
+        const gap = Math.max(4, Math.min(7, Math.round(cw * 0.10)));
+        const cx = Math.round(w * 0.5);
 
-        const gapHero = Math.max(6, Math.round(hw * 0.15));
-        const gapBot = Math.max(3, Math.round(bw * 0.12));
+        // Top AI (Seat 2) 2x2 grid below top HUD clearance
+        const topPad = Math.max(40, Math.round(h * 0.068));
+        const topStartY = topPad + Math.round(ch * 0.5);
+        const topCenterY = topStartY + Math.round((ch + gap) * 0.5);
+        const topBottomY = topCenterY + Math.round((ch + gap) * 0.5 + ch * 0.5);
 
-        // Center Draw & Discard piles
-        const pileSpread = Math.round(cardW * centerScale * 0.64 + 6);
+        // Hero (Seat 0) 2x2 grid anchored cleanly near bottom with room underneath for the "You" score badge
+        const heroBottomY = h - Math.round(ch * 0.5) - 26;
+        const heroTopY = heroBottomY - ch - gap;
+        const heroCenterY = Math.round((heroTopY + heroBottomY) * 0.5);
+        const heroTopEdge = heroTopY - Math.round(ch * 0.5);
+
+        // Center Draw & Discard piles centered vertically in the open felt band between Top AI and Hero
+        const cy = Math.round((topBottomY + heroTopEdge) * 0.5);
+        const cW = Math.round(cardW * centerScale);
+        const cH = Math.round(cardH * centerScale);
+        const pileSpread = Math.round(cW * 0.56 + 4);
         const drawPos = { x: cx - pileSpread, y: cy };
         const discardPos = { x: cx + pileSpread, y: cy };
 
-        // Hero (Seat 0) 2x2 grid anchored cleanly near bottom with room underneath for the "You" score badge
-        const heroBottomY = h - Math.round(hh * 0.5) - 28;
-        const heroTopY = heroBottomY - hh - gapHero;
-        const heroCenterY = Math.round((heroTopY + heroBottomY) * 0.5);
+        // Side AIs (Seat 1 Left, Seat 3 Right) full-size 2x2 grids with generous horizontal felt clearance
+        const sidePad = Math.max(8, Math.min(34, Math.round((w - (4 * cw + 2 * gap + 2 * cW + 20)) * 0.16)));
+        const leftCenterX = sidePad + cw + Math.round(gap * 0.5);
+        const rightCenterX = w - sidePad - cw - Math.round(gap * 0.5);
+        const sideCenterY = cy;
 
-        // Top AI (Seat 2) 2x2 grid below top HUD clearance
-        const topStartY = Math.max(44, Math.round(h * 0.085)) + Math.round(bh * 0.5);
-        const topCenterY = topStartY + Math.round((bh + gapBot) * 0.5);
-
-        // Side AIs (Seat 1 Left, Seat 3 Right)
-        const sidePad = Math.max(8, Math.round(w * 0.02));
-        const leftCenterX = sidePad + bw + Math.round(gapBot * 0.5);
-        const rightCenterX = w - sidePad - bw - Math.round(gapBot * 0.5);
-        const sideCenterY = Math.round(cy - 2);
-
-        // Spotlight anchor for drawn card right between Center piles and Hero grid
-        const drawnAnchor = { x: cx, y: Math.round((cy + heroTopY) * 0.5) };
-        const topBottomY = topCenterY + Math.round((bh + gapBot) * 0.5 + bh * 0.5);
-        const centerTopY = cy - Math.round(cardH * centerScale * 0.5);
+        // Spotlight anchor for drawn / taken discard card right between Center piles and Hero grid
+        const centerBottomY = cy + Math.round(cH * 0.5);
+        const drawnAnchor = { x: cx, y: Math.round((centerBottomY + heroTopEdge) * 0.5) };
+        const centerTopY = cy - Math.round(cH * 0.5);
         const bannerY = Math.round((topBottomY + centerTopY) * 0.5);
 
         this.layoutInfo = {
           w, h, cx, cy, bannerY,
           heroScale, botScale, centerScale,
-          bw, bh, hw, hh, gapHero, gapBot,
+          bw: cw, bh: ch, hw: cw, hh: ch, gapHero: gap, gapBot: gap,
           drawPos, discardPos, drawnAnchor,
           seats: [
-            { x: cx, y: heroCenterY, scale: heroScale, cw: hw, ch: hh, gap: gapHero, expand: "cols", badgeY: h - 12, promptY: heroTopY - Math.round(hh * 0.5) - 12 },
-            { x: leftCenterX, y: sideCenterY, scale: botScale, cw: bw, ch: bh, gap: gapBot, expand: "rows", badgeY: sideCenterY - bh - gapBot - 10 },
-            { x: cx, y: topCenterY, scale: botScale, cw: bw, ch: bh, gap: gapBot, expand: "cols", badgeY: topStartY - Math.round(bh * 0.5) - 13 },
-            { x: rightCenterX, y: sideCenterY, scale: botScale, cw: bw, ch: bh, gap: gapBot, expand: "rows", badgeY: sideCenterY - bh - gapBot - 10 }
+            { x: cx, y: heroCenterY, scale: heroScale, cw, ch, gap, expand: "cols", badgeY: h - 12, promptY: heroTopEdge - 10 },
+            { x: leftCenterX, y: sideCenterY, scale: botScale, cw, ch, gap, expand: "rows", badgeY: sideCenterY - ch - gap - 12 },
+            { x: cx, y: topCenterY, scale: botScale, cw, ch, gap, expand: "cols", badgeY: topPad - 13 },
+            { x: rightCenterX, y: sideCenterY, scale: botScale, cw, ch, gap, expand: "rows", badgeY: sideCenterY - ch - gap - 12 }
           ]
         };
         if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
@@ -10654,18 +10660,20 @@
           const cols = Math.max(2, Math.ceil(total / 2));
           const col = slot < 4 ? (slot % 2) : (2 + Math.floor((slot - 4) / 2));
           const row = slot < 4 ? Math.floor(slot / 2) : ((slot - 4) % 2);
-          const stepX = S.cw + S.gap;
+          const maxSpanX = Math.max(S.cw * 2, this.layoutInfo.w - S.cw - 16);
+          const stepX = cols > 2 ? Math.min(S.cw + S.gap, Math.floor(maxSpanX / (cols - 1))) : (S.cw + S.gap);
           const stepY = S.ch + S.gap;
           const x0 = S.x - ((cols - 1) * stepX) * 0.5;
           const y0 = S.y - stepY * 0.5;
           return { x: Math.round(x0 + col * stepX), y: Math.round(y0 + row * stepY) };
         } else {
-          // Left/Right seats: 2 columns, 2..N rows centered vertically so center piles never crowd!
+          // Left/Right seats: 2 columns, 2..N rows centered vertically (compressing gently only if 3+ rows)
           const rows = Math.max(2, Math.ceil(total / 2));
           const col = slot % 2;
           const row = Math.floor(slot / 2);
           const stepX = S.cw + S.gap;
-          const stepY = S.ch + S.gap;
+          const maxSpanY = Math.max(S.ch * 2, this.layoutInfo.h - S.ch - 78);
+          const stepY = rows > 2 ? Math.min(S.ch + S.gap, Math.floor(maxSpanY / (rows - 1))) : (S.ch + S.gap);
           const x0 = S.x - stepX * 0.5;
           const y0 = S.y - ((rows - 1) * stepY) * 0.5;
           return { x: Math.round(x0 + col * stepX), y: Math.round(y0 + row * stepY) };
@@ -11067,6 +11075,96 @@
         if (seat === 0) haptic(8);
         spawnSpark(this.layoutInfo.discardPos.x, this.layoutInfo.discardPos.y, 10, "#74f2c9");
         this.startPowerResolution(seat, power, top);
+      }
+
+      actionStartTakeDiscard() {
+        if (this.phase !== "turn" || this.turn !== 0 || this.turnSub !== "choose" || this.pendingGift) return;
+        if (!this.discard.length || !this.activeGridSlots(0).length) return;
+        const c = this.discard.pop();
+        this.drawnCard = c;
+        this.turnSub = "takeDiscard";
+        c.faceUp = true;
+        c.tflip = 1;
+        sfx.pickup(this.layoutInfo.discardPos.x);
+        haptic(6);
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+      }
+
+      actionCancelTakeDiscard() {
+        if (this.phase !== "turn" || this.turn !== 0 || this.turnSub !== "takeDiscard" || !this.drawnCard) return;
+        const c = this.drawnCard;
+        this.drawnCard = null;
+        this.turnSub = "choose";
+        c.faceUp = true;
+        c.tflip = 1;
+        this.discard.push(c);
+        sfx.drop(this.layoutInfo.discardPos.x, 0.6);
+        haptic(4);
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+      }
+
+      actionTakeDiscardReplace(seat, slot) {
+        if (this.phase !== "turn" || this.turn !== seat || this.pendingGift) return;
+        const old = this.grids[seat]?.[slot];
+        if (!old) return;
+        let picked = null;
+        if (seat === 0) {
+          if (this.turnSub !== "takeDiscard" || !this.drawnCard) return;
+          picked = this.drawnCard;
+          this.drawnCard = null;
+        } else {
+          if (this.turnSub !== "choose" || !this.discard.length) return;
+          picked = this.discard.pop();
+        }
+
+        // Place taken discard card face-down into grid; EVERYONE now knows what it is and where it sits!
+        picked.faceUp = false;
+        picked.tflip = 0;
+        this.grids[seat][slot] = picked;
+        for (let s = 1; s < 4; s++) {
+          this.aiMem[s].delete(old.uid);
+          this.rememberForAI(s, picked, true);
+        }
+
+        // Old card goes face-up onto Discard (keeping any unused power live!)
+        old.faceUp = true;
+        old.tflip = 1;
+        this.discard.push(old);
+        this.scheduleAIFlipScan();
+
+        sfx.flip(this.layoutInfo.discardPos.x);
+        sfx.drop(this.layoutInfo.discardPos.x, 0.75);
+        if (seat === 0) haptic(7);
+
+        const pLbl = cardLabel(picked);
+        const oLbl = cardLabel(old);
+        const powNote = this.hasUnusedPower(old) ? ` (${FLIPPY_POWER_LABEL[flippyCardPower(old)]} live!)` : "";
+
+        // Show crisp visual indicator when an AI takes from Discard so the player sees exactly which slot got it!
+        if (seat !== 0) {
+          this.powerFX = {
+            t: 0,
+            dur: 2.15,
+            actor: seat,
+            kind: "takeDiscard",
+            didSwap: false,
+            isHumanTarget: false,
+            fromPosOverride: { x: this.layoutInfo.discardPos.x, y: this.layoutInfo.discardPos.y },
+            targets: [{ seat, slot, cardUid: picked.uid, tag: `TOOK ${pLbl}` }],
+            swapPair: null,
+            headline: `↓ ${getSeatName(seat).toUpperCase()} TOOK ${pLbl} FROM DISCARD!`,
+            subline: `Discarded ${oLbl} · Everyone knows ${pLbl}'s spot!`
+          };
+        }
+
+        this.endTurn(`${getSeatName(seat)} took ${pLbl} from Discard → discarded ${oLbl}${powNote}`);
+        if (seat !== 0 && this.turnSub === "aiPause") {
+          this.pauseTimer = Math.max(this.pauseTimer, 1.65);
+        }
       }
 
       actionKnock(seat) {
@@ -11559,8 +11657,8 @@
       runAIFlipScan(seat) {
         if (this.phase !== "turn" || !this.discard.length || this.flippedThisTurn || this.pendingGift || this.wrongFlipReveal) return;
         if (this.aiPendingFlip) return;
-        // Pause AI flip interruptions while human is mid-power choice
-        if (this.turn === 0 && this.turnSub.startsWith("power_")) return;
+        // Pause AI flip interruptions while human is mid-power choice or placing a taken discard card
+        if (this.turn === 0 && (this.turnSub.startsWith("power_") || this.turnSub === "takeDiscard")) return;
 
         const top = this.discard[this.discard.length - 1];
         const cfg = FLIPPY_AI_CFG[getBotProfile(seat).key] || FLIPPY_AI_CFG.balanced;
@@ -11638,8 +11736,25 @@
             }
           }
 
-          // 2) Consider tapping unused power on top of Discard Pile
+          // 2) Consider taking a juicy low/negative card (Red K -2, Black Q -1, or Ace 1) from top of Discard!
           const topD = this.discard.length ? this.discard[this.discard.length - 1] : null;
+          if (topD && mine.length > 0) {
+            const topPts = flippyCardPoints(topD);
+            let worstSlot = -1;
+            let worstVal = -99;
+            mine.forEach(x => {
+              const v = this.aiMem[seat].has(x.card.uid) ? flippyCardPoints(x.card) : 5.0;
+              if (v > worstVal) { worstVal = v; worstSlot = x.slot; }
+            });
+            const wantTake = (topPts <= -1 && worstVal >= 2 && Math.random() < 0.85)
+              || (topPts <= 1 && worstVal >= 6.5 && Math.random() < 0.60);
+            if (wantTake && worstSlot !== -1) {
+              this.actionTakeDiscardReplace(seat, worstSlot);
+              return;
+            }
+          }
+
+          // 3) Consider tapping unused power on top of Discard Pile
           if (topD && this.hasUnusedPower(topD)) {
             const pow = flippyCardPower(topD);
             const hasUnknownOwn = mine.some(x => !this.aiMem[seat].has(x.card.uid));
@@ -11654,7 +11769,7 @@
             }
           }
 
-          // 3) Draw from Draw Pile!
+          // 4) Draw from Draw Pile!
           this.actionDraw(seat);
           this.aiTimer = (0.75 + Math.random() * 0.25) * spd.turnMul;
           return;
@@ -11826,16 +11941,21 @@
           if (this.turn === 0) {
             if (this.turnSub === "choose") {
               const top = this.discard.length ? this.discard[this.discard.length - 1] : null;
-              const powTxt = top && this.hasUnusedPower(top) ? `, tap Discard (${FLIPPY_POWER_LABEL[flippyCardPower(top)]}),` : "";
-              const knockTxt = this.knocker === -1 ? " or Knock" : "";
-              setStatus(`Your turn: Draw${powTxt}${knockTxt} (or flick any matching card to Flip Out!)`);
+              const hasOwn = this.activeGridSlots(0).length > 0;
+              const powTxt = top && this.hasUnusedPower(top) ? `, Use ${FLIPPY_POWER_LABEL[flippyCardPower(top)]}` : "";
+              const takeTxt = top && hasOwn ? `, Take ${cardLabel(top)}` : "";
+              const knockTxt = this.knocker === -1 ? ", or Knock" : "";
+              setStatus(`Your turn: Draw${takeTxt}${powTxt}${knockTxt}`);
             } else if (this.turnSub === "drawn" && this.drawnCard) {
               const hasCards = this.activeGridSlots(0).length > 0;
               const pow = this.hasUnusedPower(this.drawnCard) ? FLIPPY_POWER_LABEL[flippyCardPower(this.drawnCard)] : null;
               const pts = flippyCardPoints(this.drawnCard);
               const repTxt = hasCards ? "tap your card to Replace, " : "";
               const powTxt = pow ? `Use ${pow}, ` : "";
-              setStatus(`Drew ${cardLabel(this.drawnCard)} (${pts} pts): ${repTxt}${powTxt}or Discard`);
+              setStatus(`Drew ${cardLabel(this.drawnCard)} (${pts} pts): ${repTxt}${powTxt}or tap Discard`);
+            } else if (this.turnSub === "takeDiscard" && this.drawnCard) {
+              const pts = flippyCardPoints(this.drawnCard);
+              setStatus(`Taking ${cardLabel(this.drawnCard)} (${pts} pts): Tap one of YOUR cards to swap in (everyone will know!)`);
             } else if (this.turnSub === "power_peekSelf") {
               setStatus("7/8 Power: Tap one of YOUR face-down cards to peek");
             } else if (this.turnSub === "power_peekOther") {
@@ -11877,6 +11997,9 @@
           if (this.turnSub === "choose") {
             const btns = [{ id: "draw", label: "Draw", primary: true, fn: () => this.actionDraw(0) }];
             const top = this.discard.length ? this.discard[this.discard.length - 1] : null;
+            if (top && this.activeGridSlots(0).length > 0) {
+              btns.push({ id: "takeDiscard", label: `Take ${cardLabel(top)}`, fn: () => this.actionStartTakeDiscard() });
+            }
             if (top && this.hasUnusedPower(top)) {
               btns.push({ id: "useDiscard", label: `Use: ${FLIPPY_POWER_LABEL[flippyCardPower(top)]}`, fn: () => this.actionUseDiscardPower(0) });
             }
@@ -11892,6 +12015,9 @@
             }
             btns.push({ id: "discard", label: "Discard", primary: !btns.length, fn: () => this.actionDiscardDrawn(0) });
             return btns;
+          }
+          if (this.turnSub === "takeDiscard" && this.drawnCard) {
+            return [{ id: "cancelTake", label: "Cancel", fn: () => this.actionCancelTakeDiscard() }];
           }
           if (this.turnSub === "power_peekShow") {
             return [{ id: "done", label: "Done", primary: true, fn: () => this.finishHumanPeek() }];
@@ -11940,6 +12066,7 @@
         });
 
         // Discard pile
+        const canTapDiscardToDump = (this.phase === "turn" && this.turn === 0 && this.turnSub === "drawn" && !!this.drawnCard);
         this.discard.forEach((c, i) => {
           const isTop = (i === this.discard.length - 1);
           c.tx = L.discardPos.x;
@@ -11950,7 +12077,9 @@
           c.tscale = L.centerScale;
           c.tlift = 0;
           c.selected = false;
-          c.highlight = (isTop && this.hasUnusedPower(c) && this.phase === "turn") ? "playable" : null;
+          c.highlight = isTop
+            ? (canTapDiscardToDump ? "gold" : (this.hasUnusedPower(c) && this.phase === "turn" ? "playable" : null))
+            : null;
           c.tdim = 0;
           c.z = z++;
           c.owner = { zone: "discard" };
@@ -11967,7 +12096,7 @@
             const pos = this.getSlotPos(s, sl);
             const isInitPeek = (this.phase === "peek" && s === 0 && FLIPPY_PEEK_SLOTS[0].includes(sl));
             const isAIPeek = (this.phase === "peek" && s !== 0 && FLIPPY_PEEK_SLOTS[s].includes(sl));
-            const isPowerPeeked = !!(this.powerFX && !this.powerFX.didSwap && this.powerFX.targets.some(t => t.cardUid === c.uid));
+            const isPowerPeeked = !!(this.powerFX && this.powerFX.kind !== "takeDiscard" && !this.powerFX.didSwap && this.powerFX.targets.some(t => t.cardUid === c.uid));
             const isPeeked = peekSet.has(c.uid);
             const isWrong = c.uid === wrongUid;
             const isReveal = (this.phase === "reveal" || this.phase === "roundOver" || this.phase === "gameOver");
@@ -11978,7 +12107,7 @@
             if (this.pendingGift && s === 0) hi = "gold";
             else if (isAIPeek) hi = "playable";
             else if (this.phase === "turn" && this.turn === 0) {
-              if (this.turnSub === "drawn" && s === 0) hi = "gold";
+              if ((this.turnSub === "drawn" || this.turnSub === "takeDiscard") && s === 0) hi = "gold";
               else if (this.turnSub === "power_peekSelf" && s === 0) hi = "playable";
               else if (this.turnSub === "power_peekOther" && s !== 0 && !this.frozen[s]) hi = "playable";
               else if ((this.turnSub === "power_blindSwap1" || this.turnSub === "power_blindSwap2" || this.turnSub === "power_infSwap1" || this.turnSub === "power_infSwap2") && !this.frozen[s]) {
@@ -11996,7 +12125,7 @@
             c.trot = peekRot;
             c.tflip = showUp ? 1 : 0;
             c.faceUp = showUp;
-            c.tscale = (isPeeked || isWrong) ? Math.max(S.scale * 1.32, 1.04) : S.scale;
+            c.tscale = (isPeeked || isWrong) ? Math.max(S.scale * 1.24, 1.08) : S.scale;
             c.tlift = (isPeeked || isWrong) ? 0.85 : (isPowerPeeked ? 0.58 : (isInitPeek ? 0.3 : (isAIPeek ? 0.5 : 0)));
             c.selected = !!isPick1;
             c.highlight = hi;
@@ -12007,7 +12136,7 @@
           }
         }
 
-        // Drawn spotlight card
+        // Drawn / taken-discard spotlight card
         if (this.drawnCard) {
           const c = this.drawnCard;
           const isHuman = (this.turn === 0);
@@ -12016,7 +12145,7 @@
           c.trot = 0;
           c.tflip = isHuman ? 1 : 0;
           c.faceUp = isHuman;
-          c.tscale = isHuman ? 1.12 : 0.82;
+          c.tscale = isHuman ? 1.12 : 0.85;
           c.tlift = 0.7;
           c.selected = false;
           c.highlight = isHuman ? "gold" : null;
@@ -12091,12 +12220,18 @@
           return;
         }
 
-        // Dragging drawnCard (human can drag/flick drawnCard onto own card to Replace, or onto Discard!)
-        if (this.turn === 0 && this.turnSub === "drawn" && this.drawnCard) {
+        // Holding drawnCard (for both Draw and Take-from-Discard!)
+        if (this.turn === 0 && (this.turnSub === "drawn" || this.turnSub === "takeDiscard") && this.drawnCard) {
+          // Tap Discard Pile -> discard immediately (when drawn) or cancel back to Discard (when takeDiscard)!
+          if (Math.abs(x - L.discardPos.x) <= cardW * 0.58 && Math.abs(y - L.discardPos.y) <= cardH * 0.58) {
+            if (this.turnSub === "drawn") this.actionDiscardDrawn(0);
+            else this.actionCancelTakeDiscard();
+            return;
+          }
           const dc = this.drawnCard;
           if (Math.abs(x - dc.x) <= cardW * 0.65 && Math.abs(y - dc.y) <= cardH * 0.65) {
             this.dragCard = dc;
-            this.dragMeta = { kind: "drawn" };
+            this.dragMeta = { kind: this.turnSub === "takeDiscard" ? "takeDiscard" : "drawn" };
             this.dragOffX = dc.x - x;
             this.dragOffY = dc.y - y;
             deckFlick.reset(x, y);
@@ -12116,10 +12251,14 @@
           return;
         }
 
-        // Tap Discard Pile on human turn (choose) if top has unused power
+        // Tap Discard Pile on human turn (choose):
+        // - If top card has an unused power -> trigger its power!
+        // - Otherwise, if you have cards in your grid -> pick it up to place in your grid!
         if (this.turn === 0 && this.turnSub === "choose" && this.discard.length && Math.abs(x - L.discardPos.x) <= cardW * 0.56 && Math.abs(y - L.discardPos.y) <= cardH * 0.56) {
           if (this.hasUnusedPower(this.discard[this.discard.length - 1])) {
             this.actionUseDiscardPower(0);
+          } else if (this.activeGridSlots(0).length > 0) {
+            this.actionStartTakeDiscard();
           } else {
             sfx.invalid(L.discardPos.x);
             haptic(6);
@@ -12128,12 +12267,24 @@
           return;
         }
 
-        // Pick up ANY grid card to drag/flick toward Discard (Flip Out!) OR tap own card to Replace when drawn!
+        // Pick up ANY grid card to drag/flick toward Discard (Flip Out!) OR tap own card to Replace / Take-from-Discard!
         const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone === "grid");
         if (!hit) return;
 
         // Resolve live grid slot so 5th+ slots are always exact
         const loc = this.findCardSlot(hit.uid) || { seat: hit.owner.seat, slot: hit.owner.slot };
+
+        // In takeDiscard mode, tapping one of YOUR own cards swaps the taken discard card right in!
+        if (this.turn === 0 && this.turnSub === "takeDiscard") {
+          if (loc.seat === 0) {
+            this.actionTakeDiscardReplace(0, loc.slot);
+          } else {
+            sfx.invalid(hit.x);
+            haptic(5);
+            setStatus("Tap one of YOUR glowing cards to swap it in, or Cancel!");
+          }
+          return;
+        }
 
         // If it's frozen and NOT human's own drawn-replace (which can't happen if frozen anyway), reject early
         if (this.frozen[loc.seat]) {
@@ -12250,8 +12401,9 @@
 
         const L = this.layoutInfo;
 
-        if (meta.kind === "drawn") {
-          // Drawn card can be dropped/flicked onto Discard OR any of human's grid cards to Replace!
+        if (meta.kind === "drawn" || meta.kind === "takeDiscard") {
+          const isTake = (meta.kind === "takeDiscard");
+          // Drawn / Taken-discard card can be dropped/flicked onto Discard (to discard/cancel) OR any of human's grid cards to Replace!
           const targets = [
             { x: L.discardPos.x, y: L.discardPos.y, bonus: 0.08, data: { kind: "discard" } }
           ];
@@ -12268,8 +12420,13 @@
             directRadius: cardW * 1.1,
             onTap: () => { this.layout(false); },
             onTarget: (m) => {
-              if (m.kind === "discard") this.actionDiscardDrawn(0);
-              else this.actionReplace(0, m.slot);
+              if (m.kind === "discard") {
+                if (isTake) this.actionCancelTakeDiscard();
+                else this.actionDiscardDrawn(0);
+              } else {
+                if (isTake) this.actionTakeDiscardReplace(0, m.slot);
+                else this.actionReplace(0, m.slot);
+              }
             },
             onMiss: () => this.layout(false)
           });
@@ -12444,8 +12601,9 @@
         // Center Draw & Discard slots
         const topD = this.discard.length ? this.discard[this.discard.length - 1] : null;
         const discardLivePow = !!(topD && this.hasUnusedPower(topD) && this.phase === "turn");
+        const discardTapReady = (this.phase === "turn" && this.turn === 0 && this.turnSub === "drawn" && !!this.drawnCard);
         drawSlot(L.drawPos.x, L.drawPos.y, L.centerScale, "DRAW", false);
-        drawSlot(L.discardPos.x, L.discardPos.y, L.centerScale, "DISCARD", discardLivePow);
+        drawSlot(L.discardPos.x, L.discardPos.y, L.centerScale, "DISCARD", discardLivePow || discardTapReady);
 
         // Player grid slots (subtle outlines showing empty spots so spatial memory stays rock-solid!)
         for (let s = 0; s < 4; s++) {
@@ -12742,7 +12900,7 @@
               : (pfx.didSwap ? "#fff2b8" : "#d4f2ff");
 
             const Sact = L.seats[pfx.actor];
-            const fromPos = { x: Sact.x, y: Sact.badgeY };
+            const fromPos = pfx.fromPosOverride || { x: Sact.x, y: Sact.badgeY };
 
             // Gaze beams + glowing card borders + PEEK/SEEN/SWAP pills on each target card
             pfx.targets.forEach((tgt) => {
@@ -13210,7 +13368,7 @@
     });
 
     const MODE_TIPS = {
-      home:     "Tip: Customize felt, card fronts & backs, SFX, and music anytime! Personalize AI in Multiplayer.",
+      home:     "Tip: Customize felt, card fronts & backs, SFX, and music anytime! Personalize AI in Table Games.",
       sandbox:  "Tip: Drag, flick, or tap cards to flip. Use Straighten to rotate all cards upright!",
       klondike: "Tip: Tap any card (even the bottom of a stack!) to quick-move, or flick toward any legal pile!",
       freecell: "Tip: Use the 4 Free Cells as temporary parking! Tap, drag, or flick cards & valid runs!",
@@ -13237,16 +13395,16 @@
     const HOME_CATEGORIES = [
       {
         id: "single",
-        title: "Single Player",
-        subtitle: "1P · Solitaire & Free Play",
+        title: "Solitaire",
+        subtitle: "1P · Solo Classics & Sandbox",
         suit: "♠",
         suitColor: "#1b1d28",
         tagline: "Relaxing solo classics and a full sandbox deck at your own pace."
       },
       {
         id: "multi",
-        title: "Multiplayer",
-        subtitle: "4P · Table vs AI Opponents",
+        title: "Table Games",
+        subtitle: "4P · Play vs AI Opponents",
         suit: "♥",
         suitColor: "#bf2633",
         tagline: "Face off against 3 customizable AI opponents with distinct personalities."
@@ -13497,9 +13655,10 @@
           ]},
           { h: "Setup & Your Turn (Choose One)", items: [
             "Each player starts with 4 face-down cards in a 2×2 grid and peeks once at the 2 cards closest to their own edge (bottom 2 for you, left 2 for Left AI, top 2 for Top AI, right 2 for Right AI). Press START! when ready.",
-            "1. Draw from Draw Pile: Replace one of your face-down cards (old card goes to Discard), Use its Power immediately (if it has one), or Discard it directly (leaving its power live on top!).",
-            "2. Tap the Discard Pile: Use the top discard card's unused power (if glowing).",
-            "3. Knock: Freeze your cards so nobody can touch or flip them. Every other player gets 1 final turn, then all cards flip for scoring!"
+            "1. Draw from Draw Pile: Replace one of your face-down cards (old card goes to Discard), Use its Power immediately (if it has one), or Discard it (tap Discard Pile or Discard button, leaving its power live on top!).",
+            "2. Take Top Discard: Pick up the top card of the Discard Pile and swap it into your grid (great for grabbing a Red King or Black Queen!) — the downside is every player now knows what it is and where it sits!",
+            "3. Tap Discard Power: Use the top discard card's unused power (if glowing).",
+            "4. Knock: Freeze your cards so nobody can touch or flip them. Every other player gets 1 final turn, then all cards flip for scoring!"
           ]},
           { h: "Flipping Out (Anytime Action!)", items: [
             "Whenever ANY face-down card on the table matches the rank on top of the Discard Pile, flick it toward Discard to flip it out!",
@@ -13595,10 +13754,10 @@
       if (!homeGameList) return;
       homeGameList.innerHTML = "";
 
-      // Layer 1: Single Player vs Multiplayer Category Picker
+      // Layer 1: Solitaire vs Table Games Category Picker
       if (!homeCategory) {
         if (homeHeading) homeHeading.textContent = "A Deck of Cards";
-        if (homeSubtitle) homeSubtitle.textContent = "Choose Single Player or Multiplayer";
+        if (homeSubtitle) homeSubtitle.textContent = "Choose Solitaire or Table Games";
         HOME_CATEGORIES.forEach(cat => {
           const games = GAME_CATALOG.filter(g => g.category === cat.id);
           const pausedCount = games.filter(g => !!savedGames[g.id]).length;
@@ -13866,7 +14025,7 @@
       if (homeCategory) {
         btnBack.classList.remove("hidden");
         brandMark.classList.add("hidden");
-        headerTitle.textContent = homeCategory === "single" ? "Single Player" : "Multiplayer";
+        headerTitle.textContent = homeCategory === "single" ? "Solitaire" : "Table Games";
       } else {
         btnBack.classList.add("hidden");
         brandMark.classList.remove("hidden");
