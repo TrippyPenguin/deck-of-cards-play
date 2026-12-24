@@ -2760,8 +2760,8 @@
             c.y = fl.y0;
           } else {
             const raw = Math.max(0, Math.min(1, fl.t / Math.max(0.05, fl.dur)));
-            // Smooth cubic ease-in-out so the travel arc is unhurried and easy to track
-            const u = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+            // Crisp ease-out cubic: launches immediately with snappy cardstock feel, settles cleanly into place
+            const u = 1 - Math.pow(1 - raw, 3);
             const inv = 1 - u;
             const mx = (fl.x0 + c.tx) * 0.5 + (fl.arcX || 0);
             const my = (fl.y0 + c.ty) * 0.5 + (fl.arcY || 0);
@@ -2807,7 +2807,7 @@
         }
         c.scale += (c.tscale - c.scale) * kf;
         if (!c.flight) c.lift += (c.tlift - c.lift) * kf;
-        const flipRate = (c.flight && c.flight.flipSlow) ? 5.2 : 16;
+        const flipRate = (c.flight && c.flight.flipSlow) ? 10.5 : 16;
         c.flip += (c.tflip - c.flip) * (1 - Math.exp(-flipRate * dt));
         c.dim += ((c.tdim || 0) - c.dim) * (1 - Math.exp(-8 * dt));
         if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - dt * 2.2);
@@ -11096,9 +11096,9 @@
         this.discard.push(old);
         this.scheduleAIFlipScan();
 
-        // Visible swap glide: incoming card arcs into slot while old card arcs out to Discard
-        this.launchCardFlight(drawn, drawnStart.x, drawnStart.y, { dur: 0.50, arcY: -20, lift: 1.0, spin: -0.10, z: topZ + 48 });
-        this.launchCardFlight(old, slotStart.x, slotStart.y, { dur: 0.54, arcY: 22, lift: 1.15, spin: 0.12, flipSlow: true, z: topZ + 52 });
+        // Snappy visible swap glide: incoming card arcs into slot while old card arcs out to Discard
+        this.launchCardFlight(drawn, drawnStart.x, drawnStart.y, { dur: 0.30, arcY: -18, lift: 0.95, spin: -0.09, z: topZ + 48 });
+        this.launchCardFlight(old, slotStart.x, slotStart.y, { dur: 0.34, arcY: 20, lift: 1.05, spin: 0.10, flipSlow: true, z: topZ + 52 });
 
         sfx.flip(this.layoutInfo.discardPos.x);
         sfx.drop(this.layoutInfo.discardPos.x, 0.75);
@@ -11213,9 +11213,9 @@
         this.discard.push(old);
         this.scheduleAIFlipScan();
 
-        // Visible swap glide: picked card arcs into grid while old card arcs out to Discard
-        this.launchCardFlight(picked, pickStart.x, pickStart.y, { dur: 0.62, arcY: -26, lift: 1.15, spin: -0.12, flipSlow: true, z: topZ + 50 });
-        this.launchCardFlight(old, slotStart.x, slotStart.y, { dur: 0.60, arcY: 24, lift: 1.2, spin: 0.12, flipSlow: true, z: topZ + 54 });
+        // Snappy swap glide: picked card arcs into grid while old card arcs out to Discard
+        this.launchCardFlight(picked, pickStart.x, pickStart.y, { dur: 0.38, arcY: -22, lift: 1.05, spin: -0.10, flipSlow: true, z: topZ + 50 });
+        this.launchCardFlight(old, slotStart.x, slotStart.y, { dur: 0.36, arcY: 20, lift: 1.1, spin: 0.10, flipSlow: true, z: topZ + 54 });
 
         sfx.flip(this.layoutInfo.discardPos.x);
         sfx.drop(this.layoutInfo.discardPos.x, 0.75);
@@ -11333,8 +11333,8 @@
         const arcMag = Math.max(26, Math.min(54, dist * 0.24));
         const nx = (-dy / dist) * arcMag;
         const ny = (dx / dist) * arcMag;
-        this.launchCardFlight(cA, pA.x, pA.y, { dur: 0.76, arcX: nx, arcY: ny, lift: 1.3, spin: 0.18, z: topZ + 56 });
-        this.launchCardFlight(cB, pB.x, pB.y, { dur: 0.76, arcX: -nx, arcY: -ny, lift: 1.3, spin: -0.18, z: topZ + 58 });
+        this.launchCardFlight(cA, pA.x, pA.y, { dur: 0.46, arcX: nx, arcY: ny, lift: 1.2, spin: 0.15, z: topZ + 56 });
+        this.launchCardFlight(cB, pB.x, pB.y, { dur: 0.46, arcX: -nx, arcY: -ny, lift: 1.2, spin: -0.15, z: topZ + 58 });
 
         sfx.shuffleBridge();
         haptic(7);
@@ -11586,12 +11586,12 @@
           this.aiPendingFlip = null;
           for (let s = 1; s < 4; s++) this.aiMem[s].delete(card.uid);
 
-          // Slower, dramatic mid-air flip-out arc so players clearly see WHICH card flew to Discard!
+          // Crisp, readable mid-air flip-out arc so players clearly see WHICH card flew to Discard!
           this.launchCardFlight(card, cardStart.x, cardStart.y, {
-            dur: 0.68,
-            arcY: -30,
-            lift: 1.4,
-            spin: targetSeat === 1 ? 0.16 : -0.16,
+            dur: 0.42,
+            arcY: -24,
+            lift: 1.25,
+            spin: targetSeat === 1 ? 0.14 : -0.14,
             flipSlow: true,
             z: topZ + 62
           });
@@ -11643,10 +11643,10 @@
                 if (extra) {
                   this.addCardToGrid(targetSeat, extra);
                   this.launchCardFlight(extra, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
-                    delay: 0.14 + k * 0.16,
-                    dur: 0.58,
-                    arcY: -22,
-                    lift: 1.05,
+                    delay: 0.08 + k * 0.10,
+                    dur: 0.36,
+                    arcY: -18,
+                    lift: 0.95,
                     z: topZ + 50 + k
                   });
                 }
@@ -11660,10 +11660,10 @@
               if (extra) {
                 this.addCardToGrid(targetSeat, extra);
                 this.launchCardFlight(extra, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
-                  delay: 0.16,
-                  dur: 0.58,
-                  arcY: -22,
-                  lift: 1.05,
+                  delay: 0.08,
+                  dur: 0.36,
+                  arcY: -18,
+                  lift: 0.95,
                   z: topZ + 50
                 });
               }
@@ -11686,11 +11686,11 @@
                 const destSlot = this.addCardToGrid(targetSeat, gift.card);
                 giftToPos = this.getSlotPos(targetSeat, destSlot);
                 this.launchCardFlight(gift.card, giftFromPos.x, giftFromPos.y, {
-                  delay: 0.12,
-                  dur: 0.74,
-                  arcY: -32,
-                  lift: 1.28,
-                  spin: 0.15,
+                  delay: 0.06,
+                  dur: 0.44,
+                  arcY: -26,
+                  lift: 1.15,
+                  spin: 0.13,
                   z: topZ + 56
                 });
                 setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!${wildTag}`);
@@ -11733,10 +11733,10 @@
         if (penCard) {
           this.addCardToGrid(flipper, penCard);
           this.launchCardFlight(penCard, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
-            delay: 0.10,
-            dur: 0.58,
-            arcY: -22,
-            lift: 1.05,
+            delay: 0.06,
+            dur: 0.36,
+            arcY: -18,
+            lift: 0.95,
             z: topZ + 50
           });
         }
@@ -11781,10 +11781,10 @@
         const destSlot = this.addCardToGrid(toSeat, card);
         const gTo = this.getSlotPos(toSeat, destSlot);
         this.launchCardFlight(card, gFrom.x, gFrom.y, {
-          dur: 0.72,
-          arcY: -30,
-          lift: 1.25,
-          spin: -0.14,
+          dur: 0.42,
+          arcY: -24,
+          lift: 1.15,
+          spin: -0.12,
           z: topZ + 56
         });
         if (this.flipFX && this.flipFX.flipper === 0 && this.flipFX.targetSeat === toSeat) {
