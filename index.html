@@ -2745,11 +2745,39 @@
       for (let i = 0; i < n; i++) {
         const c = cards[i];
         if (c.dragging) {
+          c.flight = null;
           c.x += (c.tx - c.x) * (1 - Math.exp(-28 * dt));
           c.y += (c.ty - c.y) * (1 - Math.exp(-28 * dt));
           const dvx = c.tx - c.x;
           c.trot = Math.max(-0.28, Math.min(0.28, dvx * 0.011));
           c.rot += (c.trot - c.rot) * (1 - Math.exp(-16 * dt));
+        } else if (c.flight) {
+          const fl = c.flight;
+          fl.t += dt;
+          if (fl.t < 0) {
+            // Stagger delay before launch
+            c.x = fl.x0;
+            c.y = fl.y0;
+          } else {
+            const raw = Math.max(0, Math.min(1, fl.t / Math.max(0.05, fl.dur)));
+            // Smooth cubic ease-in-out so the travel arc is unhurried and easy to track
+            const u = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+            const inv = 1 - u;
+            const mx = (fl.x0 + c.tx) * 0.5 + (fl.arcX || 0);
+            const my = (fl.y0 + c.ty) * 0.5 + (fl.arcY || 0);
+            c.x = inv * inv * fl.x0 + 2 * inv * u * mx + u * u * c.tx;
+            c.y = inv * inv * fl.y0 + 2 * inv * u * my + u * u * c.ty;
+            const mid = Math.sin(u * Math.PI);
+            c.lift = (c.tlift || 0) + (fl.lift || 1.15) * mid;
+            c.rot = (fl.rot0 || 0) * inv + (c.trot || 0) * u + (fl.spin || 0) * mid;
+            if (fl.z != null) c.z = fl.z;
+            if (raw >= 1) {
+              c.x = c.tx;
+              c.y = c.ty;
+              c.rot = c.trot;
+              c.flight = null;
+            }
+          }
         } else if (c.freeMode) {
           c.x += c.vx * dt;
           c.y += c.vy * dt;
@@ -2778,8 +2806,9 @@
           c.rot += (c.trot - c.rot) * kk;
         }
         c.scale += (c.tscale - c.scale) * kf;
-        c.lift += (c.tlift - c.lift) * kf;
-        c.flip += (c.tflip - c.flip) * (1 - Math.exp(-16 * dt));
+        if (!c.flight) c.lift += (c.tlift - c.lift) * kf;
+        const flipRate = (c.flight && c.flight.flipSlow) ? 5.2 : 16;
+        c.flip += (c.tflip - c.flip) * (1 - Math.exp(-flipRate * dt));
         c.dim += ((c.tdim || 0) - c.dim) * (1 - Math.exp(-8 * dt));
         if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - dt * 2.2);
 
@@ -10590,23 +10619,24 @@
       }
 
       onResize(w, h) {
-        // Uniform full-size cards for ALL 4 players (AI grids match player's full card size without cramping!)
-        const centerScale = 0.88;
+        // Uniform cards for ALL 4 players, 10% smaller baseline so grids breathe cleanly (and shrink dynamically on 5+ cards!)
+        const centerScale = 0.92;
         const maxWByWidth = Math.floor((w - 84) / (4 + 2 * centerScale));
         const maxHByHeight = Math.floor((h - 140) / (4 + centerScale));
         const maxWByHeight = Math.floor(maxHByHeight * SPRITE_W / SPRITE_H);
-        cardW = Math.max(36, Math.min(58, maxWByWidth, maxWByHeight));
+        const rawW = Math.min(58, maxWByWidth, maxWByHeight);
+        cardW = Math.max(33, Math.min(52, Math.round(rawW * 0.90)));
         cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
 
         const heroScale = 1.0;
         const botScale = 1.0;
         const cw = cardW;
         const ch = cardH;
-        const gap = Math.max(4, Math.min(7, Math.round(cw * 0.10)));
+        const gap = Math.max(4, Math.min(6, Math.round(cw * 0.10)));
         const cx = Math.round(w * 0.5);
 
         // Top AI (Seat 2) 2x2 grid below top HUD clearance
-        const topPad = Math.max(40, Math.round(h * 0.068));
+        const topPad = Math.max(38, Math.round(h * 0.065));
         const topStartY = topPad + Math.round(ch * 0.5);
         const topCenterY = topStartY + Math.round((ch + gap) * 0.5);
         const topBottomY = topCenterY + Math.round((ch + gap) * 0.5 + ch * 0.5);
@@ -10625,7 +10655,7 @@
         const drawPos = { x: cx - pileSpread, y: cy };
         const discardPos = { x: cx + pileSpread, y: cy };
 
-        // Side AIs (Seat 1 Left, Seat 3 Right) full-size 2x2 grids with generous horizontal felt clearance
+        // Side AIs (Seat 1 Left, Seat 3 Right) with generous felt clearance
         const sidePad = Math.max(8, Math.min(34, Math.round((w - (4 * cw + 2 * gap + 2 * cW + 20)) * 0.16)));
         const leftCenterX = sidePad + cw + Math.round(gap * 0.5);
         const rightCenterX = w - sidePad - cw - Math.round(gap * 0.5);
@@ -10652,28 +10682,65 @@
         if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
       }
 
+      getSeatGridMetrics(seat) {
+        const S = this.layoutInfo.seats[seat];
+        const total = Math.max(4, this.grids[seat]?.length || 4);
+        const bands = Math.max(2, Math.ceil(total / 2)); // 2 = normal 2x2, 3 = 5-6 slots, 4 = 7-8 slots, etc.
+        let scaleMul = 1.0;
+        if (bands === 3) scaleMul = 0.80;
+        else if (bands === 4) scaleMul = 0.66;
+        else if (bands >= 5) scaleMul = Math.max(0.52, 2.65 / bands);
+        return {
+          bands,
+          scaleMul,
+          scale: S.scale * scaleMul,
+          cw: Math.round(S.cw * scaleMul),
+          ch: Math.round(S.ch * scaleMul),
+          gap: Math.max(3, Math.round(S.gap * scaleMul))
+        };
+      }
+
+      launchCardFlight(card, x0, y0, opts = {}) {
+        if (!card) return;
+        card.x = x0;
+        card.y = y0;
+        card.flight = {
+          x0,
+          y0,
+          rot0: card.rot || 0,
+          t: -(opts.delay || 0),
+          dur: opts.dur || 0.65,
+          arcX: opts.arcX || 0,
+          arcY: opts.arcY || 0,
+          lift: opts.lift ?? 1.2,
+          spin: opts.spin || 0,
+          flipSlow: !!opts.flipSlow,
+          z: opts.z ?? (topZ + 45)
+        };
+      }
+
       getSlotPos(seat, slot) {
         const S = this.layoutInfo.seats[seat];
-        const total = Math.max(4, this.grids[seat].length);
+        const m = this.getSeatGridMetrics(seat);
         if (S.expand === "cols") {
           // 2 rows, 2..N columns centered horizontally (indices 0,1 = row 0; 2,3 = row 1; 4=col2 row0, 5=col2 row1, ...)
-          const cols = Math.max(2, Math.ceil(total / 2));
+          const cols = m.bands;
           const col = slot < 4 ? (slot % 2) : (2 + Math.floor((slot - 4) / 2));
           const row = slot < 4 ? Math.floor(slot / 2) : ((slot - 4) % 2);
-          const maxSpanX = Math.max(S.cw * 2, this.layoutInfo.w - S.cw - 16);
-          const stepX = cols > 2 ? Math.min(S.cw + S.gap, Math.floor(maxSpanX / (cols - 1))) : (S.cw + S.gap);
-          const stepY = S.ch + S.gap;
+          const maxSpanX = Math.max(m.cw * 2, this.layoutInfo.w - m.cw - 14);
+          const stepX = cols > 2 ? Math.min(m.cw + m.gap, Math.floor(maxSpanX / (cols - 1))) : (m.cw + m.gap);
+          const stepY = m.ch + m.gap;
           const x0 = S.x - ((cols - 1) * stepX) * 0.5;
           const y0 = S.y - stepY * 0.5;
           return { x: Math.round(x0 + col * stepX), y: Math.round(y0 + row * stepY) };
         } else {
-          // Left/Right seats: 2 columns, 2..N rows centered vertically (compressing gently only if 3+ rows)
-          const rows = Math.max(2, Math.ceil(total / 2));
+          // Left/Right seats: 2 columns, 2..N rows centered vertically
+          const rows = m.bands;
           const col = slot % 2;
           const row = Math.floor(slot / 2);
-          const stepX = S.cw + S.gap;
-          const maxSpanY = Math.max(S.ch * 2, this.layoutInfo.h - S.ch - 78);
-          const stepY = rows > 2 ? Math.min(S.ch + S.gap, Math.floor(maxSpanY / (rows - 1))) : (S.ch + S.gap);
+          const stepX = m.cw + m.gap;
+          const maxSpanY = Math.max(m.ch * 2, this.layoutInfo.h - m.ch - 78);
+          const stepY = rows > 2 ? Math.min(m.ch + m.gap, Math.floor(maxSpanY / (rows - 1))) : (m.ch + m.gap);
           const x0 = S.x - stepX * 0.5;
           const y0 = S.y - ((rows - 1) * stepY) * 0.5;
           return { x: Math.round(x0 + col * stepX), y: Math.round(y0 + row * stepY) };
@@ -10703,6 +10770,7 @@
           c.selected = false;
           c.dim = 0; c.tdim = 0;
           c.pulse = 0;
+          c.flight = null;
         });
         this.drawPile = [...this.cards];
         this.discard = [];
@@ -11012,6 +11080,8 @@
         if (!old) return;
         const drawn = this.drawnCard;
         this.drawnCard = null;
+        const drawnStart = { x: drawn.x, y: drawn.y };
+        const slotStart = this.getSlotPos(seat, slot);
 
         // Place drawn face-down in slot; place old card face-up on Discard (keeping its unused power live!)
         drawn.faceUp = false;
@@ -11025,6 +11095,10 @@
         old.tflip = 1;
         this.discard.push(old);
         this.scheduleAIFlipScan();
+
+        // Visible swap glide: incoming card arcs into slot while old card arcs out to Discard
+        this.launchCardFlight(drawn, drawnStart.x, drawnStart.y, { dur: 0.50, arcY: -20, lift: 1.0, spin: -0.10, z: topZ + 48 });
+        this.launchCardFlight(old, slotStart.x, slotStart.y, { dur: 0.54, arcY: 22, lift: 1.15, spin: 0.12, flipSlow: true, z: topZ + 52 });
 
         sfx.flip(this.layoutInfo.discardPos.x);
         sfx.drop(this.layoutInfo.discardPos.x, 0.75);
@@ -11121,6 +11195,9 @@
           picked = this.discard.pop();
         }
 
+        const pickStart = { x: picked.x, y: picked.y };
+        const slotStart = this.getSlotPos(seat, slot);
+
         // Place taken discard card face-down into grid; EVERYONE now knows what it is and where it sits!
         picked.faceUp = false;
         picked.tflip = 0;
@@ -11135,6 +11212,10 @@
         old.tflip = 1;
         this.discard.push(old);
         this.scheduleAIFlipScan();
+
+        // Visible swap glide: picked card arcs into grid while old card arcs out to Discard
+        this.launchCardFlight(picked, pickStart.x, pickStart.y, { dur: 0.62, arcY: -26, lift: 1.15, spin: -0.12, flipSlow: true, z: topZ + 50 });
+        this.launchCardFlight(old, slotStart.x, slotStart.y, { dur: 0.60, arcY: 24, lift: 1.2, spin: 0.12, flipSlow: true, z: topZ + 54 });
 
         sfx.flip(this.layoutInfo.discardPos.x);
         sfx.drop(this.layoutInfo.discardPos.x, 0.75);
@@ -11237,11 +11318,24 @@
         const cA = this.grids[a.seat][a.slot];
         const cB = this.grids[b.seat][b.slot];
         if (!cA || !cB) return;
+        const pA = { x: cA.x, y: cA.y };
+        const pB = { x: cB.x, y: cB.y };
         this.grids[a.seat][a.slot] = cB;
         this.grids[b.seat][b.slot] = cA;
         cA.faceUp = false; cA.tflip = 0; cA.selected = false;
         cB.faceUp = false; cB.tflip = 0; cB.selected = false;
-        cA.pulse = 0.85; cB.pulse = 0.85;
+        cA.pulse = 0.95; cB.pulse = 0.95;
+
+        // Compute perpendicular opposing arcs so both cards clearly glide past each other across the table!
+        const dx = pB.x - pA.x;
+        const dy = pB.y - pA.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const arcMag = Math.max(26, Math.min(54, dist * 0.24));
+        const nx = (-dy / dist) * arcMag;
+        const ny = (dx / dist) * arcMag;
+        this.launchCardFlight(cA, pA.x, pA.y, { dur: 0.76, arcX: nx, arcY: ny, lift: 1.3, spin: 0.18, z: topZ + 56 });
+        this.launchCardFlight(cB, pB.x, pB.y, { dur: 0.76, arcX: -nx, arcY: -ny, lift: 1.3, spin: -0.18, z: topZ + 58 });
+
         sfx.shuffleBridge();
         haptic(7);
       }
@@ -11480,6 +11574,7 @@
 
         // MATCH!
         if (card.rank === top.rank) {
+          const cardStart = { x: card.x, y: card.y };
           this.removeCardFromGrid(targetSeat, targetSlot);
           card.faceUp = true;
           card.tflip = 1;
@@ -11490,6 +11585,16 @@
           this.flippedThisTurn = true;
           this.aiPendingFlip = null;
           for (let s = 1; s < 4; s++) this.aiMem[s].delete(card.uid);
+
+          // Slower, dramatic mid-air flip-out arc so players clearly see WHICH card flew to Discard!
+          this.launchCardFlight(card, cardStart.x, cardStart.y, {
+            dur: 0.68,
+            arcY: -30,
+            lift: 1.4,
+            spin: targetSeat === 1 ? 0.16 : -0.16,
+            flipSlow: true,
+            z: topZ + 62
+          });
 
           const isCross = flipper !== targetSeat;
           const isHumanVictim = isCross && targetSeat === 0;
@@ -11535,7 +11640,16 @@
               // Flipper has 0 cards left -> target simply draws 2 face-down cards from Draw Pile!
               for (let k = 0; k < 2; k++) {
                 const extra = this.ensureDrawCard();
-                if (extra) this.addCardToGrid(targetSeat, extra);
+                if (extra) {
+                  this.addCardToGrid(targetSeat, extra);
+                  this.launchCardFlight(extra, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
+                    delay: 0.14 + k * 0.16,
+                    dur: 0.58,
+                    arcY: -22,
+                    lift: 1.05,
+                    z: topZ + 50 + k
+                  });
+                }
               }
               setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl}! ${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2!${wildTag}`);
               subline = `${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2 penalty cards!${wildTag}`;
@@ -11543,7 +11657,16 @@
             } else {
               // Target draws 1 face-down card AND flipper gives 1 of their own face-down cards!
               const extra = this.ensureDrawCard();
-              if (extra) this.addCardToGrid(targetSeat, extra);
+              if (extra) {
+                this.addCardToGrid(targetSeat, extra);
+                this.launchCardFlight(extra, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
+                  delay: 0.16,
+                  dur: 0.58,
+                  arcY: -22,
+                  lift: 1.05,
+                  z: topZ + 50
+                });
+              }
 
               if (flipper === 0) {
                 this.pendingGift = { toSeat: targetSeat, label: lbl, t: 0 };
@@ -11558,10 +11681,18 @@
                   return pb - pa;
                 });
                 const gift = flipperCards[0];
-                giftFromPos = this.getSlotPos(flipper, gift.slot);
+                giftFromPos = { x: gift.card.x, y: gift.card.y };
                 this.removeCardFromGrid(flipper, gift.slot);
                 const destSlot = this.addCardToGrid(targetSeat, gift.card);
                 giftToPos = this.getSlotPos(targetSeat, destSlot);
+                this.launchCardFlight(gift.card, giftFromPos.x, giftFromPos.y, {
+                  delay: 0.12,
+                  dur: 0.74,
+                  arcY: -32,
+                  lift: 1.28,
+                  spin: 0.15,
+                  z: topZ + 56
+                });
                 setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!${wildTag}`);
                 subline = `${getSeatName(flipper)} gave ${targetSeat === 0 ? "you" : getSeatName(targetSeat)} a card + 1 draw!${wildTag}`;
                 victimBadge = "+2 CARDS!";
@@ -11599,7 +11730,16 @@
         card.tflip = 1;
         this.wrongFlipReveal = { seat: targetSeat, slot: targetSlot, card, timer: 1.5 };
         const penCard = this.ensureDrawCard();
-        if (penCard) this.addCardToGrid(flipper, penCard);
+        if (penCard) {
+          this.addCardToGrid(flipper, penCard);
+          this.launchCardFlight(penCard, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
+            delay: 0.10,
+            dur: 0.58,
+            arcY: -22,
+            lift: 1.05,
+            z: topZ + 50
+          });
+        }
         const wildMiss = isWildGuess ? " (Wild guess!)" : "";
 
         this.flipFX = {
@@ -11635,11 +11775,18 @@
         if (!card) return;
         const toSeat = this.pendingGift.toSeat;
         const flippedLbl = this.pendingGift.label;
-        const gFrom = this.getSlotPos(0, slot);
+        const gFrom = { x: card.x, y: card.y };
         this.pendingGift = null;
         this.removeCardFromGrid(0, slot);
         const destSlot = this.addCardToGrid(toSeat, card);
         const gTo = this.getSlotPos(toSeat, destSlot);
+        this.launchCardFlight(card, gFrom.x, gFrom.y, {
+          dur: 0.72,
+          arcY: -30,
+          lift: 1.25,
+          spin: -0.14,
+          z: topZ + 56
+        });
         if (this.flipFX && this.flipFX.flipper === 0 && this.flipFX.targetSeat === toSeat) {
           this.flipFX.t = Math.min(this.flipFX.t, 0.4);
           this.flipFX.giftFromPos = gFrom;
@@ -12086,9 +12233,10 @@
           if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
         });
 
-        // All 4 players' grids
+        // All 4 players' grids (dynamically shrink when expanded past 2x2, grow back smoothly when <=4!)
         for (let s = 0; s < 4; s++) {
           const S = L.seats[s];
+          const m = this.getSeatGridMetrics(s);
           const g = this.grids[s];
           for (let sl = 0; sl < g.length; sl++) {
             const c = g[sl];
@@ -12125,14 +12273,14 @@
             c.trot = peekRot;
             c.tflip = showUp ? 1 : 0;
             c.faceUp = showUp;
-            c.tscale = (isPeeked || isWrong) ? Math.max(S.scale * 1.24, 1.08) : S.scale;
+            c.tscale = (isPeeked || isWrong) ? Math.max(m.scale * 1.28, 1.12) : m.scale;
             c.tlift = (isPeeked || isWrong) ? 0.85 : (isPowerPeeked ? 0.58 : (isInitPeek ? 0.3 : (isAIPeek ? 0.5 : 0)));
             c.selected = !!isPick1;
             c.highlight = hi;
             c.tdim = (this.frozen[s] && !isReveal) ? 0.16 : 0;
             c.z = (isPeeked || isWrong) ? (z + 60) : ((isAIPeek || isPowerPeeked) ? (z + 8) : z++);
             c.owner = { zone: "grid", seat: s, slot: sl };
-            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; }
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; c.scale = c.tscale; c.flight = null; }
           }
         }
 
@@ -12607,17 +12755,18 @@
 
         // Player grid slots (subtle outlines showing empty spots so spatial memory stays rock-solid!)
         for (let s = 0; s < 4; s++) {
-          const S = L.seats[s];
+          const m = this.getSeatGridMetrics(s);
           const len = Math.max(4, this.grids[s].length);
           for (let sl = 0; sl < len; sl++) {
             const p = this.getSlotPos(s, sl);
-            drawSlot(p.x, p.y, S.scale, "", false);
+            drawSlot(p.x, p.y, m.scale, "", false);
           }
         }
 
         // Player nameplates rendered on felt (beneath lifted/peeked cards so peeking never gets blocked!)
         for (let s = 0; s < 4; s++) {
           const S = L.seats[s];
+          const m = this.getSeatGridMetrics(s);
           const isTurn = (this.phase === "turn" && this.turn === s);
           const isFrozen = this.frozen[s];
           const isReveal = (this.phase === "reveal" || this.phase === "roundOver" || this.phase === "gameOver");
@@ -12634,7 +12783,7 @@
           let badgeCenterY = S.badgeY;
           if (S.expand === "rows") {
             const topSlotPos = this.getSlotPos(s, 0);
-            badgeCenterY = topSlotPos.y - Math.round(S.ch * 0.5) - 14;
+            badgeCenterY = topSlotPos.y - Math.round(m.ch * 0.5) - 14;
           }
           const by = Math.round(Math.max(8, badgeCenterY - bh * 0.5));
 
@@ -12716,8 +12865,9 @@
             const glowCol = isDanger ? "rgba(255, 107, 107, 0.28)" : "rgba(255, 217, 102, 0.24)";
 
             // Pulsing targeting reticle around the target card
-            const rw = Math.round(Stgt.cw + 8 + Math.sin(wigClock * 18) * 3);
-            const rh = Math.round(Stgt.ch + 8 + Math.sin(wigClock * 18) * 3);
+            const Mtgt = this.getSeatGridMetrics(af.targetSeat);
+            const rw = Math.round(Mtgt.cw + 8 + Math.sin(wigClock * 18) * 3);
+            const rh = Math.round(Mtgt.ch + 8 + Math.sin(wigClock * 18) * 3);
             ctx.save();
             ctx.fillStyle = glowCol;
             ctx.fillRect(Math.round(p1.x - rw * 0.5), Math.round(p1.y - rh * 0.5), rw, rh);
@@ -12782,11 +12932,11 @@
               : (fx.isHumanFlipper ? "#caffec" : "#fff3be");
 
             // Vacated / target slot pulsing outline + tag
-            const Stgt = L.seats[fx.targetSeat];
+            const Mtgt = this.getSeatGridMetrics(fx.targetSeat);
             const slotAlpha = alpha * Math.max(0.25, 1 - fx.t / 1.85);
             if (slotAlpha > 0.04) {
-              const sw = Math.round(Stgt.cw + 6);
-              const sh = Math.round(Stgt.ch + 6);
+              const sw = Math.round(Mtgt.cw + 6);
+              const sh = Math.round(Mtgt.ch + 6);
               const sx = Math.round(fx.slotPos.x - sw * 0.5);
               const sy = Math.round(fx.slotPos.y - sh * 0.5);
               ctx.save();
@@ -12906,14 +13056,14 @@
             pfx.targets.forEach((tgt) => {
               const card = this.grids[tgt.seat]?.[tgt.slot];
               const pos = card ? { x: card.x, y: card.y } : this.getSlotPos(tgt.seat, tgt.slot);
-              const Stgt = L.seats[tgt.seat];
+              const Mtgt = this.getSeatGridMetrics(tgt.seat);
 
               // Curved dashed gaze beam from actor nameplate to target card
               drawCurvedArc(fromPos, pos, accent, 2.0, [5, 4], alpha * 0.88, tgt.seat === pfx.actor ? 14 : 24);
 
               // Glowing border around peeked/swapped card
-              const rw = Math.round(Stgt.cw + 6);
-              const rh = Math.round(Stgt.ch + 6);
+              const rw = Math.round(Mtgt.cw + 6);
+              const rh = Math.round(Mtgt.ch + 6);
               const rx = Math.round(pos.x - rw * 0.5);
               const ry = Math.round(pos.y - rh * 0.5);
               ctx.save();
