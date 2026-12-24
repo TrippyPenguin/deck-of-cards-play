@@ -10535,6 +10535,7 @@
         this.pendingGift = null; // { toSeat, label, t }
         this.wrongFlipReveal = null; // { seat, slot, card, timer }
         this.flipFX = null; // visual callout & trajectory effect for flip-outs
+        this.powerFX = null; // visual peek / swap indicator for AI power actions
         this.peekedList = []; // [{ seat, slot, card }]
         this.powerPick1 = null; // { seat, slot, card }
         this.powerPick2 = null; // { seat, slot, card }
@@ -10701,6 +10702,7 @@
         this.pendingGift = null;
         this.wrongFlipReveal = null;
         this.flipFX = null;
+        this.powerFX = null;
         this.peekedList = [];
         this.powerPick1 = null;
         this.powerPick2 = null;
@@ -11167,7 +11169,11 @@
 
       resolveAIPower(seat, power, sourceCard) {
         const name = getSeatName(seat);
+        const nameUp = name.toUpperCase();
         const lbl = cardLabel(sourceCard);
+        const bumpPause = (minSec) => {
+          if (this.turnSub === "aiPause") this.pauseTimer = Math.max(this.pauseTimer, minSec);
+        };
         if (power === "peekSelf") {
           const mine = this.activeGridSlots(seat);
           const unknown = mine.filter(x => !this.aiMem[seat].has(x.card.uid));
@@ -11176,7 +11182,15 @@
             this.rememberForAI(seat, pick.card);
             pick.card.pulse = 1.0;
             sfx.hoverTick(this.getSlotPos(seat, pick.slot).x, 5);
+            this.powerFX = {
+              t: 0, dur: 1.75, actor: seat, kind: "peek", didSwap: false, isHumanTarget: false,
+              targets: [{ seat, slot: pick.slot, cardUid: pick.card.uid, tag: "PEEK" }],
+              swapPair: null,
+              headline: `👀 ${nameUp} PEEKED OWN CARD`,
+              subline: `Used ${lbl} (Peek Own)`
+            };
             this.endTurn(`${name} used ${lbl} to peek at one of their own cards`);
+            bumpPause(1.30);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
           }
@@ -11189,8 +11203,19 @@
           if (pick) {
             this.rememberForAI(seat, pick.card);
             pick.card.pulse = 1.0;
-            sfx.hoverTick(this.getSlotPos(pick.seat, pick.slot).x, 6);
+            const isHumanTarget = pick.seat === 0;
+            sfx.hoverTick(this.getSlotPos(pick.seat, pick.slot).x, isHumanTarget ? 8 : 6);
+            this.powerFX = {
+              t: 0, dur: isHumanTarget ? 2.15 : 1.85, actor: seat, kind: "peek", didSwap: false, isHumanTarget,
+              targets: [{ seat: pick.seat, slot: pick.slot, cardUid: pick.card.uid, tag: isHumanTarget ? "SEEN!" : "PEEK" }],
+              swapPair: null,
+              headline: isHumanTarget
+                ? `👀 ${nameUp} PEEKED YOUR CARD!`
+                : `👀 ${nameUp} PEEKED ${getSeatName(pick.seat).toUpperCase()}'S CARD`,
+              subline: `Used ${lbl} (Peek Other)`
+            };
             this.endTurn(`${name} used ${lbl} to peek at ${seatPoss(pick.seat)} card`);
+            bumpPause(isHumanTarget ? 1.65 : 1.35);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
           }
@@ -11212,13 +11237,40 @@
               return pa - pb;
             });
             const a = mine[0], b = foes[0];
+            const isHumanTarget = (a.seat === 0 || b.seat === 0);
             this.swapGridLocations(a, b);
+            this.powerFX = {
+              t: 0, dur: isHumanTarget ? 2.15 : 1.85, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
+              targets: [
+                { seat: a.seat, slot: a.slot, tag: "SWAP" },
+                { seat: b.seat, slot: b.slot, tag: "SWAP" }
+              ],
+              swapPair: [this.getSlotPos(a.seat, a.slot), this.getSlotPos(b.seat, b.slot)],
+              headline: isHumanTarget
+                ? `⇄ ${nameUp} SWAPPED WITH YOU!`
+                : `⇄ ${nameUp} SWAPPED WITH ${getSeatName(b.seat).toUpperCase()}!`,
+              subline: `Used ${lbl} (Blind Swap)`
+            };
             this.endTurn(`${name} used ${lbl} (Blind Swap) with ${seatObj(b.seat)}!`);
+            bumpPause(isHumanTarget ? 1.65 : 1.35);
           } else {
             const all = this.allEligibleTableSlots(-1);
             if (all.length >= 2) {
-              this.swapGridLocations(all[0], all[1]);
+              const a = all[0], b = all[1];
+              const isHumanTarget = (a.seat === 0 || b.seat === 0);
+              this.swapGridLocations(a, b);
+              this.powerFX = {
+                t: 0, dur: 1.85, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
+                targets: [
+                  { seat: a.seat, slot: a.slot, tag: "SWAP" },
+                  { seat: b.seat, slot: b.slot, tag: "SWAP" }
+                ],
+                swapPair: [this.getSlotPos(a.seat, a.slot), this.getSlotPos(b.seat, b.slot)],
+                headline: `⇄ ${nameUp} SWAPPED 2 CARDS!`,
+                subline: `Used ${lbl} (Blind Swap)`
+              };
               this.endTurn(`${name} used ${lbl} to swap two cards!`);
+              bumpPause(1.35);
             } else {
               this.endTurn(`${name} discarded ${lbl}`);
             }
@@ -11237,13 +11289,40 @@
               || foes[0];
             this.rememberForAI(seat, a.card);
             this.rememberForAI(seat, b.card);
+            const isHumanTarget = (a.seat === 0 || b.seat === 0);
             if (flippyCardPoints(b.card) < flippyCardPoints(a.card)) {
               this.swapGridLocations(a, b);
+              this.powerFX = {
+                t: 0, dur: isHumanTarget ? 2.25 : 1.95, actor: seat, kind: "informed", didSwap: true, isHumanTarget,
+                targets: [
+                  { seat: a.seat, slot: a.slot, tag: "SWAP" },
+                  { seat: b.seat, slot: b.slot, tag: "SWAP" }
+                ],
+                swapPair: [this.getSlotPos(a.seat, a.slot), this.getSlotPos(b.seat, b.slot)],
+                headline: isHumanTarget
+                  ? `♛ ${nameUp} PEEKED & SWAPPED WITH YOU!`
+                  : `♛ ${nameUp} PEEKED & SWAPPED WITH ${getSeatName(b.seat).toUpperCase()}!`,
+                subline: `Used ${lbl} (Black King)`
+              };
               this.endTurn(`${name} used ${lbl} (Black K) & swapped with ${seatObj(b.seat)}!`);
+              bumpPause(isHumanTarget ? 1.75 : 1.45);
             } else {
               a.card.pulse = 0.8; b.card.pulse = 0.8;
-              sfx.hoverTick(this.layoutInfo.cx, 4);
+              sfx.hoverTick(this.layoutInfo.cx, isHumanTarget ? 7 : 4);
+              this.powerFX = {
+                t: 0, dur: isHumanTarget ? 2.15 : 1.85, actor: seat, kind: "informed", didSwap: false, isHumanTarget,
+                targets: [
+                  { seat: a.seat, slot: a.slot, cardUid: a.card.uid, tag: "PEEK" },
+                  { seat: b.seat, slot: b.slot, cardUid: b.card.uid, tag: b.seat === 0 ? "SEEN!" : "PEEK" }
+                ],
+                swapPair: null,
+                headline: isHumanTarget
+                  ? `👀 ${nameUp} PEEKED YOUR CARD & KEPT IT`
+                  : `👀 ${nameUp} PEEKED 2 CARDS & KEPT THEM`,
+                subline: `Used ${lbl} (Black King)`
+              };
               this.endTurn(`${name} used ${lbl} (Black K) to peek at 2 cards & left them`);
+              bumpPause(isHumanTarget ? 1.65 : 1.35);
             }
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
@@ -11623,6 +11702,7 @@
         this.pendingGift = null;
         this.wrongFlipReveal = null;
         this.flipFX = null;
+        this.powerFX = null;
 
         // Flip every remaining card on the table face-up!
         const base = [0, 0, 0, 0];
@@ -11879,6 +11959,7 @@
             const pos = this.getSlotPos(s, sl);
             const isInitPeek = (this.phase === "peek" && s === 0 && FLIPPY_PEEK_SLOTS[0].includes(sl));
             const isAIPeek = (this.phase === "peek" && s !== 0 && FLIPPY_PEEK_SLOTS[s].includes(sl));
+            const isPowerPeeked = !!(this.powerFX && !this.powerFX.didSwap && this.powerFX.targets.some(t => t.cardUid === c.uid));
             const isPeeked = peekSet.has(c.uid);
             const isWrong = c.uid === wrongUid;
             const isReveal = (this.phase === "reveal" || this.phase === "roundOver" || this.phase === "gameOver");
@@ -11900,7 +11981,7 @@
             // Visually nudge AI's 2 starting peek cards slightly toward their own edge so the player sees which 2 they look at!
             const peekOffX = isAIPeek ? (s === 1 ? -4 : (s === 3 ? 4 : 0)) : 0;
             const peekOffY = isAIPeek ? (s === 2 ? -4 : 0) : 0;
-            const peekRot = isAIPeek ? (sl === FLIPPY_PEEK_SLOTS[s][0] ? -0.07 : 0.07) : 0;
+            const peekRot = isAIPeek ? (sl === FLIPPY_PEEK_SLOTS[s][0] ? -0.07 : 0.07) : (isPowerPeeked ? 0.06 : 0);
 
             c.tx = pos.x + peekOffX;
             c.ty = pos.y + peekOffY;
@@ -11908,11 +11989,11 @@
             c.tflip = showUp ? 1 : 0;
             c.faceUp = showUp;
             c.tscale = (isPeeked || isWrong) ? Math.max(S.scale * 1.32, 1.04) : S.scale;
-            c.tlift = (isPeeked || isWrong) ? 0.85 : (isInitPeek ? 0.3 : (isAIPeek ? 0.5 : 0));
+            c.tlift = (isPeeked || isWrong) ? 0.85 : (isPowerPeeked ? 0.58 : (isInitPeek ? 0.3 : (isAIPeek ? 0.5 : 0)));
             c.selected = !!isPick1;
             c.highlight = hi;
             c.tdim = (this.frozen[s] && !isReveal) ? 0.16 : 0;
-            c.z = (isPeeked || isWrong) ? (z + 60) : (isAIPeek ? (z + 8) : z++);
+            c.z = (isPeeked || isWrong) ? (z + 60) : ((isAIPeek || isPowerPeeked) ? (z + 8) : z++);
             c.owner = { zone: "grid", seat: s, slot: sl };
             if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; }
           }
@@ -12251,6 +12332,13 @@
           this.flipFX.t += dt;
           if (!this.pendingGift && this.flipFX.t >= this.flipFX.dur) {
             this.flipFX = null;
+          }
+        }
+        if (this.powerFX) {
+          this.powerFX.t += dt;
+          if (this.powerFX.t >= this.powerFX.dur) {
+            this.powerFX = null;
+            this.layout(false);
           }
         }
         if (this.phase === "turn") {
@@ -12616,6 +12704,109 @@
                 ctx.font = "bold 9px ui-monospace, monospace";
                 ctx.fillStyle = "#efe6cf";
                 ctx.fillText(fx.subline, L.cx, by + 26, bw - 14);
+              }
+              ctx.restore();
+            }
+          }
+        }
+
+        // 2B) AI POWER VISUALS (Peeks & Swaps): Curved gaze beams, glowing card badges, swap arc & callout banner!
+        if (this.powerFX && this.phase === "turn") {
+          const pfx = this.powerFX;
+          const fadeIn = Math.min(1, pfx.t / 0.12);
+          const fadeOut = Math.max(0, Math.min(1, (pfx.dur - pfx.t) / 0.40));
+          const alpha = fadeIn * fadeOut;
+
+          if (alpha > 0.02) {
+            const accent = pfx.isHumanTarget
+              ? "#ff9f68"
+              : (pfx.didSwap ? "#ffd966" : "#7dd3fc");
+            const bgFill = pfx.isHumanTarget
+              ? "rgba(52, 24, 12, 0.95)"
+              : (pfx.didSwap ? "rgba(38, 28, 10, 0.95)" : "rgba(10, 28, 42, 0.95)");
+            const textHi = pfx.isHumanTarget
+              ? "#ffe0c8"
+              : (pfx.didSwap ? "#fff2b8" : "#d4f2ff");
+
+            const Sact = L.seats[pfx.actor];
+            const fromPos = { x: Sact.x, y: Sact.badgeY };
+
+            // Gaze beams + glowing card borders + PEEK/SEEN/SWAP pills on each target card
+            pfx.targets.forEach((tgt) => {
+              const card = this.grids[tgt.seat]?.[tgt.slot];
+              const pos = card ? { x: card.x, y: card.y } : this.getSlotPos(tgt.seat, tgt.slot);
+              const Stgt = L.seats[tgt.seat];
+
+              // Curved dashed gaze beam from actor nameplate to target card
+              drawCurvedArc(fromPos, pos, accent, 2.0, [5, 4], alpha * 0.88, tgt.seat === pfx.actor ? 14 : 24);
+
+              // Glowing border around peeked/swapped card
+              const rw = Math.round(Stgt.cw + 6);
+              const rh = Math.round(Stgt.ch + 6);
+              const rx = Math.round(pos.x - rw * 0.5);
+              const ry = Math.round(pos.y - rh * 0.5);
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = pfx.isHumanTarget ? "rgba(255, 159, 104, 0.20)" : (pfx.didSwap ? "rgba(255, 217, 102, 0.18)" : "rgba(125, 211, 252, 0.20)");
+              ctx.fillRect(rx, ry, rw, rh);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2.2;
+              ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+
+              // Crisp micro badge right over the card ("PEEK", "SEEN!", or "SWAP")
+              const tagTxt = tgt.tag || "PEEK";
+              ctx.font = "bold 8px ui-monospace, monospace";
+              const tw = Math.round(ctx.measureText(tagTxt).width + 8);
+              const th = 14;
+              const tx = Math.round(pos.x - tw * 0.5);
+              const ty = Math.round(pos.y - th * 0.5);
+              ctx.fillStyle = bgFill;
+              ctx.fillRect(tx, ty, tw, th);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 1.2;
+              ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
+              ctx.fillStyle = textHi;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(tagTxt, pos.x, pos.y + 0.5);
+              ctx.restore();
+            });
+
+            // Swap arc connecting the two swapped cards directly
+            if (pfx.swapPair && pfx.swapPair.length === 2) {
+              drawCurvedArc(pfx.swapPair[0], pfx.swapPair[1], "#ffd966", 2.4, [4, 3], alpha * 0.92, -20);
+            }
+
+            // Two-line callout banner in the open felt band (yields to flip-out alerts if active)
+            if (!this.aiPendingFlip && !this.flipFX) {
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.font = "bold 11px ui-monospace, monospace";
+              const w1 = ctx.measureText(pfx.headline).width;
+              ctx.font = "bold 9px ui-monospace, monospace";
+              const w2 = pfx.subline ? ctx.measureText(pfx.subline).width : 0;
+              const bw = Math.min(viewW - 18, Math.max(150, Math.round(Math.max(w1, w2) + 24)));
+              const bh = pfx.subline ? 36 : 24;
+              const bx = Math.round(L.cx - bw * 0.5);
+              const by = Math.round(L.bannerY - bh * 0.5);
+
+              ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+              ctx.fillRect(bx + 3, by + 3, bw, bh);
+              ctx.fillStyle = bgFill;
+              ctx.fillRect(bx, by, bw, bh);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2;
+              ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.font = "bold 11px ui-monospace, monospace";
+              ctx.fillStyle = textHi;
+              ctx.fillText(pfx.headline, L.cx, pfx.subline ? by + 12 : by + bh * 0.5 + 0.5, bw - 14);
+              if (pfx.subline) {
+                ctx.font = "bold 9px ui-monospace, monospace";
+                ctx.fillStyle = "#efe6cf";
+                ctx.fillText(pfx.subline, L.cx, by + 26, bw - 14);
               }
               ctx.restore();
             }
