@@ -10604,8 +10604,8 @@
         const drawPos = { x: cx - pileSpread, y: cy };
         const discardPos = { x: cx + pileSpread, y: cy };
 
-        // Hero (Seat 0) 2x2 grid anchored cleanly near bottom
-        const heroBottomY = h - Math.round(hh * 0.5) - 18;
+        // Hero (Seat 0) 2x2 grid anchored cleanly near bottom with room underneath for the "You" score badge
+        const heroBottomY = h - Math.round(hh * 0.5) - 28;
         const heroTopY = heroBottomY - hh - gapHero;
         const heroCenterY = Math.round((heroTopY + heroBottomY) * 0.5);
 
@@ -10631,7 +10631,7 @@
           bw, bh, hw, hh, gapHero, gapBot,
           drawPos, discardPos, drawnAnchor,
           seats: [
-            { x: cx, y: heroCenterY, scale: heroScale, cw: hw, ch: hh, gap: gapHero, expand: "cols", badgeY: heroTopY - Math.round(hh * 0.5) - 12 },
+            { x: cx, y: heroCenterY, scale: heroScale, cw: hw, ch: hh, gap: gapHero, expand: "cols", badgeY: h - 12, promptY: heroTopY - Math.round(hh * 0.5) - 12 },
             { x: leftCenterX, y: sideCenterY, scale: botScale, cw: bw, ch: bh, gap: gapBot, expand: "rows", badgeY: sideCenterY - bh - gapBot - 10 },
             { x: cx, y: topCenterY, scale: botScale, cw: bw, ch: bh, gap: gapBot, expand: "cols", badgeY: topStartY - Math.round(bh * 0.5) - 13 },
             { x: rightCenterX, y: sideCenterY, scale: botScale, cw: bw, ch: bh, gap: gapBot, expand: "rows", badgeY: sideCenterY - bh - gapBot - 10 }
@@ -12660,7 +12660,7 @@
               const vw = Math.round(ctx.measureText(fx.victimBadge).width + 14);
               const vh = 17;
               const vx = Math.round(Math.max(8, Math.min(viewW - vw - 8, Sb.x - vw * 0.5)));
-              const vy = Math.round(Math.max(6, Sb.badgeY - 22 - rise));
+              const vy = Math.round(Math.max(6, (Sb.promptY ?? Sb.badgeY) - 22 - rise));
               ctx.fillStyle = bgFill;
               ctx.fillRect(vx, vy, vw, vh);
               ctx.strokeStyle = accent;
@@ -12853,7 +12853,7 @@
           const pw = Math.min(viewW - 14, Math.round(ctx.measureText(txt).width + 20));
           const ph = 24;
           const px = Math.round(L.cx - pw * 0.5);
-          const py = Math.round(S0.badgeY - ph - 8 + bob);
+          const py = Math.round((S0.promptY ?? S0.badgeY) - ph - 4 + bob);
           ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
           ctx.fillRect(px + 2, py + 2, pw, ph);
           ctx.fillStyle = "rgba(48, 34, 8, 0.96)";
