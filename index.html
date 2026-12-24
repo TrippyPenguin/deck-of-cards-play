@@ -451,7 +451,8 @@
           settings.front = settings.front === "simple" ? "simple" : "classic";
           settings.back = Math.max(0, Math.min(3, Number(settings.back) || 0));
           settings.nertzPileSize = settings.nertzPileSize === 10 ? 10 : 13;
-          settings.nertzDiff = Math.max(0, Math.min(3, Number(settings.nertzDiff) || 1));
+          const nd = Number(settings.nertzDiff);
+          settings.nertzDiff = Math.max(0, Math.min(3, Number.isFinite(nd) ? nd : 1));
           settings.music = settings.music !== false;
           settings.holdemHighlight = !!settings.holdemHighlight;
           settings.nertzHighlight = !!settings.nertzHighlight;
@@ -2282,6 +2283,10 @@
       const rx = rank === 10 ? 3 : 4;
       const gap = rank === 10 ? 1 : 2;
       drawTextPix(ctx, rankStr, rx, 4, col, 2, gap);
+
+      // Crisp suit icon directly to the right of the rank so stacked cards (Klondike / FreeCell) stay readable
+      const suitX = rank === 10 ? 20 : 17;
+      drawBitmap(ctx, SUIT_LARGE[suitId], suitX, 6, col, false, 1);
 
       // One singular large, crisp 24x24 suit icon centered on the card
       drawBitmap(ctx, SUIT_SIMPLE[suitId], 11, 23, col, false, 1);
@@ -7266,7 +7271,7 @@
       return c.rank;
     }
 
-    const NERTZ_DIFF_BASE_MS = [1.85, 1.15, 0.72, 0.42]; // Easy, Norm, Hard, Blitz
+    const NERTZ_DIFF_BASE_MS = [2.95, 1.85, 1.15, 0.72]; // Easy, Norm, Hard, Blitz (shifted down 1 tier)
 
     class NertzMode {
       constructor() {
@@ -8341,7 +8346,7 @@
           }
 
           // AI players act independently in real time scaled by Difficulty + Personality!
-          const baseInt = NERTZ_DIFF_BASE_MS[settings.nertzDiff] || 1.15;
+          const baseInt = NERTZ_DIFF_BASE_MS[settings.nertzDiff] || 1.85;
           for (let s = 1; s < 4; s++) {
             if (this.eliminated[s]) continue;
             if (this.aiNertzReadyTimer[s] >= 0) {
