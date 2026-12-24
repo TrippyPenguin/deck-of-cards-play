@@ -151,8 +151,14 @@
           <div class="flex flex-col gap-2">
             <button id="overlay-btn" class="pixel-btn active w-full py-2 rounded text-xs font-bold tracking-wider uppercase">Play Again</button>
             <button id="overlay-btn2" class="hidden pixel-btn w-full py-2 rounded text-xs font-bold tracking-wider uppercase"></button>
+            <button id="overlay-peek-btn" class="text-[11px] font-bold tracking-wider uppercase text-[#c7bda4] hover:text-amber-200 pt-1 transition-colors">👁 View Board</button>
           </div>
         </div>
+      </div>
+
+      <!-- Floating pill to restore a hidden round/win overlay after viewing the board -->
+      <div id="overlay-restore-wrap" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
+        <button id="overlay-restore-btn" class="pixel-btn active px-4 py-2 rounded-md text-xs font-bold tracking-wider uppercase shadow-lg">📋 Show Results</button>
       </div>
 
       <!-- Floating Contextual Action Button (e.g. Hearts PASS 3, Klondike/FreeCell AUTO) -->
@@ -11754,11 +11760,13 @@
         const penLine = knockerPen ? `\n${getSeatName(k)} knocked and ${seatVerb(k, "were", "was")} beaten → +13 penalty!` : "";
 
         const details = [0, 1, 2, 3].map(s => {
-          const penTag = (s === k && knockerPen) ? " +13" : "";
-          const sign = final[s] >= 0 ? "+" : "";
+          const isPen = (s === k && knockerPen);
+          const cardPts = base[s];
+          const sign = cardPts >= 0 ? "+" : "";
+          const breakdown = isPen ? `${sign}${cardPts} +13` : `${sign}${cardPts}`;
           return {
             label: s === k ? `${getSeatName(s)} (K)` : getSeatName(s),
-            val: `${this.totalScores[s]} (${sign}${final[s]}${penTag})`
+            val: `${this.totalScores[s]} (${breakdown})`
           };
         });
 
@@ -12449,6 +12457,41 @@
           }
         }
 
+        // Player nameplates rendered on felt (beneath lifted/peeked cards so peeking never gets blocked!)
+        for (let s = 0; s < 4; s++) {
+          const S = L.seats[s];
+          const isTurn = (this.phase === "turn" && this.turn === s);
+          const isFrozen = this.frozen[s];
+          const isReveal = (this.phase === "reveal" || this.phase === "roundOver" || this.phase === "gameOver");
+          const scoreStr = isReveal
+            ? `${this.lastRoundFinal[s]} pts`
+            : `${this.totalScores[s]} pts`;
+          const lockTag = isFrozen ? " 🔒" : "";
+          const label = `${getSeatName(s)}${lockTag} · ${scoreStr}`;
+
+          ctx.font = "bold 10px ui-monospace, monospace";
+          const bw = Math.min(viewW * 0.44, Math.max(82, Math.round(ctx.measureText(label).width + 14)));
+          const bh = 18;
+          const bx = Math.round(Math.max(6, Math.min(viewW - bw - 6, S.x - bw * 0.5)));
+          let badgeCenterY = S.badgeY;
+          if (S.expand === "rows") {
+            const topSlotPos = this.getSlotPos(s, 0);
+            badgeCenterY = topSlotPos.y - Math.round(S.ch * 0.5) - 14;
+          }
+          const by = Math.round(Math.max(8, badgeCenterY - bh * 0.5));
+
+          ctx.fillStyle = isTurn ? "rgba(42, 34, 14, 0.94)" : "rgba(12, 16, 14, 0.86)";
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = isFrozen ? "#ffd966" : (isTurn ? "#ffe066" : "rgba(255,240,200,0.24)");
+          ctx.lineWidth = (isTurn || isFrozen) ? 1.8 : 1;
+          ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+          ctx.fillStyle = isFrozen ? "#ffe48a" : (isTurn ? "#fff3b8" : "#efe6cf");
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, bx + bw * 0.5, by + bh * 0.5 + 0.5, bw - 8);
+        }
+
         if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active) && this.dealQueue.length) {
           const next = this.dealQueue[0];
           const tgt = this.getSlotPos(next.seat, next.slot);
@@ -12480,36 +12523,6 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(txt, L.discardPos.x, by + bh * 0.5 + 0.5);
-        }
-
-        // Player nameplates + turn highlight + Frozen/Knock lock + round reveal totals
-        for (let s = 0; s < 4; s++) {
-          const S = L.seats[s];
-          const isTurn = (this.phase === "turn" && this.turn === s);
-          const isFrozen = this.frozen[s];
-          const isReveal = (this.phase === "reveal" || this.phase === "roundOver" || this.phase === "gameOver");
-          const scoreStr = isReveal
-            ? `${this.lastRoundFinal[s]} pts`
-            : `${this.totalScores[s]} pts`;
-          const lockTag = isFrozen ? " 🔒" : "";
-          const label = `${getSeatName(s)}${lockTag} · ${scoreStr}`;
-
-          ctx.font = "bold 10px ui-monospace, monospace";
-          const bw = Math.min(viewW * 0.44, Math.max(82, Math.round(ctx.measureText(label).width + 14)));
-          const bh = 18;
-          const bx = Math.round(Math.max(6, Math.min(viewW - bw - 6, S.x - bw * 0.5)));
-          const by = Math.round(Math.max(8, S.badgeY - bh * 0.5));
-
-          ctx.fillStyle = isTurn ? "rgba(42, 34, 14, 0.94)" : "rgba(12, 16, 14, 0.86)";
-          ctx.fillRect(bx, by, bw, bh);
-          ctx.strokeStyle = isFrozen ? "#ffd966" : (isTurn ? "#ffe066" : "rgba(255,240,200,0.24)");
-          ctx.lineWidth = (isTurn || isFrozen) ? 1.8 : 1;
-          ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-
-          ctx.fillStyle = isFrozen ? "#ffe48a" : (isTurn ? "#fff3b8" : "#efe6cf");
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(label, bx + bw * 0.5, by + bh * 0.5 + 0.5, bw - 8);
         }
 
         // Helper for curved dashed pixel-style arc
@@ -13006,6 +13019,9 @@
     const overlayScores = document.getElementById("overlay-scores");
     const overlayBtn = document.getElementById("overlay-btn");
     const overlayBtn2 = document.getElementById("overlay-btn2");
+    const overlayPeekBtn = document.getElementById("overlay-peek-btn");
+    const overlayRestoreWrap = document.getElementById("overlay-restore-wrap");
+    const overlayRestoreBtn = document.getElementById("overlay-restore-btn");
     const ctaWrap = document.getElementById("cta-wrap");
     const ctaBtn = document.getElementById("cta-btn");
     const settingsSheet = document.getElementById("settings-sheet");
@@ -13013,6 +13029,7 @@
 
     let overlayAction = null;
     let overlayAction2 = null;
+    let overlayMinimized = false;
     let ctaAction = null;
     let toastTimer = null;
 
@@ -13024,6 +13041,20 @@
 
     function setStatus(txt) {
       statusPill.textContent = txt;
+    }
+
+    function minimizeOverlay() {
+      if (overlayBanner.classList.contains("hidden")) return;
+      overlayBanner.classList.add("hidden");
+      overlayMinimized = true;
+      if (overlayRestoreWrap) overlayRestoreWrap.classList.remove("hidden");
+    }
+
+    function restoreOverlay() {
+      if (!overlayMinimized) return;
+      overlayMinimized = false;
+      if (overlayRestoreWrap) overlayRestoreWrap.classList.add("hidden");
+      overlayBanner.classList.remove("hidden");
     }
 
     function showOverlay(title, body, scoresArr, btnText, onBtn, btn2Text = null, onBtn2 = null) {
@@ -13049,14 +13080,35 @@
           overlayAction2 = null;
         }
       }
+      overlayMinimized = false;
+      if (overlayRestoreWrap) overlayRestoreWrap.classList.add("hidden");
       overlayBanner.classList.remove("hidden");
     }
 
     function hideOverlay() {
       overlayBanner.classList.add("hidden");
+      overlayMinimized = false;
+      if (overlayRestoreWrap) overlayRestoreWrap.classList.add("hidden");
       overlayAction = null;
       overlayAction2 = null;
       if (overlayBtn2) overlayBtn2.classList.add("hidden");
+    }
+
+    if (overlayPeekBtn) {
+      overlayPeekBtn.addEventListener("click", () => {
+        sfx.unlock();
+        sfx.pickup(viewW * 0.5);
+        haptic(5);
+        minimizeOverlay();
+      });
+    }
+    if (overlayRestoreBtn) {
+      overlayRestoreBtn.addEventListener("click", () => {
+        sfx.unlock();
+        sfx.pickup(viewW * 0.5);
+        haptic(5);
+        restoreOverlay();
+      });
     }
 
     function updateCTA() {
@@ -13489,7 +13541,8 @@
         status: statusPill.textContent || "",
         stats: statsPill.textContent || "",
         statsHidden: statsPill.classList.contains("hidden"),
-        overlayVisible: !overlayBanner.classList.contains("hidden"),
+        overlayVisible: (!overlayBanner.classList.contains("hidden") || overlayMinimized),
+        overlayMinimized,
         overlayTitle: overlayTitle.textContent,
         overlayBody: overlayBody.textContent,
         overlayScoresHTML: overlayScores.innerHTML,
@@ -13530,7 +13583,9 @@
             overlayAction2 = null;
           }
         }
-        overlayBanner.classList.remove("hidden");
+        overlayMinimized = !!ui.overlayMinimized;
+        overlayBanner.classList.toggle("hidden", overlayMinimized);
+        if (overlayRestoreWrap) overlayRestoreWrap.classList.toggle("hidden", !overlayMinimized);
       } else {
         hideOverlay();
       }
