@@ -10504,10 +10504,14 @@
 
     const FLIPPY_AI_CFG = {
       strategist: { memCapMod:  1, forgetMod: -0.04, memAccMod:  0.04, flipMin: 1.05, flipMax: 1.75, knockAt: 4, gamble: 0.00 },
-      balanced:   { memCapMod:  0, forgetMod:  0.00, memAccMod:  0.00, flipMin: 1.20, flipMax: 2.05, knockAt: 5, gamble: 0.02 },
-      loose:      { memCapMod: -1, forgetMod:  0.06, memAccMod: -0.05, flipMin: 0.85, flipMax: 1.55, knockAt: 7, gamble: 0.09 },
+      balanced:   { memCapMod:  0, forgetMod:  0.00, memAccMod:  0.00, flipMin: 1.20, flipMax: 2.05, knockAt: 5, gamble: 0.00 },
+      loose:      { memCapMod: -1, forgetMod:  0.06, memAccMod: -0.05, flipMin: 0.85, flipMax: 1.55, knockAt: 7, gamble: 1.00 },
       turtle:     { memCapMod:  0, forgetMod: -0.02, memAccMod:  0.02, flipMin: 1.45, flipMax: 2.35, knockAt: 3, gamble: 0.00 }
     };
+
+    // Starting 2 peek slots closest to each player's own edge of the table:
+    // Seat 0 (Bottom/You): bottom 2 [2,3] | Seat 1 (Left): left 2 [0,2] | Seat 2 (Top): top 2 [0,1] | Seat 3 (Right): right 2 [1,3]
+    const FLIPPY_PEEK_SLOTS = [[2, 3], [0, 2], [0, 1], [1, 3]];
 
     class FlippyCardMode {
       constructor() {
@@ -10528,7 +10532,7 @@
         this.finalTurnsLeft = 0;
         this.turnsPlayed = 0;
         this.flippedThisTurn = false;
-        this.pendingGift = null; // { toSeat, label }
+        this.pendingGift = null; // { toSeat, label, t }
         this.wrongFlipReveal = null; // { seat, slot, card, timer }
         this.flipFX = null; // visual callout & trajectory effect for flip-outs
         this.peekedList = []; // [{ seat, slot, card }]
@@ -10536,7 +10540,9 @@
         this.powerPick2 = null; // { seat, slot, card }
         this.aiMem = [new Set(), new Set(), new Set(), new Set()]; // card.uid remembered per seat (insertion-ordered)
         this.aiForgotThisRound = [false, false, false, false]; // max 1 forgotten card per round per AI
-        this.aiPendingFlip = null; // { seat, targetSeat, targetSlot, cardUid, t, dur }
+        this.aiMatchGambles = [0, 0, 0, 0]; // rare blind flip-out gambles per match (Wildcard)
+        this.aiRoundGambled = [false, false, false, false]; // max 1 blind gamble per round per AI
+        this.aiPendingFlip = null; // { seat, targetSeat, targetSlot, cardUid, t, dur, isWildGuess }
         this.aiFlipCooldown = [0, 1.4, 1.6, 1.8];
         this.aiTimer = 0;
         this.pauseTimer = 0;
@@ -10664,6 +10670,7 @@
         this.totalScores = [0, 0, 0, 0];
         this.roundNum = 0;
         this.startSeat = 0;
+        this.aiMatchGambles = [0, 0, 0, 0];
         this.startRound();
       }
 
@@ -10699,6 +10706,7 @@
         this.powerPick2 = null;
         this.aiMem = [new Set(), new Set(), new Set(), new Set()];
         this.aiForgotThisRound = [false, false, false, false];
+        this.aiRoundGambled = [false, false, false, false];
         this.aiPendingFlip = null;
         this.scheduleAIFlipScan();
         this.dragCard = null;
@@ -10875,11 +10883,12 @@
         }
         this.layout(false);
         if (!this.dealQueue.length) {
-          // Enter initial peek phase: human peeks at bottom two cards (slots 2 & 3), AIs memorize theirs!
+          // Enter initial peek phase: each player peeks at the 2 cards closest to their own edge!
           this.phase = "peek";
           for (let s = 1; s < 4; s++) {
-            this.rememberForAI(s, this.grids[s][2]);
-            this.rememberForAI(s, this.grids[s][3]);
+            const [pA, pB] = FLIPPY_PEEK_SLOTS[s];
+            this.rememberForAI(s, this.grids[s][pA]);
+            this.rememberForAI(s, this.grids[s][pB]);
           }
           sfx.flip(this.layoutInfo.cx);
           haptic(7);
@@ -11252,7 +11261,7 @@
         }
       }
 
-      attemptFlipOut(flipper, targetSeat, targetSlot) {
+      attemptFlipOut(flipper, targetSeat, targetSlot, isWildGuess = false) {
         if (this.phase !== "turn" || !this.discard.length) return false;
         if (this.pendingGift || this.wrongFlipReveal) return false;
 
@@ -11278,7 +11287,7 @@
           return false;
         }
 
-        const card = this.grids[targetSeat][targetSlot];
+        const card = this.grids[targetSeat]?.[targetSlot];
         if (!card) return false;
         const top = this.discard[this.discard.length - 1];
         const slotPos = this.getSlotPos(targetSeat, targetSlot);
@@ -11327,11 +11336,12 @@
           let victimBadge = "";
           let giftFromPos = null;
           let giftToPos = null;
+          const wildTag = isWildGuess ? " (Lucky guess!)" : "";
 
           if (flipper === targetSeat) {
-            setStatus(`★ ${getSeatName(flipper)} flipped out ${flipper === 0 ? "your" : "their"} ${lbl}!`);
+            setStatus(`★ ${getSeatName(flipper)} flipped out ${flipper === 0 ? "your" : "their"} ${lbl}!${wildTag}`);
             headline = `★ ${getSeatName(flipper).toUpperCase()} FLIPPED ${lbl}!`;
-            subline = flipper === 0 ? "1 fewer card in your grid!" : "1 fewer card in their grid!";
+            subline = (flipper === 0 ? "1 fewer card in your grid!" : "1 fewer card in their grid!") + wildTag;
             victimBadge = "−1 CARD";
           } else {
             const flipperCards = this.activeGridSlots(flipper);
@@ -11344,8 +11354,8 @@
                 const extra = this.ensureDrawCard();
                 if (extra) this.addCardToGrid(targetSeat, extra);
               }
-              setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl}! ${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2!`);
-              subline = `${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2 penalty cards!`;
+              setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl}! ${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2!${wildTag}`);
+              subline = `${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2 penalty cards!${wildTag}`;
               victimBadge = "+2 CARDS!";
             } else {
               // Target draws 1 face-down card AND flipper gives 1 of their own face-down cards!
@@ -11353,9 +11363,9 @@
               if (extra) this.addCardToGrid(targetSeat, extra);
 
               if (flipper === 0) {
-                this.pendingGift = { toSeat: targetSeat, label: lbl };
-                setStatus(`Nice flip on ${seatPoss(targetSeat)} ${lbl}! Tap 1 of YOUR cards to give them!`);
-                subline = `Tap 1 of YOUR cards to give to ${getSeatName(targetSeat)} (+1 draw)!`;
+                this.pendingGift = { toSeat: targetSeat, label: lbl, t: 0 };
+                setStatus(`Nice flip on ${seatPoss(targetSeat)} ${lbl}! Tap 1 of YOUR glowing cards to give them!`);
+                subline = `Tap 1 of YOUR cards below to give to ${getSeatName(targetSeat)} (+1 draw)!`;
                 victimBadge = "+1 DRAW";
               } else {
                 // AI gives away its worst known card (or unknown if all known are <= 2)
@@ -11369,8 +11379,8 @@
                 this.removeCardFromGrid(flipper, gift.slot);
                 const destSlot = this.addCardToGrid(targetSeat, gift.card);
                 giftToPos = this.getSlotPos(targetSeat, destSlot);
-                setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!`);
-                subline = `${getSeatName(flipper)} gave ${targetSeat === 0 ? "you" : getSeatName(targetSeat)} a card + 1 draw!`;
+                setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!${wildTag}`);
+                subline = `${getSeatName(flipper)} gave ${targetSeat === 0 ? "you" : getSeatName(targetSeat)} a card + 1 draw!${wildTag}`;
                 victimBadge = "+2 CARDS!";
               }
             }
@@ -11407,6 +11417,7 @@
         this.wrongFlipReveal = { seat: targetSeat, slot: targetSlot, card, timer: 1.5 };
         const penCard = this.ensureDrawCard();
         if (penCard) this.addCardToGrid(flipper, penCard);
+        const wildMiss = isWildGuess ? " (Wild guess!)" : "";
 
         this.flipFX = {
           t: 0,
@@ -11422,14 +11433,14 @@
           isHumanVictim: flipper === 0,
           isHumanFlipper: flipper === 0,
           isWrong: true,
-          headline: `✕ WRONG FLIP! (${lbl})`,
+          headline: isWildGuess ? `✕ WILD GUESS MISSED! (${lbl})` : `✕ WRONG FLIP! (${lbl})`,
           subline: `${getSeatName(flipper)} ${seatVerb(flipper, "draw", "draws")} +1 penalty · Everyone saw it!`,
           victimBadge: "+1 PENALTY"
         };
 
         sfx.invalid(this.layoutInfo.discardPos.x);
         haptic([16, 20, 16], 2.2);
-        setStatus(`Wrong flip! ${lbl} stays (everyone saw it!) · ${getSeatName(flipper)} ${seatVerb(flipper, "draw", "draws")} +1 penalty`);
+        setStatus(`Wrong flip!${wildMiss} ${lbl} stays (everyone saw it!) · ${getSeatName(flipper)} ${seatVerb(flipper, "draw", "draws")} +1 penalty`);
         this.layout(false);
         refreshActionBar();
         return false;
@@ -11482,22 +11493,36 @@
             // Don't flip out your own negative-value card (-2 Red K or -1 Black Q)!
             if (ts === seat && flippyCardPoints(c) < 0) continue;
             const prio = ts === seat ? (10 + flippyCardPoints(c)) : (8 + (4 - this.activeGridSlots(ts).length));
-            candidates.push({ targetSeat: ts, targetSlot: sl, card: c, prio });
+            candidates.push({ targetSeat: ts, targetSlot: sl, card: c, prio, isWildGuess: false });
           }
         }
 
-        // Occasional Wildcard impulsive gamble on an unknown card
-        if (!candidates.length && cfg.gamble > 0 && Math.random() < cfg.gamble * 0.25) {
-          const pool = this.activeGridSlots(seat).filter(x => !this.aiMem[seat].has(x.card.uid));
-          if (pool.length) {
-            const pick = pool[Math.floor(Math.random() * pool.length)];
-            candidates.push({ targetSeat: seat, targetSlot: pick.slot, card: pick.card, prio: 1 });
+        // Wildcard rare blind gamble (~1 per 3-round game; max 1/round, max 2/match)
+        if (!candidates.length && cfg.gamble > 0 && this.turnsPlayed >= 2 && !this.aiRoundGambled[seat] && this.aiMatchGambles[seat] < 2) {
+          const chance = this.aiMatchGambles[seat] === 0 ? 0.015 : 0.004;
+          if (Math.random() < chance * cfg.gamble) {
+            const ownUnknown = this.activeGridSlots(seat).filter(x => !this.aiMem[seat].has(x.card.uid));
+            const foeUnknown = this.allEligibleTableSlots(seat).filter(x => !this.aiMem[seat].has(x.card.uid));
+            let pool = [];
+            if (ownUnknown.length && foeUnknown.length) {
+              pool = Math.random() < 0.60 ? ownUnknown : foeUnknown;
+            } else {
+              pool = ownUnknown.length ? ownUnknown : foeUnknown;
+            }
+            if (pool.length) {
+              const pick = pool[Math.floor(Math.random() * pool.length)];
+              candidates.push({ targetSeat: pick.seat, targetSlot: pick.slot, card: pick.card, prio: 1, isWildGuess: true });
+            }
           }
         }
 
         if (!candidates.length) return;
         candidates.sort((a, b) => b.prio - a.prio);
         const best = candidates[0];
+        if (best.isWildGuess) {
+          this.aiRoundGambled[seat] = true;
+          this.aiMatchGambles[seat]++;
+        }
         const tgtPos = this.getSlotPos(best.targetSeat, best.targetSlot);
         // Subtle telegraph chime so you hear an AI reaching across the table (and can still beat them!)
         sfx.hoverTick(tgtPos.x, best.targetSeat === 0 ? 8 : 5);
@@ -11507,7 +11532,8 @@
           targetSlot: best.targetSlot,
           cardUid: best.card.uid,
           t: 0,
-          dur: spd.telegraph + (best.targetSeat === 0 ? 0.08 : 0)
+          dur: spd.telegraph + (best.targetSeat === 0 ? 0.08 : 0),
+          isWildGuess: !!best.isWildGuess
         };
       }
 
@@ -11851,7 +11877,8 @@
             const c = g[sl];
             if (!c) continue;
             const pos = this.getSlotPos(s, sl);
-            const isInitPeek = (this.phase === "peek" && s === 0 && (sl === 2 || sl === 3));
+            const isInitPeek = (this.phase === "peek" && s === 0 && FLIPPY_PEEK_SLOTS[0].includes(sl));
+            const isAIPeek = (this.phase === "peek" && s !== 0 && FLIPPY_PEEK_SLOTS[s].includes(sl));
             const isPeeked = peekSet.has(c.uid);
             const isWrong = c.uid === wrongUid;
             const isReveal = (this.phase === "reveal" || this.phase === "roundOver" || this.phase === "gameOver");
@@ -11860,6 +11887,7 @@
             const isPick1 = this.powerPick1 && this.powerPick1.card.uid === c.uid;
             let hi = null;
             if (this.pendingGift && s === 0) hi = "gold";
+            else if (isAIPeek) hi = "playable";
             else if (this.phase === "turn" && this.turn === 0) {
               if (this.turnSub === "drawn" && s === 0) hi = "gold";
               else if (this.turnSub === "power_peekSelf" && s === 0) hi = "playable";
@@ -11869,17 +11897,22 @@
               }
             }
 
-            c.tx = pos.x;
-            c.ty = pos.y;
-            c.trot = 0;
+            // Visually nudge AI's 2 starting peek cards slightly toward their own edge so the player sees which 2 they look at!
+            const peekOffX = isAIPeek ? (s === 1 ? -4 : (s === 3 ? 4 : 0)) : 0;
+            const peekOffY = isAIPeek ? (s === 2 ? -4 : 0) : 0;
+            const peekRot = isAIPeek ? (sl === FLIPPY_PEEK_SLOTS[s][0] ? -0.07 : 0.07) : 0;
+
+            c.tx = pos.x + peekOffX;
+            c.ty = pos.y + peekOffY;
+            c.trot = peekRot;
             c.tflip = showUp ? 1 : 0;
             c.faceUp = showUp;
             c.tscale = (isPeeked || isWrong) ? Math.max(S.scale * 1.32, 1.04) : S.scale;
-            c.tlift = (isPeeked || isWrong) ? 0.85 : (isInitPeek ? 0.3 : 0);
+            c.tlift = (isPeeked || isWrong) ? 0.85 : (isInitPeek ? 0.3 : (isAIPeek ? 0.5 : 0));
             c.selected = !!isPick1;
             c.highlight = hi;
             c.tdim = (this.frozen[s] && !isReveal) ? 0.16 : 0;
-            c.z = (isPeeked || isWrong) ? (z + 60) : z++;
+            c.z = (isPeeked || isWrong) ? (z + 60) : (isAIPeek ? (z + 8) : z++);
             c.owner = { zone: "grid", seat: s, slot: sl };
             if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; }
           }
@@ -11906,6 +11939,16 @@
         topZ = z + 120;
       }
 
+      findCardSlot(cardUid) {
+        for (let s = 0; s < 4; s++) {
+          const g = this.grids[s];
+          for (let sl = 0; sl < g.length; sl++) {
+            if (g[sl] && g[sl].uid === cardUid) return { seat: s, slot: sl };
+          }
+        }
+        return null;
+      }
+
       // ---- POINTER INPUT (Tap, Drag & Flick-to-Flip-Out!) ----
 
       onPointerDown(x, y) {
@@ -11923,10 +11966,18 @@
         }
         if (this.phase !== "turn" || this.wrongFlipReveal) return;
 
-        // Pending Gift: human taps 1 of their own grid cards to give away
+        // Pending Gift: human taps 1 of their own glowing grid cards to give away
         if (this.pendingGift) {
+          if ((this.pendingGift.t || 0) < 0.22) return; // guard against accidental touch bounce right after flick
           const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone === "grid" && c.owner.seat === 0);
-          if (hit) this.completeHumanGift(hit.owner.slot);
+          if (hit) {
+            const loc = this.findCardSlot(hit.uid);
+            if (loc && loc.seat === 0) this.completeHumanGift(loc.slot);
+          } else {
+            sfx.invalid(x);
+            haptic(5);
+            setStatus(`Tap 1 of YOUR glowing cards below to give to ${getSeatName(this.pendingGift.toSeat)}!`);
+          }
           return;
         }
 
@@ -11992,16 +12043,19 @@
         const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone === "grid");
         if (!hit) return;
 
+        // Resolve live grid slot so 5th+ slots are always exact
+        const loc = this.findCardSlot(hit.uid) || { seat: hit.owner.seat, slot: hit.owner.slot };
+
         // If it's frozen and NOT human's own drawn-replace (which can't happen if frozen anyway), reject early
-        if (this.frozen[hit.owner.seat]) {
+        if (this.frozen[loc.seat]) {
           sfx.invalid(hit.x);
           haptic(6);
-          setStatus(`${getSeatName(hit.owner.seat)} knocked — ${hit.owner.seat === 0 ? "your" : "their"} cards are frozen!`);
+          setStatus(`${getSeatName(loc.seat)} knocked — ${loc.seat === 0 ? "your" : "their"} cards are frozen!`);
           return;
         }
 
         this.dragCard = hit;
-        this.dragMeta = { kind: "grid", seat: hit.owner.seat, slot: hit.owner.slot };
+        this.dragMeta = { kind: "grid", seat: loc.seat, slot: loc.slot, cardUid: hit.uid };
         this.dragOffX = hit.x - x;
         this.dragOffY = hit.y - y;
         deckFlick.reset(x, y);
@@ -12014,7 +12068,7 @@
       }
 
       _handleHumanPowerTap(hit) {
-        const { seat, slot } = hit.owner;
+        const { seat, slot } = this.findCardSlot(hit.uid) || hit.owner;
         if (this.turnSub === "power_peekSelf") {
           if (seat !== 0) { sfx.invalid(hit.x); setStatus("Tap one of YOUR OWN cards!"); return; }
           this.peekedList = [{ seat, slot, card: hit }];
@@ -12134,9 +12188,8 @@
           return;
         }
 
-        // Grid card release:
-        // - If tapped on human's own card during `drawn`, Replace it!
-        // - If dragged or flicked toward the center Discard Pile, attempt FLIP OUT!
+        // Grid card release: resolve live (seat, slot) by cardUid so 5th+ slots can never go stale!
+        const liveLoc = this.findCardSlot(meta.cardUid) || { seat: meta.seat, slot: meta.slot };
         const flipTargets = this.discard.length
           ? [{ x: L.discardPos.x, y: L.discardPos.y, bonus: 0.2, data: "flip" }]
           : [];
@@ -12150,8 +12203,8 @@
           directRadius: cardW * 1.25,
           flickOpts: { minSpeed: 165, minDot: 0.28, minScore: 0.25 },
           onTap: () => {
-            if (this.turn === 0 && this.turnSub === "drawn" && meta.seat === 0) {
-              this.actionReplace(0, meta.slot);
+            if (this.turn === 0 && this.turnSub === "drawn" && liveLoc.seat === 0) {
+              this.actionReplace(0, liveLoc.slot);
             } else {
               // Gentle hint on tap when discard exists
               if (this.discard.length && !this.flippedThisTurn) {
@@ -12161,7 +12214,7 @@
             }
           },
           onTarget: () => {
-            if (!this.attemptFlipOut(0, meta.seat, meta.slot)) {
+            if (!this.attemptFlipOut(0, liveLoc.seat, liveLoc.slot)) {
               this.layout(false);
             }
           },
@@ -12220,6 +12273,7 @@
 
           // 2) Wait for human gift selection if pending
           if (this.pendingGift) {
+            this.pendingGift.t = (this.pendingGift.t || 0) + dt;
             updateCardsPhysics(this.cards, dt);
             return;
           }
@@ -12230,9 +12284,9 @@
             if (this.aiPendingFlip.t >= this.aiPendingFlip.dur) {
               const af = this.aiPendingFlip;
               this.aiPendingFlip = null;
-              const cur = this.grids[af.targetSeat][af.targetSlot];
+              const cur = this.grids[af.targetSeat]?.[af.targetSlot];
               if (cur && cur.uid === af.cardUid) {
-                this.attemptFlipOut(af.seat, af.targetSeat, af.targetSlot);
+                this.attemptFlipOut(af.seat, af.targetSeat, af.targetSlot, !!af.isWildGuess);
               }
             }
           }
@@ -12568,6 +12622,61 @@
           }
         }
 
+        // 3) INITIAL PEEK PHASE INDICATOR: Show clearly which 2 closest cards each AI is memorizing!
+        if (this.phase === "peek") {
+          const pulse = 0.78 + Math.sin(wigClock * 6) * 0.22;
+          ctx.save();
+          ctx.globalAlpha = pulse;
+          for (let s = 1; s < 4; s++) {
+            const [sA, sB] = FLIPPY_PEEK_SLOTS[s];
+            const cA = this.grids[s][sA], cB = this.grids[s][sB];
+            if (!cA || !cB) continue;
+            const mx = Math.round((cA.x + cB.x) * 0.5);
+            const my = Math.round((cA.y + cB.y) * 0.5);
+            const txt = "PEEK";
+            ctx.font = "bold 9px ui-monospace, monospace";
+            const pw = Math.round(ctx.measureText(txt).width + 10);
+            const ph = 15;
+            const px = Math.round(Math.max(4, Math.min(viewW - pw - 4, mx - pw * 0.5)));
+            const py = Math.round(my - ph * 0.5);
+            ctx.fillStyle = "rgba(10, 32, 26, 0.92)";
+            ctx.fillRect(px, py, pw, ph);
+            ctx.strokeStyle = "#6ef5c6";
+            ctx.lineWidth = 1.4;
+            ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+            ctx.fillStyle = "#b8ffe5";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(txt, px + pw * 0.5, py + ph * 0.5 + 0.5);
+          }
+          ctx.restore();
+        }
+
+        // 4) PENDING GIFT PROMPT: Unmistakable pulsing banner right above YOUR glowing cards!
+        if (this.pendingGift && this.phase === "turn") {
+          const bob = Math.sin(wigClock * 8) * 2.5;
+          const S0 = L.seats[0];
+          const txt = `⬇ TAP 1 OF YOUR CARDS → GIVE TO ${getSeatName(this.pendingGift.toSeat).toUpperCase()} ⬇`;
+          ctx.save();
+          ctx.font = "bold 10px ui-monospace, monospace";
+          const pw = Math.min(viewW - 14, Math.round(ctx.measureText(txt).width + 20));
+          const ph = 24;
+          const px = Math.round(L.cx - pw * 0.5);
+          const py = Math.round(S0.badgeY - ph - 8 + bob);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+          ctx.fillRect(px + 2, py + 2, pw, ph);
+          ctx.fillStyle = "rgba(48, 34, 8, 0.96)";
+          ctx.fillRect(px, py, pw, ph);
+          ctx.strokeStyle = "#ffd966";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+          ctx.fillStyle = "#fff4bd";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, L.cx, py + ph * 0.5 + 0.5, pw - 10);
+          ctx.restore();
+        }
+
         ctx.restore();
       }
     }
@@ -12656,8 +12765,8 @@
         // Draw crisp pixel card sprite
         ctx.drawImage(sprite, Math.round(-cardW * 0.5), Math.round(-cardH * 0.5), cardW, cardH);
 
-        // Subtle hint / selection / assist highlight glow rim
-        if (c.highlight && showFace) {
+        // Subtle hint / selection / assist highlight glow rim (works on face-up AND face-down target cards!)
+        if (c.highlight) {
           const glow = 0.72 + Math.sin(wigClock * 5.2) * 0.24;
           const isGold = c.highlight === "gold";
           ctx.strokeStyle = isGold ? `rgba(255, 217, 102, ${glow})` : `rgba(110, 245, 198, ${glow})`;
@@ -13144,7 +13253,7 @@
             "One-Time Power Rule: Each card's power can only be used once. If a card with an unused power sits on top of the Discard Pile, the next player may tap it on their turn to use it!"
           ]},
           { h: "Setup & Your Turn (Choose One)", items: [
-            "Each player starts with 4 face-down cards in a 2×2 grid. Peek at your bottom 2 cards once, then press START! to flip them back down.",
+            "Each player starts with 4 face-down cards in a 2×2 grid and peeks once at the 2 cards closest to their own edge (bottom 2 for you, left 2 for Left AI, top 2 for Top AI, right 2 for Right AI). Press START! when ready.",
             "1. Draw from Draw Pile: Replace one of your face-down cards (old card goes to Discard), Use its Power immediately (if it has one), or Discard it directly (leaving its power live on top!).",
             "2. Tap the Discard Pile: Use the top discard card's unused power (if glowing).",
             "3. Knock: Freeze your cards so nobody can touch or flip them. Every other player gets 1 final turn, then all cards flip for scoring!"
