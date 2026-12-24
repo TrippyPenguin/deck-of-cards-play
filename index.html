@@ -294,6 +294,23 @@
           </div>
         </div>
 
+        <div data-modes="flippy" class="settings-mode-row space-y-1.5 text-xs">
+          <div class="text-[#d6cbb2]">AI Speed</div>
+          <div class="grid grid-cols-4 gap-1">
+            <button data-fspeed="0" class="fspeed-btn pixel-btn py-1 rounded text-xs font-bold">Easy</button>
+            <button data-fspeed="1" class="fspeed-btn pixel-btn py-1 rounded text-xs font-bold">Norm</button>
+            <button data-fspeed="2" class="fspeed-btn pixel-btn py-1 rounded text-xs font-bold">Hard</button>
+            <button data-fspeed="3" class="fspeed-btn pixel-btn py-1 rounded text-xs font-bold">Blitz</button>
+          </div>
+          <div class="text-[#d6cbb2] pt-0.5">AI Memory</div>
+          <div class="grid grid-cols-4 gap-1">
+            <button data-fmem="0" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">Low</button>
+            <button data-fmem="1" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">Norm</button>
+            <button data-fmem="2" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">High</button>
+            <button data-fmem="3" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">Max</button>
+          </div>
+        </div>
+
         <!-- Safe Reset / New Match button tucked inside Settings menu (in-game only) -->
         <div id="settings-reset-wrap" class="hidden pt-2 border-t border-white/10">
           <button id="btn-reset-game" class="pixel-btn w-full py-1.5 rounded text-xs font-bold uppercase tracking-wider text-amber-200 border-amber-300/35">New Match</button>
@@ -462,7 +479,9 @@
       manualDeal: true,
       nertzPileSize: 13,
       nertzDiff: 1, // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
-      nertzHighlight: false
+      nertzHighlight: false,
+      flippySpeed: 1,  // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
+      flippyMemory: 1  // 0=Low, 1=Norm, 2=High, 3=Max
     };
 
     const PREFS_KEY = "a_deck_of_cards_prefs_v1";
@@ -485,6 +504,10 @@
           settings.nertzPileSize = settings.nertzPileSize === 10 ? 10 : 13;
           const nd = Number(settings.nertzDiff);
           settings.nertzDiff = Math.max(0, Math.min(3, Number.isFinite(nd) ? nd : 1));
+          const fs = Number(settings.flippySpeed);
+          settings.flippySpeed = Math.max(0, Math.min(3, Number.isFinite(fs) ? fs : 1));
+          const fm = Number(settings.flippyMemory);
+          settings.flippyMemory = Math.max(0, Math.min(3, Number.isFinite(fm) ? fm : 1));
           settings.music = settings.music !== false;
           settings.holdemHighlight = !!settings.holdemHighlight;
           settings.nertzHighlight = !!settings.nertzHighlight;
@@ -10465,11 +10488,25 @@
       peekSelf:       "Peek Own"
     };
 
+    const FLIPPY_SPEED_PRESETS = [
+      { label: "Easy",  turnMul: 1.38, flipMul: 1.65, telegraph: 0.80 },
+      { label: "Norm",  turnMul: 1.00, flipMul: 1.00, telegraph: 0.58 },
+      { label: "Hard",  turnMul: 0.78, flipMul: 0.68, telegraph: 0.44 },
+      { label: "Blitz", turnMul: 0.58, flipMul: 0.46, telegraph: 0.34 }
+    ];
+
+    const FLIPPY_MEM_PRESETS = [
+      { label: "Low",  maxCards: 3,  initAcc: 0.86, forgetChance: 0.24 },
+      { label: "Norm", maxCards: 5,  initAcc: 0.94, forgetChance: 0.13 },
+      { label: "High", maxCards: 7,  initAcc: 0.98, forgetChance: 0.06 },
+      { label: "Max",  maxCards: 10, initAcc: 1.00, forgetChance: 0.02 }
+    ];
+
     const FLIPPY_AI_CFG = {
-      strategist: { memAcc: 0.96, flipMin: 1.05, flipMax: 1.75, knockAt: 4, gamble: 0.00 },
-      balanced:   { memAcc: 0.84, flipMin: 1.20, flipMax: 2.05, knockAt: 5, gamble: 0.02 },
-      loose:      { memAcc: 0.68, flipMin: 0.85, flipMax: 1.55, knockAt: 7, gamble: 0.09 },
-      turtle:     { memAcc: 0.90, flipMin: 1.45, flipMax: 2.35, knockAt: 3, gamble: 0.00 }
+      strategist: { memCapMod:  1, forgetMod: -0.04, memAccMod:  0.04, flipMin: 1.05, flipMax: 1.75, knockAt: 4, gamble: 0.00 },
+      balanced:   { memCapMod:  0, forgetMod:  0.00, memAccMod:  0.00, flipMin: 1.20, flipMax: 2.05, knockAt: 5, gamble: 0.02 },
+      loose:      { memCapMod: -1, forgetMod:  0.06, memAccMod: -0.05, flipMin: 0.85, flipMax: 1.55, knockAt: 7, gamble: 0.09 },
+      turtle:     { memCapMod:  0, forgetMod: -0.02, memAccMod:  0.02, flipMin: 1.45, flipMax: 2.35, knockAt: 3, gamble: 0.00 }
     };
 
     class FlippyCardMode {
@@ -10493,10 +10530,12 @@
         this.flippedThisTurn = false;
         this.pendingGift = null; // { toSeat, label }
         this.wrongFlipReveal = null; // { seat, slot, card, timer }
+        this.flipFX = null; // visual callout & trajectory effect for flip-outs
         this.peekedList = []; // [{ seat, slot, card }]
         this.powerPick1 = null; // { seat, slot, card }
         this.powerPick2 = null; // { seat, slot, card }
-        this.aiMem = [new Set(), new Set(), new Set(), new Set()]; // card.uid remembered per seat
+        this.aiMem = [new Set(), new Set(), new Set(), new Set()]; // card.uid remembered per seat (insertion-ordered)
+        this.aiForgotThisRound = [false, false, false, false]; // max 1 forgotten card per round per AI
         this.aiPendingFlip = null; // { seat, targetSeat, targetSlot, cardUid, t, dur }
         this.aiFlipCooldown = [0, 1.4, 1.6, 1.8];
         this.aiTimer = 0;
@@ -10517,6 +10556,20 @@
         this.layoutInfo = {};
         this.onResize(viewW, viewH);
         this.newMatch();
+      }
+
+      getAISpeedPreset() {
+        return FLIPPY_SPEED_PRESETS[settings.flippySpeed] || FLIPPY_SPEED_PRESETS[1];
+      }
+
+      getAIMemProfile(seat) {
+        const preset = FLIPPY_MEM_PRESETS[settings.flippyMemory] || FLIPPY_MEM_PRESETS[1];
+        const cfg = FLIPPY_AI_CFG[getBotProfile(seat).key] || FLIPPY_AI_CFG.balanced;
+        return {
+          cap: Math.max(2, preset.maxCards + (cfg.memCapMod || 0)),
+          forgetChance: Math.max(0, Math.min(0.45, preset.forgetChance + (cfg.forgetMod || 0))),
+          initAcc: Math.max(0.55, Math.min(1.0, preset.initAcc + (cfg.memAccMod || 0)))
+        };
       }
 
       hasUnusedPower(c) {
@@ -10561,9 +10614,12 @@
 
         // Spotlight anchor for drawn card right between Center piles and Hero grid
         const drawnAnchor = { x: cx, y: Math.round((cy + heroTopY) * 0.5) };
+        const topBottomY = topCenterY + Math.round((bh + gapBot) * 0.5 + bh * 0.5);
+        const centerTopY = cy - Math.round(cardH * centerScale * 0.5);
+        const bannerY = Math.round((topBottomY + centerTopY) * 0.5);
 
         this.layoutInfo = {
-          w, h, cx, cy,
+          w, h, cx, cy, bannerY,
           heroScale, botScale, centerScale,
           bw, bh, hw, hh, gapHero, gapBot,
           drawPos, discardPos, drawnAnchor,
@@ -10637,12 +10693,14 @@
         this.flippedThisTurn = false;
         this.pendingGift = null;
         this.wrongFlipReveal = null;
+        this.flipFX = null;
         this.peekedList = [];
         this.powerPick1 = null;
         this.powerPick2 = null;
         this.aiMem = [new Set(), new Set(), new Set(), new Set()];
+        this.aiForgotThisRound = [false, false, false, false];
         this.aiPendingFlip = null;
-        this.aiFlipCooldown = [0, 1.3, 1.5, 1.7];
+        this.scheduleAIFlipScan();
         this.dragCard = null;
         this.dragMeta = null;
         this.dealDragging = false;
@@ -10739,11 +10797,67 @@
         return this.drawPile.pop();
       }
 
-      rememberForAI(seat, card) {
+      pruneAIMemory(seat) {
+        if (seat === 0) return;
+        const active = new Set();
+        for (let s = 0; s < 4; s++) {
+          for (let i = 0; i < this.grids[s].length; i++) {
+            const c = this.grids[s][i];
+            if (c) active.add(c.uid);
+          }
+        }
+        for (const uid of [...this.aiMem[seat]]) {
+          if (!active.has(uid)) this.aiMem[seat].delete(uid);
+        }
+      }
+
+      enforceAIMemoryCap(seat) {
+        if (seat === 0) return;
+        this.pruneAIMemory(seat);
+        const { cap } = this.getAIMemProfile(seat);
+        const ownUids = new Set(this.activeGridSlots(seat).map(x => x.card.uid));
+        while (this.aiMem[seat].size > cap) {
+          // Prefer keeping own grid cards; evict oldest opponent card first, else oldest memorized card
+          let evict = null;
+          for (const uid of this.aiMem[seat]) {
+            if (!ownUids.has(uid)) { evict = uid; break; }
+          }
+          if (evict === null) evict = this.aiMem[seat].values().next().value;
+          this.aiMem[seat].delete(evict);
+        }
+      }
+
+      enforceAIMemoryCaps() {
+        for (let s = 1; s < 4; s++) this.enforceAIMemoryCap(s);
+      }
+
+      rememberForAI(seat, card, force = false) {
         if (!card || seat === 0) return;
-        const cfg = FLIPPY_AI_CFG[getBotProfile(seat).key] || FLIPPY_AI_CFG.balanced;
-        if (Math.random() <= cfg.memAcc) {
+        const prof = this.getAIMemProfile(seat);
+        if (this.aiMem[seat].has(card.uid)) {
+          // Refresh recency order
+          this.aiMem[seat].delete(card.uid);
           this.aiMem[seat].add(card.uid);
+        } else if (force || Math.random() <= prof.initAcc) {
+          this.aiMem[seat].add(card.uid);
+        }
+        this.enforceAIMemoryCap(seat);
+      }
+
+      maybeForgetOneCard() {
+        // Only allow at most 1 forgotten card per round per AI!
+        if (this.turnsPlayed < 2) return;
+        for (let s = 1; s < 4; s++) {
+          if (this.aiForgotThisRound[s]) continue;
+          this.pruneAIMemory(s);
+          if (this.aiMem[s].size === 0) continue;
+          const prof = this.getAIMemProfile(s);
+          if (Math.random() < prof.forgetChance) {
+            const known = [...this.aiMem[s]];
+            const dropUid = known[Math.floor(Math.random() * known.length)];
+            this.aiMem[s].delete(dropUid);
+            this.aiForgotThisRound[s] = true;
+          }
         }
       }
 
@@ -10811,7 +10925,8 @@
         this.powerPick1 = null;
         this.powerPick2 = null;
         this.flippedThisTurn = false;
-        this.aiTimer = 1.05 + Math.random() * 0.35;
+        const spd = this.getAISpeedPreset();
+        this.aiTimer = (1.05 + Math.random() * 0.35) * spd.turnMul;
         this.layout(false);
         this.updateStatus();
         refreshActionBar();
@@ -10824,6 +10939,7 @@
         this.powerPick1 = null;
         this.powerPick2 = null;
         this.turnsPlayed++;
+        this.maybeForgetOneCard();
 
         if (this.knocker !== -1) {
           this.finalTurnsLeft--;
@@ -10834,9 +10950,10 @@
         }
 
         const nextSeat = (this.turn + 1) % 4;
+        const spd = this.getAISpeedPreset();
         // Brief readable beat after each turn (also gives a fair window to flip out matching discards!)
         this.turnSub = "aiPause";
-        this.pauseTimer = this.turn === 0 ? 0.72 : 1.05;
+        this.pauseTimer = (this.turn === 0 ? 0.72 : 1.05) * Math.max(0.7, spd.turnMul);
         if (note) setStatus(note);
         this.pendingNext = () => this.beginTurn(nextSeat);
         this.layout(false);
@@ -11128,9 +11245,10 @@
       // ---- ANYTIME ACTION: FLIPPING OUT! ----
 
       scheduleAIFlipScan() {
+        const spd = this.getAISpeedPreset();
         for (let s = 1; s < 4; s++) {
           const cfg = FLIPPY_AI_CFG[getBotProfile(s).key] || FLIPPY_AI_CFG.balanced;
-          this.aiFlipCooldown[s] = cfg.flipMin + Math.random() * (cfg.flipMax - cfg.flipMin);
+          this.aiFlipCooldown[s] = (cfg.flipMin + Math.random() * (cfg.flipMax - cfg.flipMin)) * spd.flipMul;
         }
       }
 
@@ -11163,6 +11281,10 @@
         const card = this.grids[targetSeat][targetSlot];
         if (!card) return false;
         const top = this.discard[this.discard.length - 1];
+        const slotPos = this.getSlotPos(targetSeat, targetSlot);
+        const flipperSeatInfo = this.layoutInfo.seats[flipper];
+        const fromPos = { x: flipperSeatInfo.x, y: flipperSeatInfo.badgeY };
+        const lbl = cardLabel(card);
 
         // MATCH!
         if (card.rank === top.rank) {
@@ -11177,32 +11299,64 @@
           this.aiPendingFlip = null;
           for (let s = 1; s < 4; s++) this.aiMem[s].delete(card.uid);
 
-          sfx.snap(this.layoutInfo.discardPos.x, 7, 18);
-          spawnSpark(this.layoutInfo.discardPos.x, this.layoutInfo.discardPos.y, 14, "#ffd966");
-          haptic(flipper === 0 ? [10, 14, 10] : 8, flipper === 0 ? 1.8 : 1.0);
+          const isCross = flipper !== targetSeat;
+          const isHumanVictim = isCross && targetSeat === 0;
+          const isHumanFlipper = flipper === 0;
 
-          // Pause AI turn briefly so player can see the flip-out clearly
-          if (this.turn !== 0) this.aiTimer = Math.max(this.aiTimer, 1.0);
+          sfx.snap(this.layoutInfo.discardPos.x, 7, 18);
+          if (isHumanVictim) {
+            sfx.trickWin(true);
+            spawnSpark(slotPos.x, slotPos.y, 18, "#ff6b6b");
+            spawnSpark(this.layoutInfo.discardPos.x, this.layoutInfo.discardPos.y, 16, "#ff9e7d");
+            haptic([18, 22, 18], 3.2);
+          } else {
+            spawnSpark(slotPos.x, slotPos.y, 10, "#ffd966");
+            spawnSpark(this.layoutInfo.discardPos.x, this.layoutInfo.discardPos.y, 14, "#ffd966");
+            haptic(isHumanFlipper ? [10, 14, 10] : (isCross ? [10, 12] : 8), isHumanFlipper ? 1.8 : (isCross ? 1.5 : 1.0));
+          }
+
+          // Give a generous readable beat after an AI flip-out so the player never blinks and misses it!
+          if (flipper !== 0) {
+            const minBeat = isHumanVictim ? 2.15 : (isCross ? 1.90 : 1.35);
+            if (this.turn !== 0) this.aiTimer = Math.max(this.aiTimer, minBeat);
+            if (this.turnSub === "aiPause") this.pauseTimer = Math.max(this.pauseTimer, minBeat * 0.85);
+          }
+
+          let headline = "";
+          let subline = "";
+          let victimBadge = "";
+          let giftFromPos = null;
+          let giftToPos = null;
 
           if (flipper === targetSeat) {
-            setStatus(`★ ${getSeatName(flipper)} flipped out ${flipper === 0 ? "your" : "their"} ${cardLabel(card)}!`);
+            setStatus(`★ ${getSeatName(flipper)} flipped out ${flipper === 0 ? "your" : "their"} ${lbl}!`);
+            headline = `★ ${getSeatName(flipper).toUpperCase()} FLIPPED ${lbl}!`;
+            subline = flipper === 0 ? "1 fewer card in your grid!" : "1 fewer card in their grid!";
+            victimBadge = "−1 CARD";
           } else {
             const flipperCards = this.activeGridSlots(flipper);
+            const possCap = targetSeat === 0 ? "YOUR" : `${getSeatName(targetSeat).toUpperCase()}'S`;
+            headline = `${isHumanFlipper ? "★" : "⚡"} ${getSeatName(flipper).toUpperCase()} FLIPPED ${possCap} ${lbl}!`;
+
             if (flipperCards.length === 0) {
               // Flipper has 0 cards left -> target simply draws 2 face-down cards from Draw Pile!
               for (let k = 0; k < 2; k++) {
                 const extra = this.ensureDrawCard();
                 if (extra) this.addCardToGrid(targetSeat, extra);
               }
-              setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${cardLabel(card)}! ${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2!`);
+              setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl}! ${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2!`);
+              subline = `${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2 penalty cards!`;
+              victimBadge = "+2 CARDS!";
             } else {
               // Target draws 1 face-down card AND flipper gives 1 of their own face-down cards!
               const extra = this.ensureDrawCard();
               if (extra) this.addCardToGrid(targetSeat, extra);
 
               if (flipper === 0) {
-                this.pendingGift = { toSeat: targetSeat, label: cardLabel(card) };
-                setStatus(`Nice flip on ${seatPoss(targetSeat)} ${cardLabel(card)}! Tap 1 of YOUR cards to give them!`);
+                this.pendingGift = { toSeat: targetSeat, label: lbl };
+                setStatus(`Nice flip on ${seatPoss(targetSeat)} ${lbl}! Tap 1 of YOUR cards to give them!`);
+                subline = `Tap 1 of YOUR cards to give to ${getSeatName(targetSeat)} (+1 draw)!`;
+                victimBadge = "+1 DRAW";
               } else {
                 // AI gives away its worst known card (or unknown if all known are <= 2)
                 flipperCards.sort((a, b) => {
@@ -11211,28 +11365,71 @@
                   return pb - pa;
                 });
                 const gift = flipperCards[0];
+                giftFromPos = this.getSlotPos(flipper, gift.slot);
                 this.removeCardFromGrid(flipper, gift.slot);
-                this.addCardToGrid(targetSeat, gift.card);
-                setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${cardLabel(card)} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!`);
+                const destSlot = this.addCardToGrid(targetSeat, gift.card);
+                giftToPos = this.getSlotPos(targetSeat, destSlot);
+                setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!`);
+                subline = `${getSeatName(flipper)} gave ${targetSeat === 0 ? "you" : getSeatName(targetSeat)} a card + 1 draw!`;
+                victimBadge = "+2 CARDS!";
               }
             }
           }
+
+          this.flipFX = {
+            t: 0,
+            dur: isCross ? 2.5 : 1.7,
+            flipper,
+            targetSeat,
+            targetSlot,
+            slotPos,
+            fromPos,
+            giftFromPos,
+            giftToPos,
+            isCross,
+            isHumanVictim,
+            isHumanFlipper,
+            isWrong: false,
+            headline,
+            subline,
+            victimBadge
+          };
+
           this.layout(false);
           refreshActionBar();
           return true;
         }
 
         // MISTAKE PENALTY! Wrong rank -> card stays put, revealed to EVERYONE, flipper draws +1 penalty card!
-        for (let s = 1; s < 4; s++) this.aiMem[s].add(card.uid);
+        for (let s = 1; s < 4; s++) this.rememberForAI(s, card, true);
         card.faceUp = true;
         card.tflip = 1;
         this.wrongFlipReveal = { seat: targetSeat, slot: targetSlot, card, timer: 1.5 };
         const penCard = this.ensureDrawCard();
         if (penCard) this.addCardToGrid(flipper, penCard);
 
+        this.flipFX = {
+          t: 0,
+          dur: 1.85,
+          flipper,
+          targetSeat,
+          targetSlot,
+          slotPos,
+          fromPos,
+          giftFromPos: null,
+          giftToPos: null,
+          isCross: flipper !== targetSeat,
+          isHumanVictim: flipper === 0,
+          isHumanFlipper: flipper === 0,
+          isWrong: true,
+          headline: `✕ WRONG FLIP! (${lbl})`,
+          subline: `${getSeatName(flipper)} ${seatVerb(flipper, "draw", "draws")} +1 penalty · Everyone saw it!`,
+          victimBadge: "+1 PENALTY"
+        };
+
         sfx.invalid(this.layoutInfo.discardPos.x);
         haptic([16, 20, 16], 2.2);
-        setStatus(`Wrong flip! ${cardLabel(card)} stays (everyone saw it!) · ${getSeatName(flipper)} ${seatVerb(flipper, "draw", "draws")} +1 penalty`);
+        setStatus(`Wrong flip! ${lbl} stays (everyone saw it!) · ${getSeatName(flipper)} ${seatVerb(flipper, "draw", "draws")} +1 penalty`);
         this.layout(false);
         refreshActionBar();
         return false;
@@ -11244,9 +11441,18 @@
         if (!card) return;
         const toSeat = this.pendingGift.toSeat;
         const flippedLbl = this.pendingGift.label;
+        const gFrom = this.getSlotPos(0, slot);
         this.pendingGift = null;
         this.removeCardFromGrid(0, slot);
-        this.addCardToGrid(toSeat, card);
+        const destSlot = this.addCardToGrid(toSeat, card);
+        const gTo = this.getSlotPos(toSeat, destSlot);
+        if (this.flipFX && this.flipFX.flipper === 0 && this.flipFX.targetSeat === toSeat) {
+          this.flipFX.t = Math.min(this.flipFX.t, 0.4);
+          this.flipFX.giftFromPos = gFrom;
+          this.flipFX.giftToPos = gTo;
+          this.flipFX.subline = `Gave a card to ${getSeatName(toSeat)} (+1 draw = +2 cards)!`;
+          this.flipFX.victimBadge = "+2 CARDS!";
+        }
         sfx.deal(this.layoutInfo.seats[toSeat].x, 3);
         haptic(6);
         setStatus(`Gave a card to ${getSeatName(toSeat)} after flipping ${flippedLbl}!`);
@@ -11262,6 +11468,7 @@
 
         const top = this.discard[this.discard.length - 1];
         const cfg = FLIPPY_AI_CFG[getBotProfile(seat).key] || FLIPPY_AI_CFG.balanced;
+        const spd = this.getAISpeedPreset();
         const candidates = [];
 
         // Scan known cards across all non-frozen players
@@ -11291,19 +11498,23 @@
         if (!candidates.length) return;
         candidates.sort((a, b) => b.prio - a.prio);
         const best = candidates[0];
+        const tgtPos = this.getSlotPos(best.targetSeat, best.targetSlot);
+        // Subtle telegraph chime so you hear an AI reaching across the table (and can still beat them!)
+        sfx.hoverTick(tgtPos.x, best.targetSeat === 0 ? 8 : 5);
         this.aiPendingFlip = {
           seat,
           targetSeat: best.targetSeat,
           targetSlot: best.targetSlot,
           cardUid: best.card.uid,
           t: 0,
-          dur: 0.32
+          dur: spd.telegraph + (best.targetSeat === 0 ? 0.08 : 0)
         };
       }
 
       runAITurn(seat) {
         if (this.phase !== "turn" || this.turn !== seat || this.pendingGift || this.wrongFlipReveal) return;
         const cfg = FLIPPY_AI_CFG[getBotProfile(seat).key] || FLIPPY_AI_CFG.balanced;
+        const spd = this.getAISpeedPreset();
         const mine = this.activeGridSlots(seat);
 
         if (this.turnSub === "choose") {
@@ -11334,7 +11545,7 @@
 
           // 3) Draw from Draw Pile!
           this.actionDraw(seat);
-          this.aiTimer = 0.75 + Math.random() * 0.25;
+          this.aiTimer = (0.75 + Math.random() * 0.25) * spd.turnMul;
           return;
         }
 
@@ -11385,6 +11596,7 @@
         this.aiPendingFlip = null;
         this.pendingGift = null;
         this.wrongFlipReveal = null;
+        this.flipFX = null;
 
         // Flip every remaining card on the table face-up!
         const base = [0, 0, 0, 0];
@@ -11982,6 +12194,12 @@
           updateCardsPhysics(this.cards, dt);
           return;
         }
+        if (this.flipFX) {
+          this.flipFX.t += dt;
+          if (!this.pendingGift && this.flipFX.t >= this.flipFX.dur) {
+            this.flipFX = null;
+          }
+        }
         if (this.phase === "turn") {
           // 1) Wrong-flip reveal countdown (everyone sees the card before it flips back down!)
           if (this.wrongFlipReveal) {
@@ -12021,11 +12239,12 @@
 
           // 4) Independent AI speed-scanning for flip-outs
           if (this.discard.length && !this.flippedThisTurn && !this.aiPendingFlip) {
+            const spd = this.getAISpeedPreset();
             for (let s = 1; s < 4; s++) {
               this.aiFlipCooldown[s] -= dt;
               if (this.aiFlipCooldown[s] <= 0) {
                 const cfg = FLIPPY_AI_CFG[getBotProfile(s).key] || FLIPPY_AI_CFG.balanced;
-                this.aiFlipCooldown[s] = cfg.flipMin + Math.random() * (cfg.flipMax - cfg.flipMin);
+                this.aiFlipCooldown[s] = (cfg.flipMin + Math.random() * (cfg.flipMax - cfg.flipMin)) * spd.flipMul;
                 this.runAIFlipScan(s);
                 if (this.aiPendingFlip) break;
               }
@@ -12149,6 +12368,204 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(label, bx + bw * 0.5, by + bh * 0.5 + 0.5, bw - 8);
+        }
+
+        // Helper for curved dashed pixel-style arc
+        const drawCurvedArc = (p0, p1, color, lw, dash, alpha, curveLift = 26) => {
+          const mx = (p0.x + p1.x) * 0.5;
+          const my = (p0.y + p1.y) * 0.5 - curveLift;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          if (ctx.setLineDash) ctx.setLineDash(dash);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(mx, my, p1.x, p1.y);
+          ctx.stroke();
+          if (ctx.setLineDash) ctx.setLineDash([]);
+          ctx.restore();
+          return { mx, my };
+        };
+
+        // 1) AI REACH TELEGRAPH: Watch an AI reach across the table BEFORE the card snaps!
+        if (this.aiPendingFlip && this.phase === "turn") {
+          const af = this.aiPendingFlip;
+          const tgtCard = this.grids[af.targetSeat]?.[af.targetSlot];
+          if (tgtCard && tgtCard.uid === af.cardUid) {
+            const prog = Math.max(0, Math.min(1, af.t / Math.max(0.05, af.dur)));
+            const Sfrom = L.seats[af.seat];
+            const Stgt = L.seats[af.targetSeat];
+            const p0 = { x: Sfrom.x, y: Sfrom.badgeY };
+            const p1 = { x: tgtCard.x, y: tgtCard.y };
+            const isDanger = af.targetSeat === 0;
+            const col = isDanger ? "#ff6b6b" : "#ffd966";
+            const glowCol = isDanger ? "rgba(255, 107, 107, 0.28)" : "rgba(255, 217, 102, 0.24)";
+
+            // Pulsing targeting reticle around the target card
+            const rw = Math.round(Stgt.cw + 8 + Math.sin(wigClock * 18) * 3);
+            const rh = Math.round(Stgt.ch + 8 + Math.sin(wigClock * 18) * 3);
+            ctx.save();
+            ctx.fillStyle = glowCol;
+            ctx.fillRect(Math.round(p1.x - rw * 0.5), Math.round(p1.y - rh * 0.5), rw, rh);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(Math.round(p1.x - rw * 0.5) + 0.5, Math.round(p1.y - rh * 0.5) + 0.5, rw - 1, rh - 1);
+            ctx.restore();
+
+            // Glowing dashed arc from reaching AI to target card + racing spark orb
+            const mid = drawCurvedArc(p0, p1, col, 2.4, [6, 4], 0.92, 24);
+            const inv = 1 - prog;
+            const ox = inv * inv * p0.x + 2 * inv * prog * mid.mx + prog * prog * p1.x;
+            const oy = inv * inv * p0.y + 2 * inv * prog * mid.my + prog * prog * p1.y;
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(Math.round(ox - 4), Math.round(oy - 4), 8, 8);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(Math.round(ox - 6), Math.round(oy - 6), 12, 12);
+            ctx.restore();
+
+            // Crisp telegraph callout pill in the open felt band
+            const who = getSeatName(af.seat).toUpperCase();
+            const teleTxt = isDanger
+              ? `⚡ ${who} REACHING FOR YOUR CARD!`
+              : (af.targetSeat === af.seat
+                ? `⚡ ${who} FLIPPING OWN CARD!`
+                : `⚡ ${who} REACHING FOR ${getSeatName(af.targetSeat).toUpperCase()}!`);
+            ctx.font = "bold 10px ui-monospace, monospace";
+            const pw = Math.min(viewW - 18, Math.round(ctx.measureText(teleTxt).width + 20));
+            const ph = 22;
+            const px = Math.round(L.cx - pw * 0.5);
+            const py = Math.round(L.bannerY - ph * 0.5);
+            ctx.fillStyle = isDanger ? "rgba(62, 14, 18, 0.95)" : "rgba(38, 28, 10, 0.94)";
+            ctx.fillRect(px, py, pw, ph);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+            ctx.fillStyle = isDanger ? "#ffd6d6" : "#fff2b2";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(teleTxt, L.cx, py + ph * 0.5 + 0.5, pw - 10);
+          }
+        }
+
+        // 2) FLIP-OUT IMPACT VISUALS: Trajectory trail, vacated slot flash, gift arc, victim badge & callout banner!
+        if (this.flipFX && (this.phase === "turn" || this.pendingGift)) {
+          const fx = this.flipFX;
+          const fadeIn = Math.min(1, fx.t / 0.12);
+          const fadeOut = this.pendingGift ? 1 : Math.max(0, Math.min(1, (fx.dur - fx.t) / 0.45));
+          const alpha = fadeIn * fadeOut;
+
+          if (alpha > 0.02) {
+            const accent = fx.isWrong
+              ? "#ff7b7b"
+              : (fx.isHumanVictim ? "#ff6b6b" : (fx.isHumanFlipper ? "#6ef5c6" : "#ffd966"));
+            const bgFill = fx.isWrong || fx.isHumanVictim
+              ? "rgba(56, 13, 18, 0.96)"
+              : (fx.isHumanFlipper ? "rgba(12, 38, 28, 0.96)" : "rgba(34, 25, 11, 0.95)");
+            const textHi = fx.isWrong || fx.isHumanVictim
+              ? "#ffdada"
+              : (fx.isHumanFlipper ? "#caffec" : "#fff3be");
+
+            // Vacated / target slot pulsing outline + tag
+            const Stgt = L.seats[fx.targetSeat];
+            const slotAlpha = alpha * Math.max(0.25, 1 - fx.t / 1.85);
+            if (slotAlpha > 0.04) {
+              const sw = Math.round(Stgt.cw + 6);
+              const sh = Math.round(Stgt.ch + 6);
+              const sx = Math.round(fx.slotPos.x - sw * 0.5);
+              const sy = Math.round(fx.slotPos.y - sh * 0.5);
+              ctx.save();
+              ctx.globalAlpha = slotAlpha;
+              ctx.fillStyle = fx.isHumanVictim || fx.isWrong ? "rgba(255, 95, 95, 0.22)" : "rgba(255, 217, 102, 0.18)";
+              ctx.fillRect(sx, sy, sw, sh);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2.2;
+              if (ctx.setLineDash) ctx.setLineDash([4, 3]);
+              ctx.strokeRect(sx + 0.5, sy + 0.5, sw - 1, sh - 1);
+              if (ctx.setLineDash) ctx.setLineDash([]);
+              ctx.font = "bold 8px ui-monospace, monospace";
+              ctx.fillStyle = textHi;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(fx.isWrong ? "MISS!" : "FLIPPED!", fx.slotPos.x, fx.slotPos.y);
+              ctx.restore();
+            }
+
+            // Trajectory arcs showing WHO reached WHERE -> DISCARD (+ Gift transfer arc!)
+            const arcAlpha = alpha * Math.max(0, 1 - fx.t / 1.55);
+            if (arcAlpha > 0.04) {
+              if (fx.isCross) {
+                drawCurvedArc(fx.fromPos, fx.slotPos, accent, 2.2, [5, 4], arcAlpha * 0.9, 22);
+              }
+              if (!fx.isWrong) {
+                drawCurvedArc(fx.slotPos, L.discardPos, accent, 1.8, [4, 4], arcAlpha * 0.72, 16);
+              }
+              if (fx.giftFromPos && fx.giftToPos) {
+                drawCurvedArc(fx.giftFromPos, fx.giftToPos, "#ffbe55", 2.2, [3, 3], arcAlpha * 0.92, -22);
+              }
+            }
+
+            // Floating badge near affected player's nameplate (+2 CARDS!, +1 PENALTY, etc.)
+            if (fx.victimBadge) {
+              const badgeSeat = fx.isWrong ? fx.flipper : fx.targetSeat;
+              const Sb = L.seats[badgeSeat];
+              const rise = Math.min(18, fx.t * 14);
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.font = "bold 10px ui-monospace, monospace";
+              const vw = Math.round(ctx.measureText(fx.victimBadge).width + 14);
+              const vh = 17;
+              const vx = Math.round(Math.max(8, Math.min(viewW - vw - 8, Sb.x - vw * 0.5)));
+              const vy = Math.round(Math.max(6, Sb.badgeY - 22 - rise));
+              ctx.fillStyle = bgFill;
+              ctx.fillRect(vx, vy, vw, vh);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 1.6;
+              ctx.strokeRect(vx + 0.5, vy + 0.5, vw - 1, vh - 1);
+              ctx.fillStyle = textHi;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(fx.victimBadge, vx + vw * 0.5, vy + vh * 0.5 + 0.5);
+              ctx.restore();
+            }
+
+            // Bold two-line Pixel Callout Banner in open felt band (never covers cards!)
+            if (!this.aiPendingFlip) {
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.font = "bold 11px ui-monospace, monospace";
+              const w1 = ctx.measureText(fx.headline).width;
+              ctx.font = "bold 9px ui-monospace, monospace";
+              const w2 = fx.subline ? ctx.measureText(fx.subline).width : 0;
+              const bw = Math.min(viewW - 18, Math.max(150, Math.round(Math.max(w1, w2) + 24)));
+              const bh = fx.subline ? 36 : 24;
+              const bx = Math.round(L.cx - bw * 0.5);
+              const by = Math.round(L.bannerY - bh * 0.5);
+
+              // Crisp drop shadow + banner panel
+              ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+              ctx.fillRect(bx + 3, by + 3, bw, bh);
+              ctx.fillStyle = bgFill;
+              ctx.fillRect(bx, by, bw, bh);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2;
+              ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.font = "bold 11px ui-monospace, monospace";
+              ctx.fillStyle = textHi;
+              ctx.fillText(fx.headline, L.cx, fx.subline ? by + 12 : by + bh * 0.5 + 0.5, bw - 14);
+              if (fx.subline) {
+                ctx.font = "bold 9px ui-monospace, monospace";
+                ctx.fillStyle = "#efe6cf";
+                ctx.fillText(fx.subline, L.cx, by + 26, bw - 14);
+              }
+              ctx.restore();
+            }
+          }
         }
 
         ctx.restore();
@@ -12450,7 +12867,7 @@
       hearts:   "Tip: Tap or flick 3 cards to pass, then tap, drag, or flick legal cards into the center trick!",
       holdem:   "Tip: When you hold D, flick or tap the deck to deal! Toggle Best Hand Highlight in Settings.",
       nertz:    "Tip: Real-time race! Tap, drag, or flick cards to Center (A→K by suit). Toggle Playable Highlight in Settings!",
-      flippy:   "Tip: Memorize cards, use powers on your turn, and flick ANY matching card toward Discard at any time to Flip Out!"
+      flippy:   "Tip: Flick matching cards to Flip Out! Adjust AI Speed & AI Memory in Settings, or watch for glowing reach beams!"
     };
 
     const RESET_LABELS = {
@@ -12737,7 +13154,8 @@
             "Flipping your own card removes it from your grid (1 fewer card!).",
             "Flipping an opponent's card: choose 1 of your own face-down cards to give them AND they draw 1 extra card (if you have 0 cards left, they simply draw 2 cards!).",
             "Wrong Rank Penalty: The card flashes face-up so everyone sees it, stays in its spot, and the player who missed draws 1 extra penalty card!",
-            "Simultaneous flips favor you over AIs. Frozen cards cannot be flipped, and no chain flipping (max 1 flip-out per turn)."
+            "Simultaneous flips favor you over AIs — if you spot a glowing reach beam heading for a card, flick it fast to beat them! Frozen cards cannot be flipped, and no chain flipping (max 1 flip-out per turn).",
+            "Tuning: Adjust AI Speed (Easy → Blitz) and AI Memory (Low → Max) anytime in Settings!"
           ]}
         ]
       }
@@ -13358,6 +13776,12 @@
       document.querySelectorAll(".ndiff-btn").forEach(el => {
         el.classList.toggle("active", Number(el.dataset.ndiff) === settings.nertzDiff);
       });
+      document.querySelectorAll(".fspeed-btn").forEach(el => {
+        el.classList.toggle("active", Number(el.dataset.fspeed) === settings.flippySpeed);
+      });
+      document.querySelectorAll(".fmem-btn").forEach(el => {
+        el.classList.toggle("active", Number(el.dataset.fmem) === settings.flippyMemory);
+      });
 
       const sBtn = document.getElementById("btn-sound");
       sBtn.classList.toggle("active", settings.sound);
@@ -13598,6 +14022,32 @@
         savePrefs();
         syncSettingsUI();
         sfx.hoverTick(viewW * 0.5, 2 + settings.nertzDiff);
+        haptic(5);
+      });
+    });
+
+    document.querySelectorAll(".fspeed-btn").forEach(el => {
+      el.addEventListener("click", () => {
+        settings.flippySpeed = Number(el.dataset.fspeed);
+        savePrefs();
+        syncSettingsUI();
+        if (activeGame && activeGame.id === "flippy" && activeGame.scheduleAIFlipScan) {
+          activeGame.scheduleAIFlipScan();
+        }
+        sfx.hoverTick(viewW * 0.5, 2 + settings.flippySpeed);
+        haptic(5);
+      });
+    });
+
+    document.querySelectorAll(".fmem-btn").forEach(el => {
+      el.addEventListener("click", () => {
+        settings.flippyMemory = Number(el.dataset.fmem);
+        savePrefs();
+        syncSettingsUI();
+        if (activeGame && activeGame.id === "flippy" && activeGame.enforceAIMemoryCaps) {
+          activeGame.enforceAIMemoryCaps();
+        }
+        sfx.hoverTick(viewW * 0.5, 2 + settings.flippyMemory);
         haptic(5);
       });
     });
