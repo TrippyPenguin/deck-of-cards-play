@@ -142,13 +142,16 @@
         <div id="stats-pill" class="pixel-chip text-[#e8d9a8] px-2.5 py-1 rounded text-xs tabular-nums whitespace-nowrap hidden"></div>
       </div>
 
-      <!-- Hearts Pass / Win / Round Over Floating CTA -->
+      <!-- Hearts Pass / Win / Round Over / Knockout Floating CTA -->
       <div id="overlay-banner" class="hidden absolute inset-0 z-20 flex items-center justify-center p-4 bg-black/45">
         <div class="pixel-chip text-[#f5eedc] rounded-lg p-4 max-w-xs w-full text-center space-y-3 border border-amber-200/30">
           <div id="overlay-title" class="text-base font-bold tracking-wider uppercase text-amber-300"></div>
           <div id="overlay-body" class="text-xs leading-relaxed text-[#e8e0cc] whitespace-pre-line"></div>
           <div id="overlay-scores" class="hidden text-xs tabular-nums grid grid-cols-2 gap-1.5 pt-1"></div>
-          <button id="overlay-btn" class="pixel-btn active w-full py-2 rounded text-xs font-bold tracking-wider uppercase">Play Again</button>
+          <div class="flex flex-col gap-2">
+            <button id="overlay-btn" class="pixel-btn active w-full py-2 rounded text-xs font-bold tracking-wider uppercase">Play Again</button>
+            <button id="overlay-btn2" class="hidden pixel-btn w-full py-2 rounded text-xs font-bold tracking-wider uppercase"></button>
+          </div>
         </div>
       </div>
 
@@ -171,6 +174,14 @@
             <button data-felt="crimson" class="felt-swatch h-7 rounded border border-white/30" style="background:#5c2128" title="Crimson"></button>
             <button data-felt="navy" class="felt-swatch h-7 rounded border border-white/30" style="background:#1e3550" title="Midnight"></button>
             <button data-felt="walnut" class="felt-swatch h-7 rounded border border-white/30" style="background:#3e2b20" title="Walnut"></button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs text-[#d6cbb2]">Card Front</div>
+          <div class="grid grid-cols-2 gap-1">
+            <button data-front="classic" class="front-btn pixel-btn active py-1 rounded text-xs">Classic</button>
+            <button data-front="simple" class="front-btn pixel-btn py-1 rounded text-xs">Simple</button>
           </div>
         </div>
 
@@ -407,6 +418,7 @@
 
     const settings = {
       felt: "emerald",
+      front: "classic", // "classic" | "simple"
       back: 0,
       sound: true,
       music: true,
@@ -436,6 +448,7 @@
         const data = JSON.parse(raw);
         if (data.settings && typeof data.settings === "object") {
           Object.assign(settings, data.settings);
+          settings.front = settings.front === "simple" ? "simple" : "classic";
           settings.back = Math.max(0, Math.min(3, Number(settings.back) || 0));
           settings.nertzPileSize = settings.nertzPileSize === 10 ? 10 : 13;
           settings.nertzDiff = Math.max(0, Math.min(3, Number(settings.nertzDiff) || 1));
@@ -1803,6 +1816,118 @@
       ]
     ];
 
+    // Clean 24x24 singular center suit icons for the "Simple" card front
+    const SUIT_SIMPLE = [
+      // Spade 24x24 — sharp spearhead tip, broad rounded lobes, flared base
+      [
+        "000000000001100000000000",
+        "000000000011110000000000",
+        "000000000111111000000000",
+        "000000001111111100000000",
+        "000000011111111110000000",
+        "000000111111111111000000",
+        "000001111111111111100000",
+        "000011111111111111110000",
+        "000111111111111111111000",
+        "001111111111111111111100",
+        "001111111111111111111100",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "001111111111111111111100",
+        "001111111101101111111100",
+        "000111111001100111111000",
+        "000011110001100011110000",
+        "000000000011110000000000",
+        "000000000111111000000000",
+        "000000001111111100000000",
+        "000000011111111110000000",
+        "000000111111111111000000"
+      ],
+      // Heart 24x24 — lush twin lobes and sharp crisp point
+      [
+        "000000000000000000000000",
+        "000011111000000111110000",
+        "000111111100001111111000",
+        "001111111110011111111100",
+        "011111111110011111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "001111111111111111111100",
+        "001111111111111111111100",
+        "000111111111111111111000",
+        "000111111111111111111000",
+        "000011111111111111110000",
+        "000001111111111111100000",
+        "000000111111111111000000",
+        "000000011111111110000000",
+        "000000001111111100000000",
+        "000000000111111000000000",
+        "000000000011110000000000",
+        "000000000001100000000000",
+        "000000000000000000000000",
+        "000000000000000000000000"
+      ],
+      // Club 24x24 — unmistakable 3-lobe clover with deep separation notches
+      [
+        "000000000111111000000000",
+        "000000001111111100000000",
+        "000000011111111110000000",
+        "000000011111111110000000",
+        "000000011111111110000000",
+        "000000011111111110000000",
+        "000000001111111100000000",
+        "000000000111111000000000",
+        "000000000011110000000000",
+        "000111110011110011111000",
+        "001111111011110111111100",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "001111111101101111111100",
+        "000111111001100111111000",
+        "000011110001100011110000",
+        "000000000011110000000000",
+        "000000000011110000000000",
+        "000000000111111000000000",
+        "000000001111111100000000",
+        "000000011111111110000000",
+        "000000111111111111000000"
+      ],
+      // Diamond 24x24 — sleek symmetrical playing-card gem
+      [
+        "000000000001100000000000",
+        "000000000011110000000000",
+        "000000000011110000000000",
+        "000000000111111000000000",
+        "000000001111111100000000",
+        "000000011111111110000000",
+        "000000111111111111000000",
+        "000001111111111111100000",
+        "000011111111111111110000",
+        "000111111111111111111000",
+        "001111111111111111111100",
+        "011111111111111111111110",
+        "011111111111111111111110",
+        "001111111111111111111100",
+        "000111111111111111111000",
+        "000011111111111111110000",
+        "000001111111111111100000",
+        "000000111111111111000000",
+        "000000011111111110000000",
+        "000000001111111100000000",
+        "000000000111111000000000",
+        "000000000011110000000000",
+        "000000000011110000000000",
+        "000000000001100000000000"
+      ]
+    ];
+
     // Standard classic pip positions (normalized around inner card box)
     const PIP_LAYOUTS = {
       1:  [[0.5, 0.5, 0]],
@@ -1819,6 +1944,7 @@
 
     const atlas = {
       faces: new Map(),
+      facesSimple: new Map(),
       backs: [],
       feltTiles: {}
     };
@@ -1845,14 +1971,15 @@
       }
     }
 
-    function drawTextPix(ctx, str, x, y, color) {
+    function drawTextPix(ctx, str, x, y, color, scale = 1, gap = null) {
       let cx = x;
+      const gStep = gap === null ? scale : gap;
       for (let i = 0; i < str.length; i++) {
         const ch = str[i];
         const g = PIX_FONT[ch];
-        if (!g) { cx += 3; continue; }
-        drawBitmap(ctx, g, cx, y, color);
-        cx += g[0].length + 1;
+        if (!g) { cx += 3 * scale; continue; }
+        drawBitmap(ctx, g, cx, y, color, false, scale);
+        cx += g[0].length * scale + gStep;
       }
     }
 
@@ -2117,6 +2244,50 @@
       return c;
     }
 
+    function buildSimpleCardFace(suitId, rank, isJoker = false, jokerColor = 0) {
+      const { c, ctx } = mkCanvas(SPRITE_W, SPRITE_H);
+      drawCardBase(ctx);
+
+      if (isJoker) {
+        const col = jokerColor === 0 ? "#bf2633" : "#1f3458";
+        const hi = jokerColor === 0 ? "#e6a435" : "#44a088";
+        // Large top-left "J" + crisp centered pixel star emblem
+        drawTextPix(ctx, "J", 4, 4, col, 2, 2);
+        const cx = SPRITE_W >> 1;
+        const cy = 35;
+        ctx.fillStyle = col;
+        for (let dy = -11; dy <= 11; dy++) {
+          const w = Math.max(1, 11 - Math.abs(dy));
+          if (Math.abs(dy) <= 3) {
+            ctx.fillRect(cx - 11, cy + dy, 22, 1);
+          } else {
+            ctx.fillRect(cx - Math.max(1, Math.floor(w * 0.45)), cy + dy, Math.max(2, Math.floor(w * 0.9)), 1);
+          }
+        }
+        for (let d = -8; d <= 8; d++) {
+          ctx.fillRect(cx + d - 1, cy + d - 1, 2, 2);
+          ctx.fillRect(cx - d - 1, cy + d - 1, 2, 2);
+        }
+        ctx.fillStyle = hi;
+        ctx.fillRect(cx - 3, cy - 3, 6, 6);
+        ctx.fillStyle = "#fcf8ec";
+        ctx.fillRect(cx - 1, cy - 1, 2, 2);
+        return c;
+      }
+
+      const col = SUITS[suitId].hex;
+      const rankStr = RANKS[rank];
+
+      // Large, bold top-left rank (2x pixel font: 10x14 for single char, 15x14 for 10)
+      const rx = rank === 10 ? 3 : 4;
+      const gap = rank === 10 ? 1 : 2;
+      drawTextPix(ctx, rankStr, rx, 4, col, 2, gap);
+
+      // One singular large, crisp 24x24 suit icon centered on the card
+      drawBitmap(ctx, SUIT_SIMPLE[suitId], 11, 23, col, false, 1);
+      return c;
+    }
+
     function buildCardBack(idx) {
       const th = BACK_THEMES[idx];
       const { c, ctx } = mkCanvas(SPRITE_W, SPRITE_H);
@@ -2236,10 +2407,13 @@
       for (let s = 0; s < 4; s++) {
         for (let r = 1; r <= 13; r++) {
           atlas.faces.set(`${s}-${r}`, buildCardFace(s, r));
+          atlas.facesSimple.set(`${s}-${r}`, buildSimpleCardFace(s, r));
         }
       }
       atlas.faces.set("joker-0", buildCardFace(4, 0, true, 0));
       atlas.faces.set("joker-1", buildCardFace(4, 0, true, 1));
+      atlas.facesSimple.set("joker-0", buildSimpleCardFace(4, 0, true, 0));
+      atlas.facesSimple.set("joker-1", buildSimpleCardFace(4, 0, true, 1));
       atlas.backs = BACK_THEMES.map((_, i) => buildCardBack(i));
       Object.keys(FELT_THEMES).forEach(k => {
         atlas.feltTiles[k] = buildFeltTile(k);
@@ -2247,8 +2421,9 @@
     }
 
     function getFaceSprite(card) {
-      if (card.isJoker) return atlas.faces.get(`joker-${card.jokerColor}`);
-      return atlas.faces.get(`${card.suit}-${card.rank}`);
+      const map = settings.front === "simple" ? atlas.facesSimple : atlas.faces;
+      if (card.isJoker) return map.get(`joker-${card.jokerColor}`);
+      return map.get(`${card.suit}-${card.rank}`);
     }
 
     // =========================================================================
@@ -5782,7 +5957,55 @@
         this.dealer = 0; // Give player D on hand 1 so they can flick-deal right away!
         this.handNum = 0;
         this.playerAggro = 0.25;
+        this.watchingAI = false;
+        this.spectateFast = false;
+        this.humanKnockoutPrompted = false;
+        this.knockoutPromptTimer = -1;
+        this.autoNextTimer = -1;
         this.startHand(true);
+      }
+
+      showHumanKnockoutPrompt() {
+        this.knockoutPromptTimer = -1;
+        const aliveAfter = [0, 1, 2, 3].filter(s => this.stacks[s] > 0);
+        if (aliveAfter.length <= 1) {
+          this.startHand(false);
+          return;
+        }
+        this.humanKnockoutPrompted = true;
+        this.busted[0] = true;
+        this.phase = "knockoutPrompt";
+        const scores = [0, 1, 2, 3].map(i => ({ label: getSeatName(i), val: this.stacks[i] > 0 ? `$${this.stacks[i]}` : "OUT" }));
+        const noteLine = this.showdownNote ? `${this.showdownNote}\n\n` : "";
+        showOverlay(
+          "Knocked Out!",
+          `You ran out of chips!\n${noteLine}Start a new deal or keep watching the AIs play until one wins?`,
+          scores,
+          "New Deal",
+          () => this.newMatch(),
+          "Keep Watching",
+          () => {
+            this.watchingAI = true;
+            this.startHand(false);
+          }
+        );
+        refreshActionBar();
+        updateCTA();
+      }
+
+      onShowdownEntered() {
+        this.knockoutPromptTimer = -1;
+        this.autoNextTimer = -1;
+        const aliveAfter = [0, 1, 2, 3].filter(s => this.stacks[s] > 0);
+        if (aliveAfter.length <= 1) {
+          this.knockoutPromptTimer = 1.65;
+        } else if (this.stacks[0] <= 0 && !this.humanKnockoutPrompted) {
+          this.knockoutPromptTimer = 1.65;
+        } else if (this.watchingAI) {
+          this.autoNextTimer = 2.2;
+        }
+        refreshActionBar();
+        updateCTA();
       }
 
       activeSeats() {
@@ -5802,6 +6025,8 @@
       startHand(keepDealer = false) {
         hideOverlay();
         hideBetBar();
+        this.knockoutPromptTimer = -1;
+        this.autoNextTimer = -1;
         this.handNum++;
         this.flyingChips = [];
         this.winUids = new Set();
@@ -5823,6 +6048,12 @@
           const scores = [0, 1, 2, 3].map(i => ({ label: getSeatName(i), val: `$${this.stacks[i]}` }));
           sfx.win();
           showOverlay(alive[0] === 0 ? "You Win the Table!" : "Match Over", `${champ} takes all the chips ($${this.stacks[alive[0]] || 0})!`, scores, "New Match", () => this.newMatch());
+          refreshActionBar();
+          updateCTA();
+          return;
+        }
+        if (this.busted[0] && !this.humanKnockoutPrompted) {
+          this.showHumanKnockoutPrompt();
           return;
         }
 
@@ -6068,8 +6299,7 @@
           sfx.chipSplash(this.layoutInfo.seats[w].chipX, 6);
           haptic([12, 20, 14], 2.5);
           setStatus(this.showdownNote);
-          refreshActionBar();
-          updateCTA();
+          this.onShowdownEntered();
           return;
         }
 
@@ -6192,8 +6422,7 @@
         this.layoutCards();
         this.showdownNote = `${mainDesc} · $${this.pot}`;
         setStatus(this.showdownNote);
-        refreshActionBar();
-        updateCTA();
+        this.onShowdownEntered();
       }
 
       isRoundSettled() {
@@ -6451,7 +6680,24 @@
           return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
         }
         if (this.phase === "showdown") {
+          const aliveAfter = [0, 1, 2, 3].filter(s => this.stacks[s] > 0);
+          if (aliveAfter.length <= 1 || (this.stacks[0] <= 0 && !this.humanKnockoutPrompted)) {
+            return [{ id: "continue", label: "Continue", primary: true, fn: () => this.showHumanKnockoutPrompt() }];
+          }
+          if (this.watchingAI) {
+            return [
+              { id: "next", label: "Next Hand", primary: true, fn: () => this.startHand(false) },
+              { id: "speed", label: this.spectateFast ? "Speed: 2×" : "Speed: 1×", fn: () => { this.spectateFast = !this.spectateFast; refreshActionBar(); } },
+              { id: "newdeal", label: "New Deal", fn: () => this.newMatch() }
+            ];
+          }
           return [{ id: "next", label: "Next Hand", fn: () => this.startHand(false) }];
+        }
+        if (this.watchingAI && this.phase !== "gameOver" && this.phase !== "knockoutPrompt") {
+          return [
+            { id: "speed", label: this.spectateFast ? "Speed: 2×" : "Speed: 1×", fn: () => { this.spectateFast = !this.spectateFast; refreshActionBar(); } },
+            { id: "newdeal", label: "New Deal", fn: () => this.newMatch() }
+          ];
         }
         if (this.phase === "bet" && this.turn === 0) {
           const toCall = Math.max(0, this.currentBet - this.streetBet[0]);
@@ -6478,11 +6724,18 @@
       }
 
       getStats() {
-        return `Pot $${this.pot} · ${this.sb}/${this.bb}`;
+        return this.watchingAI
+          ? `Watching · Pot $${this.pot} · ${this.sb}/${this.bb}`
+          : `Pot $${this.pot} · ${this.sb}/${this.bb}`;
       }
 
       getCTA() {
         if (this.phase === "showdown") {
+          const aliveAfter = [0, 1, 2, 3].filter(s => this.stacks[s] > 0);
+          if (aliveAfter.length <= 1 || (this.stacks[0] <= 0 && !this.humanKnockoutPrompted)) {
+            return { label: "Continue →", fn: () => this.showHumanKnockoutPrompt() };
+          }
+          if (this.watchingAI) return null;
           return { label: "Next Hand →", fn: () => this.startHand(false) };
         }
         return null;
@@ -6647,14 +6900,30 @@
       }
 
       update(dt) {
+        const stepDt = (this.watchingAI && this.spectateFast) ? dt * 2.4 : dt;
+
         // Decay callout flash highlights
         for (let s = 0; s < 4; s++) {
           if (this.actionFlash[s] > 0) this.actionFlash[s] = Math.max(0, this.actionFlash[s] - dt * 1.8);
         }
 
-        // Advance showdown celebration pulse timer
+        // Advance showdown celebration pulse timer & knockout/spectate transitions
         if (this.phase === "showdown") {
           this.showdownAnim += dt;
+          if (this.knockoutPromptTimer > 0) {
+            this.knockoutPromptTimer -= dt;
+            if (this.knockoutPromptTimer <= 0) {
+              this.showHumanKnockoutPrompt();
+              return;
+            }
+          } else if (this.watchingAI && this.autoNextTimer > 0) {
+            this.autoNextTimer -= stepDt;
+            if (this.autoNextTimer <= 0) {
+              this.autoNextTimer = -1;
+              this.startHand(false);
+              return;
+            }
+          }
         }
 
         // Animate rotating D / SB / BB tokens gliding clockwise to their new seats!
@@ -6689,14 +6958,14 @@
 
         // Riffle shuffle phase (glides to dealer seat on completion!)
         if (this.phase === "riffle" && this.riffle) {
-          if (!this.riffle.update(dt)) this.riffle = null;
+          if (!this.riffle.update(stepDt)) this.riffle = null;
           updateCardsPhysics(this.cards, dt);
           return;
         }
 
         // Readable pause beat between actions and before next street
         if (this.phase === "pause") {
-          this.pauseTimer -= dt;
+          this.pauseTimer -= stepDt;
           if (this.pauseTimer <= 0 && this.pendingNext) {
             const fn = this.pendingNext;
             this.pendingNext = null;
@@ -6704,14 +6973,14 @@
           }
         } else if ((this.phase === "deal" || this.phase === "dealBoard") && !this.isManualDealTurn()) {
           // Auto deal when AI holds dealer button
-          this.dealTimer -= dt;
+          this.dealTimer -= stepDt;
           if (this.dealTimer <= 0) {
             this.dealTimer = this.phase === "deal" ? 0.14 : 0.34;
             this.executeNextDeal();
           }
         } else if (this.phase === "bet" && this.turn !== 0) {
           // Bot betting turn
-          this.aiTimer -= dt;
+          this.aiTimer -= stepDt;
           if (this.aiTimer <= 0) {
             this.runBotTurn(this.turn);
           }
@@ -7125,6 +7394,8 @@
         hideOverlay();
         this.scores = [0, 0, 0, 0];
         this.eliminated = [false, false, false, false];
+        this.watchingAI = false;
+        this.spectateFast = false;
         this.roundNum = 0;
         this.startRound();
       }
@@ -7144,12 +7415,27 @@
         this.deadlockBannerTimer = 0;
         this.canPlayerReshuffle = false;
         this.aiReshuffledNames = [];
+        this.riffle = null;
 
-        // Assign 4 unique card backs starting with player's chosen back
+        const L = this.layoutInfo;
+
+        // Assign 4 unique card backs starting with player's chosen back (skip eliminated players!)
         this.players = [0, 1, 2, 3].map(seat => {
           const backIdx = (settings.back + seat) % 4;
+          if (this.eliminated[seat]) {
+            return {
+              seat,
+              backIdx,
+              eliminated: true,
+              nertz: [],
+              work: [[], [], [], []],
+              stock: [],
+              waste: []
+            };
+          }
           const deck = createDeck(false);
           shuffleArray(deck);
+          const aiBadge = seat > 0 && L && L.botRow ? L.botRow[seat - 1] : null;
           deck.forEach(c => {
             c.ownerSeat = seat;
             c.backIdx = backIdx;
@@ -7157,14 +7443,17 @@
             c.flip = 0; c.tflip = 0;
             c.dim = 0; c.tdim = 0;
             c.highlight = null;
+            if (aiBadge) {
+              c.x = aiBadge.x; c.y = aiBadge.y;
+              c.tx = aiBadge.x; c.ty = aiBadge.y;
+              c.scale = 0.01; c.tscale = 0.01;
+            }
           });
-          if (!this.eliminated[seat]) {
-            this.cards.push(...deck);
-          }
+          this.cards.push(...deck);
           return {
             seat,
             backIdx,
-            eliminated: this.eliminated[seat],
+            eliminated: false,
             nertz: [],
             work: [[], [], [], []],
             stock: deck,
@@ -7176,6 +7465,17 @@
         for (let s = 1; s < 4; s++) {
           if (this.eliminated[s]) continue;
           this.dealPlayerInstant(s, true);
+        }
+
+        // If human player is knocked out, do NOT deal to them — go straight to watching the AIs race!
+        if (this.eliminated[0]) {
+          this.phase = "play";
+          this.aiTimers = [0, 0.55, 0.70, 0.85];
+          this.layout();
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+          return;
         }
 
         // Start player's deck in the center for a crisp riffle shuffle animation!
@@ -7320,7 +7620,9 @@
           }
         } else if (this.phase === "play") {
           const p0 = this.players[0];
-          if (p0 && p0.nertz.length === 0 && !p0.eliminated) {
+          if (p0 && p0.eliminated) {
+            setStatus("Knocked out — Watching AIs play until a winner!");
+          } else if (p0 && p0.nertz.length === 0) {
             setStatus("★ NERTZ PILE EMPTY — TAP NERTZ! ★");
           } else {
             setStatus("GO! Tap, drag, or flick cards to Center (A→K by suit)");
@@ -7330,6 +7632,7 @@
 
       doNextPlayerDealStep() {
         const p = this.players[0];
+        if (!p || p.eliminated) return;
         const step = this.dealSteps.shift();
         if (!step) return;
         const c = p.stock.pop();
@@ -7387,7 +7690,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealSteps.length) return;
+        if (!this.dealSteps.length || this.eliminated[0]) return;
         const step = () => {
           if (appView !== "game" || activeGame !== this || !this.dealSteps.length) return;
           this.doNextPlayerDealStep();
@@ -7397,7 +7700,7 @@
       }
 
       getActions() {
-        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+        if (this.phase === "deal" && !this.eliminated[0] && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
         }
         if (this.phase === "ready") {
@@ -7410,6 +7713,12 @@
         }
         if (this.phase === "play") {
           const p0 = this.players[0];
+          if (p0 && p0.eliminated) {
+            return [
+              { id: "speed", label: this.spectateFast ? "Speed: 2×" : "Speed: 1×", fn: () => { this.spectateFast = !this.spectateFast; refreshActionBar(); } },
+              { id: "newdeal", label: "New Deal", primary: true, fn: () => this.newMatch() }
+            ];
+          }
           const btns = [
             { id: "draw3", label: p0.stock.length ? "Draw 3" : "Flip Hand", fn: () => this.drawFromStock(0) },
             { id: "hint",  label: "Hint", fn: () => this.showHint() }
@@ -7424,6 +7733,9 @@
 
       getStats() {
         const p0 = this.players[0];
+        if (p0 && p0.eliminated) {
+          return `R${this.roundNum} · Watching · You ${this.scores[0]} (OUT)`;
+        }
         const left = p0 ? p0.nertz.length : 0;
         return `R${this.roundNum} · Nertz ${left} · You ${this.scores[0]}`;
       }
@@ -7618,6 +7930,7 @@
         spawnSpark(this.layoutInfo.cx, this.layoutInfo.nertz.y, 24, "#ffd966");
 
         // Compute round scores accurately: center points - 2x remaining Nertz value (non-callers only!)
+        const humanWasOut = this.eliminated[0];
         const details = [];
         for (let s = 0; s < 4; s++) {
           if (this.eliminated[s]) {
@@ -7629,9 +7942,9 @@
           const pen = nVal * 2;
           const rScore = cPts - pen;
           this.scores[s] += rScore;
-          if (this.scores[s] <= -100) this.eliminated[s] = true;
+          if (this.scores[s] <= -250) this.eliminated[s] = true;
           const sign = rScore >= 0 ? "+" : "";
-          details.push({ label: getSeatName(s), val: `${this.scores[s]} (${sign}${rScore})` });
+          details.push({ label: this.eliminated[s] ? `${getSeatName(s)} (OUT)` : getSeatName(s), val: `${this.scores[s]} (${sign}${rScore})` });
         }
 
         const alive = [0, 1, 2, 3].filter(s => !this.eliminated[s]);
@@ -7649,6 +7962,29 @@
           const w = alive[0] ?? 0;
           sfx.win();
           showOverlay(w === 0 ? "Last Standing!" : "Match Over", `${getSeatName(w)} is the last player standing!\n${body}`, details, "New Match", () => this.newMatch());
+        } else if (!humanWasOut && this.eliminated[0]) {
+          showOverlay(
+            "Knocked Out!",
+            `You dropped to ${this.scores[0]} pts (knockout at −250).\n${body}\n\nStart a new deal or keep watching the AIs play until one wins?`,
+            details,
+            "New Deal",
+            () => this.newMatch(),
+            "Keep Watching",
+            () => {
+              this.watchingAI = true;
+              this.startRound();
+            }
+          );
+        } else if (this.eliminated[0]) {
+          showOverlay(
+            `${getSeatName(callerSeat)} called NERTZ!`,
+            body,
+            details,
+            "Next Round",
+            () => this.startRound(),
+            "New Deal",
+            () => this.newMatch()
+          );
         } else {
           showOverlay(`${getSeatName(callerSeat)} called NERTZ!`, body, details, "Next Round", () => this.startRound());
         }
@@ -7846,7 +8182,7 @@
         if (this.riffle && this.riffle.active) return;
         const L = this.layoutInfo;
         const p0 = this.players[0];
-        if (!p0) return;
+        if (!p0 || p0.eliminated) return;
 
         // Manual Deal phase: tap OR flick stock to shoot out Nertz + 4 Work cards!
         if (this.phase === "deal") {
@@ -7991,10 +8327,11 @@
         }
 
         if (this.phase === "play") {
+          const aiDt = (this.eliminated[0] && this.spectateFast) ? dt * 2.4 : dt;
           // Resolve in-flight AI center plays (human ties already cancelled them!)
           for (let i = this.aiPendingPlays.length - 1; i >= 0; i--) {
             const ap = this.aiPendingPlays[i];
-            ap.t += dt;
+            ap.t += aiDt;
             if (ap.t >= ap.dur) {
               this.aiPendingPlays.splice(i, 1);
               if (!this.executeCenterPlay(ap.seat, ap.card, ap.from, ap.centerIdx)) {
@@ -8008,14 +8345,14 @@
           for (let s = 1; s < 4; s++) {
             if (this.eliminated[s]) continue;
             if (this.aiNertzReadyTimer[s] >= 0) {
-              this.aiNertzReadyTimer[s] -= dt;
+              this.aiNertzReadyTimer[s] -= aiDt;
               if (this.aiNertzReadyTimer[s] <= 0) {
                 this.callNertz(s);
                 return;
               }
               continue;
             }
-            this.aiTimers[s] -= dt;
+            this.aiTimers[s] -= aiDt;
             if (this.aiTimers[s] <= 0) {
               const prof = getBotProfile(s).nertz;
               this.aiTimers[s] = Math.max(0.26, baseInt * prof.speedMul * (0.75 + Math.random() * 0.55));
@@ -8062,6 +8399,31 @@
           ctx.stroke();
         }
 
+        const p0 = this.players[0];
+        if (p0 && p0.eliminated) {
+          // Clean spectator plaque in place of empty workspace slots
+          const py = Math.round((L.dividerY + viewH) * 0.5);
+          const bw = Math.min(viewW - 36, 270);
+          const bh = 54;
+          const bx = Math.round(L.cx - bw * 0.5);
+          const by = Math.round(py - bh * 0.5);
+          ctx.fillStyle = "rgba(10, 14, 12, 0.72)";
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = "rgba(255, 217, 102, 0.35)";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+          ctx.fillStyle = "#ffd966";
+          ctx.font = "bold 11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("KNOCKED OUT — WATCHING AIs", L.cx, by + 20);
+          ctx.fillStyle = "#d6cbb2";
+          ctx.font = "bold 10px ui-monospace, monospace";
+          ctx.fillText(`Your score: ${this.scores[0]} pts (OUT at −250)`, L.cx, by + 37);
+          ctx.restore();
+          return;
+        }
+
         // Workspace slot outlines
         const drawSlot = (x, y, lbl, sc = 1, hi = false, wOverride = null) => {
           const sw = wOverride || Math.round(cardW * sc), sh = Math.round(cardH * sc);
@@ -8080,13 +8442,12 @@
           }
         };
 
-        const p0 = this.players[0];
         drawSlot(L.nertz.x, L.nertz.y, p0 && p0.nertz.length === 0 ? "" : "NERTZ", 1, p0 && p0.nertz.length === 0 && this.phase === "play");
         L.work.forEach((sl, i) => drawSlot(sl.x, sl.y, `W${i + 1}`, 1));
         drawSlot(L.stock.x, L.stock.y, p0 && p0.stock.length ? "" : "↺", 1);
         drawSlot(L.waste.x, L.waste.y, "DRAW 3", 1, false, L.wasteFanW || cardW);
 
-        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active) && this.dealSteps.length) {
+        if (this.phase === "deal" && !this.eliminated[0] && settings.manualDeal && !(this.riffle && this.riffle.active) && this.dealSteps.length) {
           const next = this.dealSteps[0];
           const tgt = next.target === "nertz" ? L.nertz : L.work[next.idx];
           drawDealGuide(ctx, L.stock, tgt, "DEAL", L.stock.y + Math.round(cardH * 0.5) + 10);
@@ -8334,12 +8695,14 @@
     const overlayBody = document.getElementById("overlay-body");
     const overlayScores = document.getElementById("overlay-scores");
     const overlayBtn = document.getElementById("overlay-btn");
+    const overlayBtn2 = document.getElementById("overlay-btn2");
     const ctaWrap = document.getElementById("cta-wrap");
     const ctaBtn = document.getElementById("cta-btn");
     const settingsSheet = document.getElementById("settings-sheet");
     const audioToast = document.getElementById("audio-toast");
 
     let overlayAction = null;
+    let overlayAction2 = null;
     let ctaAction = null;
     let toastTimer = null;
 
@@ -8353,7 +8716,7 @@
       statusPill.textContent = txt;
     }
 
-    function showOverlay(title, body, scoresArr, btnText, onBtn) {
+    function showOverlay(title, body, scoresArr, btnText, onBtn, btn2Text = null, onBtn2 = null) {
       overlayTitle.textContent = title;
       overlayBody.textContent = body;
       if (scoresArr && scoresArr.length) {
@@ -8366,12 +8729,24 @@
       }
       overlayBtn.textContent = btnText;
       overlayAction = onBtn;
+      if (overlayBtn2) {
+        if (btn2Text && onBtn2) {
+          overlayBtn2.textContent = btn2Text;
+          overlayAction2 = onBtn2;
+          overlayBtn2.classList.remove("hidden");
+        } else {
+          overlayBtn2.classList.add("hidden");
+          overlayAction2 = null;
+        }
+      }
       overlayBanner.classList.remove("hidden");
     }
 
     function hideOverlay() {
       overlayBanner.classList.add("hidden");
       overlayAction = null;
+      overlayAction2 = null;
+      if (overlayBtn2) overlayBtn2.classList.add("hidden");
     }
 
     function updateCTA() {
@@ -8473,7 +8848,7 @@
     });
 
     const MODE_TIPS = {
-      home:     "Tip: Customize felt, card backs, SFX, music, and 4P AI opponents anytime!",
+      home:     "Tip: Customize felt, card fronts & backs, SFX, music, and 4P AI opponents anytime!",
       sandbox:  "Tip: Drag, flick, or tap cards to flip. Use Straighten to rotate all cards upright!",
       klondike: "Tip: Tap any card (even the bottom of a stack!) to quick-move, or flick toward any legal pile!",
       freecell: "Tip: Use the 4 Free Cells as temporary parking! Tap, drag, or flick cards & valid runs!",
@@ -8649,7 +9024,7 @@
         suitColor: "#ffd966",
         tagline: "Fast-paced race to empty your Nertz pile before anyone else!",
         rules: [
-          { h: "Goal", p: "Be the first player to reach 500 points (or the last player left above −100)." },
+          { h: "Goal", p: "Be the first player to reach 500 points (or the last player left above −250)." },
           { h: "Setup & 30+ Point Reshuffle", items: [
             "Everyone plays with their own 52-card deck with a unique card back color.",
             "Deal 13 cards (or 10 in Settings) face-down into your Nertz pile. Once all are dealt, the top card flips face-up.",
@@ -8668,7 +9043,7 @@
             "As soon as your Nertz pile hits 0, hit the glowing NERTZ! button to stop the round immediately (in-flight moves don't count).",
             "Center Points: A = 1, 2–10 = face value, J/Q/K = 10 for every card you played to Center.",
             "Penalty (non-callers only): Subtract 2× the total value of cards left in your Nertz pile.",
-            "At −100 or lower you are eliminated; first to +500 wins (highest score wins ties)!"
+            "At −250 or lower you are eliminated; first to +500 wins (highest score wins ties)!"
           ]}
         ]
       }
@@ -8707,7 +9082,10 @@
         overlayScoresHTML: overlayScores.innerHTML,
         overlayScoresHidden: overlayScores.classList.contains("hidden"),
         overlayBtnText: overlayBtn.textContent,
-        overlayAction
+        overlayAction,
+        overlayBtn2Text: overlayBtn2 ? overlayBtn2.textContent : "",
+        overlayBtn2Visible: overlayBtn2 ? !overlayBtn2.classList.contains("hidden") : false,
+        overlayAction2
       };
     }
 
@@ -8729,6 +9107,16 @@
         overlayScores.classList.toggle("hidden", !!ui.overlayScoresHidden);
         overlayBtn.textContent = ui.overlayBtnText;
         overlayAction = ui.overlayAction;
+        if (overlayBtn2) {
+          if (ui.overlayBtn2Visible && ui.overlayAction2) {
+            overlayBtn2.textContent = ui.overlayBtn2Text;
+            overlayAction2 = ui.overlayAction2;
+            overlayBtn2.classList.remove("hidden");
+          } else {
+            overlayBtn2.classList.add("hidden");
+            overlayAction2 = null;
+          }
+        }
         overlayBanner.classList.remove("hidden");
       } else {
         hideOverlay();
@@ -9144,6 +9532,9 @@
         el.style.outline = el.dataset.felt === settings.felt ? "2px solid #ffd966" : "none";
         el.style.outlineOffset = "2px";
       });
+      document.querySelectorAll(".front-btn").forEach(el => {
+        el.classList.toggle("active", el.dataset.front === settings.front);
+      });
       document.querySelectorAll(".back-btn").forEach(el => {
         el.classList.toggle("active", Number(el.dataset.back) === settings.back);
       });
@@ -9267,6 +9658,16 @@
         refreshFeltPattern();
         syncSettingsUI();
         sfx.pickup(viewW * 0.5);
+      });
+    });
+
+    document.querySelectorAll(".front-btn").forEach(el => {
+      el.addEventListener("click", () => {
+        settings.front = el.dataset.front === "simple" ? "simple" : "classic";
+        savePrefs();
+        syncSettingsUI();
+        sfx.flip(viewW * 0.5);
+        haptic(6);
       });
     });
 
@@ -9416,6 +9817,13 @@
       sfx.unlock();
       if (overlayAction) overlayAction();
     });
+
+    if (overlayBtn2) {
+      overlayBtn2.addEventListener("click", () => {
+        sfx.unlock();
+        if (overlayAction2) overlayAction2();
+      });
+    }
 
     ctaBtn.addEventListener("click", () => {
       sfx.unlock();
