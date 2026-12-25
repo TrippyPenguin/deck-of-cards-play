@@ -244,7 +244,7 @@
           <button id="toggle-stats" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
 
-        <div data-modes="klondike freecell spider pyramid hearts holdem nertz flippy palace" class="settings-mode-row flex items-center justify-between text-xs">
+        <div data-modes="klondike freecell spider pyramid scoundrel hearts holdem nertz flippy palace" class="settings-mode-row flex items-center justify-between text-xs">
           <span class="text-[#d6cbb2]">Manual Deal</span>
           <button id="toggle-manual-deal" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
@@ -362,7 +362,17 @@
           </div>
         </div>
 
-        <div data-modes="nertz flippy palace" class="settings-mode-row flex items-center justify-between text-xs pt-1 border-t border-white/10">
+        <div data-modes="scoundrel" class="settings-mode-row space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#d6cbb2]">Weapon Limit</span>
+            <div class="flex gap-1">
+              <button id="scoundrel-rule-lte" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">≤ Official</button>
+              <button id="scoundrel-rule-lt" class="pixel-btn px-2 py-1 rounded text-xs font-bold">&lt; Strict</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-modes="nertz flippy palace scoundrel" class="settings-mode-row flex items-center justify-between text-xs pt-1 border-t border-white/10">
           <span class="text-[#d6cbb2]">Quick Tips</span>
           <button id="btn-replay-tips" class="pixel-btn px-2.5 py-1 rounded text-xs font-bold">Replay</button>
         </div>
@@ -543,7 +553,9 @@
       palaceSevens: true,
       palaceBlindFlip: true,
       palacePlayOut: "first", // "first" (1st winner ends) | "last" (play until last loser)
-      tipsSeen: { flippy: false, nertz: false, palace: false }
+      scoundrelStrict: false, // false = <= last slain (official), true = < last slain (strict)
+      scoundrelBest: null,    // highest recorded Scoundrel score (number | null)
+      tipsSeen: { flippy: false, nertz: false, palace: false, scoundrel: false }
     };
 
     const PREFS_KEY = "a_deck_of_cards_prefs_v1";
@@ -574,12 +586,14 @@
           settings.palaceSevens = settings.palaceSevens !== false;
           settings.palaceBlindFlip = settings.palaceBlindFlip !== false;
           settings.palacePlayOut = settings.palacePlayOut === "last" ? "last" : "first";
+          settings.scoundrelStrict = !!settings.scoundrelStrict;
+          settings.scoundrelBest = (typeof data.settings.scoundrelBest === "number" && Number.isFinite(data.settings.scoundrelBest)) ? data.settings.scoundrelBest : null;
           settings.music = settings.music !== false;
           settings.showStats = settings.showStats !== false;
           settings.holdemHighlight = !!settings.holdemHighlight;
           settings.nertzHighlight = !!settings.nertzHighlight;
           const ts = (data.settings.tipsSeen && typeof data.settings.tipsSeen === "object") ? data.settings.tipsSeen : {};
-          settings.tipsSeen = { flippy: !!ts.flippy, nertz: !!ts.nertz, palace: !!ts.palace };
+          settings.tipsSeen = { flippy: !!ts.flippy, nertz: !!ts.nertz, palace: !!ts.palace, scoundrel: !!ts.scoundrel };
         }
         if (Array.isArray(data.opponents) && data.opponents.length === 3) {
           for (let i = 0; i < 3; i++) {
@@ -1803,6 +1817,65 @@
               [79, null, 76, null, 72, null, 76, null],
               [78, 81, 83, null, 81, null, 78, null],
               [79, null, 74, null, 79, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 10) Scoundrel: Moody D-minor Dungeon Crawl (~57.6s at 100 BPM, 24 bars)
+      scoundrel: makeSong({
+        name: "Torchlit Crypt",
+        bpm: 100, swing: 0.04, leadType: "rhodes", groove: "clockwork",
+        sections: [
+          {
+            energy: 0.88,
+            chords: [
+              [38, 53, 57, 62], [41, 57, 60, 65], [46, 58, 62, 65], [45, 57, 61, 64],
+              [38, 53, 57, 62], [43, 58, 62, 67], [46, 58, 62, 65], [45, 57, 61, 64]
+            ],
+            melody: [
+              [69, null, 74, null, 72, 70, 69, null],
+              [65, null, 69, 72, 70, null, 69, null],
+              [70, null, 74, null, 77, null, 74, 70],
+              [69, null, 73, null, 69, null, null, null],
+              [74, null, 77, 76, 74, null, 69, null],
+              [70, null, 74, null, 70, 69, 67, null],
+              [65, 69, 70, null, 74, null, 72, null],
+              [69, null, 67, null, 64, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [46, 58, 62, 65, 69], [48, 60, 64, 67], [41, 57, 60, 65], [38, 53, 57, 62],
+              [43, 58, 62, 67], [45, 57, 61, 64], [38, 53, 57, 62], [45, 57, 61, 64]
+            ],
+            melody: [
+              [74, 77, 81, null, 77, null, 74, null],
+              [76, null, 79, 76, 72, null, 76, null],
+              [77, null, 74, 72, 69, null, 72, null],
+              [74, null, 69, null, 65, null, null, null],
+              [70, 74, 79, null, 77, null, 74, 70],
+              [73, null, 76, null, 73, null, 69, null],
+              [74, null, 77, 74, 70, null, 69, null],
+              [69, null, 64, null, 69, null, null, null]
+            ]
+          },
+          {
+            energy: 0.92,
+            chords: [
+              [38, 53, 57, 62], [43, 58, 62, 67], [48, 60, 64, 67], [41, 57, 60, 65],
+              [46, 58, 62, 65], [43, 58, 62, 67], [45, 57, 61, 64], [38, 53, 57, 62]
+            ],
+            melody: [
+              [74, null, 69, 70, 74, null, 72, null],
+              [70, null, 67, null, 70, null, 74, null],
+              [76, null, 72, 74, 76, null, 79, null],
+              [77, null, 72, null, 69, null, null, null],
+              [74, 77, 74, null, 70, null, 74, null],
+              [70, null, 67, null, 69, null, 70, null],
+              [69, 73, 76, null, 73, null, 69, null],
+              [74, null, 69, null, 62, null, null, null]
             ]
           }
         ]
@@ -16298,6 +16371,1416 @@
     }
 
     // =========================================================================
+    // 9C. MODE: SCOUNDREL (44-Card Dungeon-Crawler Solitaire — Gage & Bieg)
+    // =========================================================================
+    function createScoundrelDeck() {
+      const deck = [];
+      for (let s = 0; s < 4; s++) {
+        const isRedSuit = (s === 1 || s === 3); // Hearts = 1, Diamonds = 3
+        for (let r = 1; r <= 13; r++) {
+          // Remove Red Aces (1) and Red Face Cards (11, 12, 13) -> 44-card Dungeon Deck!
+          if (isRedSuit && (r === 1 || r >= 11)) continue;
+          deck.push(makeCard(s, r));
+        }
+      }
+      return deck;
+    }
+
+    function scoundrelType(c) {
+      if (!c) return null;
+      if (c.suit === 1) return "potion";
+      if (c.suit === 3) return "weapon";
+      return "monster"; // Spades (0) & Clubs (2)
+    }
+
+    function scoundrelValue(c) {
+      if (!c) return 0;
+      return c.rank === 1 ? 14 : c.rank; // 2..10, J=11, Q=12, K=13, A=14
+    }
+
+    class ScoundrelMode {
+      constructor() {
+        this.id = "scoundrel";
+        this.cards = [];
+        this.dungeon = []; // [bottom ... top], pop() draws from top, unshift() tucks to bottom
+        this.room = [null, null, null, null];
+        this.discard = [];
+        this.weapon = null;
+        this.slain = []; // Monsters stacked on top of equipped weapon (oldest -> newest)
+        this.hp = 20;
+        this.maxHp = 20;
+        this.displayHp = 20; // Smooth trailing HP animation bar
+        this.hpFlash = 0;    // >0 green heal flash, <0 red damage flash
+        this.hpPopups = [];  // Floating +HP / -HP numbers near HP bar
+        this.roomNum = 1;
+        this.roomResolved = 0;
+        this.potionUsedThisRoom = false;
+        this.fledLastRoom = false;
+        this.fleeCount = 0;
+        this.monstersSlain = 0;
+        this.finalPotionBonus = 0;
+        this.selectedSlot = -1;
+        this.phase = "riffle"; // riffle | deal | play | won | lost
+        this.dealQueue = [];
+        this.dealTimer = 0;
+        this.dealDragging = false;
+        this.riffle = null;
+        this.scoundrelFX = null; // { headline, subline, color, bg, textHi, t, dur }
+        this.dragCard = null;
+        this.dragSlot = -1;
+        this.dragOffX = 0;
+        this.dragOffY = 0;
+        this.layoutInfo = {};
+        this.onResize(viewW, viewH);
+        this.newGame();
+      }
+
+      newMatch() {
+        this.newGame();
+      }
+
+      onResize(w, h) {
+        // Generous, crisp cards for both narrow mobile portrait and desktop
+        const maxWByW = Math.floor((w - 42) / 4.48);
+        const maxHByH = Math.floor((h - (settings.showStats ? 220 : 196)) / 2.25);
+        const maxWByH = Math.floor(maxHByH * SPRITE_W / SPRITE_H);
+        cardW = Math.max(56, Math.min(86, Math.min(maxWByW, maxWByH)));
+        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+
+        const cx = Math.round(w * 0.5);
+        const roomGap = Math.max(7, Math.min(18, Math.round(cardW * 0.16)));
+        const roomTotalW = 4 * cardW + 3 * roomGap;
+        const hudW = Math.min(w - 20, Math.max(roomTotalW + 12, 310));
+        const hudX = Math.round(cx - hudW * 0.5);
+        const hudY = settings.showStats ? 36 : 12;
+        const hudH = 44;
+        const hudBot = hudY + hudH;
+
+        // Lower Equipment / Deck / Discard row anchored cleanly near bottom
+        const lowerScale = Math.min(0.92, Math.max(0.74, (w - 30) / (cardW * 4.85)));
+        const lowCW = Math.round(cardW * lowerScale);
+        const lowCH = Math.round(cardH * lowerScale);
+        const lowerY = h - Math.round(lowCH * 0.5) - 28;
+        const lowerTop = lowerY - Math.round(lowCH * 0.5);
+
+        // Room chamber centered gracefully between Top HP HUD and Lower Equipment row
+        const availMidTop = hudBot + 26;
+        const availMidBot = lowerTop - 36;
+        const roomY = Math.round(Math.max(
+          availMidTop + cardH * 0.5,
+          Math.min(availMidBot - cardH * 0.5 - 20, availMidTop + (availMidBot - availMidTop) * 0.44)
+        ));
+        const roomStartX = Math.round(cx - roomTotalW * 0.5 + cardW * 0.5);
+        const roomSlots = [0, 1, 2, 3].map(i => ({
+          x: Math.round(roomStartX + i * (cardW + roomGap)),
+          y: roomY
+        }));
+        const roomBadgeY = roomY + Math.round(cardH * 0.5) + 6;
+        const roomFrame = {
+          x: Math.round(roomSlots[0].x - cardW * 0.5 - 8),
+          y: Math.round(roomY - cardH * 0.5 - 22),
+          w: Math.round(roomTotalW + 16),
+          h: Math.round(cardH + 46)
+        };
+
+        // Callout banner sits strictly in the open corridor between Room and Lower Row
+        const bannerY = Math.round(((roomFrame.y + roomFrame.h) + lowerTop) * 0.5);
+
+        // Lower horizontal layout: Dungeon (left), Equipped Weapon + Slain Stack (center), Discard (right)
+        const tableW = Math.min(w - 24, Math.max(roomTotalW + 14, 340));
+        const deckX = Math.round(cx - tableW * 0.5 + lowCW * 0.5);
+        const discardX = Math.round(cx + tableW * 0.5 - lowCW * 0.5);
+        const innerLeft = deckX + Math.round(lowCW * 0.5) + 12;
+        const innerRight = discardX - Math.round(lowCW * 0.5) - 12;
+        const weaponRackW = Math.max(lowCW + 12, innerRight - innerLeft);
+        const weaponCenterX = Math.round((innerLeft + innerRight) * 0.5);
+
+        this.layoutInfo = {
+          w, h, cx, bannerY,
+          hudRect: { x: hudX, y: hudY, w: hudW, h: hudH },
+          roomY, roomSlots, roomGap, roomBadgeY, roomFrame,
+          lowerScale, lowCW, lowCH, lowerY,
+          deckPos: { x: deckX, y: lowerY },
+          discardPos: { x: discardX, y: lowerY },
+          weaponArea: {
+            left: innerLeft,
+            right: innerRight,
+            cx: weaponCenterX,
+            y: lowerY,
+            w: weaponRackW
+          }
+        };
+
+        if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
+      }
+
+      launchCardFlight(card, x0, y0, opts = {}) {
+        if (!card) return;
+        card.x = x0;
+        card.y = y0;
+        card.flight = {
+          x0,
+          y0,
+          rot0: card.rot || 0,
+          t: -(opts.delay || 0),
+          dur: opts.dur || 0.38,
+          arcX: opts.arcX || 0,
+          arcY: opts.arcY || 0,
+          lift: opts.lift ?? 1.2,
+          spin: opts.spin || 0,
+          flipSlow: !!opts.flipSlow,
+          z: opts.z ?? (topZ + 40)
+        };
+      }
+
+      newGame() {
+        hideOverlay();
+        this.cards = createScoundrelDeck();
+        shuffleArray(this.cards);
+        const dp = this.layoutInfo.deckPos;
+        this.cards.forEach(c => {
+          c.faceUp = false;
+          c.flip = 0; c.tflip = 0;
+          c.x = this.layoutInfo.cx; c.y = this.layoutInfo.roomY;
+          c.tx = dp.x; c.ty = dp.y;
+          c.rot = 0; c.trot = 0;
+          c.scale = this.layoutInfo.lowerScale; c.tscale = this.layoutInfo.lowerScale;
+          c.highlight = null;
+          c.selected = false;
+          c.dim = 0; c.tdim = 0;
+          c.pulse = 0;
+          c.flight = null;
+          c.springFlick = null;
+          c.owner = { zone: "dungeon" };
+        });
+
+        this.dungeon = [...this.cards];
+        this.room = [null, null, null, null];
+        this.discard = [];
+        this.weapon = null;
+        this.slain = [];
+        this.hp = 20;
+        this.displayHp = 20;
+        this.hpFlash = 0;
+        this.hpPopups = [];
+        this.roomNum = 1;
+        this.roomResolved = 0;
+        this.potionUsedThisRoom = false;
+        this.fledLastRoom = false;
+        this.fleeCount = 0;
+        this.monstersSlain = 0;
+        this.finalPotionBonus = 0;
+        this.selectedSlot = -1;
+        this.scoundrelFX = null;
+        this.dragCard = null;
+        this.dragSlot = -1;
+        this.dealDragging = false;
+        this.dealQueue = [];
+        this.phase = "riffle";
+
+        setStatus("Scoundrel: Shuffling 44-card Dungeon...");
+        this.riffle = new DeckRiffleAnim(this.cards, this.layoutInfo.cx, this.layoutInfo.roomY, () => {
+          this.riffle = null;
+          this.queueRoomDeal();
+        }, 0.008, 0.12);
+        refreshActionBar();
+        updateCTA();
+      }
+
+      queueRoomDeal() {
+        this.dealQueue = [];
+        for (let i = 0; i < 4; i++) {
+          if (!this.room[i] && this.dealQueue.length < this.dungeon.length) {
+            this.dealQueue.push(i);
+          }
+        }
+        if (this.dealQueue.length > 0) {
+          this.phase = "deal";
+          this.dealTimer = 0.06;
+        } else {
+          this.phase = "play";
+        }
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+        updateCTA();
+      }
+
+      dealNextRoomCard(flickVel = null) {
+        if (!this.dealQueue.length || !this.dungeon.length) return;
+        const slot = this.dealQueue.shift();
+        const c = this.dungeon.pop();
+        if (c) {
+          const dp = this.layoutInfo.deckPos;
+          c.faceUp = true;
+          c.tflip = 1;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          this.room[slot] = c;
+          if (!(flickVel && flickVel.speed >= 200)) {
+            this.launchCardFlight(c, dp.x, dp.y, { dur: 0.34, arcY: -18, lift: 1.15 });
+          }
+          sfx.deal(this.layoutInfo.roomSlots[slot].x, slot);
+          haptic(4);
+        }
+        this.layout(false);
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
+        if (!this.dealQueue.length) {
+          this.phase = "play";
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+          if (this.roomNum === 1) maybeStartCoach("scoundrel");
+        } else if (settings.manualDeal) {
+          this.updateStatus();
+        }
+      }
+
+      autoFinishDeal() {
+        if (!this.dealQueue.length) return;
+        const step = () => {
+          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
+          this.dealNextRoomCard();
+          if (this.dealQueue.length) setTimeout(step, 55);
+        };
+        step();
+      }
+
+      getWeaponLimit() {
+        if (!this.weapon) return null;
+        if (!this.slain.length) return Infinity;
+        return scoundrelValue(this.slain[this.slain.length - 1]);
+      }
+
+      canUseWeaponOn(monsterCard) {
+        if (!this.weapon || !monsterCard || scoundrelType(monsterCard) !== "monster") return false;
+        const lim = this.getWeaponLimit();
+        if (lim === Infinity) return true;
+        const mv = scoundrelValue(monsterCard);
+        return settings.scoundrelStrict ? (mv < lim) : (mv <= lim);
+      }
+
+      getWeaponDamage(monsterCard) {
+        if (!this.weapon || !monsterCard) return scoundrelValue(monsterCard);
+        return Math.max(0, scoundrelValue(monsterCard) - scoundrelValue(this.weapon));
+      }
+
+      canFlee() {
+        return this.phase === "play"
+          && this.roomResolved === 0
+          && !this.fledLastRoom
+          && this.dungeon.length > 0
+          && this.room.every(Boolean);
+      }
+
+      getRoomCount() {
+        let cnt = 0;
+        for (let i = 0; i < 4; i++) if (this.room[i]) cnt++;
+        return cnt;
+      }
+
+      getRequiredResolvesThisRoom() {
+        // With cards left in Dungeon, resolve 3 of 4 (1 carries over). On the final Room (deck empty), clear ALL!
+        const activeCount = this.getRoomCount();
+        if (this.dungeon.length === 0) return this.roomResolved + activeCount;
+        return 3;
+      }
+
+      triggerFX(headline, subline, color, bg, textHi, dur = 1.55) {
+        this.scoundrelFX = { headline, subline, color, bg, textHi, t: 0, dur };
+      }
+
+      spawnHpPopup(text, color) {
+        const H = this.layoutInfo.hudRect;
+        this.hpPopups.push({
+          text,
+          color,
+          x: H.x + Math.round(H.w * 0.44),
+          y: H.y + 18,
+          t: 0,
+          dur: 1.15
+        });
+      }
+
+      fleeRoom() {
+        if (!this.canFlee()) return false;
+        const dp = this.layoutInfo.deckPos;
+        this.selectedSlot = -1;
+        const fled = [];
+        for (let i = 0; i < 4; i++) {
+          if (this.room[i]) {
+            fled.push(this.room[i]);
+            this.room[i] = null;
+          }
+        }
+        // Place all 4 cards onto the BOTTOM of the Dungeon deck (unshift)
+        fled.forEach((c, idx) => {
+          const ox = c.x, oy = c.y;
+          c.faceUp = false;
+          c.tflip = 0;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          this.dungeon.unshift(c);
+          this.launchCardFlight(c, ox, oy, { dur: 0.36, delay: idx * 0.04, arcY: 22, lift: 1.0 });
+        });
+
+        this.fledLastRoom = true;
+        this.fleeCount++;
+        this.roomResolved = 0;
+        this.potionUsedThisRoom = false;
+        this.roomNum++;
+        sfx.shuffleBridge();
+        haptic(6);
+        spawnDust(dp.x, dp.y, 10, "#d8cfb8");
+        this.triggerFX(
+          "💨 FLED ROOM!",
+          "4 cards tucked under Dungeon — must face the next Room!",
+          "#ffd966", "rgba(38, 28, 10, 0.95)", "#fff3be", 1.7
+        );
+        this.queueRoomDeal();
+        return true;
+      }
+
+      resolveCard(slot, mode = "auto", flickVel = null) {
+        if (this.phase !== "play") return false;
+        const card = this.room[slot];
+        if (!card) return false;
+
+        const type = scoundrelType(card);
+        const val = scoundrelValue(card);
+        const isLastCardInDungeon = (this.dungeon.length === 0 && this.getRoomCount() === 1);
+        const ox = card.x, oy = card.y;
+        const discP = this.layoutInfo.discardPos;
+        const weapP = this.layoutInfo.weaponArea;
+
+        // Validate explicit weapon attack
+        if (type === "monster" && mode === "weapon" && !this.canUseWeaponOn(card)) {
+          sfx.invalid(ox);
+          haptic(8);
+          const lim = this.getWeaponLimit();
+          const op = settings.scoundrelStrict ? "<" : "≤";
+          setStatus(this.weapon ? `Weapon too dull! Only works on monsters ${op} ${lim}.` : "No weapon equipped — fight Barehanded!");
+          return false;
+        }
+
+        // Clear card from Room slot
+        this.room[slot] = null;
+        this.roomResolved++;
+        this.selectedSlot = -1;
+        card.selected = false;
+        card.highlight = null;
+        card.tdim = 0;
+
+        if (type === "potion") {
+          this.discard.push(card);
+          if (!this.potionUsedThisRoom) {
+            this.potionUsedThisRoom = true;
+            if (isLastCardInDungeon && this.hp === this.maxHp) {
+              this.finalPotionBonus = val;
+              this.hpFlash = 1.0;
+              this.spawnHpPopup(`+${val} BONUS!`, "#ffd966");
+              sfx.win();
+              haptic([6, 10, 6]);
+              spawnSpark(discP.x, discP.y, 16, "#6ef5c6");
+              this.triggerFX(`♥ FINAL POTION +${val} BONUS!`, "Already at 20 HP — added to your final score!", "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 1.6);
+            } else {
+              const prev = this.hp;
+              this.hp = Math.min(this.maxHp, this.hp + val);
+              const gained = this.hp - prev;
+              this.hpFlash = 1.0;
+              this.spawnHpPopup(gained > 0 ? `+${gained} HP` : "MAX 20 HP", "#6ef5c6");
+              sfx.snap(discP.x, 4);
+              haptic(6);
+              spawnSpark(discP.x, discP.y, 12, "#6ef5c6");
+              this.triggerFX(
+                gained > 0 ? `♥ HEALED +${gained} HP` : `♥ AT MAX HP (20/20)`,
+                gained < val && gained > 0 ? `Capped at 20 HP (${cardLabel(card)})` : `Drank ${cardLabel(card)} (1/1 potion used this room)`,
+                "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 1.45
+              );
+            }
+          } else {
+            sfx.drop(discP.x, 0.4);
+            haptic(4);
+            spawnDust(discP.x, discP.y, 6, "#bfb499");
+            this.triggerFX(
+              `♥ POTION LIMIT REACHED`,
+              `${cardLabel(card)} discarded with no effect (1 per Room)`,
+              "#c8beaa", "rgba(28, 26, 22, 0.94)", "#ebe2cc", 1.45
+            );
+          }
+          if (!(flickVel && flickVel.speed >= 200)) {
+            this.launchCardFlight(card, ox, oy, { dur: 0.36, arcY: -20, lift: 1.2 });
+          }
+          this.layout(false);
+          if (flickVel && flickVel.speed >= 200) launchSpringFlick(card, flickVel);
+        } else if (type === "weapon") {
+          // Discard old weapon + all monsters stacked on it
+          if (this.weapon) {
+            const oldItems = [this.weapon, ...this.slain];
+            oldItems.forEach((oc, idx) => {
+              const rx = oc.x, ry = oc.y;
+              oc.selected = false;
+              oc.highlight = null;
+              oc.tdim = 0;
+              this.discard.push(oc);
+              this.launchCardFlight(oc, rx, ry, { dur: 0.36, delay: idx * 0.03, arcY: -14, lift: 1.0 });
+            });
+          }
+          this.weapon = card;
+          this.slain = [];
+          sfx.snap(weapP.cx, 5);
+          haptic(7);
+          spawnSpark(weapP.cx, weapP.y, 12, "#ffd966");
+          this.triggerFX(
+            `⚔ EQUIPPED ${cardLabel(card)}!`,
+            `Blocks up to ${val} damage — fresh durability (any monster)`,
+            "#ffd966", "rgba(42, 32, 10, 0.95)", "#fff3be", 1.45
+          );
+          if (!(flickVel && flickVel.speed >= 200)) {
+            this.launchCardFlight(card, ox, oy, { dur: 0.36, arcY: -16, lift: 1.25 });
+          }
+          this.layout(false);
+          if (flickVel && flickVel.speed >= 200) launchSpringFlick(card, flickVel);
+        } else {
+          // Monster (Spade / Club)
+          const useWeapon = (mode === "weapon") || (mode === "auto" && this.canUseWeaponOn(card));
+          this.monstersSlain++;
+          if (useWeapon) {
+            const dmg = this.getWeaponDamage(card);
+            this.slain.push(card);
+            this.hp -= dmg;
+            if (dmg > 0) {
+              this.hpFlash = -1.0;
+              this.spawnHpPopup(`−${dmg} HP`, "#ff7b7b");
+              sfx.burn(weapP.cx);
+              haptic([8, 12, 8], Math.min(4.2, 1.2 + dmg * 0.35));
+              spawnSpark(weapP.cx, weapP.y, 12, "#ff9642");
+            } else {
+              this.spawnHpPopup("0 DMG!", "#6ef5c6");
+              sfx.snap(weapP.cx, 6);
+              haptic(7, 1.0);
+              spawnSpark(weapP.cx, weapP.y, 14, "#ffd966");
+            }
+            const op = settings.scoundrelStrict ? "<" : "≤";
+            this.triggerFX(
+              dmg === 0 ? `⚔ CLEAN KILL ${cardLabel(card)}!` : `⚔ SLAY ${cardLabel(card)} (−${dmg} HP)`,
+              `${cardLabel(this.weapon)} now dulled to monsters ${op} ${val}`,
+              dmg === 0 ? "#6ef5c6" : "#ffbe55",
+              dmg === 0 ? "rgba(12, 38, 28, 0.95)" : "rgba(48, 28, 10, 0.95)",
+              dmg === 0 ? "#caffec" : "#ffe7b5",
+              1.5
+            );
+            if (!(flickVel && flickVel.speed >= 200)) {
+              this.launchCardFlight(card, ox, oy, { dur: 0.36, arcY: -18, lift: 1.3 });
+            }
+            this.layout(false);
+            if (flickVel && flickVel.speed >= 200) launchSpringFlick(card, flickVel);
+          } else {
+            // Barehanded combat: take full monster value as damage, discard monster
+            const dmg = val;
+            this.discard.push(card);
+            this.hp -= dmg;
+            this.hpFlash = -1.0;
+            this.spawnHpPopup(`−${dmg} HP`, "#ff6b6b");
+            sfx.burn(discP.x);
+            haptic([10, 14, 10], Math.min(5.0, 1.6 + dmg * 0.3));
+            spawnSpark(discP.x, discP.y, 14, "#ff6b6b");
+            this.triggerFX(
+              `👊 BAREHANDED ${cardLabel(card)} (−${dmg} HP)`,
+              this.weapon ? `Saved ${cardLabel(this.weapon)} durability!` : "Took full damage barehanded",
+              "#ff7b7b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 1.5
+            );
+            if (!(flickVel && flickVel.speed >= 200)) {
+              this.launchCardFlight(card, ox, oy, { dur: 0.36, arcY: -18, lift: 1.25 });
+            }
+            this.layout(false);
+            if (flickVel && flickVel.speed >= 200) launchSpringFlick(card, flickVel);
+          }
+        }
+
+        this.checkRoomOrEnd();
+        return true;
+      }
+
+      getRemainingMonstersSum() {
+        let sum = 0;
+        for (const c of this.dungeon) {
+          if (scoundrelType(c) === "monster") sum += scoundrelValue(c);
+        }
+        for (let i = 0; i < 4; i++) {
+          const c = this.room[i];
+          if (c && scoundrelType(c) === "monster") sum += scoundrelValue(c);
+        }
+        return sum;
+      }
+
+      recordBestScore(score) {
+        const isNew = (settings.scoundrelBest === null || score > settings.scoundrelBest);
+        if (isNew) {
+          settings.scoundrelBest = score;
+          savePrefs();
+        }
+        return isNew;
+      }
+
+      checkRoomOrEnd() {
+        // 1) Loss check: HP dropped to 0 or below!
+        if (this.hp <= 0) {
+          this.phase = "lost";
+          const remMonsters = this.getRemainingMonstersSum();
+          const score = this.hp - remMonsters;
+          const isNewBest = this.recordBestScore(score);
+          sfx.deadlock();
+          haptic([14, 20, 18], 4.5);
+          this.layout(false);
+          const scores = [
+            { label: "Final Score", val: `${score}${isNewBest ? " 🏆" : ""}` },
+            { label: "Best Score", val: `${settings.scoundrelBest}` },
+            { label: "Ending HP", val: `${this.hp}` },
+            { label: "Monsters Left", val: `−${remMonsters} pts` }
+          ];
+          setStatus(`Slain in Room ${this.roomNum} · Score ${score}`);
+          showOverlay(
+            "💀 Slain in the Dungeon",
+            `Fell in Room ${this.roomNum} (${this.monstersSlain} monsters slain).\nScore = ${this.hp} HP − ${remMonsters} remaining monster value.`,
+            scores,
+            "New Run",
+            () => this.newGame()
+          );
+          refreshActionBar();
+          updateCTA();
+          return;
+        }
+
+        const rem = this.room.filter(Boolean);
+
+        // 2) Win check: Dungeon deck empty AND all Room cards cleared!
+        if (this.dungeon.length === 0 && rem.length === 0) {
+          this.phase = "won";
+          const score = this.hp + this.finalPotionBonus;
+          const isNewBest = this.recordBestScore(score);
+          sfx.win();
+          haptic([10, 14, 10, 14, 12], 2.5);
+          spawnSpark(this.layoutInfo.cx, this.layoutInfo.roomY, 26, "#ffd966");
+          spawnSpark(this.layoutInfo.cx, this.layoutInfo.roomY, 18, "#6ef5c6");
+          const scores = [
+            { label: "Final Score", val: `${score}${isNewBest ? " 🏆" : ""}` },
+            { label: "Best Score", val: `${settings.scoundrelBest}` },
+            { label: "Remaining HP", val: `${this.hp} / 20` },
+            { label: "Rooms Cleared", val: `${this.roomNum}` }
+          ];
+          const bonusLine = this.finalPotionBonus > 0
+            ? `\nFinal Potion Bonus at 20 HP: +${this.finalPotionBonus}!`
+            : "";
+          setStatus(`Dungeon Cleared! Final Score: ${score}`);
+          showOverlay(
+            "👑 Dungeon Cleared!",
+            `You conquered all 44 cards in ${this.roomNum} rooms (${this.monstersSlain} monsters slain)!${bonusLine}`,
+            scores,
+            "Play Again",
+            () => this.newGame()
+          );
+          refreshActionBar();
+          updateCTA();
+          return;
+        }
+
+        // 3) Advance to Next Room once 3 cards are resolved and 1 card remains!
+        if (this.roomResolved >= 3 && rem.length === 1) {
+          const carry = rem[0];
+          const cx0 = carry.x, cy0 = carry.y;
+          this.room = [carry, null, null, null];
+          this.roomResolved = 0;
+          this.potionUsedThisRoom = false;
+          this.fledLastRoom = false;
+          this.roomNum++;
+          this.launchCardFlight(carry, cx0, cy0, { dur: 0.30, lift: 0.8 });
+          this.queueRoomDeal();
+          return;
+        }
+
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+        updateCTA();
+      }
+
+      updateStatus() {
+        if (this.riffle && this.riffle.active) {
+          setStatus("Scoundrel: Shuffling 44-card Dungeon...");
+        } else if (this.phase === "deal") {
+          if (settings.manualDeal) {
+            setStatus(`Room ${this.roomNum}: Tap or flick Dungeon Deck to deal (${this.dealQueue.length} left) or Deal Room`);
+          } else {
+            setStatus(`Entering Room ${this.roomNum}...`);
+          }
+        } else if (this.phase === "play") {
+          if (this.selectedSlot >= 0 && this.room[this.selectedSlot]) {
+            const c = this.room[this.selectedSlot];
+            const t = scoundrelType(c);
+            const v = scoundrelValue(c);
+            if (t === "potion") {
+              if (this.potionUsedThisRoom) {
+                setStatus(`${cardLabel(c)} (Potion): Limit 1 per Room already used — discards for +0 HP`);
+              } else if (this.dungeon.length === 0 && this.getRoomCount() === 1 && this.hp === 20) {
+                setStatus(`${cardLabel(c)} (Final Potion): +${v} bonus score at 20 HP!`);
+              } else {
+                const gain = Math.min(20 - this.hp, v);
+                setStatus(`${cardLabel(c)} (Potion): Restores +${gain} HP (${this.hp} → ${this.hp + gain})`);
+              }
+            } else if (t === "weapon") {
+              const rep = this.weapon ? ` — replaces ${cardLabel(this.weapon)}` : "";
+              setStatus(`${cardLabel(c)} (Weapon): Equip ATK ${v}${rep}`);
+            } else {
+              if (this.canUseWeaponOn(c)) {
+                const wd = this.getWeaponDamage(c);
+                const op = settings.scoundrelStrict ? "<" : "≤";
+                setStatus(`${cardLabel(c)} (Monster ${v}): Weapon takes ${wd} dmg (dulls to ${op}${v}) or Barehanded −${v} HP`);
+              } else {
+                const why = this.weapon
+                  ? `Weapon dulled (needs ${settings.scoundrelStrict ? "<" : "≤"}${this.getWeaponLimit()})`
+                  : "No weapon";
+                setStatus(`${cardLabel(c)} (Monster ${v}): ${why} — must fight Barehanded (−${v} HP)`);
+              }
+            }
+          } else {
+            const need = this.getRequiredResolvesThisRoom();
+            const left = Math.max(0, need - this.roomResolved);
+            const fleeHint = this.canFlee() ? " · or Flee Room" : (this.fledLastRoom ? " · Can't flee twice!" : "");
+            setStatus(`Room ${this.roomNum}: Resolve ${left} more ${left === 1 ? "card" : "cards"} (tap to inspect, drag/flick to act)${fleeHint}`);
+          }
+        }
+      }
+
+      getActions() {
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          return [{ id: "dealroom", label: "Deal Room", primary: true, fn: () => this.autoFinishDeal() }];
+        }
+        if (this.phase === "play") {
+          if (this.selectedSlot >= 0 && this.room[this.selectedSlot]) {
+            const sl = this.selectedSlot;
+            const c = this.room[sl];
+            const t = scoundrelType(c);
+            const v = scoundrelValue(c);
+            const btns = [];
+            if (t === "potion") {
+              const gain = this.potionUsedThisRoom ? 0 : Math.min(20 - this.hp, v);
+              const isBonus = !this.potionUsedThisRoom && this.dungeon.length === 0 && this.getRoomCount() === 1 && this.hp === 20;
+              const lbl = isBonus
+                ? `♥ Final Bonus (+${v})`
+                : (this.potionUsedThisRoom ? `Discard ${cardLabel(c)} (+0 HP)` : `♥ Drink (+${gain} HP)`);
+              btns.push({ id: "drink", label: lbl, primary: true, fn: () => this.resolveCard(sl, "auto") });
+            } else if (t === "weapon") {
+              btns.push({ id: "equip", label: `⚔ Equip ${cardLabel(c)}`, primary: true, fn: () => this.resolveCard(sl, "auto") });
+            } else {
+              if (this.canUseWeaponOn(c)) {
+                const wd = this.getWeaponDamage(c);
+                btns.push({
+                  id: "fightw",
+                  label: `⚔ Weapon (${wd === 0 ? "0 DMG" : "−" + wd + " HP"})`,
+                  primary: true,
+                  fn: () => this.resolveCard(sl, "weapon")
+                });
+                btns.push({
+                  id: "fightb",
+                  label: `👊 Bare (−${v} HP)`,
+                  fn: () => this.resolveCard(sl, "bare")
+                });
+              } else {
+                btns.push({
+                  id: "fightb",
+                  label: `👊 Barehanded (−${v} HP)`,
+                  primary: true,
+                  fn: () => this.resolveCard(sl, "bare")
+                });
+              }
+            }
+            btns.push({
+              id: "cancel",
+              label: "Cancel",
+              fn: () => {
+                this.selectedSlot = -1;
+                this.layout(false);
+                this.updateStatus();
+                refreshActionBar();
+              }
+            });
+            return btns;
+          }
+
+          const btns = [];
+          if (this.canFlee()) {
+            btns.push({ id: "flee", label: "💨 Flee Room", fn: () => this.fleeRoom() });
+          }
+          return btns;
+        }
+        return [];
+      }
+
+      getStats() {
+        return `♥ ${this.hp}/20 · Room ${this.roomNum} · Deck ${this.dungeon.length}`;
+      }
+
+      getCTA() {
+        return null;
+      }
+
+      layout(instant = false) {
+        const L = this.layoutInfo;
+        let z = 10;
+
+        // 1) Dungeon Deck (Left)
+        this.dungeon.forEach((c, i) => {
+          c.faceUp = false; c.tflip = 0;
+          c.tx = L.deckPos.x;
+          c.ty = L.deckPos.y - Math.min(i * 0.28, 9);
+          c.trot = 0;
+          c.tscale = L.lowerScale;
+          c.tlift = 0;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          c.z = z++;
+          c.owner = { zone: "dungeon" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.rot = 0; c.scale = c.tscale; c.flip = 0; }
+        });
+
+        // 2) Discard Pile (Right)
+        this.discard.forEach((c, i) => {
+          const isTop = (i === this.discard.length - 1);
+          const jitter = ((c.uid * 13) % 9) - 4;
+          c.faceUp = true; c.tflip = 1;
+          c.tx = L.discardPos.x + (isTop ? 0 : jitter * 0.5);
+          c.ty = L.discardPos.y - Math.min(i * 0.22, 6);
+          c.trot = isTop ? jitter * 0.01 : jitter * 0.02;
+          c.tscale = L.lowerScale;
+          c.tlift = 0;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          c.z = z++;
+          c.owner = { zone: "discard" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.rot = c.trot; c.scale = c.tscale; c.flip = 1; }
+        });
+
+        // 3) Equipped Weapon + Slain Monster Degradation Stack (Center)
+        if (this.weapon) {
+          const nSlain = this.slain.length;
+          const maxSpan = Math.max(0, L.weaponArea.w - L.lowCW);
+          const stepX = nSlain > 0 ? Math.min(Math.round(L.lowCW * 0.34), Math.floor(maxSpan / nSlain)) : 0;
+          const stackW = L.lowCW + nSlain * stepX;
+          const baseX = Math.round(L.weaponArea.cx - stackW * 0.5 + L.lowCW * 0.5);
+
+          const w = this.weapon;
+          w.faceUp = true; w.tflip = 1;
+          w.tx = baseX;
+          w.ty = L.weaponArea.y;
+          w.trot = 0;
+          w.tscale = L.lowerScale;
+          w.tlift = 0;
+          w.selected = false;
+          w.highlight = null;
+          w.tdim = 0;
+          w.z = z++;
+          w.owner = { zone: "weapon" };
+          if (instant) { w.x = w.tx; w.y = w.ty; w.rot = 0; w.scale = w.tscale; w.flip = 1; }
+
+          this.slain.forEach((sc, idx) => {
+            sc.faceUp = true; sc.tflip = 1;
+            sc.tx = baseX + (idx + 1) * stepX;
+            sc.ty = L.weaponArea.y + Math.min(idx + 1, 4) * 1.5;
+            sc.trot = 0.02 * ((idx % 2 === 0) ? 1 : -1);
+            sc.tscale = L.lowerScale;
+            sc.tlift = 0;
+            sc.selected = false;
+            sc.highlight = null;
+            sc.tdim = 0;
+            sc.z = z++;
+            sc.owner = { zone: "slain", index: idx };
+            if (instant) { sc.x = sc.tx; sc.y = sc.ty; sc.rot = sc.trot; sc.scale = sc.tscale; sc.flip = 1; }
+          });
+        }
+
+        // 4) The 4 Room Cards (Full Size!)
+        for (let i = 0; i < 4; i++) {
+          const c = this.room[i];
+          if (!c) continue;
+          const pos = L.roomSlots[i];
+          const isSel = (this.phase === "play" && this.selectedSlot === i);
+          const isWastedPotion = (this.phase === "play" && scoundrelType(c) === "potion" && this.potionUsedThisRoom);
+          c.faceUp = true; c.tflip = 1;
+          c.tx = pos.x;
+          c.ty = pos.y - (isSel ? 12 : 0);
+          c.trot = 0;
+          c.tscale = isSel ? 1.05 : 1.0;
+          c.tlift = isSel ? 0.85 : 0;
+          c.selected = isSel;
+          c.highlight = isSel ? "gold" : null;
+          c.tdim = isWastedPotion && !isSel ? 0.28 : 0;
+          c.z = z++;
+          c.owner = { zone: "room", slot: i };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.rot = 0; c.scale = c.tscale; c.flip = 1; }
+        }
+
+        topZ = z + 20;
+      }
+
+      hitDeck(x, y) {
+        const dp = this.layoutInfo.deckPos;
+        return Math.abs(x - dp.x) <= this.layoutInfo.lowCW * 0.65 && Math.abs(y - dp.y) <= this.layoutInfo.lowCH * 0.65;
+      }
+
+      hitDiscard(x, y) {
+        const dp = this.layoutInfo.discardPos;
+        return Math.abs(x - dp.x) <= this.layoutInfo.lowCW * 0.72 && Math.abs(y - dp.y) <= this.layoutInfo.lowCH * 0.72;
+      }
+
+      hitWeaponArea(x, y) {
+        const wa = this.layoutInfo.weaponArea;
+        return x >= wa.left - 8 && x <= wa.right + 8 && Math.abs(y - wa.y) <= this.layoutInfo.lowCH * 0.72;
+      }
+
+      onPointerDown(x, y) {
+        if (this.riffle && this.riffle.active) return;
+        if (isCoachOpenFor("scoundrel")) return;
+        deckFlick.reset(x, y);
+
+        if (this.phase === "deal" && settings.manualDeal && this.dealQueue.length) {
+          if (this.hitDeck(x, y)) {
+            this.dealDragging = true;
+            sfx.pickup(x);
+          }
+          return;
+        }
+
+        if (this.phase !== "play") return;
+
+        // Grab a Room card
+        const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone === "room");
+        if (hit) {
+          this.dragCard = hit;
+          this.dragSlot = hit.owner.slot;
+          this.dragOffX = hit.x - x;
+          this.dragOffY = hit.y - y;
+          hit.dragging = true;
+          hit.tlift = 1.25;
+          hit.z = topZ++;
+          sfx.pickup(x);
+          return;
+        }
+
+        // Tapping Weapon or Discard while a Room card is selected acts as a quick confirm!
+        if (this.selectedSlot >= 0 && this.room[this.selectedSlot]) {
+          const selCard = this.room[this.selectedSlot];
+          const t = scoundrelType(selCard);
+          if (this.hitWeaponArea(x, y)) {
+            if (t === "weapon") { this.resolveCard(this.selectedSlot, "auto"); return; }
+            if (t === "monster") { this.resolveCard(this.selectedSlot, "weapon"); return; }
+          }
+          if (this.hitDiscard(x, y)) {
+            if (t === "potion") { this.resolveCard(this.selectedSlot, "auto"); return; }
+            if (t === "monster") { this.resolveCard(this.selectedSlot, "bare"); return; }
+          }
+          // Tapping empty felt clears selection
+          this.selectedSlot = -1;
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+        }
+      }
+
+      onPointerMove(x, y) {
+        if (this.dealDragging || this.dragCard) deckFlick.push(x, y);
+        if (this.dragCard) {
+          this.dragCard.tx = x + this.dragOffX;
+          this.dragCard.ty = y + this.dragOffY;
+        }
+      }
+
+      onPointerUp(x, y, moved) {
+        if (isCoachOpenFor("scoundrel")) return;
+        const vel = deckFlick.getVelocity();
+
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          this.dealNextRoomCard(vel.speed >= 200 ? vel : null);
+          return;
+        }
+
+        if (!this.dragCard) return;
+        const card = this.dragCard;
+        const slot = this.dragSlot;
+        card.dragging = false;
+        this.dragCard = null;
+        this.dragSlot = -1;
+
+        if (this.phase !== "play" || this.room[slot] !== card) {
+          this.layout(false);
+          return;
+        }
+
+        const type = scoundrelType(card);
+        const wa = this.layoutInfo.weaponArea;
+        const dp = this.layoutInfo.discardPos;
+        const hud = this.layoutInfo.hudRect;
+
+        if (moved) {
+          const hitWeap = this.hitWeaponArea(x, y);
+          const hitDisc = this.hitDiscard(x, y);
+          const hitHud = (y <= hud.y + hud.h + 16);
+          const flickWeap = deckFlick.isAimedAt(wa.cx, wa.y, { minSpeed: 185, minDot: 0.35 });
+          const flickDisc = deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 185, minDot: 0.35 });
+          const flickHud = deckFlick.isAimedAt(this.layoutInfo.cx, hud.y + hud.h * 0.5, { minSpeed: 185, minDot: 0.45 });
+
+          if (type === "weapon") {
+            if (hitWeap || flickWeap || y > this.layoutInfo.roomY + cardH * 0.55) {
+              this.resolveCard(slot, "auto", vel.speed >= 200 ? vel : null);
+              return;
+            }
+          } else if (type === "potion") {
+            if (hitDisc || hitHud || flickDisc || flickHud || y > this.layoutInfo.roomY + cardH * 0.55) {
+              this.resolveCard(slot, "auto", vel.speed >= 200 ? vel : null);
+              return;
+            }
+          } else {
+            // Monster: Weapon rack = Weapon attack; Discard = Barehanded!
+            if (hitWeap) {
+              if (!this.resolveCard(slot, "weapon", vel.speed >= 200 ? vel : null)) {
+                this.layout(false);
+                if (vel.speed >= 240) launchSpringFlick(card, vel, { isMiss: true });
+              }
+              return;
+            }
+            if (hitDisc) {
+              this.resolveCard(slot, "bare", vel.speed >= 200 ? vel : null);
+              return;
+            }
+            // Flick disambiguation between Weapon (down-center) and Discard (down-right)
+            if (vel.speed >= 185) {
+              const target = deckFlick.pickTarget([
+                { id: "weapon", x: wa.cx, y: wa.y, bonus: this.canUseWeaponOn(card) ? 0.08 : -0.15 },
+                { id: "bare", x: dp.x, y: dp.y, bonus: 0 }
+              ], { minSpeed: 185, minDot: 0.35 });
+              if (target) {
+                if (!this.resolveCard(slot, target.id, vel)) {
+                  this.layout(false);
+                  launchSpringFlick(card, vel, { isMiss: true });
+                }
+                return;
+              }
+            }
+          }
+
+          this.layout(false);
+          if (vel.speed >= 240) launchSpringFlick(card, vel, { isMiss: true });
+          return;
+        }
+
+        // Tap behavior:
+        // - 1st tap selects & previews exact outcome in status + bottom bar (prevents misclicks!)
+        // - 2nd tap on the already-selected card executes its primary action immediately!
+        if (this.selectedSlot === slot) {
+          this.resolveCard(slot, "auto");
+        } else {
+          this.selectedSlot = slot;
+          sfx.hoverTick(x, 5);
+          haptic(4);
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+        }
+      }
+
+      update(dt) {
+        if (this.riffle && this.riffle.active) {
+          this.riffle.update(dt);
+        } else if (this.phase === "deal" && !settings.manualDeal && this.dealQueue.length) {
+          this.dealTimer -= dt;
+          if (this.dealTimer <= 0) {
+            this.dealTimer = 0.075;
+            this.dealNextRoomCard();
+          }
+        }
+
+        // Smooth trailing HP bar & damage/heal flash
+        const hpTarget = Math.max(0, Math.min(this.maxHp, this.hp));
+        this.displayHp += (hpTarget - this.displayHp) * (1 - Math.exp(-7.5 * dt));
+        if (Math.abs(this.displayHp - hpTarget) < 0.02) this.displayHp = hpTarget;
+        if (Math.abs(this.hpFlash) > 0.01) {
+          this.hpFlash *= Math.exp(-6.5 * dt);
+        } else {
+          this.hpFlash = 0;
+        }
+
+        // Update floating HP popups
+        for (let i = this.hpPopups.length - 1; i >= 0; i--) {
+          const p = this.hpPopups[i];
+          p.t += dt;
+          if (p.t >= p.dur) this.hpPopups.splice(i, 1);
+        }
+
+        // Fade combat/action banner
+        if (this.scoundrelFX) {
+          this.scoundrelFX.t += dt;
+          if (this.scoundrelFX.t >= this.scoundrelFX.dur) this.scoundrelFX = null;
+        }
+
+        updateCardsPhysics(this.cards, dt);
+      }
+
+      drawTableDecor(ctx) {
+        const L = this.layoutInfo;
+        const slotCol = FELT_THEMES[settings.felt].slot;
+        ctx.save();
+
+        // 1) Recessed Dungeon Chamber Frame around the 4 Room Slots
+        const F = L.roomFrame;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+        ctx.fillRect(F.x, F.y, F.w, F.h);
+        ctx.strokeStyle = "rgba(255, 240, 200, 0.16)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(F.x + 0.5, F.y + 0.5, F.w - 1, F.h - 1);
+
+        // Room header + 3-pip progress tracker inside top border of Chamber Frame
+        const req = this.getRequiredResolvesThisRoom();
+        const isFinalRoom = (this.dungeon.length === 0 && this.phase === "play");
+        const hdrY = F.y + 11;
+        ctx.font = "bold 9px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = isFinalRoom ? "#ffd966" : "#d8cfb8";
+        ctx.fillText(isFinalRoom ? `FINAL ROOM · CLEAR ALL` : `ROOM ${this.roomNum} · RESOLVE 3 OF 4`, F.x + 9, hdrY);
+
+        // Progress pips on top-right of chamber header
+        const pipCount = Math.min(4, Math.max(1, req));
+        const pipGap = 11;
+        const pipStartX = F.x + F.w - 12 - (pipCount - 1) * pipGap;
+        for (let i = 0; i < pipCount; i++) {
+          const done = i < this.roomResolved;
+          const px = pipStartX + i * pipGap;
+          ctx.fillStyle = done ? "#ffd966" : "rgba(255, 244, 215, 0.16)";
+          ctx.strokeStyle = done ? "#fff2b2" : "rgba(255, 244, 215, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px, hdrY - 4);
+          ctx.lineTo(px + 4, hdrY);
+          ctx.lineTo(px, hdrY + 4);
+          ctx.lineTo(px - 4, hdrY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Helper for card slot outlines
+        const drawSlot = (x, y, scale, label = "", glowCol = null, glowFill = null) => {
+          const cw = Math.round(cardW * scale);
+          const ch = Math.round(cardH * scale);
+          const rx = Math.round(x - cw * 0.5);
+          const ry = Math.round(y - ch * 0.5);
+          ctx.fillStyle = glowFill || "rgba(0, 0, 0, 0.17)";
+          ctx.fillRect(rx, ry, cw, ch);
+          ctx.strokeStyle = glowCol || slotCol;
+          ctx.lineWidth = glowCol ? 2 : 1.2;
+          ctx.strokeRect(rx + 0.5, ry + 0.5, cw - 1, ch - 1);
+          if (label) {
+            ctx.fillStyle = glowCol || "rgba(255, 244, 215, 0.34)";
+            ctx.font = "bold 9px ui-monospace, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, x, y);
+          }
+        };
+
+        // 4 Room card slots
+        for (let i = 0; i < 4; i++) {
+          const p = L.roomSlots[i];
+          drawSlot(p.x, p.y, 1.0, "", null);
+        }
+
+        // Contextual drop-zone glow when dragging OR selecting a Room card!
+        const activeCard = this.dragCard || (this.selectedSlot >= 0 ? this.room[this.selectedSlot] : null);
+        const activeType = scoundrelType(activeCard);
+        const glowWeapon = !!(activeCard && (activeType === "weapon" || (activeType === "monster" && this.canUseWeaponOn(activeCard))));
+        const glowDiscard = !!(activeCard && (activeType === "potion" || activeType === "monster"));
+
+        // Lower Row: Dungeon (Left), Weapon Rack (Center), Discard (Right)
+        drawSlot(L.deckPos.x, L.deckPos.y, L.lowerScale, this.dungeon.length ? "" : "EMPTY", null);
+        drawSlot(
+          L.discardPos.x, L.discardPos.y, L.lowerScale,
+          this.discard.length ? "" : "DISCARD",
+          glowDiscard ? (activeType === "potion" ? "#6ef5c6" : "#ff7b7b") : null,
+          glowDiscard ? (activeType === "potion" ? "rgba(110, 245, 198, 0.15)" : "rgba(255, 107, 107, 0.16)") : null
+        );
+
+        // Center Weapon Rack box (fits weapon + slain stack!)
+        const wa = L.weaponArea;
+        const rackX = Math.round(wa.left);
+        const rackY = Math.round(wa.y - L.lowCH * 0.5 - 3);
+        const rackW = Math.round(wa.w);
+        const rackH = Math.round(L.lowCH + 6);
+        ctx.fillStyle = glowWeapon ? "rgba(255, 217, 102, 0.14)" : "rgba(0, 0, 0, 0.16)";
+        ctx.fillRect(rackX, rackY, rackW, rackH);
+        ctx.strokeStyle = glowWeapon ? "#ffd966" : slotCol;
+        ctx.lineWidth = glowWeapon ? 2 : 1.2;
+        ctx.strokeRect(rackX + 0.5, rackY + 0.5, rackW - 1, rackH - 1);
+        if (!this.weapon) {
+          ctx.fillStyle = glowWeapon ? "#fff2b2" : "rgba(255, 244, 215, 0.34)";
+          ctx.font = "bold 9px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("⚔ WEAPON", wa.cx, wa.y);
+        }
+
+        // Manual Deal visual guide arrow
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active) && this.dealQueue.length) {
+          const nextSlot = this.dealQueue[0];
+          drawDealGuide(ctx, L.deckPos, L.roomSlots[nextSlot], "DEAL", L.deckPos.y + Math.round(L.lowCH * 0.5) + 12);
+        }
+
+        ctx.restore();
+      }
+
+      drawOverlay(ctx) {
+        const L = this.layoutInfo;
+        ctx.save();
+
+        // 1) TOP PIXEL HEALTH BAR & DUNGEON STATUS HUD
+        const H = L.hudRect;
+        const lowHpPulse = this.hp <= 5 && this.hp > 0 ? (0.5 + 0.5 * Math.sin(wigClock * 7.5)) : 0;
+        ctx.fillStyle = "rgba(10, 14, 12, 0.88)";
+        ctx.fillRect(H.x, H.y, H.w, H.h);
+        ctx.strokeStyle = lowHpPulse > 0.2
+          ? `rgba(255, 92, 92, ${0.55 + lowHpPulse * 0.45})`
+          : (this.hpFlash > 0.1 ? "#6ef5c6" : (this.hpFlash < -0.1 ? "#ff6b6b" : "rgba(255, 240, 200, 0.24)"));
+        ctx.lineWidth = (lowHpPulse > 0.2 || Math.abs(this.hpFlash) > 0.1) ? 2 : 1.2;
+        ctx.strokeRect(H.x + 0.5, H.y + 0.5, H.w - 1, H.h - 1);
+
+        // HP label + numeric readout on top row of HUD
+        const padX = 10;
+        ctx.font = "bold 11px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const clampedHp = Math.max(0, this.hp);
+        ctx.fillStyle = clampedHp <= 5 ? "#ff8585" : (clampedHp >= 15 ? "#a7f3d0" : "#fde68a");
+        ctx.fillText(`♥ HP ${clampedHp} / ${this.maxHp}`, H.x + padX, H.y + 13);
+
+        // Right-side status chips inside HUD: Potion Ready/Used & Flee indicator
+        const potTxt = this.potionUsedThisRoom ? "♥ POTION USED" : "♥ POTION READY";
+        ctx.font = "bold 9px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillStyle = this.potionUsedThisRoom ? "#9c9482" : "#6ef5c6";
+        ctx.fillText(potTxt, H.x + H.w - padX, H.y + 13);
+
+        // Segmented 20-pip pixel HP bar with smooth trailing damage/heal ghost bar!
+        const barX = H.x + padX;
+        const barY = H.y + 24;
+        const barW = H.w - padX * 2;
+        const barH = 12;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.fillRect(barX, barY, barW, barH);
+        const curFrac = Math.max(0, Math.min(1, this.hp / this.maxHp));
+        const dispFrac = Math.max(0, Math.min(1, this.displayHp / this.maxHp));
+        // Trailing damage ghost (bright amber/white) when HP just dropped
+        if (dispFrac > curFrac + 0.005) {
+          ctx.fillStyle = "rgba(255, 224, 150, 0.72)";
+          ctx.fillRect(barX + 1, barY + 1, Math.round((barW - 2) * dispFrac), barH - 2);
+        }
+        // Main HP fill
+        const fillW = Math.round((barW - 2) * curFrac);
+        if (fillW > 0) {
+          ctx.fillStyle = clampedHp <= 5 ? "#e03e4d" : (clampedHp <= 10 ? "#d97724" : "#c92a3e");
+          ctx.fillRect(barX + 1, barY + 1, fillW, barH - 2);
+          // Crisp top specular highlight pixel strip
+          ctx.fillStyle = "rgba(255, 235, 220, 0.28)";
+          ctx.fillRect(barX + 1, barY + 1, fillW, 3);
+        }
+        // Crisp 5-HP tick notches for instant visual reading (5, 10, 15)
+        ctx.fillStyle = "rgba(10, 14, 12, 0.55)";
+        for (let k = 1; k < 4; k++) {
+          const tx = Math.round(barX + (barW * k) / 4);
+          ctx.fillRect(tx, barY + 1, 1, barH - 2);
+        }
+        ctx.strokeStyle = "rgba(255, 240, 200, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, barH - 1);
+
+        // Floating HP +/- popups
+        for (const p of this.hpPopups) {
+          const a = Math.max(0, 1 - p.t / p.dur);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.font = "bold 11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(0,0,0,0.7)";
+          ctx.fillText(p.text, p.x + 1, p.y - p.t * 18 + 1);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y - p.t * 18);
+          ctx.restore();
+        }
+
+        // 2) LIVE TACTICAL MICRO-BADGE DIRECTLY UNDER EACH ROOM CARD!
+        if (this.phase === "play") {
+          for (let i = 0; i < 4; i++) {
+            const c = this.room[i];
+            if (!c || c.dragging) continue;
+            const pos = L.roomSlots[i];
+            const t = scoundrelType(c);
+            const v = scoundrelValue(c);
+            let txt = "", fg = "#efe6cf", bg = "rgba(12, 18, 16, 0.92)", brd = "rgba(255,240,200,0.28)";
+
+            if (t === "potion") {
+              if (this.potionUsedThisRoom) {
+                txt = "0 HP · USED";
+                fg = "#a89f8c"; bg = "rgba(22, 22, 20, 0.90)"; brd = "rgba(168,159,140,0.35)";
+              } else if (this.dungeon.length === 0 && this.getRoomCount() === 1 && this.hp === 20) {
+                txt = `+${v} BONUS`;
+                fg = "#fff3b8"; bg = "rgba(42, 32, 10, 0.94)"; brd = "#ffd966";
+              } else {
+                const gain = Math.min(20 - this.hp, v);
+                txt = gain > 0 ? `+${gain} HP` : "MAX HP";
+                fg = "#b8ffe5"; bg = "rgba(12, 36, 26, 0.94)"; brd = "#6ef5c6";
+              }
+            } else if (t === "weapon") {
+              txt = `⚔ EQUIP ${v}`;
+              fg = "#fff2b8"; bg = "rgba(42, 30, 10, 0.94)"; brd = "#ffd966";
+            } else {
+              if (this.canUseWeaponOn(c)) {
+                const wd = this.getWeaponDamage(c);
+                const lethal = wd >= this.hp;
+                txt = wd === 0 ? "⚔ 0 DMG" : (lethal ? `💀 −${wd} HP` : `⚔ −${wd} HP`);
+                fg = wd === 0 ? "#caffec" : (lethal ? "#ffd4d4" : "#ffe7b5");
+                bg = wd === 0 ? "rgba(12, 38, 28, 0.94)" : (lethal ? "rgba(64, 12, 16, 0.96)" : "rgba(44, 28, 10, 0.94)");
+                brd = wd === 0 ? "#6ef5c6" : (lethal ? "#ff5c5c" : "#ffbe55");
+              } else {
+                const lethal = v >= this.hp;
+                txt = lethal ? `💀 −${v} HP` : `👊 −${v} HP`;
+                fg = "#ffd4d4";
+                bg = lethal ? "rgba(72, 10, 14, 0.97)" : "rgba(50, 16, 20, 0.94)";
+                brd = lethal ? "#ff5252" : "#ff7b7b";
+              }
+            }
+
+            ctx.font = "bold 9px ui-monospace, monospace";
+            const bw = Math.min(cardW + 6, Math.max(cardW - 2, Math.round(ctx.measureText(txt).width + 8)));
+            const bh = 16;
+            const bx = Math.round(pos.x - bw * 0.5);
+            const by = Math.round(L.roomBadgeY);
+            ctx.fillStyle = bg;
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = brd;
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+            ctx.fillStyle = fg;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(txt, pos.x, by + bh * 0.5 + 0.5, bw - 4);
+          }
+        }
+
+        // 3) LOWER ROW LABELS: Dungeon Count · Weapon Durability Cap · Discard Count
+        const lowLabelY = Math.round(L.lowerY + L.lowCH * 0.5 + 6);
+        const drawLowPill = (cx, txt, fg, bg, brd, maxW) => {
+          ctx.font = "bold 9px ui-monospace, monospace";
+          const bw = Math.min(maxW, Math.max(54, Math.round(ctx.measureText(txt).width + 10)));
+          const bh = 16;
+          const bx = Math.round(cx - bw * 0.5);
+          ctx.fillStyle = bg;
+          ctx.fillRect(bx, lowLabelY, bw, bh);
+          ctx.strokeStyle = brd;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(bx + 0.5, lowLabelY + 0.5, bw - 1, bh - 1);
+          ctx.fillStyle = fg;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, cx, lowLabelY + bh * 0.5 + 0.5, bw - 6);
+        };
+
+        drawLowPill(
+          L.deckPos.x,
+          this.dungeon.length ? `DECK · ${this.dungeon.length}` : "EMPTY",
+          this.dungeon.length ? "#e8dfc6" : "#f5a59b",
+          "rgba(10, 16, 14, 0.90)",
+          this.dungeon.length ? "rgba(255,240,200,0.28)" : "rgba(255,140,120,0.38)",
+          L.lowCW + 14
+        );
+
+        let wTxt = "BAREHANDED";
+        let wFg = "#bfb499", wBg = "rgba(12, 18, 16, 0.90)", wBrd = "rgba(255,240,200,0.24)";
+        if (this.weapon) {
+          const wv = scoundrelValue(this.weapon);
+          const lim = this.getWeaponLimit();
+          if (lim === Infinity) {
+            wTxt = `⚔ ATK ${wv} · ANY`;
+            wFg = "#fff3b8"; wBg = "rgba(42, 30, 10, 0.94)"; wBrd = "#ffd966";
+          } else if (settings.scoundrelStrict && lim <= 2) {
+            wTxt = `⚔ ATK ${wv} · DULLED OUT`;
+            wFg = "#ffd4d4"; wBg = "rgba(52, 16, 20, 0.94)"; wBrd = "#ff7b7b";
+          } else {
+            const op = settings.scoundrelStrict ? "<" : "≤";
+            wTxt = `⚔ ATK ${wv} · MAX ${op} ${lim}`;
+            wFg = "#d4f2ff"; wBg = "rgba(12, 30, 42, 0.94)"; wBrd = "#7dd3fc";
+          }
+        }
+        drawLowPill(L.weaponArea.cx, wTxt, wFg, wBg, wBrd, L.weaponArea.w + 16);
+
+        drawLowPill(
+          L.discardPos.x,
+          `DISC · ${this.discard.length}`,
+          "#d6cbb2",
+          "rgba(10, 16, 14, 0.90)",
+          "rgba(255,240,200,0.24)",
+          L.lowCW + 14
+        );
+
+        // 4) COMBAT / ACTION CALLOUT BANNER (strictly in open corridor between Room and Lower Row!)
+        if (this.scoundrelFX && this.phase !== "won" && this.phase !== "lost") {
+          const fx = this.scoundrelFX;
+          const fadeIn = Math.min(1, fx.t / 0.10);
+          const fadeOut = Math.max(0, Math.min(1, (fx.dur - fx.t) / 0.35));
+          const alpha = fadeIn * fadeOut;
+          if (alpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.font = "bold 11px ui-monospace, monospace";
+            const w1 = ctx.measureText(fx.headline).width;
+            ctx.font = "bold 9px ui-monospace, monospace";
+            const w2 = fx.subline ? ctx.measureText(fx.subline).width : 0;
+            const bw = Math.min(viewW - 18, Math.max(150, Math.round(Math.max(w1, w2) + 24)));
+            const bh = fx.subline ? 34 : 22;
+            const bx = Math.round(L.cx - bw * 0.5);
+            const by = Math.round(L.bannerY - bh * 0.5);
+
+            ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+            ctx.fillRect(bx + 3, by + 3, bw, bh);
+            ctx.fillStyle = fx.bg;
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = fx.color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "bold 11px ui-monospace, monospace";
+            ctx.fillStyle = fx.textHi;
+            ctx.fillText(fx.headline, L.cx, fx.subline ? by + 11 : by + bh * 0.5 + 0.5, bw - 14);
+            if (fx.subline) {
+              ctx.font = "bold 9px ui-monospace, monospace";
+              ctx.fillStyle = "#efe6cf";
+              ctx.fillText(fx.subline, L.cx, by + 24, bw - 14);
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
     // 10. RENDERER (Pre-baked felt + zero-alloc sort + exact occlusion culling)
     // =========================================================================
     const renderOrder = [];
@@ -16676,6 +18159,46 @@
             };
           }
         }
+      ],
+      scoundrel: [
+        {
+          title: "1 · Clear 3 of 4 Cards",
+          body: () => "Each Room deals 4 cards: ♠♣ Monsters (damage), ♦ Weapons (block damage), ♥ Potions (heal). Resolve 3 cards — the 4th carries into the next Room!",
+          pos: "bottom",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.layoutInfo.roomFrame) return null;
+            const F = g.layoutInfo.roomFrame;
+            return { boxes: [{ x: F.x - 2, y: F.y - 2, w: F.w + 4, h: F.h + 4 }] };
+          }
+        },
+        {
+          title: "2 · Weapons & Degradation",
+          body: () => "Equip ♦ Diamonds to block monster damage — slain monsters stack on top! Each kill dulls your weapon so it can only fight monsters ≤ the last monster slain (or fight Barehanded to save it!).",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.layoutInfo.weaponArea) return null;
+            const wa = g.layoutInfo.weaponArea;
+            const pad = 6;
+            return {
+              boxes: [{
+                x: wa.left - pad,
+                y: wa.y - g.layoutInfo.lowCH * 0.5 - pad,
+                w: wa.w + pad * 2,
+                h: g.layoutInfo.lowCH + pad * 2 + 22
+              }]
+            };
+          }
+        },
+        {
+          title: "3 · Potions, HP & Fleeing",
+          body: () => "Max HP is 20, and only 1 ♥ Potion heals per Room (a 2nd is wasted!). Tap any card to preview exact HP math, or hit Flee Room before acting (never twice in a row).",
+          pos: "bottom",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.layoutInfo.hudRect) return null;
+            const H = g.layoutInfo.hudRect;
+            return { boxes: [{ x: H.x - 3, y: H.y - 3, w: H.w + 6, h: H.h + 6 }] };
+          }
+        }
       ]
     };
 
@@ -16735,14 +18258,14 @@
 
     function maybeStartCoach(modeId) {
       if (!COACH_TIPS[modeId]) return;
-      if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false };
+      if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false, scoundrel: false };
       if (settings.tipsSeen[modeId]) return;
       startCoach(modeId);
     }
 
     function hideCoach(markSeen = false) {
       if (markSeen && coachState && coachState.mode) {
-        if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false };
+        if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false, scoundrel: false };
         settings.tipsSeen[coachState.mode] = true;
         savePrefs();
       }
@@ -17008,7 +18531,8 @@
       holdem:   "Tip: When you hold D, flick or tap the deck to deal! Toggle Best Hand Highlight in Settings.",
       nertz:    "Tip: Real-time race! Tap, drag, or flick cards to Center (A→K by suit). Toggle Playable Highlight in Settings!",
       flippy:   "Tip: Flick matching cards to Flip Out! Adjust AI Speed & AI Memory in Settings, or watch for glowing reach beams!",
-      palace:   "Tip: Stack multiples of the same rank! Toggle Jokers (resets match), 7s Play Lower, Deck Blind Flip, and End Mode in Settings."
+      palace:   "Tip: Stack multiples of the same rank! Toggle Jokers (resets match), 7s Play Lower, Deck Blind Flip, and End Mode in Settings.",
+      scoundrel:"Tip: Tap any Room card to preview exact HP damage & weapon degradation, or drag/flick Monsters onto Weapon (sword) or Discard (barehanded)!"
     };
 
     const RESET_LABELS = {
@@ -17017,6 +18541,7 @@
       freecell: "New Deal",
       spider:   "New Deal",
       pyramid:  "New Deal",
+      scoundrel:"New Run",
       hearts:   "New Match",
       holdem:   "New Match",
       nertz:    "New Match",
@@ -17155,6 +18680,42 @@
           { h: "Controls & Tips", items: [
             "Tap one card to select it, then tap its matching partner to clear both — or drag/flick one card right onto its partner!",
             "Clear entire rows for big point bonuses (+25 up to +500 for the Peak) plus bonus points for leftover Stock cards."
+          ]}
+        ]
+      },
+      {
+        id: "scoundrel",
+        category: "single",
+        title: "Scoundrel",
+        players: "1P · Dungeon Roguelike",
+        suit: "⚔",
+        suitColor: "#ffd966",
+        tagline: "Survive a 44-card dungeon with 20 HP, degrading weapons, and tactical fleeing.",
+        rules: [
+          { h: "Goal & Setup (Zach Gage & Kurt Bieg)", items: [
+            "Survive all 44 cards of the Dungeon deck without letting your Health (HP) drop to 0!",
+            "Deck: Standard 52-card deck with all Jokers, Red Aces (A♥, A♦), and Red Face Cards (J/Q/K of ♥ and ♦) removed.",
+            "You start at 20 / 20 HP (your maximum — you can never heal above 20)."
+          ]},
+          { h: "Card Types & Values", items: [
+            "♠ Spades & ♣ Clubs (Monsters): Deal damage equal to their rank (2–10 = face value, J = 11, Q = 12, K = 13, A = 14).",
+            "♦ Diamonds (Weapons · 2–10): Equip to block monster damage. Equipping a new weapon discards your old weapon and any monsters stacked on it.",
+            "♥ Hearts (Health Potions · 2–10): Restore HP equal to their rank (capped at 20), then discard. Limit: only ONE Heart heals per Room — any extra Heart resolved in the same Room has no effect!"
+          ]},
+          { h: "Rooms & Fleeing", items: [
+            "Each Room flips cards from the Dungeon deck until 4 cards sit face-up in front of you.",
+            "Flee Room (Optional): Before resolving any card in a Room, you may scoop all 4 cards onto the bottom of the Dungeon deck. You may NOT flee two Rooms in a row.",
+            "Resolving a Room: Face 3 of the 4 cards in any order. The 1 remaining card stays face-up and carries into the next Room (drawing 3 new cards to refill to 4). On the final Room (deck empty), clear all remaining cards to win!"
+          ]},
+          { h: "Combat & Weapon Degradation", items: [
+            "Barehanded: Subtract the monster's full value from your HP, then discard it.",
+            "With Equipped Weapon: Take only (Monster − Weapon) damage (minimum 0), and stack the slain monster face-up onto your Weapon.",
+            "Degradation Rule: Once your weapon slays a monster, it dulls and can ONLY be used on monsters valued ≤ the last monster it defeated! (Toggle Weapon Limit → < Strict in Settings for the harder strictly-less variant.) Fight Barehanded anytime to preserve your weapon's limit!",
+            "Controls: Tap any card to preview exact HP math & choose Weapon vs Barehanded — or drag/flick a Monster onto your Weapon (sword) or Discard (barehanded)!"
+          ]},
+          { h: "Scoring", items: [
+            "Win: Your score is your remaining HP. Bonus: if the final card resolved in the dungeon is a Health Potion and you are already at 20 HP, add its rank to your score!",
+            "Loss: If HP hits 0 or below, your run ends immediately. Your score is your ending HP (0 or negative) minus the total value of all Monsters still left in the Dungeon deck and current Room."
           ]}
         ]
       },
@@ -17803,6 +19364,7 @@
         else if (mode === "nertz") activeGame = new NertzMode();
         else if (mode === "flippy") activeGame = new FlippyCardMode();
         else if (mode === "palace") activeGame = new PalaceMode();
+        else if (mode === "scoundrel") activeGame = new ScoundrelMode();
         savedGames[mode] = activeGame;
       }
 
@@ -17968,6 +19530,11 @@
       const peLast = document.getElementById("palace-end-last");
       if (peFirst) peFirst.classList.toggle("active", settings.palacePlayOut !== "last");
       if (peLast) peLast.classList.toggle("active", settings.palacePlayOut === "last");
+
+      const scLte = document.getElementById("scoundrel-rule-lte");
+      const scLt = document.getElementById("scoundrel-rule-lt");
+      if (scLte) scLte.classList.toggle("active", !settings.scoundrelStrict);
+      if (scLt) scLt.classList.toggle("active", !!settings.scoundrelStrict);
 
       document.getElementById("draw-1").classList.toggle("active", settings.klondikeDraw === 1);
       document.getElementById("draw-3").classList.toggle("active", settings.klondikeDraw === 3);
@@ -18350,6 +19917,25 @@
       }
     });
 
+    [["scoundrel-rule-lte", false], ["scoundrel-rule-lt", true]].forEach(([id, strict]) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.addEventListener("click", () => {
+          sfx.unlock();
+          settings.scoundrelStrict = strict;
+          savePrefs();
+          syncSettingsUI();
+          if (activeGame && activeGame.id === "scoundrel") {
+            activeGame.layout(false);
+            activeGame.updateStatus();
+            refreshActionBar();
+          }
+          sfx.hoverTick(viewW * 0.5, strict ? 6 : 4);
+          haptic(5);
+        });
+      }
+    });
+
     document.getElementById("toggle-manual-deal").addEventListener("click", () => {
       settings.manualDeal = !settings.manualDeal;
       savePrefs();
@@ -18366,7 +19952,7 @@
         sfx.unlock();
         settingsSheet.classList.add("hidden");
         if (activeGame && COACH_TIPS[activeGame.id]) {
-          if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false };
+          if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false, scoundrel: false };
           settings.tipsSeen[activeGame.id] = false;
           savePrefs();
           startCoach(activeGame.id);
@@ -18400,7 +19986,7 @@
       hideBetBar();
       if (!activeGame) return;
       if (activeGame.id === "sandbox") activeGame.resetDeck();
-      else if (activeGame.id === "klondike" || activeGame.id === "freecell" || activeGame.id === "spider" || activeGame.id === "pyramid") activeGame.newGame();
+      else if (activeGame.id === "klondike" || activeGame.id === "freecell" || activeGame.id === "spider" || activeGame.id === "pyramid" || activeGame.id === "scoundrel") activeGame.newGame();
       else if (activeGame.newMatch) activeGame.newMatch();
       refreshActionBar();
       updateCTA();
