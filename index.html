@@ -2930,8 +2930,8 @@
 
       const dragLerp = 1 - Math.exp(-28 * dt);
       const dragRotLerp = 1 - Math.exp(-16 * dt);
-      const freeDamp = Math.exp(-4.8 * dt);
-      const freeRotDamp = Math.exp(-4.2 * dt);
+      const freeDamp = Math.exp(-5.1 * dt);
+      const freeRotDamp = Math.exp(-4.5 * dt);
       const dimLerp = 1 - Math.exp(-8 * dt);
       const liftFlickLerp = 1 - Math.exp(-20 * dt);
       // Precompute rotational spring coefficients for springFlick (wR=24, zR=0.68)
@@ -3302,14 +3302,14 @@
       if (!cards || !vel) return;
       const list = Array.isArray(cards) ? cards : [cards];
       const isMiss = !!opts.isMiss;
-      const minSpeed = opts.minSpeed ?? (isMiss ? 280 : 240);
+      const minSpeed = opts.minSpeed ?? (isMiss ? 300 : 260);
       if (vel.speed < minSpeed) return;
       const overrideFlight = !!opts.overrideFlight;
-      const p = Math.max(0, Math.min(1, (vel.speed - minSpeed) / 1450));
-      const scaleRef = Math.max(0.80, Math.min(1.25, Math.min(viewW, viewH) / 520));
-      const mult = isMiss ? (0.68 + p * 0.20) : (0.88 + p * 0.24);
-      const maxSpd = (isMiss ? 920 : 1450) * scaleRef;
-      const minLaunch = isMiss ? 0 : (340 + p * 180) * scaleRef;
+      const p = Math.max(0, Math.min(1, (vel.speed - minSpeed) / 1600));
+      const scaleRef = Math.max(0.80, Math.min(1.20, Math.min(viewW, viewH) / 540));
+      const mult = isMiss ? (0.52 + p * 0.16) : (0.72 + p * 0.18);
+      const maxSpd = (isMiss ? 720 : 1120) * scaleRef;
+      const minLaunch = isMiss ? 0 : (260 + p * 140) * scaleRef;
 
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
@@ -3320,7 +3320,7 @@
           flipSlow = !!c.flight.flipSlow;
           c.flight = null;
         }
-        const stackDecay = 1 - Math.min(0.16, i * 0.03);
+        const stackDecay = 1 - Math.min(0.15, i * 0.028);
         let lvx = vel.vx * mult * stackDecay;
         let lvy = vel.vy * mult * stackDecay;
         const dx = c.tx - c.x;
@@ -3334,8 +3334,8 @@
           if (spd < minLaunch * stackDecay) spd = minLaunch * stackDecay;
           const fux = vel.speed > 0.001 ? vel.ux : tux;
           const fuy = vel.speed > 0.001 ? vel.uy : tuy;
-          let bx = fux * 0.62 + tux * 0.38;
-          let by = fuy * 0.62 + tuy * 0.38;
+          let bx = fux * 0.58 + tux * 0.42;
+          let by = fuy * 0.58 + tuy * 0.42;
           const bLen = Math.hypot(bx, by) || 1;
           lvx = (bx / bLen) * spd;
           lvy = (by / bLen) * spd;
@@ -3352,13 +3352,13 @@
         c.vy = lvy;
         const cross = dx * lvy - dy * lvx;
         const whipSign = cross !== 0 ? Math.sign(cross) : (lvx !== 0 ? Math.sign(lvx) : 1);
-        c.vrot = Math.max(-5.2, Math.min(5.2, lvx * 0.0020 + whipSign * (0.55 + p * 1.55)));
-        c.lift = Math.max(c.lift || 0, Math.min(0.90, (0.24 + p * 0.52) * stackDecay));
+        c.vrot = Math.max(-4.2, Math.min(4.2, lvx * 0.0016 + whipSign * (0.42 + p * 1.25)));
+        c.lift = Math.max(c.lift || 0, Math.min(0.75, (0.20 + p * 0.44) * stackDecay));
         c.springFlick = {
-          wOut: (isMiss ? 22.0 : (21.5 - p * 4.5)) + Math.min(1.6, i * 0.25),
-          zOut: isMiss ? 0.56 : (0.62 - p * 0.22),
-          wBack: 27,
-          zBack: 0.82,
+          wOut: (isMiss ? 24.0 : (23.0 - p * 4.0)) + Math.min(1.5, i * 0.24),
+          zOut: isMiss ? 0.62 : (0.68 - p * 0.20),
+          wBack: 28,
+          zBack: 0.84,
           overshot: false,
           snapping: false,
           t: 0,
@@ -3391,9 +3391,9 @@
       // On a fast directional flick, check aimed flick targets FIRST so passing near a neighbor doesn't hijack the shot!
       const vel = tracker ? tracker.getVelocity() : { vx: 0, vy: 0, speed: 0, ux: 0, uy: 0, ox: rx, oy: ry };
       const applyTargetFlick = (data, isFlick) => {
-        if (isFlick || vel.speed >= 320) {
+        if (isFlick || vel.speed >= 360) {
           const movedCards = (data && Array.isArray(data.stack)) ? data.stack : (cards || [lead]);
-          launchSpringFlick(movedCards, vel, { overrideFlight: isFlick || vel.speed >= 360 });
+          launchSpringFlick(movedCards, vel, { overrideFlight: isFlick || vel.speed >= 400 });
         }
       };
 
@@ -3419,7 +3419,7 @@
         return;
       }
       if (onMiss) onMiss();
-      if (vel.speed >= 280) {
+      if (vel.speed >= 300) {
         // Distinguish fallback moves inside onMiss (e.g. Nertz upward play / Pyramid King clear) from true rubber-band misses
         const proj = (lead.tx - vel.ox) * vel.ux + (lead.ty - vel.oy) * vel.uy;
         const movedForward = proj > cardW * 0.9 && Math.hypot(lead.tx - lead.x, lead.ty - lead.y) > cardW * 0.7;
@@ -3845,12 +3845,12 @@
 
         const { vx, vy, speed } = deckFlick.getVelocity();
         deckFlick.clear();
-        if (speed > 215) {
+        if (speed > 230) {
           c.freeMode = true;
-          c.vx = Math.max(-1500, Math.min(1500, vx * 0.96));
-          c.vy = Math.max(-1500, Math.min(1500, vy * 0.96));
-          c.vrot = (Math.random() - 0.5) * Math.min(10, speed / 115);
-          c.lift = Math.min(0.65, speed / 1500);
+          c.vx = Math.max(-1350, Math.min(1350, vx * 0.88));
+          c.vy = Math.max(-1350, Math.min(1350, vy * 0.88));
+          c.vrot = (Math.random() - 0.5) * Math.min(9.5, speed / 120);
+          c.lift = Math.min(0.55, speed / 1700);
           sfx.deal(c.x, 1);
           haptic(5);
         } else {
