@@ -244,7 +244,7 @@
           <button id="toggle-stats" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
 
-        <div data-modes="klondike freecell spider pyramid hearts holdem nertz flippy" class="settings-mode-row flex items-center justify-between text-xs">
+        <div data-modes="klondike freecell spider pyramid hearts holdem nertz flippy palace" class="settings-mode-row flex items-center justify-between text-xs">
           <span class="text-[#d6cbb2]">Manual Deal</span>
           <button id="toggle-manual-deal" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
@@ -340,7 +340,29 @@
           </div>
         </div>
 
-        <div data-modes="nertz flippy" class="settings-mode-row flex items-center justify-between text-xs pt-1 border-t border-white/10">
+        <div data-modes="palace" class="settings-mode-row space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#d6cbb2]">Jokers <span class="text-[10px] text-[#a89d85]">(resets)</span></span>
+            <button id="toggle-palace-jokers" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[#d6cbb2]">7s Play Lower</span>
+            <button id="toggle-palace-sevens" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[#d6cbb2]">Deck Blind Flip</span>
+            <button id="toggle-palace-blind" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[#d6cbb2]">Game Ends</span>
+            <div class="flex gap-1">
+              <button id="palace-end-first" class="pixel-btn active px-2 py-1 rounded text-xs font-bold">1st Out</button>
+              <button id="palace-end-last" class="pixel-btn px-2 py-1 rounded text-xs font-bold">Last</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-modes="nertz flippy palace" class="settings-mode-row flex items-center justify-between text-xs pt-1 border-t border-white/10">
           <span class="text-[#d6cbb2]">Quick Tips</span>
           <button id="btn-replay-tips" class="pixel-btn px-2.5 py-1 rounded text-xs font-bold">Replay</button>
         </div>
@@ -517,7 +539,11 @@
       nertzHighlight: false,
       flippySpeed: 1,  // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
       flippyMemory: 1, // 0=Low, 1=Norm, 2=High, 3=Max
-      tipsSeen: { flippy: false, nertz: false }
+      palaceJokers: true,
+      palaceSevens: true,
+      palaceBlindFlip: true,
+      palacePlayOut: "first", // "first" (1st winner ends) | "last" (play until last loser)
+      tipsSeen: { flippy: false, nertz: false, palace: false }
     };
 
     const PREFS_KEY = "a_deck_of_cards_prefs_v1";
@@ -544,12 +570,16 @@
           settings.flippySpeed = Math.max(0, Math.min(3, Number.isFinite(fs) ? fs : 1));
           const fm = Number(settings.flippyMemory);
           settings.flippyMemory = Math.max(0, Math.min(3, Number.isFinite(fm) ? fm : 1));
+          settings.palaceJokers = settings.palaceJokers !== false;
+          settings.palaceSevens = settings.palaceSevens !== false;
+          settings.palaceBlindFlip = settings.palaceBlindFlip !== false;
+          settings.palacePlayOut = settings.palacePlayOut === "last" ? "last" : "first";
           settings.music = settings.music !== false;
           settings.showStats = settings.showStats !== false;
           settings.holdemHighlight = !!settings.holdemHighlight;
           settings.nertzHighlight = !!settings.nertzHighlight;
           const ts = (data.settings.tipsSeen && typeof data.settings.tipsSeen === "object") ? data.settings.tipsSeen : {};
-          settings.tipsSeen = { flippy: !!ts.flippy, nertz: !!ts.nertz };
+          settings.tipsSeen = { flippy: !!ts.flippy, nertz: !!ts.nertz, palace: !!ts.palace };
         }
         if (Array.isArray(data.opponents) && data.opponents.length === 3) {
           for (let i = 0; i < 3; i++) {
@@ -1714,6 +1744,65 @@
               [77, null, 74, null, 70, null, 74, null],
               [76, 79, 81, null, 79, null, 76, null],
               [77, null, 72, null, 77, null, null, null]
+            ]
+          }
+        ]
+      }),
+
+      // 9) Palace: Regal G-major / E-minor Bell Swing (~55.4s at 104 BPM, 24 bars)
+      palace: makeSong({
+        name: "Crown Court",
+        bpm: 104, swing: 0.09, leadType: "bell", groove: "swing",
+        sections: [
+          {
+            energy: 0.90,
+            chords: [
+              [43, 59, 62, 67], [40, 59, 64, 67], [48, 60, 64, 67], [50, 62, 66, 69],
+              [43, 59, 62, 67], [47, 59, 62, 66], [48, 60, 64, 67], [50, 62, 66, 69]
+            ],
+            melody: [
+              [74, null, 79, 78, 74, null, 71, null],
+              [76, null, 79, null, 83, null, 79, 76],
+              [72, 76, 79, null, 76, null, 72, null],
+              [74, null, 78, 81, 78, null, null, null],
+              [79, null, 83, 81, 79, null, 74, null],
+              [78, null, 74, null, 71, null, 74, null],
+              [76, null, 79, 76, 72, null, 76, null],
+              [74, null, 78, null, 74, null, null, null]
+            ]
+          },
+          {
+            energy: 1.0, arp: true,
+            chords: [
+              [48, 60, 64, 67, 71], [50, 62, 66, 69], [47, 59, 62, 66], [40, 59, 64, 67],
+              [45, 60, 64, 67], [50, 62, 66, 69], [43, 59, 62, 67], [50, 62, 66, 69]
+            ],
+            melody: [
+              [79, 83, 84, null, 83, null, 79, null],
+              [81, null, 78, 81, 83, null, 78, null],
+              [78, null, 81, 78, 74, null, 71, null],
+              [76, null, 79, null, 76, null, null, null],
+              [76, 79, 81, null, 84, null, 81, 79],
+              [78, null, 81, null, 78, null, 74, null],
+              [79, null, 83, 79, 76, null, 74, null],
+              [78, null, 74, null, 78, null, null, null]
+            ]
+          },
+          {
+            energy: 0.94,
+            chords: [
+              [40, 59, 64, 67], [48, 60, 64, 67], [43, 59, 62, 67], [50, 62, 66, 69],
+              [40, 59, 64, 67], [45, 60, 64, 67], [50, 62, 66, 69], [43, 59, 62, 67]
+            ],
+            melody: [
+              [79, null, 76, 79, 83, null, 79, null],
+              [76, null, 79, null, 81, null, 76, null],
+              [74, 79, 83, null, 79, null, 74, null],
+              [78, null, 81, null, 78, null, null, null],
+              [83, null, 79, 76, 74, null, 76, null],
+              [79, null, 76, null, 72, null, 76, null],
+              [78, 81, 83, null, 81, null, 78, null],
+              [79, null, 74, null, 79, null, null, null]
             ]
           }
         ]
@@ -13777,6 +13866,2438 @@
     }
 
     // =========================================================================
+    // 9B. MODE: PALACE (4-Player Table Shedding Game — Hand, Face-Up, Face-Down)
+    // =========================================================================
+    function palaceRank(c) {
+      if (!c) return 0;
+      if (c.isJoker) return 16;
+      return c.rank === 1 ? 14 : c.rank; // 2..13, A=14, Joker=16
+    }
+
+    function palaceIsSpecial(c) {
+      return !!(c && (c.isJoker || c.rank === 2 || c.rank === 10));
+    }
+
+    function palaceRankText(c) {
+      if (!c) return "";
+      if (c.isJoker) return "JKR";
+      return RANKS[c.rank];
+    }
+
+    // Visual hand sorting: 3..9, J, Q, K, A, then specials 2, 10, Joker grouped cleanly on the right
+    function palaceSortKey(c) {
+      if (c.isJoker) return 100 + (c.jokerColor || 0);
+      if (c.rank === 10) return 90;
+      if (c.rank === 2) return 80;
+      return palaceRank(c); // 3..9, 11..14
+    }
+
+    // Tactical strength score for placing cards on Face-Up Palace slots
+    function palacePowerScore(c, sevensOn = true) {
+      if (!c) return 0;
+      if (c.rank === 10) return 100;
+      if (c.rank === 2) return 92;
+      if (c.isJoker) return 85;
+      if (c.rank === 1) return 78; // Ace
+      if (c.rank === 13) return 68; // King
+      if (c.rank === 7 && sevensOn) return 62; // Play-lower control
+      if (c.rank === 12) return 58; // Queen
+      if (c.rank === 11) return 50; // Jack
+      return palaceRank(c) * 4;
+    }
+
+    function palaceIsLegal(card, topCard, sevensOn = true) {
+      if (!card) return false;
+      if (!topCard) return true;
+      if (card.isJoker || card.rank === 2 || card.rank === 10) return true;
+      if (topCard.isJoker || topCard.rank === 2) return true;
+      if (sevensOn && topCard.rank === 7) {
+        return palaceRank(card) <= 7;
+      }
+      return palaceRank(card) >= palaceRank(topCard);
+    }
+
+    const PALACE_AI_CFG = {
+      strategist: { delay: 0.72, swapMistake: 0.00, blindGamble: 0.08, specialSave: 0.92, chaos: 0.04 },
+      balanced:   { delay: 0.68, swapMistake: 0.06, blindGamble: 0.16, specialSave: 0.80, chaos: 0.12 },
+      loose:      { delay: 0.56, swapMistake: 0.22, blindGamble: 0.34, specialSave: 0.55, chaos: 0.32 },
+      turtle:     { delay: 0.80, swapMistake: 0.04, blindGamble: 0.04, specialSave: 0.96, chaos: 0.02 }
+    };
+
+    class PalaceMode {
+      constructor() {
+        this.id = "palace";
+        this.cards = [];
+        this.drawPile = [];
+        this.discard = [];
+        this.burned = [];
+        this.hands = [[], [], [], []];
+        this.faceUp = [[null, null, null], [null, null, null], [null, null, null], [null, null, null]];
+        this.faceDown = [[null, null, null], [null, null, null], [null, null, null], [null, null, null]];
+        this.finished = [false, false, false, false];
+        this.finishOrder = [];
+        this.dealer = 0;
+        this.turn = 0;
+        this.phase = "riffle"; // riffle | deal | swap | turn | gameOver
+        this.turnSub = "choose"; // choose | pickupFaceUp | jokerPick | jokerDir | reveal | aiPause
+        this.selectedIds = new Set();
+        this.swapPick = null; // { zone: "hand"|"faceUp", index, card }
+        this.pendingReveal = null; // { seat, card, source, slot, prevTop, wasTopJoker, t, dur }
+        this.palaceFX = null; // { kind, headline, subline, color, bg, textHi, arcs, t, dur }
+        this.aiTimer = 0;
+        this.pauseTimer = 0;
+        this.pendingNext = null;
+        this.dragCard = null;
+        this.dragMeta = null;
+        this.dragOffX = 0;
+        this.dragOffY = 0;
+        this.dealDragging = false;
+        this.dealQueue = [];
+        this.dealTimer = 0;
+        this.riffle = null;
+        this.layoutInfo = {};
+        this.onResize(viewW, viewH);
+        this.newMatch();
+      }
+
+      onResize(w, h) {
+        const minDim = Math.min(w, h);
+        // Scale cards comfortably for narrow portrait phones AND crisp desktops
+        const maxWByW = Math.floor((w - 58) / 5.4);
+        const maxHByH = Math.floor((h - (settings.showStats ? 128 : 112)) / 5.3);
+        const maxWByH = Math.floor(maxHByH * SPRITE_W / SPRITE_H);
+        cardW = Math.max(40, Math.min(62, Math.min(maxWByW, maxWByH)));
+        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+
+        const cx = Math.round(w * 0.5);
+        const topScale = 0.76;
+        const sideScale = Math.min(0.76, Math.max(0.62, (h - 230) / (cardH * 3.85)));
+        const centerScale = 0.92;
+        const heroPalaceScale = 0.92;
+        const heroHandScale = 1.0;
+
+        const topCW = Math.round(cardW * topScale);
+        const topCH = Math.round(cardH * topScale);
+        const sideCW = Math.round(cardW * sideScale);
+        const sideCH = Math.round(cardH * sideScale);
+        const centerCW = Math.round(cardW * centerScale);
+        const centerCH = Math.round(cardH * centerScale);
+        const hpCW = Math.round(cardW * heroPalaceScale);
+        const hpCH = Math.round(cardH * heroPalaceScale);
+
+        // Top AI (Seat 2) — clears top-right #stats-pill when Top Status Box is ON, slides to top edge when OFF
+        const topBadgeY = settings.showStats ? Math.max(44, Math.round(h * 0.072)) : 14;
+        const topPalaceY = topBadgeY + 12 + Math.round(topCH * 0.5) + 4;
+        const topHandY = topPalaceY - Math.round(topCH * 0.24);
+        const topBottomY = topPalaceY + Math.round(topCH * 0.5);
+        const topGap = Math.max(5, Math.round(topCW * 0.14));
+        const topSlots = [-1, 0, 1].map(k => ({
+          x: Math.round(cx + k * (topCW + topGap)),
+          y: topPalaceY
+        }));
+
+        // Hero (Seat 0) — Hand at bottom above nameplate, 3 Palace slots neatly above hand
+        const heroBadgeY = h - 11;
+        const heroHandY = heroBadgeY - 12 - Math.round(cardH * 0.5);
+        const heroPalaceY = heroHandY - Math.round(cardH * 0.5) - Math.round(hpCH * 0.5) - Math.max(8, Math.round(cardH * 0.14));
+        const heroTopEdge = heroPalaceY - Math.round(hpCH * 0.5);
+        const hpGap = Math.max(8, Math.min(18, Math.round(hpCW * 0.22)));
+        const heroSlots = [-1, 0, 1].map(k => ({
+          x: Math.round(cx + k * (hpCW + hpGap)),
+          y: heroPalaceY
+        }));
+
+        // Center band between Top AI and Hero Palace
+        const cy = Math.round((topBottomY + heroTopEdge) * 0.5);
+        const pileSpread = Math.round(centerCW * 0.62 + 6);
+        const drawPos = { x: cx - pileSpread, y: cy };
+        const discardPos = { x: cx + pileSpread, y: cy };
+        const burnPos = { x: cx + pileSpread + Math.round(centerCW * 0.95), y: cy - Math.round(centerCH * 0.35) };
+        const bannerY = Math.round((topBottomY + (cy - Math.round(centerCH * 0.5))) * 0.5);
+
+        // Left (Seat 1) & Right (Seat 3) AIs: 3 vertical Palace cards along edges with hand tucked cleanly below
+        const tableHalfSpan = Math.min(Math.round(w * 0.5) - Math.round(sideCW * 0.5) - 8, 340);
+        const leftX = Math.max(Math.round(sideCW * 0.5) + 8, cx - tableHalfSpan);
+        const rightX = Math.min(w - Math.round(sideCW * 0.5) - 8, cx + tableHalfSpan);
+        const sideGap = Math.max(4, Math.min(8, Math.round(sideCH * 0.10)));
+        const sideCenterY = cy - 4;
+        const leftSlots = [-1, 0, 1].map(k => ({
+          x: leftX,
+          y: Math.round(sideCenterY + k * (sideCH + sideGap))
+        }));
+        const rightSlots = [-1, 0, 1].map(k => ({
+          x: rightX,
+          y: Math.round(sideCenterY + k * (sideCH + sideGap))
+        }));
+        const sideBadgeY = leftSlots[0].y - Math.round(sideCH * 0.5) - 14;
+        const sideHandY = leftSlots[2].y + Math.round(sideCH * 0.5) + Math.round(sideCH * 0.32) + 4;
+
+        this.layoutInfo = {
+          w, h, cx, cy, bannerY,
+          centerScale, centerCW, centerCH,
+          drawPos, discardPos, burnPos,
+          seats: [
+            {
+              seat: 0, x: cx, y: heroPalaceY,
+              palaceSlots: heroSlots, palaceScale: heroPalaceScale, palaceCW: hpCW, palaceCH: hpCH,
+              handAnchor: { x: cx, y: heroHandY }, handScale: heroHandScale,
+              badgePos: { x: cx, y: heroBadgeY }, promptY: heroTopEdge - 8
+            },
+            {
+              seat: 1, x: leftX, y: sideCenterY,
+              palaceSlots: leftSlots, palaceScale: sideScale, palaceCW: sideCW, palaceCH: sideCH,
+              handAnchor: { x: leftX, y: Math.min(heroTopEdge - 14, sideHandY) }, handScale: sideScale * 0.74,
+              badgePos: { x: Math.max(46, leftX + 6), y: Math.max(14, sideBadgeY) }
+            },
+            {
+              seat: 2, x: cx, y: topPalaceY,
+              palaceSlots: topSlots, palaceScale: topScale, palaceCW: topCW, palaceCH: topCH,
+              handAnchor: { x: cx, y: topHandY }, handScale: topScale * 0.72,
+              badgePos: { x: cx, y: topBadgeY }
+            },
+            {
+              seat: 3, x: rightX, y: sideCenterY,
+              palaceSlots: rightSlots, palaceScale: sideScale, palaceCW: sideCW, palaceCH: sideCH,
+              handAnchor: { x: rightX, y: Math.min(heroTopEdge - 14, sideHandY) }, handScale: sideScale * 0.74,
+              badgePos: { x: Math.min(w - 46, rightX - 6), y: Math.max(14, sideBadgeY) }
+            }
+          ]
+        };
+
+        if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
+      }
+
+      launchCardFlight(card, x0, y0, opts = {}) {
+        if (!card) return;
+        card.x = x0;
+        card.y = y0;
+        card.flight = {
+          x0,
+          y0,
+          rot0: card.rot || 0,
+          t: -(opts.delay || 0),
+          dur: opts.dur || 0.42,
+          arcX: opts.arcX || 0,
+          arcY: opts.arcY || 0,
+          lift: opts.lift ?? 1.15,
+          spin: opts.spin || 0,
+          flipSlow: !!opts.flipSlow,
+          z: opts.z ?? (topZ + 40)
+        };
+      }
+
+      newMatch() {
+        hideOverlay();
+        this.cards = createDeck(!!settings.palaceJokers);
+        shuffleArray(this.cards);
+        this.cards.forEach(c => {
+          c.faceUp = false;
+          c.flip = 0; c.tflip = 0;
+          c.x = this.layoutInfo.cx; c.y = this.layoutInfo.cy;
+          c.tx = this.layoutInfo.cx; c.ty = this.layoutInfo.cy;
+          c.rot = 0; c.trot = 0;
+          c.scale = this.layoutInfo.centerScale; c.tscale = this.layoutInfo.centerScale;
+          c.highlight = null;
+          c.selected = false;
+          c.dim = 0; c.tdim = 0;
+          c.pulse = 0;
+          c.flight = null;
+          c.springFlick = null;
+          c.owner = { zone: "draw" };
+        });
+        this.drawPile = [...this.cards];
+        this.discard = [];
+        this.burned = [];
+        this.hands = [[], [], [], []];
+        this.faceUp = [[null, null, null], [null, null, null], [null, null, null], [null, null, null]];
+        this.faceDown = [[null, null, null], [null, null, null], [null, null, null], [null, null, null]];
+        this.finished = [false, false, false, false];
+        this.finishOrder = [];
+        this.selectedIds.clear();
+        this.swapPick = null;
+        this.pendingReveal = null;
+        this.palaceFX = null;
+        this.pauseTimer = 0;
+        this.pendingNext = null;
+        this.aiTimer = 0;
+        this.dragCard = null;
+        this.dragMeta = null;
+        this.dealDragging = false;
+        this.phase = "riffle";
+        this.turnSub = "choose";
+
+        const jkrNote = settings.palaceJokers ? " (with Jokers)" : "";
+        setStatus(`Palace${jkrNote}: Shuffling...`);
+        this.riffle = new DeckRiffleAnim(this.cards, this.layoutInfo.cx, this.layoutInfo.cy, () => {
+          this.riffle = null;
+          this.dealQueue = [];
+          // 1) 3 face-down cards to each player
+          for (let sl = 0; sl < 3; sl++) {
+            for (let s = 0; s < 4; s++) this.dealQueue.push({ seat: s, zone: "faceDown", slot: sl });
+          }
+          // 2) 3 face-up cards stacked directly on top of each face-down card
+          for (let sl = 0; sl < 3; sl++) {
+            for (let s = 0; s < 4; s++) this.dealQueue.push({ seat: s, zone: "faceUp", slot: sl });
+          }
+          // 3) 3 starting hand cards to each player
+          for (let h = 0; h < 3; h++) {
+            for (let s = 0; s < 4; s++) this.dealQueue.push({ seat: s, zone: "hand", slot: h });
+          }
+          this.phase = "deal";
+          this.dealTimer = 0.05;
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        }, 0.008, 0.12);
+        refreshActionBar();
+        updateCTA();
+      }
+
+      dealNextCard(flickVel = null) {
+        if (!this.dealQueue.length || !this.drawPile.length) return;
+        const step = this.dealQueue.shift();
+        const c = this.drawPile.pop();
+        if (c) {
+          if (step.zone === "faceDown") {
+            c.faceUp = false; c.tflip = 0;
+            this.faceDown[step.seat][step.slot] = c;
+          } else if (step.zone === "faceUp") {
+            c.faceUp = true; c.tflip = 1;
+            this.faceUp[step.seat][step.slot] = c;
+          } else {
+            c.faceUp = (step.seat === 0);
+            c.tflip = c.faceUp ? 1 : 0;
+            this.hands[step.seat].push(c);
+          }
+          const S = this.layoutInfo.seats[step.seat];
+          const destX = step.zone === "hand" ? S.handAnchor.x : S.palaceSlots[step.slot].x;
+          sfx.deal(destX, step.seat + step.slot);
+          haptic(4);
+        }
+        this.sortHand(0);
+        this.layout(false);
+        if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
+        if (!this.dealQueue.length) {
+          this.enterSwapPhase();
+        } else if (settings.manualDeal) {
+          this.updateStatus();
+        }
+      }
+
+      autoFinishDeal() {
+        if (!this.dealQueue.length) return;
+        const step = () => {
+          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
+          this.dealNextCard();
+          if (this.dealQueue.length) setTimeout(step, 34);
+        };
+        step();
+      }
+
+      sortHand(seat) {
+        this.hands[seat].sort((a, b) => {
+          const ka = palaceSortKey(a), kb = palaceSortKey(b);
+          if (ka !== kb) return ka - kb;
+          return a.suit - b.suit;
+        });
+      }
+
+      enterSwapPhase() {
+        this.phase = "swap";
+        this.swapPick = null;
+        this.selectedIds.clear();
+        for (let s = 0; s < 4; s++) this.sortHand(s);
+        // All 3 AIs immediately optimize their Face-Up Palace cards with smooth animated swaps
+        for (let s = 1; s < 4; s++) this.aiOptimizeFaceUp(s);
+        sfx.flip(this.layoutInfo.cx);
+        haptic(6);
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+        updateCTA();
+        maybeStartCoach("palace");
+      }
+
+      aiOptimizeFaceUp(seat) {
+        const cfg = PALACE_AI_CFG[getBotProfile(seat).key] || PALACE_AI_CFG.balanced;
+        const pool = [...this.hands[seat], ...this.faceUp[seat].filter(Boolean)];
+        if (pool.length < 6) return;
+        const sevensOn = !!settings.palaceSevens;
+        const ranked = pool.map(c => ({
+          c,
+          score: palacePowerScore(c, sevensOn) + (Math.random() < cfg.swapMistake ? (Math.random() - 0.5) * 45 : 0)
+        })).sort((a, b) => b.score - a.score);
+
+        // Top 3 strongest go face-up, remaining 3 go into hand
+        const nextUp = ranked.slice(0, 3).map(x => x.c);
+        const nextHand = ranked.slice(3).map(x => x.c);
+        const S = this.layoutInfo.seats[seat];
+        const prevUpSet = new Set(this.faceUp[seat].filter(Boolean).map(c => c.uid));
+        this.faceUp[seat] = nextUp;
+        this.hands[seat] = nextHand;
+        this.sortHand(seat);
+        nextUp.forEach((c, sl) => {
+          c.faceUp = true; c.tflip = 1;
+          if (!prevUpSet.has(c.uid)) {
+            this.launchCardFlight(c, S.handAnchor.x, S.handAnchor.y, { dur: 0.36, delay: sl * 0.05, lift: 1.0 });
+          }
+        });
+        nextHand.forEach((c, idx) => {
+          c.faceUp = false; c.tflip = 0;
+          if (prevUpSet.has(c.uid)) {
+            this.launchCardFlight(c, S.palaceSlots[idx % 3].x, S.palaceSlots[idx % 3].y, { dur: 0.36, delay: idx * 0.05, lift: 0.9 });
+          }
+        });
+      }
+
+      humanAutoBestSwap() {
+        if (this.phase !== "swap") return;
+        const pool = [...this.hands[0], ...this.faceUp[0].filter(Boolean)];
+        const sevensOn = !!settings.palaceSevens;
+        const ranked = [...pool].sort((a, b) => palacePowerScore(b, sevensOn) - palacePowerScore(a, sevensOn));
+        const nextUp = ranked.slice(0, 3);
+        const nextHand = ranked.slice(3);
+        const prevUp = new Set(this.faceUp[0].filter(Boolean).map(c => c.uid));
+        const S0 = this.layoutInfo.seats[0];
+        this.faceUp[0] = nextUp;
+        this.hands[0] = nextHand;
+        this.sortHand(0);
+        this.swapPick = null;
+        nextUp.forEach((c, sl) => {
+          if (!prevUp.has(c.uid)) this.launchCardFlight(c, c.x || S0.handAnchor.x, c.y || S0.handAnchor.y, { dur: 0.34, delay: sl * 0.04 });
+        });
+        nextHand.forEach((c, idx) => {
+          if (prevUp.has(c.uid)) this.launchCardFlight(c, c.x || S0.palaceSlots[1].x, c.y || S0.palaceSlots[1].y, { dur: 0.34, delay: idx * 0.04 });
+        });
+        sfx.shuffleBridge();
+        haptic(6);
+        this.layout(false);
+        this.updateStatus();
+      }
+
+      swapHumanCard(handIdx, upSlot) {
+        const hCard = this.hands[0][handIdx];
+        const uCard = this.faceUp[0][upSlot];
+        if (!hCard || !uCard) return;
+        const hx = hCard.x, hy = hCard.y;
+        const ux = uCard.x, uy = uCard.y;
+        this.hands[0][handIdx] = uCard;
+        this.faceUp[0][upSlot] = hCard;
+        this.sortHand(0);
+        this.swapPick = null;
+        this.launchCardFlight(hCard, hx, hy, { dur: 0.32, lift: 1.15 });
+        this.launchCardFlight(uCard, ux, uy, { dur: 0.32, lift: 1.0 });
+        sfx.flip(this.layoutInfo.cx);
+        haptic(5);
+        this.layout(false);
+        this.updateStatus();
+      }
+
+      findStartingPlayer() {
+        // Whoever holds the lowest regular card (3..A, saving 2s & Jokers) starts; ties break clockwise from dealer
+        const order = [0, 1, 2, 3].map(i => (this.dealer + 1 + i) % 4);
+        let bestSeat = order[0];
+        let bestRank = 999;
+        let bestCard = null;
+        for (const s of order) {
+          for (const c of this.hands[s]) {
+            if (c.isJoker || c.rank === 2) continue;
+            const r = palaceRank(c); // 3..14
+            if (r < bestRank) {
+              bestRank = r;
+              bestSeat = s;
+              bestCard = c;
+            }
+          }
+        }
+        // Edge fallback: if all players somehow hold only 2s/Jokers in hand
+        if (!bestCard) {
+          for (const s of order) {
+            for (const c of this.hands[s]) {
+              const r = palaceRank(c);
+              if (r < bestRank) {
+                bestRank = r;
+                bestSeat = s;
+                bestCard = c;
+              }
+            }
+          }
+        }
+        return { seat: bestSeat, card: bestCard };
+      }
+
+      beginPlayAfterSwap() {
+        if (this.phase !== "swap") return;
+        this.swapPick = null;
+        this.selectedIds.clear();
+        const start = this.findStartingPlayer();
+        this.phase = "turn";
+        this.turn = start.seat;
+        this.turnSub = "choose";
+        this.dealer = (this.dealer + 1) % 4;
+        const starterName = getSeatName(start.seat);
+        const cardTxt = start.card ? ` (${cardLabel(start.card)})` : "";
+        this.triggerFX("info",
+          `${starterName.toUpperCase()} OPENS!`,
+          `Lowest card${cardTxt}`,
+          "#ffd966", "rgba(38, 28, 10, 0.94)", "#fff3be", 1.55
+        );
+        sfx.snap(this.layoutInfo.cx, 3);
+        haptic(6);
+        this.startTurn(this.turn);
+      }
+
+      getActiveSeats() {
+        const out = [];
+        for (let s = 0; s < 4; s++) {
+          if (!this.finished[s]) out.push(s);
+        }
+        return out;
+      }
+
+      getNextActiveSeat(fromSeat) {
+        for (let i = 1; i <= 4; i++) {
+          const s = (fromSeat + i) % 4;
+          if (!this.finished[s]) return s;
+        }
+        return fromSeat;
+      }
+
+      getPlayerStage(seat) {
+        if (this.finished[seat]) return "done";
+        if (this.hands[seat].length > 0) return "hand";
+        if (this.faceUp[seat].some(Boolean)) return "faceUp";
+        if (this.faceDown[seat].some(Boolean)) return "faceDown";
+        return "done";
+      }
+
+      getTotalCardsLeft(seat) {
+        return this.hands[seat].length
+          + this.faceUp[seat].filter(Boolean).length
+          + this.faceDown[seat].filter(Boolean).length;
+      }
+
+      isPlayerEmpty(seat) {
+        return this.getTotalCardsLeft(seat) === 0;
+      }
+
+      getTopDiscard() {
+        return this.discard.length ? this.discard[this.discard.length - 1] : null;
+      }
+
+      getDiscardStreak() {
+        const n = this.discard.length;
+        if (n === 0) return 0;
+        const top = this.discard[n - 1];
+        if (top.isJoker) return 0;
+        let cnt = 1;
+        for (let i = n - 2; i >= 0; i--) {
+          const c = this.discard[i];
+          if (!c.isJoker && c.rank === top.rank) cnt++;
+          else break;
+        }
+        return cnt;
+      }
+
+      getLegalCards(seat) {
+        const st = this.getPlayerStage(seat);
+        const top = this.getTopDiscard();
+        const sevensOn = !!settings.palaceSevens;
+        if (st === "hand") {
+          return this.hands[seat].filter(c => palaceIsLegal(c, top, sevensOn));
+        }
+        if (st === "faceUp") {
+          return this.faceUp[seat].filter(c => c && palaceIsLegal(c, top, sevensOn));
+        }
+        if (st === "faceDown") {
+          return this.faceDown[seat].filter(Boolean);
+        }
+        return [];
+      }
+
+      getActiveZoneCards(seat) {
+        const st = this.getPlayerStage(seat);
+        if (st === "hand") return this.hands[seat];
+        if (st === "faceUp") return this.faceUp[seat].filter(Boolean);
+        if (st === "faceDown") return this.faceDown[seat].filter(Boolean);
+        return [];
+      }
+
+      getSameRankMatches(seat, card) {
+        if (!card) return [];
+        const zoneCards = this.getActiveZoneCards(seat);
+        if (card.isJoker) return zoneCards.filter(c => c.isJoker);
+        return zoneCards.filter(c => !c.isJoker && c.rank === card.rank);
+      }
+
+      refillHand(seat) {
+        if (this.finished[seat]) return 0;
+        let drawn = 0;
+        const dp = this.layoutInfo.drawPos;
+        while (this.hands[seat].length < 3 && this.drawPile.length > 0) {
+          const c = this.drawPile.pop();
+          c.faceUp = (seat === 0);
+          c.tflip = c.faceUp ? 1 : 0;
+          c.selected = false;
+          c.highlight = null;
+          this.hands[seat].push(c);
+          this.launchCardFlight(c, dp.x, dp.y, { dur: 0.34, delay: drawn * 0.055, lift: 0.9 });
+          sfx.deal(this.layoutInfo.seats[seat].handAnchor.x, drawn);
+          drawn++;
+        }
+        if (drawn > 0) this.sortHand(seat);
+        return drawn;
+      }
+
+      triggerFX(kind, headline, subline, color, bg, textHi, dur = 1.65, arcs = null) {
+        this.palaceFX = { kind, headline, subline, color, bg, textHi, t: 0, dur, arcs };
+      }
+
+      startTurn(seat) {
+        if (this.phase !== "turn") return;
+        this.turn = seat;
+        this.selectedIds.clear();
+        this.turnSub = "choose";
+
+        // Safety: if a Joker swap left a player with 0 hand cards while Draw Pile still has cards, draw up to 3!
+        if (this.hands[seat].length === 0 && this.drawPile.length > 0) {
+          this.refillHand(seat);
+        }
+
+        if (this.isPlayerEmpty(seat) && this.drawPile.length === 0) {
+          this.handlePlayerFinished(seat);
+          return;
+        }
+
+        const st = this.getPlayerStage(seat);
+        if (seat === 0) {
+          if (st === "faceUp" && this.getLegalCards(0).length === 0) {
+            this.turnSub = "pickupFaceUp";
+          }
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        } else {
+          const cfg = PALACE_AI_CFG[getBotProfile(seat).key] || PALACE_AI_CFG.balanced;
+          // Speed up AI slightly when human has already finished in Last-Loser mode
+          const mult = this.finished[0] ? 0.45 : 1.0;
+          this.aiTimer = (cfg.delay + Math.random() * 0.16) * mult;
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        }
+      }
+
+      scheduleNext(delaySec, fn) {
+        this.turnSub = "aiPause";
+        this.pauseTimer = delaySec;
+        this.pendingNext = fn;
+        this.layout(false);
+        refreshActionBar();
+        updateCTA();
+      }
+
+      playCards(seat, cards, fromZone, flickVel = null) {
+        if (!cards || !cards.length || this.phase !== "turn") return false;
+        const topBefore = this.getTopDiscard();
+        const wasTopJoker = !!(topBefore && topBefore.isJoker);
+        const sevensOn = !!settings.palaceSevens;
+
+        // Validate every card is legal and shares rank (or all Jokers)
+        const ref = cards[0];
+        for (const c of cards) {
+          if (!palaceIsLegal(c, topBefore, sevensOn)) return false;
+          if (ref.isJoker ? !c.isJoker : (c.isJoker || c.rank !== ref.rank)) return false;
+        }
+
+        // Remove played cards from source zone
+        const uidSet = new Set(cards.map(c => c.uid));
+        if (fromZone === "hand") {
+          this.hands[seat] = this.hands[seat].filter(c => !uidSet.has(c.uid));
+        } else if (fromZone === "faceUp") {
+          for (let sl = 0; sl < 3; sl++) {
+            if (this.faceUp[seat][sl] && uidSet.has(this.faceUp[seat][sl].uid)) {
+              this.faceUp[seat][sl] = null;
+            }
+          }
+        }
+
+        this.selectedIds.clear();
+        const dp = this.layoutInfo.discardPos;
+        cards.forEach((c, i) => {
+          const ox = c.x, oy = c.y;
+          c.faceUp = true;
+          c.tflip = 1;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          c.pulse = 0.7;
+          this.discard.push(c);
+          if (!(flickVel && flickVel.speed >= 200)) {
+            this.launchCardFlight(c, ox, oy, { dur: 0.34, delay: i * 0.045, lift: 1.25 });
+          }
+        });
+
+        this.layout(false);
+        if (flickVel && flickVel.speed >= 200) {
+          launchSpringFlick(cards, flickVel);
+        }
+        sfx.snap(dp.x, Math.min(6, cards.length + 1));
+        haptic(cards.length > 1 ? [6, 12, 6] : 6, cards.length > 1 ? 1.5 : 0);
+        spawnDust(dp.x, dp.y, 5 + cards.length * 2);
+
+        this.resolveAfterPlay(seat, cards, wasTopJoker);
+        return true;
+      }
+
+      resolveAfterPlay(seat, playedCards, wasTopJoker) {
+        const ref = playedCards[0];
+        const count = playedCards.length;
+        const who = getSeatName(seat);
+
+        // 1) Immediate Win Check (empty hand, face-up, face-down, and no draw refill)
+        if (this.isPlayerEmpty(seat) && this.drawPile.length === 0) {
+          this.handlePlayerFinished(seat);
+          return;
+        }
+
+        // 2) Burn Check: 10 OR Four-of-a-Kind consecutively on top of Discard Pile!
+        const streak = this.getDiscardStreak();
+        const isTenBurn = !ref.isJoker && ref.rank === 10;
+        const isFourBurn = streak >= 4;
+        if (isTenBurn || isFourBurn) {
+          const reason = isTenBurn
+            ? (count > 1 ? `🔥 ${count}× 10 BURN!` : `🔥 10 BURN!`)
+            : `🔥 FOUR ${palaceRankText(ref)}s BURN!`;
+          this.burnDiscardPile(seat, reason);
+          this.refillHand(seat);
+          if (this.isPlayerEmpty(seat) && this.drawPile.length === 0) {
+            this.handlePlayerFinished(seat);
+            return;
+          }
+          this.layout(false);
+          this.scheduleNext(0.72, () => this.startTurn(seat));
+          return;
+        }
+
+        // 3) Joker Power Check!
+        if (ref.isJoker) {
+          const isDoubleJoker = wasTopJoker || count >= 2;
+          if (isDoubleJoker) {
+            this.startDoubleJokerPass(seat);
+            return;
+          } else {
+            this.startSingleJokerSwap(seat);
+            return;
+          }
+        }
+
+        // 4) Special 2 Reset / 7 Play-Lower callout polish
+        if (ref.rank === 2) {
+          this.triggerFX("reset",
+            `✨ ${who.toUpperCase()} PLAYED ${count > 1 ? count + "× " : ""}2!`,
+            "Pile reset — next player can play any card!",
+            "#6ef5c6", "rgba(12, 38, 28, 0.94)", "#caffec", 1.35
+          );
+        } else if (ref.rank === 7 && settings.palaceSevens) {
+          this.triggerFX("seven",
+            `⬇ ${who.toUpperCase()} PLAYED ${count > 1 ? count + "× " : ""}7!`,
+            "Next player must play 7 or lower (or 2, 10, JKR)!",
+            "#7dd3fc", "rgba(10, 28, 42, 0.94)", "#d4f2ff", 1.45
+          );
+        } else if (count >= 2) {
+          this.triggerFX("stack",
+            `${who.toUpperCase()} STACKED ${count}× ${palaceRankText(ref)}!`,
+            streak === 3 ? "3 in a row — one more burns the pile!" : "",
+            "#ffd966", "rgba(38, 28, 10, 0.92)", "#fff3be", 1.25
+          );
+        }
+
+        // 5) Draw back up to 3 (Stage 1) & pass turn
+        this.refillHand(seat);
+        if (this.isPlayerEmpty(seat) && this.drawPile.length === 0) {
+          this.handlePlayerFinished(seat);
+          return;
+        }
+        const nextSeat = this.getNextActiveSeat(seat);
+        this.scheduleNext(seat === 0 ? 0.34 : 0.44, () => this.startTurn(nextSeat));
+      }
+
+      burnDiscardPile(seat, headline) {
+        const dp = this.layoutInfo.discardPos;
+        const bp = this.layoutInfo.burnPos;
+        const burnedNow = this.discard.splice(0, this.discard.length);
+        burnedNow.forEach((c, i) => {
+          const ox = c.x, oy = c.y;
+          c.selected = false;
+          c.highlight = null;
+          c.owner = { zone: "won" };
+          c.tx = bp.x + (Math.random() - 0.5) * 34;
+          c.ty = bp.y - 16 + (Math.random() - 0.5) * 28;
+          c.trot = (Math.random() - 0.5) * 1.4;
+          c.tscale = 0.02;
+          c.z = 5 + i;
+          this.launchCardFlight(c, ox, oy, {
+            dur: 0.44,
+            delay: Math.min(0.18, i * 0.015),
+            arcY: -36 - Math.random() * 20,
+            spin: (Math.random() - 0.5) * 1.6,
+            lift: 1.5
+          });
+          this.burned.push(c);
+        });
+        sfx.burn(dp.x);
+        haptic([10, 18, 12], 3.2);
+        spawnSpark(dp.x, dp.y, 18, "#ff8b3d");
+        spawnSpark(dp.x, dp.y, 12, "#ffd966");
+        this.triggerFX("burn",
+          headline,
+          `${getSeatName(seat)} clears the pile & goes again!`,
+          "#ff9642", "rgba(56, 18, 10, 0.96)", "#ffe0b2", 1.7
+        );
+      }
+
+      doPickUpPile(seat, extraFaceUpSlot = -1) {
+        if (this.phase !== "turn") return;
+        const S = this.layoutInfo.seats[seat];
+        const picked = [];
+        if (extraFaceUpSlot >= 0 && this.faceUp[seat][extraFaceUpSlot]) {
+          const fc = this.faceUp[seat][extraFaceUpSlot];
+          this.faceUp[seat][extraFaceUpSlot] = null;
+          picked.push(fc);
+        }
+        while (this.discard.length) {
+          picked.push(this.discard.pop());
+        }
+        picked.forEach((c, i) => {
+          const ox = c.x, oy = c.y;
+          c.faceUp = (seat === 0);
+          c.tflip = c.faceUp ? 1 : 0;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          this.hands[seat].push(c);
+          this.launchCardFlight(c, ox, oy, {
+            dur: 0.40,
+            delay: Math.min(0.24, i * 0.022),
+            lift: 1.0
+          });
+          if (i < 6) sfx.deal(S.handAnchor.x, i);
+        });
+        this.sortHand(seat);
+        this.selectedIds.clear();
+        haptic(8, 1.4);
+        const who = getSeatName(seat);
+        const plural = picked.length === 1 ? "card" : "cards";
+        this.triggerFX("pickup",
+          `${who.toUpperCase()} PICKS UP ${picked.length}!`,
+          `${who} ${seatVerb(seat, "take", "takes")} the pile (${picked.length} ${plural})`,
+          "#ff7b7b", "rgba(52, 14, 18, 0.95)", "#ffd8d8", 1.45
+        );
+        const nextSeat = this.getNextActiveSeat(seat);
+        this.scheduleNext(0.62, () => this.startTurn(nextSeat));
+      }
+
+      doDeckBlindFlip(seat) {
+        if (this.phase !== "turn" || !settings.palaceBlindFlip || !this.drawPile.length) return false;
+        const topBefore = this.getTopDiscard();
+        const wasTopJoker = !!(topBefore && topBefore.isJoker);
+        const card = this.drawPile.pop();
+        const dp = this.layoutInfo.drawPos;
+        const discP = this.layoutInfo.discardPos;
+        card.faceUp = true;
+        card.tflip = 1;
+        card.selected = false;
+        card.highlight = null;
+        card.tdim = 0;
+        this.discard.push(card);
+        this.launchCardFlight(card, dp.x, dp.y, { dur: 0.40, arcY: -26, lift: 1.4, flipSlow: true });
+        sfx.flip(discP.x);
+        haptic(6);
+        this.selectedIds.clear();
+        this.turnSub = "reveal";
+        this.pendingReveal = {
+          seat, card, source: "deck", slot: -1,
+          prevTop: topBefore, wasTopJoker,
+          t: 0, dur: 0.58
+        };
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+        updateCTA();
+        return true;
+      }
+
+      doFaceDownFlip(seat, slot) {
+        if (this.phase !== "turn") return false;
+        const card = this.faceDown[seat][slot];
+        if (!card) return false;
+        const topBefore = this.getTopDiscard();
+        const wasTopJoker = !!(topBefore && topBefore.isJoker);
+        const ox = card.x, oy = card.y;
+        this.faceDown[seat][slot] = null;
+        card.faceUp = true;
+        card.tflip = 1;
+        card.selected = false;
+        card.highlight = null;
+        card.tdim = 0;
+        this.discard.push(card);
+        this.launchCardFlight(card, ox, oy, { dur: 0.42, arcY: -28, lift: 1.45, flipSlow: true });
+        sfx.flip(this.layoutInfo.discardPos.x);
+        haptic(7);
+        this.selectedIds.clear();
+        this.turnSub = "reveal";
+        this.pendingReveal = {
+          seat, card, source: "faceDown", slot,
+          prevTop: topBefore, wasTopJoker,
+          t: 0, dur: 0.62
+        };
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+        updateCTA();
+        return true;
+      }
+
+      finishPendingReveal() {
+        const rev = this.pendingReveal;
+        this.pendingReveal = null;
+        if (!rev) return;
+        const { seat, card, source, prevTop, wasTopJoker } = rev;
+        const legal = palaceIsLegal(card, prevTop, !!settings.palaceSevens);
+        const dp = this.layoutInfo.discardPos;
+        if (legal) {
+          sfx.snap(dp.x, 4);
+          spawnSpark(dp.x, dp.y, 10, "#6ef5c6");
+          const srcLabel = source === "deck" ? "BLIND FLIP HIT!" : "BLIND CARD HIT!";
+          this.triggerFX("good",
+            `✨ ${srcLabel}`,
+            `${getSeatName(seat)} flipped ${cardLabel(card)} — legal!`,
+            "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 1.35
+          );
+          this.resolveAfterPlay(seat, [card], wasTopJoker);
+        } else {
+          sfx.invalid(dp.x);
+          haptic([10, 14, 10], 2.0);
+          spawnDust(dp.x, dp.y, 10, "#ff7b7b");
+          const who = getSeatName(seat);
+          const cnt = this.discard.length;
+          // Sweep entire discard pile (including the failed flipped card!) into seat's hand
+          const S = this.layoutInfo.seats[seat];
+          while (this.discard.length) {
+            const c = this.discard.pop();
+            const ox = c.x, oy = c.y;
+            c.faceUp = (seat === 0);
+            c.tflip = c.faceUp ? 1 : 0;
+            c.selected = false;
+            c.highlight = null;
+            this.hands[seat].push(c);
+            this.launchCardFlight(c, ox, oy, { dur: 0.42, lift: 1.0 });
+          }
+          this.sortHand(seat);
+          this.triggerFX("bad",
+            `💥 ${cardLabel(card)} BUSTED!`,
+            `${who} picks up all ${cnt} cards!`,
+            "#ff6b6b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 1.6
+          );
+          const nextSeat = this.getNextActiveSeat(seat);
+          this.scheduleNext(0.75, () => this.startTurn(nextSeat));
+        }
+      }
+
+      startSingleJokerSwap(seat) {
+        const targets = this.getActiveSeats().filter(s => s !== seat);
+        // If no opponent exists or neither actor nor any opponent has cards in hand, skip cleanly
+        const anyHandCards = this.hands[seat].length > 0 || targets.some(s => this.hands[s].length > 0);
+        if (!targets.length || !anyHandCards) {
+          this.triggerFX("joker",
+            `🃏 ${getSeatName(seat).toUpperCase()} PLAYED JOKER!`,
+            "No hands to swap — pile resets!",
+            "#ffd966", "rgba(38, 24, 48, 0.95)", "#fff0b8", 1.45
+          );
+          this.refillHand(seat);
+          const nextSeat = this.getNextActiveSeat(seat);
+          this.scheduleNext(0.58, () => this.startTurn(nextSeat));
+          return;
+        }
+
+        if (seat === 0) {
+          this.turnSub = "jokerPick";
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        } else {
+          // AI chooses best target to swap hands with: fewest hand cards (and fewest total cards tie-break)
+          const cfg = PALACE_AI_CFG[getBotProfile(seat).key] || PALACE_AI_CFG.balanced;
+          let pick = targets[0];
+          if (Math.random() < cfg.chaos) {
+            pick = targets[Math.floor(Math.random() * targets.length)];
+          } else {
+            pick = [...targets].sort((a, b) => {
+              if (this.hands[a].length !== this.hands[b].length) return this.hands[a].length - this.hands[b].length;
+              return this.getTotalCardsLeft(a) - this.getTotalCardsLeft(b);
+            })[0];
+          }
+          this.scheduleNext(0.45, () => this.executeJokerSwap(seat, pick));
+        }
+      }
+
+      executeJokerSwap(actor, targetSeat) {
+        if (this.phase !== "turn") return;
+        const hA = this.hands[actor];
+        const hB = this.hands[targetSeat];
+        const posA = hA.map(c => ({ x: c.x, y: c.y }));
+        const posB = hB.map(c => ({ x: c.x, y: c.y }));
+        this.hands[actor] = hB;
+        this.hands[targetSeat] = hA;
+
+        this.hands[actor].forEach((c, i) => {
+          c.faceUp = (actor === 0);
+          c.tflip = c.faceUp ? 1 : 0;
+          c.selected = false;
+          c.highlight = null;
+          const p = posB[i] || this.layoutInfo.seats[targetSeat].handAnchor;
+          this.launchCardFlight(c, p.x, p.y, { dur: 0.56, delay: i * 0.025, arcY: -34, lift: 1.4 });
+        });
+        this.hands[targetSeat].forEach((c, i) => {
+          c.faceUp = (targetSeat === 0);
+          c.tflip = c.faceUp ? 1 : 0;
+          c.selected = false;
+          c.highlight = null;
+          const p = posA[i] || this.layoutInfo.seats[actor].handAnchor;
+          this.launchCardFlight(c, p.x, p.y, { dur: 0.56, delay: i * 0.025, arcY: 34, lift: 1.4 });
+        });
+
+        this.sortHand(actor);
+        this.sortHand(targetSeat);
+        sfx.shuffleBridge();
+        haptic([8, 12, 8], 2.0);
+        spawnSpark(this.layoutInfo.cx, this.layoutInfo.cy, 16, "#ffd966");
+
+        const sA = this.layoutInfo.seats[actor].handAnchor;
+        const sB = this.layoutInfo.seats[targetSeat].handAnchor;
+        this.triggerFX("joker",
+          `🃏 JOKER HAND SWAP!`,
+          `${getSeatName(actor)} & ${getSeatName(targetSeat)} swapped hands!`,
+          "#ffd966", "rgba(42, 20, 56, 0.96)", "#fff2b8", 1.85,
+          [{ from: sA, to: sB, color: "#ffd966" }, { from: sB, to: sA, color: "#c084fc" }]
+        );
+
+        this.refillHand(actor);
+        this.layout(false);
+        const nextSeat = this.getNextActiveSeat(actor);
+        this.scheduleNext(0.78, () => this.startTurn(nextSeat));
+      }
+
+      startDoubleJokerPass(seat) {
+        const active = this.getActiveSeats();
+        const anyHandCards = active.some(s => this.hands[s].length > 0);
+        if (active.length <= 1 || !anyHandCards) {
+          this.triggerFX("joker",
+            `🃏🃏 DOUBLE JOKER!`,
+            "No hands to pass — pile resets!",
+            "#c084fc", "rgba(42, 20, 56, 0.95)", "#f3dcff", 1.45
+          );
+          this.refillHand(seat);
+          const nextSeat = this.getNextActiveSeat(seat);
+          this.scheduleNext(0.58, () => this.startTurn(nextSeat));
+          return;
+        }
+
+        if (seat === 0) {
+          this.turnSub = "jokerDir";
+          this.layout(false);
+          this.updateStatus();
+          refreshActionBar();
+          updateCTA();
+        } else {
+          // dir=+1 (Pass Left / clockwise): seat receives from prev active seat
+          // dir=-1 (Pass Right / counter-clockwise): seat receives from next active seat
+          const idx = active.indexOf(seat);
+          const fromLeftPass = active[(idx - 1 + active.length) % active.length];
+          const fromRightPass = active[(idx + 1) % active.length];
+          const scoreHand = (h) => h.length * 10 - h.reduce((acc, c) => acc + palacePowerScore(c, !!settings.palaceSevens) * 0.08, 0);
+          const dir = scoreHand(this.hands[fromLeftPass]) <= scoreHand(this.hands[fromRightPass]) ? 1 : -1;
+          this.scheduleNext(0.50, () => this.executeJokerPassAll(seat, dir));
+        }
+      }
+
+      executeJokerPassAll(actor, dir) {
+        if (this.phase !== "turn") return;
+        // dir = +1 => Pass Left (clockwise: 0->1->2->3->0)
+        // dir = -1 => Pass Right (counter-clockwise: 0->3->2->1->0)
+        const active = this.getActiveSeats();
+        const n = active.length;
+        const oldHands = active.map(s => this.hands[s]);
+        const oldPos = active.map(s => this.hands[s].map(c => ({ x: c.x, y: c.y })));
+        const arcs = [];
+
+        for (let i = 0; i < n; i++) {
+          const fromIdx = (i - dir + n) % n;
+          const destSeat = active[i];
+          const srcSeat = active[fromIdx];
+          this.hands[destSeat] = oldHands[fromIdx];
+          this.hands[destSeat].forEach((c, ci) => {
+            c.faceUp = (destSeat === 0);
+            c.tflip = c.faceUp ? 1 : 0;
+            c.selected = false;
+            c.highlight = null;
+            const p = oldPos[fromIdx][ci] || this.layoutInfo.seats[srcSeat].handAnchor;
+            this.launchCardFlight(c, p.x, p.y, { dur: 0.60, delay: ci * 0.02, arcY: -26, lift: 1.4 });
+          });
+          this.sortHand(destSeat);
+          arcs.push({
+            from: this.layoutInfo.seats[srcSeat].handAnchor,
+            to: this.layoutInfo.seats[destSeat].handAnchor,
+            color: "#d8b4fe"
+          });
+        }
+
+        sfx.shuffleBridge();
+        haptic([10, 14, 10], 2.5);
+        spawnSpark(this.layoutInfo.cx, this.layoutInfo.cy, 22, "#d8b4fe");
+        const dirWord = dir === 1 ? "LEFT" : "RIGHT";
+        this.triggerFX("joker",
+          `🃏🃏 DOUBLE JOKER — PASS ${dirWord}!`,
+          `${getSeatName(actor)} passed every hand 1 seat ${dirWord.toLowerCase()}!`,
+          "#d8b4fe", "rgba(42, 18, 58, 0.96)", "#f5e3ff", 1.95, arcs
+        );
+
+        this.refillHand(actor);
+        this.layout(false);
+        const nextSeat = this.getNextActiveSeat(actor);
+        this.scheduleNext(0.88, () => this.startTurn(nextSeat));
+      }
+
+      handlePlayerFinished(seat) {
+        if (this.finished[seat]) return;
+        this.finished[seat] = true;
+        this.finishOrder.push(seat);
+        const place = this.finishOrder.length;
+        const who = getSeatName(seat);
+        const S = this.layoutInfo.seats[seat];
+        spawnSpark(S.x, S.y, 26, "#ffd966");
+        spawnSpark(S.x, S.y, 16, "#6ef5c6");
+
+        const activeLeft = this.getActiveSeats();
+        if (settings.palacePlayOut === "first" || activeLeft.length <= 1) {
+          // End game!
+          if (activeLeft.length === 1) {
+            this.finishOrder.push(activeLeft[0]);
+          }
+          this.phase = "gameOver";
+          this.pendingNext = null;
+          this.pauseTimer = 0;
+          const winner = this.finishOrder[0];
+          const loser = activeLeft.length === 1 ? activeLeft[0] : null;
+          if (winner === 0) sfx.win();
+          else sfx.trickWin(false);
+          haptic([12, 16, 12], 2.2);
+          this.layout(false);
+          this.showEndOverlay(winner, loser);
+          refreshActionBar();
+          updateCTA();
+          return;
+        }
+
+        // Last-Loser mode continues with remaining active players
+        const ord = place === 1 ? "1ST" : (place === 2 ? "2ND" : "3RD");
+        sfx.trickWin(seat === 0);
+        haptic(10, 1.8);
+        this.triggerFX("win",
+          `👑 ${who.toUpperCase()} FINISHED ${ord}!`,
+          `${activeLeft.length} players left — don't finish last!`,
+          "#ffd966", "rgba(42, 32, 10, 0.96)", "#fff4bd", 1.8
+        );
+        const nextSeat = this.getNextActiveSeat(seat);
+        this.scheduleNext(0.85, () => this.startTurn(nextSeat));
+      }
+
+      showEndOverlay(winner, loser) {
+        const isFirstMode = settings.palacePlayOut === "first";
+        const scores = [0, 1, 2, 3].map(s => {
+          const idx = this.finishOrder.indexOf(s);
+          let val;
+          if (idx === 0) val = "👑 1st (Winner!)";
+          else if (!isFirstMode && s === loser) val = "💀 Palace Loser";
+          else if (idx === 1) val = "2nd Place";
+          else if (idx === 2) val = "3rd Place";
+          else {
+            const left = this.getTotalCardsLeft(s);
+            val = `${left} ${left === 1 ? "card" : "cards"} left`;
+          }
+          return { label: getSeatName(s), val };
+        });
+
+        let title, body;
+        if (winner === 0) {
+          title = "👑 Palace Victory!";
+          body = isFirstMode
+            ? "You cleared your hand, face-up, and blind cards first!"
+            : `You finished 1st! ${getSeatName(loser)} is stuck as the Palace Loser!`;
+        } else if (!isFirstMode && loser === 0) {
+          title = "Palace Loser!";
+          body = `${getSeatName(winner)} finished 1st, and you were the last player holding cards!`;
+        } else if (!isFirstMode && this.finishOrder.includes(0)) {
+          const myPl = this.finishOrder.indexOf(0) + 1;
+          title = `Finished ${myPl === 2 ? "2nd" : "3rd"}!`;
+          body = `${getSeatName(winner)} won 1st place. ${getSeatName(loser)} finished last!`;
+        } else {
+          title = `${getSeatName(winner)} Wins!`;
+          body = `${getSeatName(winner)} cleared all Palace cards first. Ready for a rematch?`;
+        }
+
+        setStatus(title);
+        showOverlay(title, body, scores, "Play Again", () => this.newMatch());
+      }
+
+      fastFinishGame() {
+        if (this.phase !== "turn" || !this.finished[0]) return;
+        let guard = 0;
+        this.pendingNext = null;
+        this.pendingReveal = null;
+        this.pauseTimer = 0;
+        while (this.phase === "turn" && this.getActiveSeats().length > 1 && guard++ < 400) {
+          const s = this.turn;
+          if (this.finished[s]) {
+            this.turn = this.getNextActiveSeat(s);
+            continue;
+          }
+          if (this.hands[s].length === 0 && this.drawPile.length > 0) {
+            while (this.hands[s].length < 3 && this.drawPile.length > 0) {
+              this.hands[s].push(this.drawPile.pop());
+            }
+          }
+          if (this.isPlayerEmpty(s) && this.drawPile.length === 0) {
+            this.finished[s] = true;
+            this.finishOrder.push(s);
+            this.turn = this.getNextActiveSeat(s);
+            continue;
+          }
+          const st = this.getPlayerStage(s);
+          const top = this.getTopDiscard();
+          const sevensOn = !!settings.palaceSevens;
+          if (st === "faceDown") {
+            const sl = this.faceDown[s].findIndex(Boolean);
+            const c = this.faceDown[s][sl];
+            this.faceDown[s][sl] = null;
+            this.discard.push(c);
+            if (palaceIsLegal(c, top, sevensOn)) {
+              if (this.isPlayerEmpty(s) && this.drawPile.length === 0) {
+                this.finished[s] = true;
+                this.finishOrder.push(s);
+                this.turn = this.getNextActiveSeat(s);
+              } else if ((!c.isJoker && c.rank === 10) || this.getDiscardStreak() >= 4) {
+                this.burned.push(...this.discard.splice(0, this.discard.length));
+              } else {
+                this.turn = this.getNextActiveSeat(s);
+              }
+            } else {
+              while (this.discard.length) this.hands[s].push(this.discard.pop());
+              this.turn = this.getNextActiveSeat(s);
+            }
+            continue;
+          }
+          const legal = this.getLegalCards(s);
+          if (!legal.length) {
+            if (st === "faceUp") {
+              const slots = [0, 1, 2].filter(i => this.faceUp[s][i]);
+              if (slots.length) {
+                this.hands[s].push(this.faceUp[s][slots[0]]);
+                this.faceUp[s][slots[0]] = null;
+              }
+            }
+            while (this.discard.length) this.hands[s].push(this.discard.pop());
+            this.turn = this.getNextActiveSeat(s);
+            continue;
+          }
+          const pick = this.chooseAIMoveCards(s, st, legal);
+          const uidSet = new Set(pick.map(c => c.uid));
+          if (st === "hand") this.hands[s] = this.hands[s].filter(c => !uidSet.has(c.uid));
+          else for (let sl = 0; sl < 3; sl++) if (this.faceUp[s][sl] && uidSet.has(this.faceUp[s][sl].uid)) this.faceUp[s][sl] = null;
+          pick.forEach(c => this.discard.push(c));
+          if (this.isPlayerEmpty(s) && this.drawPile.length === 0) {
+            this.finished[s] = true;
+            this.finishOrder.push(s);
+            this.turn = this.getNextActiveSeat(s);
+            continue;
+          }
+          const burn = (!pick[0].isJoker && pick[0].rank === 10) || this.getDiscardStreak() >= 4;
+          if (burn) this.burned.push(...this.discard.splice(0, this.discard.length));
+          while (this.hands[s].length < 3 && this.drawPile.length > 0) this.hands[s].push(this.drawPile.pop());
+          if (!burn) this.turn = this.getNextActiveSeat(s);
+        }
+        const activeLeft = this.getActiveSeats();
+        if (activeLeft.length === 1) this.finishOrder.push(activeLeft[0]);
+        this.phase = "gameOver";
+        this.layout(false);
+        this.showEndOverlay(this.finishOrder[0], activeLeft.length === 1 ? activeLeft[0] : this.finishOrder[this.finishOrder.length - 1]);
+        refreshActionBar();
+        updateCTA();
+      }
+
+      chooseAIMoveCards(seat, stage, legal) {
+        const cfg = seat === 0
+          ? PALACE_AI_CFG.strategist
+          : (PALACE_AI_CFG[getBotProfile(seat).key] || PALACE_AI_CFG.balanced);
+        const top = this.getTopDiscard();
+        const streak = this.getDiscardStreak();
+        const sevensOn = !!settings.palaceSevens;
+
+        // Group legal cards by rank (Jokers grouped together under key "JKR")
+        const groups = new Map();
+        for (const c of legal) {
+          const k = c.isJoker ? "JKR" : c.rank;
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(c);
+        }
+
+        // 1) Always complete a 4-of-a-Kind Burn if available!
+        for (const [k, arr] of groups.entries()) {
+          if (k === "JKR") continue;
+          if (arr.length >= 4 || (top && !top.isJoker && top.rank === k && streak + arr.length >= 4)) {
+            return arr;
+          }
+        }
+
+        // 2) Consider burning a big pile with a 10
+        if (groups.has(10) && this.discard.length >= 5) {
+          const tens = groups.get(10);
+          if (Math.random() < 0.72 + (1 - cfg.specialSave) * 0.25) {
+            return [tens[0]]; // Play 1 ten to save any spare 10!
+          }
+        }
+
+        // 3) Consider playing a Joker if AI has a huge hand (6+) and an opponent has <= 2 cards!
+        if (groups.has("JKR") && stage === "hand") {
+          const foes = this.getActiveSeats().filter(s => s !== seat);
+          const minFoeHand = Math.min(...foes.map(s => this.hands[s].length));
+          if (this.hands[seat].length >= 5 && minFoeHand <= 2 && Math.random() < 0.78) {
+            return [groups.get("JKR")[0]];
+          }
+        }
+
+        // 4) Regular (non-special) cards first
+        const regularGroups = [];
+        for (const [k, arr] of groups.entries()) {
+          if (k !== "JKR" && k !== 2 && k !== 10) regularGroups.push(arr);
+        }
+        if (regularGroups.length > 0) {
+          // On a 7 (play lower), Strategist prefers playing another 7 to squeeze next player!
+          if (sevensOn && top && top.rank === 7 && groups.has(7) && Math.random() > cfg.chaos) {
+            return groups.get(7);
+          }
+          // Otherwise sort lowest rank first (save high cards for later!), stacking all copies!
+          regularGroups.sort((a, b) => palaceRank(a[0]) - palaceRank(b[0]));
+          if (regularGroups.length > 1 && Math.random() < cfg.chaos) {
+            return regularGroups[1];
+          }
+          return regularGroups[0];
+        }
+
+        // 5) Only special cards legal: prefer 2 (reset) over Joker over 10 (play 1 at a time to save spares!)
+        if (groups.has(2)) return [groups.get(2)[0]];
+        if (groups.has("JKR")) return [groups.get("JKR")[0]];
+        if (groups.has(10)) return [groups.get(10)[0]];
+        return [legal[0]];
+      }
+
+      runAITurn() {
+        const seat = this.turn;
+        if (this.phase !== "turn" || seat === 0 || this.turnSub !== "choose") return;
+        const st = this.getPlayerStage(seat);
+        const cfg = PALACE_AI_CFG[getBotProfile(seat).key] || PALACE_AI_CFG.balanced;
+
+        if (st === "done") {
+          this.handlePlayerFinished(seat);
+          return;
+        }
+
+        // Stage 3: Blindly flip one remaining face-down card
+        if (st === "faceDown") {
+          const slots = [0, 1, 2].filter(sl => !!this.faceDown[seat][sl]);
+          const pick = slots[Math.floor(Math.random() * slots.length)];
+          this.doFaceDownFlip(seat, pick);
+          return;
+        }
+
+        const legal = this.getLegalCards(seat);
+        // Unable to play!
+        if (!legal.length) {
+          // In Stage 1 with Blind Flip ON and Draw Pile non-empty, ALWAYS take the free blind flip gamble!
+          if (st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0) {
+            this.doDeckBlindFlip(seat);
+            return;
+          }
+          if (st === "faceUp") {
+            // Pick weakest face-up card to take along with the pile
+            const slots = [0, 1, 2].filter(sl => !!this.faceUp[seat][sl]);
+            slots.sort((a, b) => palacePowerScore(this.faceUp[seat][a], !!settings.palaceSevens) - palacePowerScore(this.faceUp[seat][b], !!settings.palaceSevens));
+            this.doPickUpPile(seat, slots[0]);
+            return;
+          }
+          this.doPickUpPile(seat, -1);
+          return;
+        }
+
+        // Optional spicy Deck Blind Flip when AI only holds precious specials and discard pile is small
+        if (st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0 && this.discard.length <= 2) {
+          const allSpecial = legal.every(c => palaceIsSpecial(c));
+          if (allSpecial && Math.random() < cfg.blindGamble) {
+            this.doDeckBlindFlip(seat);
+            return;
+          }
+        }
+
+        const chosen = this.chooseAIMoveCards(seat, st, legal);
+        this.playCards(seat, chosen, st);
+      }
+
+      getSelectedHumanCards() {
+        const st = this.getPlayerStage(0);
+        const zone = st === "hand" ? this.hands[0] : (st === "faceUp" ? this.faceUp[0].filter(Boolean) : []);
+        return zone.filter(c => this.selectedIds.has(c.uid));
+      }
+
+      showHint() {
+        if (this.phase === "swap") {
+          setStatus("Swap your strongest cards (10, 2, JKR, A) onto your 3 face-up slots, or tap Best Swap!");
+          return;
+        }
+        if (this.phase !== "turn" || this.turn !== 0) {
+          setStatus("Wait for your turn!");
+          return;
+        }
+        const st = this.getPlayerStage(0);
+        if (this.turnSub === "jokerPick") {
+          const foes = this.getActiveSeats().filter(s => s !== 0);
+          foes.sort((a, b) => this.hands[a].length - this.hands[b].length);
+          setStatus(`Hint: Swap hands with ${getSeatName(foes[0])} (${this.hands[foes[0]].length} cards)!`);
+          return;
+        }
+        if (this.turnSub === "jokerDir") {
+          setStatus("Hint: Pick the direction whose neighbor holds the smallest hand!");
+          return;
+        }
+        if (this.turnSub === "pickupFaceUp") {
+          const slots = [0, 1, 2].filter(sl => !!this.faceUp[0][sl]);
+          slots.sort((a, b) => palacePowerScore(this.faceUp[0][a], !!settings.palaceSevens) - palacePowerScore(this.faceUp[0][b], !!settings.palaceSevens));
+          if (slots.length) {
+            this.faceUp[0][slots[0]].pulse = 1.2;
+            setStatus(`Hint: Pick up ${cardLabel(this.faceUp[0][slots[0]])} with the pile to keep stronger cards face-up!`);
+          }
+          return;
+        }
+        if (st === "faceDown") {
+          setStatus("Hint: Tap any remaining face-down card to flip it blindly onto the pile!");
+          return;
+        }
+        const legal = this.getLegalCards(0);
+        if (!legal.length) {
+          if (st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0) {
+            setStatus("Hint: No legal card — try Blind Flip from Deck before picking up the pile!");
+          } else {
+            setStatus("Hint: No legal play — tap Pick Up Pile (or the Discard Pile).");
+          }
+          return;
+        }
+        const rec = this.chooseAIMoveCards(0, st, legal);
+        rec.forEach(c => { c.pulse = 1.3; });
+        const lbl = rec.length > 1 ? `${rec.length}× ${palaceRankText(rec[0])}` : cardLabel(rec[0]);
+        setStatus(`Hint: Play ${lbl}!`);
+        sfx.hoverTick(this.layoutInfo.cx, 6);
+      }
+
+      updateStatus() {
+        if (this.riffle && this.riffle.active) {
+          setStatus("Palace: Shuffling deck...");
+        } else if (this.phase === "deal") {
+          if (settings.manualDeal) {
+            setStatus(`Tap or flick Draw Pile to deal (${this.dealQueue.length} left) or Auto Deal`);
+          } else {
+            setStatus("Dealing Palace (3 down, 3 up, 3 hand)...");
+          }
+        } else if (this.phase === "swap") {
+          if (this.swapPick) {
+            const targetZone = this.swapPick.zone === "hand" ? "face-up slot" : "hand card";
+            setStatus(`Selected ${cardLabel(this.swapPick.card)} — tap any ${targetZone} to swap!`);
+          } else {
+            setStatus("Pre-Game Swap: Tap or drag cards between Hand & Face-Up, then tap Ready!");
+          }
+        } else if (this.phase === "turn") {
+          if (this.turnSub === "reveal" && this.pendingReveal) {
+            const who = getSeatName(this.pendingReveal.seat);
+            setStatus(`${who} ${seatVerb(this.pendingReveal.seat, "flip", "flips")} ${cardLabel(this.pendingReveal.card)}...`);
+          } else if (this.turn === 0) {
+            if (this.turnSub === "jokerPick") {
+              setStatus("🃏 Joker! Tap an opponent (or button below) to swap hands!");
+            } else if (this.turnSub === "jokerDir") {
+              setStatus("🃏🃏 Double Joker! Pass every player's hand Left or Right!");
+            } else if (this.turnSub === "pickupFaceUp") {
+              setStatus("No legal face-up card! Tap 1 of your face-up cards to pick up with the pile");
+            } else {
+              const st = this.getPlayerStage(0);
+              const top = this.getTopDiscard();
+              const req = !top ? "any card"
+                : (top.isJoker ? "any card (Joker)"
+                : (top.rank === 2 ? "any card (Reset)"
+                : (settings.palaceSevens && top.rank === 7 ? "7 or lower (or 2/10/JKR)"
+                : `${palaceRankText(top)} or higher`)));
+              if (st === "faceDown") {
+                setStatus(`Your turn (Blind Stage) — tap a face-down card to beat ${req}!`);
+              } else {
+                const legal = this.getLegalCards(0);
+                if (!legal.length) {
+                  setStatus(st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0
+                    ? `No legal card for ${req} — Blind Flip Deck or Pick Up Pile!`
+                    : `No legal card for ${req} — Pick Up Pile (${this.discard.length})`);
+                } else {
+                  const sel = this.getSelectedHumanCards();
+                  if (sel.length > 0) {
+                    setStatus(`Selected ${sel.length}× ${palaceRankText(sel[0])} — tap more ${palaceRankText(sel[0])}s, flick to pile, or Play!`);
+                  } else {
+                    const stLbl = st === "faceUp" ? "Face-Up Stage" : "Your turn";
+                    setStatus(`${stLbl}: Play ${req} (tap or flick to Discard)`);
+                  }
+                }
+              }
+            }
+          } else {
+            setStatus(`${getSeatName(this.turn)}'s turn...`);
+          }
+        }
+      }
+
+      getActions() {
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active)) {
+          return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
+        }
+        if (this.phase === "swap") {
+          return [
+            { id: "ready", label: "Ready! Start", primary: true, fn: () => this.beginPlayAfterSwap() },
+            { id: "bestswap", label: "Best Swap", fn: () => this.humanAutoBestSwap() }
+          ];
+        }
+        if (this.phase === "turn") {
+          if (this.finished[0]) {
+            return [{ id: "fastfinish", label: "Skip to Finish", primary: true, fn: () => this.fastFinishGame() }];
+          }
+          if (this.turn === 0) {
+            if (this.turnSub === "jokerPick") {
+              return this.getActiveSeats().filter(s => s !== 0).map(s => ({
+                id: `jpick_${s}`,
+                label: `${getSeatName(s)} (${this.hands[s].length})`,
+                primary: true,
+                fn: () => this.executeJokerSwap(0, s)
+              }));
+            }
+            if (this.turnSub === "jokerDir") {
+              return [
+                { id: "jleft", label: "← Pass All Left", primary: true, fn: () => this.executeJokerPassAll(0, 1) },
+                { id: "jright", label: "Pass All Right →", primary: true, fn: () => this.executeJokerPassAll(0, -1) }
+              ];
+            }
+            if (this.turnSub === "pickupFaceUp") {
+              const slots = [0, 1, 2].filter(sl => !!this.faceUp[0][sl]);
+              slots.sort((a, b) => palacePowerScore(this.faceUp[0][a], !!settings.palaceSevens) - palacePowerScore(this.faceUp[0][b], !!settings.palaceSevens));
+              const lowSlot = slots[0] ?? -1;
+              const lowLbl = lowSlot >= 0 ? ` + ${cardLabel(this.faceUp[0][lowSlot])}` : "";
+              return [
+                { id: "pickfu", label: `Pick Up (${this.discard.length})${lowLbl}`, primary: true, fn: () => this.doPickUpPile(0, lowSlot) }
+              ];
+            }
+            if (this.turnSub === "choose") {
+              const st = this.getPlayerStage(0);
+              const btns = [];
+              if (st === "hand" || st === "faceUp") {
+                const legal = this.getLegalCards(0);
+                const sel = this.getSelectedHumanCards();
+                if (sel.length > 0) {
+                  const ref = sel[0];
+                  const allSame = this.getSameRankMatches(0, ref);
+                  const rTxt = palaceRankText(ref);
+                  if (allSame.length > sel.length) {
+                    btns.push({
+                      id: "playall",
+                      label: `Play All ${rTxt}s (×${allSame.length})`,
+                      primary: true,
+                      fn: () => this.playCards(0, allSame, st)
+                    });
+                    btns.push({
+                      id: "playsel",
+                      label: `Play ${sel.length}× ${rTxt}`,
+                      fn: () => this.playCards(0, sel, st)
+                    });
+                  } else {
+                    btns.push({
+                      id: "playsel",
+                      label: sel.length > 1 ? `Play ${sel.length}× ${rTxt}` : `Play ${cardLabel(ref)}`,
+                      primary: true,
+                      fn: () => this.playCards(0, sel, st)
+                    });
+                  }
+                  btns.push({
+                    id: "clearsel",
+                    label: "Clear",
+                    fn: () => {
+                      this.selectedIds.clear();
+                      this.layout(false);
+                      this.updateStatus();
+                      refreshActionBar();
+                    }
+                  });
+                } else if (!legal.length) {
+                  if (st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0) {
+                    btns.push({ id: "blindflip", label: "Blind Flip Deck", primary: true, fn: () => this.doDeckBlindFlip(0) });
+                  }
+                  btns.push({
+                    id: "pickup",
+                    label: `Pick Up Pile (+${this.discard.length})`,
+                    primary: !(st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0),
+                    fn: () => this.doPickUpPile(0, -1)
+                  });
+                } else {
+                  if (st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0) {
+                    btns.push({ id: "blindflip", label: "Blind Flip", fn: () => this.doDeckBlindFlip(0) });
+                  }
+                  btns.push({ id: "hint", label: "Hint", fn: () => this.showHint() });
+                }
+              } else if (st === "faceDown") {
+                btns.push({ id: "hint", label: "Hint", fn: () => this.showHint() });
+              }
+              return btns;
+            }
+          }
+        }
+        return [];
+      }
+
+      getStats() {
+        const st = this.getPlayerStage(0);
+        const stTxt = st === "hand" ? "Hand" : (st === "faceUp" ? "Face-Up" : (st === "faceDown" ? "Blind!" : "Done!"));
+        return `Deck ${this.drawPile.length} · Pile ${this.discard.length} · ${stTxt}`;
+      }
+
+      getCTA() {
+        return null;
+      }
+
+      layout(instant = false) {
+        const L = this.layoutInfo;
+        let z = 10;
+
+        // 1) Draw Pile
+        this.drawPile.forEach((c, i) => {
+          c.faceUp = false; c.tflip = 0;
+          c.tx = L.drawPos.x;
+          c.ty = L.drawPos.y - Math.min(i * 0.28, 7);
+          c.trot = 0;
+          c.tscale = L.centerScale;
+          c.tlift = 0;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          c.z = z++;
+          c.owner = { zone: "draw" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.rot = 0; c.scale = c.tscale; c.flip = 0; }
+        });
+
+        // 2) Discard Pile (slight jaunty tabletop scatter for the top cards!)
+        this.discard.forEach((c, i) => {
+          const isTop = (i === this.discard.length - 1);
+          const jitterSeed = (c.uid * 17) % 11 - 5;
+          c.faceUp = true; c.tflip = 1;
+          c.tx = L.discardPos.x + (isTop ? 0 : jitterSeed * 0.65);
+          c.ty = L.discardPos.y - Math.min(i * 0.25, 6);
+          c.trot = isTop ? jitterSeed * 0.014 : jitterSeed * 0.025;
+          c.tscale = L.centerScale;
+          c.tlift = 0;
+          c.selected = false;
+          c.highlight = null;
+          c.tdim = 0;
+          c.z = z++;
+          c.owner = { zone: "discard" };
+          if (instant) { c.x = c.tx; c.y = c.ty; c.rot = c.trot; c.scale = c.tscale; c.flip = 1; }
+        });
+
+        // 3) Burned cards (stay hidden off-pile)
+        this.burned.forEach(c => {
+          c.owner = { zone: "won" };
+          c.tscale = 0.02;
+          c.selected = false;
+          c.highlight = null;
+          c.z = 1;
+        });
+
+        // Precompute human legality for clean highlights
+        const isHumanTurn = (this.phase === "turn" && this.turn === 0);
+        const humanStage = this.getPlayerStage(0);
+        const legalSet = (isHumanTurn && this.turnSub === "choose")
+          ? new Set(this.getLegalCards(0).map(c => c.uid))
+          : null;
+
+        // 4) All 4 seats: Face-Down, Face-Up, then Hands
+        for (let s = 0; s < 4; s++) {
+          const S = L.seats[s];
+          const isJokerTarget = (isHumanTurn && this.turnSub === "jokerPick" && s !== 0 && !this.finished[s]);
+
+          // 4A) AI Hands drawn BEHIND Top AI's Palace cards so Top AI's 3 face-up cards stay 100% readable!
+          if (s === 2) {
+            const h2 = this.hands[2];
+            const n2 = h2.length;
+            const step2 = n2 > 1 ? Math.min(14, (S.palaceCW * 2.5) / (n2 - 1)) : 0;
+            h2.forEach((c, i) => {
+              const off = i - (n2 - 1) * 0.5;
+              c.faceUp = false; c.tflip = 0;
+              c.tx = S.handAnchor.x + off * step2;
+              c.ty = S.handAnchor.y;
+              c.trot = off * 0.03;
+              c.tscale = S.handScale;
+              c.tlift = 0;
+              c.selected = false;
+              c.highlight = isJokerTarget ? "gold" : null;
+              c.tdim = 0;
+              c.z = z++;
+              c.owner = { zone: "hand", seat: 2 };
+              if (instant) { c.x = c.tx; c.y = c.ty; c.rot = c.trot; c.scale = c.tscale; c.flip = 0; }
+            });
+          }
+
+          // 4B) Face-Down & Face-Up Palace slots (subtle vertical offset so you see the face-down back peeking underneath!)
+          for (let sl = 0; sl < 3; sl++) {
+            const pos = S.palaceSlots[sl];
+            const fd = this.faceDown[s][sl];
+            const fu = this.faceUp[s][sl];
+            const peekOff = fu ? 4 : 0;
+
+            if (fd) {
+              fd.faceUp = false; fd.tflip = 0;
+              fd.tx = pos.x;
+              fd.ty = pos.y + peekOff;
+              fd.trot = 0;
+              fd.tscale = S.palaceScale;
+              fd.tlift = 0;
+              fd.selected = false;
+              fd.highlight = (s === 0 && isHumanTurn && this.turnSub === "choose" && humanStage === "faceDown") ? "gold" : null;
+              fd.tdim = 0;
+              fd.z = z++;
+              fd.owner = { zone: "faceDown", seat: s, slot: sl };
+              if (instant) { fd.x = fd.tx; fd.y = fd.ty; fd.rot = 0; fd.scale = fd.tscale; fd.flip = 0; }
+            }
+            if (fu) {
+              const isSwapSel = (s === 0 && this.phase === "swap" && this.swapPick && this.swapPick.card === fu);
+              const isPlaySel = (s === 0 && this.selectedIds.has(fu.uid));
+              const isLegalFU = (s === 0 && legalSet && humanStage === "faceUp" && legalSet.has(fu.uid));
+              const isPickupFU = (s === 0 && isHumanTurn && this.turnSub === "pickupFaceUp");
+              const isSwapTgt = (s === 0 && this.phase === "swap" && this.swapPick && this.swapPick.zone === "hand");
+              fu.faceUp = true; fu.tflip = 1;
+              fu.tx = pos.x;
+              fu.ty = pos.y - (fd ? 3 : 0) - ((isSwapSel || isPlaySel) ? 12 : (isLegalFU ? 4 : 0));
+              fu.trot = 0;
+              fu.tscale = S.palaceScale * ((isSwapSel || isPlaySel) ? 1.07 : 1);
+              fu.tlift = (isSwapSel || isPlaySel) ? 0.85 : 0;
+              fu.selected = isSwapSel || isPlaySel;
+              fu.highlight = isPickupFU ? "gold" : (isSwapTgt ? "playable" : (isLegalFU ? "playable" : null));
+              fu.tdim = (s === 0 && isHumanTurn && this.turnSub === "choose" && humanStage === "faceUp" && !isLegalFU) ? 0.30 : 0;
+              fu.z = z++;
+              fu.owner = { zone: "faceUp", seat: s, slot: sl };
+              if (instant) { fu.x = fu.tx; fu.y = fu.ty; fu.rot = 0; fu.scale = fu.tscale; fu.flip = 1; }
+            }
+          }
+
+          // 4C) Left/Right AI compact Hands tucked cleanly below their 3 Palace slots
+          if (s === 1 || s === 3) {
+            const hs = this.hands[s];
+            const ns = hs.length;
+            const step = ns > 1 ? Math.min(7, 30 / (ns - 1)) : 0;
+            hs.forEach((c, i) => {
+              const off = i - (ns - 1) * 0.5;
+              c.faceUp = false; c.tflip = 0;
+              c.tx = S.handAnchor.x + off * step;
+              c.ty = S.handAnchor.y;
+              c.trot = off * 0.04;
+              c.tscale = S.handScale;
+              c.tlift = 0;
+              c.selected = false;
+              c.highlight = isJokerTarget ? "gold" : null;
+              c.tdim = 0;
+              c.z = z++;
+              c.owner = { zone: "hand", seat: s };
+              if (instant) { c.x = c.tx; c.y = c.ty; c.rot = c.trot; c.scale = c.tscale; c.flip = 0; }
+            });
+          }
+
+          // 4D) Human (Seat 0) fanned hand along bottom edge
+          if (s === 0) {
+            const h0 = this.hands[0];
+            const n0 = h0.length;
+            const maxSpan = Math.min(L.w - cardW - 18, Math.max(0, (n0 - 1)) * cardW * 0.78);
+            const step0 = n0 > 1 ? maxSpan / (n0 - 1) : 0;
+            const startX0 = S.handAnchor.x - (step0 * (n0 - 1)) * 0.5;
+            h0.forEach((c, i) => {
+              const t = n0 > 1 ? (i / (n0 - 1)) - 0.5 : 0;
+              const isSwapSel = (this.phase === "swap" && this.swapPick && this.swapPick.card === c);
+              const isPlaySel = this.selectedIds.has(c.uid);
+              const isLegalH = !!(legalSet && humanStage === "hand" && legalSet.has(c.uid));
+              const isSwapTgt = (this.phase === "swap" && this.swapPick && this.swapPick.zone === "faceUp");
+              const raise = (isSwapSel || isPlaySel) ? 20 : (isLegalH ? 6 : 0);
+              c.faceUp = true; c.tflip = 1;
+              c.tx = startX0 + i * step0;
+              c.ty = S.handAnchor.y + Math.abs(t) * Math.min(12, n0 * 1.4) - raise;
+              c.trot = t * Math.min(0.20, n0 * 0.028);
+              c.tscale = S.handScale * ((isSwapSel || isPlaySel) ? 1.07 : 1);
+              c.tlift = (isSwapSel || isPlaySel) ? 0.9 : 0;
+              c.selected = isSwapSel || isPlaySel;
+              c.highlight = isSwapTgt ? "playable" : (isLegalH ? "playable" : null);
+              c.tdim = (isHumanTurn && this.turnSub === "choose" && humanStage === "hand" && !isLegalH) ? 0.30 : 0;
+              c.z = z++;
+              c.owner = { zone: "hand", seat: 0, index: i };
+              if (instant) { c.x = c.tx; c.y = c.ty; c.rot = c.trot; c.scale = c.tscale; c.flip = 1; }
+            });
+          }
+        }
+        topZ = z + 20;
+      }
+
+      hitDrawPile(x, y) {
+        const dp = this.layoutInfo.drawPos;
+        const hw = this.layoutInfo.centerCW * 0.62;
+        const hh = this.layoutInfo.centerCH * 0.62;
+        return Math.abs(x - dp.x) <= hw && Math.abs(y - dp.y) <= hh;
+      }
+
+      hitDiscardPile(x, y) {
+        const dp = this.layoutInfo.discardPos;
+        const hw = this.layoutInfo.centerCW * 0.66;
+        const hh = this.layoutInfo.centerCH * 0.66;
+        return Math.abs(x - dp.x) <= hw && Math.abs(y - dp.y) <= hh;
+      }
+
+      hitOpponentSeat(x, y) {
+        for (let s = 1; s < 4; s++) {
+          if (this.finished[s]) continue;
+          const S = this.layoutInfo.seats[s];
+          // Check nameplate & palace/hand bounding box
+          const minX = Math.min(S.palaceSlots[0].x, S.handAnchor.x, S.badgePos.x) - S.palaceCW * 0.85;
+          const maxX = Math.max(S.palaceSlots[2].x, S.handAnchor.x, S.badgePos.x) + S.palaceCW * 0.85;
+          const minY = Math.min(S.palaceSlots[0].y, S.handAnchor.y, S.badgePos.y) - S.palaceCH * 0.75;
+          const maxY = Math.max(S.palaceSlots[2].y, S.handAnchor.y, S.badgePos.y) + S.palaceCH * 0.75;
+          if (x >= minX && x <= maxX && y >= minY && y <= maxY) return s;
+        }
+        return -1;
+      }
+
+      onPointerDown(x, y) {
+        if (this.riffle && this.riffle.active) return;
+        if (isCoachOpenFor("palace")) return;
+        deckFlick.reset(x, y);
+
+        // Manual deal tap/flick on Draw Pile
+        if (this.phase === "deal" && settings.manualDeal && this.dealQueue.length) {
+          if (this.hitDrawPile(x, y)) {
+            this.dealDragging = true;
+            sfx.pickup(x);
+          }
+          return;
+        }
+
+        // Pre-Game Swap phase: grab either a Human Hand card or Face-Up Palace card
+        if (this.phase === "swap") {
+          const hit = hitTestCard(this.cards, x, y, c =>
+            c.owner && c.owner.seat === 0 && (c.owner.zone === "hand" || c.owner.zone === "faceUp")
+          );
+          if (hit) {
+            this.dragCard = hit;
+            this.dragMeta = { zone: hit.owner.zone, slot: hit.owner.slot ?? hit.owner.index };
+            this.dragOffX = hit.x - x;
+            this.dragOffY = hit.y - y;
+            hit.dragging = true;
+            hit.tlift = 1.2;
+            hit.z = topZ++;
+            sfx.pickup(x);
+          }
+          return;
+        }
+
+        if (this.phase !== "turn" || this.turn !== 0) return;
+
+        // Joker Pick Target (tap any opponent area on felt)
+        if (this.turnSub === "jokerPick") {
+          const s = this.hitOpponentSeat(x, y);
+          if (s >= 1) this.executeJokerSwap(0, s);
+          return;
+        }
+
+        if (this.turnSub === "pickupFaceUp") {
+          const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.seat === 0 && c.owner.zone === "faceUp");
+          if (hit) {
+            this.doPickUpPile(0, hit.owner.slot);
+          }
+          return;
+        }
+
+        if (this.turnSub !== "choose") return;
+        const st = this.getPlayerStage(0);
+
+        if (st === "hand" || st === "faceUp") {
+          const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.seat === 0 && c.owner.zone === st);
+          if (hit) {
+            this.dragCard = hit;
+            this.dragMeta = { zone: st, slot: hit.owner.slot ?? hit.owner.index };
+            this.dragOffX = hit.x - x;
+            this.dragOffY = hit.y - y;
+            hit.dragging = true;
+            hit.tlift = 1.25;
+            hit.z = topZ++;
+            sfx.pickup(x);
+          }
+        } else if (st === "faceDown") {
+          const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.seat === 0 && c.owner.zone === "faceDown");
+          if (hit) {
+            this.dragCard = hit;
+            this.dragMeta = { zone: "faceDown", slot: hit.owner.slot };
+            this.dragOffX = hit.x - x;
+            this.dragOffY = hit.y - y;
+            hit.dragging = true;
+            hit.tlift = 1.1;
+            hit.z = topZ++;
+            sfx.pickup(x);
+          }
+        }
+      }
+
+      onPointerMove(x, y) {
+        if (this.dealDragging || this.dragCard) deckFlick.push(x, y);
+        if (this.dragCard) {
+          this.dragCard.tx = x + this.dragOffX;
+          this.dragCard.ty = y + this.dragOffY;
+        }
+      }
+
+      onPointerUp(x, y, moved) {
+        if (isCoachOpenFor("palace")) return;
+        const vel = deckFlick.getVelocity();
+
+        if (this.dealDragging) {
+          this.dealDragging = false;
+          this.dealNextCard(vel.speed >= 200 ? vel : null);
+          return;
+        }
+
+        // Pre-Game Swap completion (tap-to-swap OR drag-to-swap)
+        if (this.phase === "swap") {
+          if (!this.dragCard) return;
+          const card = this.dragCard;
+          const meta = this.dragMeta;
+          card.dragging = false;
+          this.dragCard = null;
+          this.dragMeta = null;
+
+          if (moved) {
+            // Dropped onto opposite zone?
+            const otherZone = meta.zone === "hand" ? "faceUp" : "hand";
+            const target = hitTestCard(this.cards, x, y, c =>
+              c !== card && c.owner && c.owner.seat === 0 && c.owner.zone === otherZone
+            );
+            if (target) {
+              const hIdx = meta.zone === "hand" ? this.hands[0].indexOf(card) : this.hands[0].indexOf(target);
+              const uSlot = meta.zone === "faceUp" ? meta.slot : target.owner.slot;
+              if (hIdx >= 0 && uSlot >= 0) {
+                this.swapHumanCard(hIdx, uSlot);
+                return;
+              }
+            }
+            this.layout(false);
+            return;
+          }
+
+          // Tap-to-swap
+          if (!this.swapPick) {
+            this.swapPick = { zone: meta.zone, slot: meta.slot, card };
+            sfx.hoverTick(x, 5);
+            haptic(4);
+            this.layout(false);
+            this.updateStatus();
+          } else if (this.swapPick.card === card) {
+            this.swapPick = null;
+            this.layout(false);
+            this.updateStatus();
+          } else if (this.swapPick.zone === meta.zone) {
+            this.swapPick = { zone: meta.zone, slot: meta.slot, card };
+            sfx.hoverTick(x, 5);
+            this.layout(false);
+            this.updateStatus();
+          } else {
+            const hIdx = meta.zone === "hand" ? this.hands[0].indexOf(card) : this.hands[0].indexOf(this.swapPick.card);
+            const uSlot = meta.zone === "faceUp" ? meta.slot : this.swapPick.slot;
+            if (hIdx >= 0 && uSlot >= 0) this.swapHumanCard(hIdx, uSlot);
+            else { this.swapPick = null; this.layout(false); }
+          }
+          return;
+        }
+
+        if (this.phase !== "turn" || this.turn !== 0 || this.turnSub !== "choose") {
+          if (this.dragCard) {
+            this.dragCard.dragging = false;
+            this.dragCard = null;
+            this.dragMeta = null;
+            this.layout(false);
+          }
+          return;
+        }
+
+        const st = this.getPlayerStage(0);
+
+        // No card dragged: check taps on Draw Pile (Blind Flip) or Discard Pile (Pick Up when stuck)
+        if (!this.dragCard) {
+          if (!moved) {
+            if (st === "hand" && settings.palaceBlindFlip && this.drawPile.length > 0 && this.hitDrawPile(x, y)) {
+              this.doDeckBlindFlip(0);
+              return;
+            }
+            if (this.hitDiscardPile(x, y) && this.discard.length > 0) {
+              const legal = this.getLegalCards(0);
+              if (st === "hand" && legal.length === 0) {
+                this.doPickUpPile(0, -1);
+              } else if (legal.length > 0) {
+                sfx.invalid(x);
+                setStatus("You have a legal card — you can't pick up the pile!");
+              }
+            }
+          }
+          return;
+        }
+
+        const card = this.dragCard;
+        const meta = this.dragMeta;
+        card.dragging = false;
+        this.dragCard = null;
+        this.dragMeta = null;
+
+        // Stage 3 Face-Down card tap or flick toward discard
+        if (meta.zone === "faceDown") {
+          const dp = this.layoutInfo.discardPos;
+          const aimed = moved && (this.hitDiscardPile(x, y) || deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 170, minDot: 0.25 }));
+          if (!moved || aimed) {
+            this.doFaceDownFlip(0, meta.slot);
+          } else {
+            this.layout(false);
+          }
+          return;
+        }
+
+        // Stage 1 (Hand) or Stage 2 (Face-Up)
+        const legal = palaceIsLegal(card, this.getTopDiscard(), !!settings.palaceSevens);
+        if (!legal) {
+          sfx.invalid(x);
+          haptic(8);
+          this.layout(false);
+          if (moved && vel.speed >= 240) launchSpringFlick(card, vel, { isMiss: true });
+          this.updateStatus();
+          return;
+        }
+
+        const dp = this.layoutInfo.discardPos;
+        const aimedAtDiscard = moved && (
+          this.hitDiscardPile(x, y)
+          || Math.hypot(x - dp.x, y - dp.y) < this.layoutInfo.centerCH * 1.05
+          || deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 175, minDot: 0.25 })
+        );
+
+        if (moved) {
+          if (aimedAtDiscard) {
+            // If card is part of current multi-selection, play all selected matching cards together!
+            let playList = [card];
+            if (this.selectedIds.has(card.uid)) {
+              const sel = this.getSelectedHumanCards();
+              if (sel.length > 0) playList = sel;
+            }
+            this.playCards(0, playList, st, vel.speed >= 200 ? vel : null);
+          } else {
+            this.layout(false);
+            if (vel.speed >= 240) launchSpringFlick(card, vel, { isMiss: true });
+          }
+          return;
+        }
+
+        // Crisp tap behavior:
+        // - If only 1 card of this rank in active zone & nothing else selected -> instant 1-tap play!
+        // - If 2+ copies of this rank exist -> tap selects/toggles so you can stack multiples or 1-tap Play All!
+        const matches = this.getSameRankMatches(0, card);
+        if (matches.length <= 1 && this.selectedIds.size === 0) {
+          this.playCards(0, [card], st);
+          return;
+        }
+
+        if (this.selectedIds.has(card.uid)) {
+          if (this.selectedIds.size === 1) {
+            // Second tap on the single selected card plays it immediately!
+            this.playCards(0, [card], st);
+            return;
+          }
+          this.selectedIds.delete(card.uid);
+        } else {
+          // If switching to a different rank, clear previous selection first
+          const prevSel = this.getSelectedHumanCards();
+          if (prevSel.length > 0) {
+            const sameRank = card.isJoker ? prevSel[0].isJoker : (!prevSel[0].isJoker && prevSel[0].rank === card.rank);
+            if (!sameRank) this.selectedIds.clear();
+          }
+          if (matches.length <= 1) {
+            this.playCards(0, [card], st);
+            return;
+          }
+          this.selectedIds.add(card.uid);
+        }
+        sfx.hoverTick(x, 4 + this.selectedIds.size);
+        haptic(4);
+        this.layout(false);
+        this.updateStatus();
+        refreshActionBar();
+      }
+
+      update(dt) {
+        if (this.riffle && this.riffle.active) {
+          this.riffle.update(dt);
+        } else if (this.phase === "deal" && !settings.manualDeal && this.dealQueue.length) {
+          this.dealTimer -= dt;
+          if (this.dealTimer <= 0) {
+            this.dealTimer = 0.04;
+            this.dealNextCard();
+          }
+        }
+
+        // Fade callout FX
+        if (this.palaceFX) {
+          this.palaceFX.t += dt;
+          if (this.palaceFX.t >= this.palaceFX.dur) this.palaceFX = null;
+        }
+
+        // Pause gameplay timers while First-Hand Quick Tips are open
+        if (!isCoachOpenFor("palace")) {
+          if (this.pendingReveal) {
+            this.pendingReveal.t += dt;
+            if (this.pendingReveal.t >= this.pendingReveal.dur) {
+              this.finishPendingReveal();
+            }
+          } else if (this.pauseTimer > 0) {
+            this.pauseTimer -= dt;
+            if (this.pauseTimer <= 0 && this.pendingNext) {
+              const fn = this.pendingNext;
+              this.pendingNext = null;
+              fn();
+            }
+          } else if (this.phase === "turn" && this.turn !== 0 && this.turnSub === "choose") {
+            this.aiTimer -= dt;
+            if (this.aiTimer <= 0) {
+              this.runAITurn();
+            }
+          }
+        }
+
+        updateCardPhysics(this.cards, dt);
+      }
+
+      drawTableDecor(ctx) {
+        const L = this.layoutInfo;
+        const slotCol = FELT_THEMES[settings.felt].slot;
+        ctx.save();
+
+        const drawSlot = (x, y, scale, label = "", glow = false) => {
+          const cw = Math.round(cardW * scale);
+          const ch = Math.round(cardH * scale);
+          const rx = Math.round(x - cw * 0.5);
+          const ry = Math.round(y - ch * 0.5);
+          ctx.fillStyle = glow ? "rgba(255, 217, 102, 0.14)" : "rgba(0, 0, 0, 0.16)";
+          ctx.fillRect(rx, ry, cw, ch);
+          ctx.strokeStyle = glow ? "rgba(255, 224, 118, 0.78)" : slotCol;
+          ctx.lineWidth = glow ? 2 : 1.2;
+          ctx.strokeRect(rx + 0.5, ry + 0.5, cw - 1, ch - 1);
+          if (label) {
+            ctx.fillStyle = glow ? "rgba(255, 240, 180, 0.9)" : "rgba(255, 244, 215, 0.36)";
+            ctx.font = "bold 9px ui-monospace, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, x, y);
+          }
+        };
+
+        // Center Draw & Discard slots
+        const humanStuck = (this.phase === "turn" && this.turn === 0 && this.turnSub === "choose"
+          && this.getPlayerStage(0) === "hand" && this.getLegalCards(0).length === 0);
+        const drawGlow = !!(humanStuck && settings.palaceBlindFlip && this.drawPile.length > 0);
+        drawSlot(L.drawPos.x, L.drawPos.y, L.centerScale, this.drawPile.length ? "" : "EMPTY", drawGlow);
+        drawSlot(L.discardPos.x, L.discardPos.y, L.centerScale, this.discard.length ? "" : "PILE", humanStuck && !drawGlow);
+
+        // Draw subtle slot outlines for all 4 players' 3 Palace slots
+        for (let s = 0; s < 4; s++) {
+          const S = L.seats[s];
+          for (let sl = 0; sl < 3; sl++) {
+            const p = S.palaceSlots[sl];
+            drawSlot(p.x, p.y, S.palaceScale, "", false);
+          }
+        }
+
+        // Seat Nameplates (drawn on felt beneath lifted cards so nothing blocks card ranks!)
+        for (let s = 0; s < 4; s++) {
+          const S = L.seats[s];
+          const isTurn = (this.phase === "turn" && this.turn === s && !this.finished[s]);
+          const isDone = this.finished[s];
+          const isJokerTgt = (this.phase === "turn" && this.turn === 0 && this.turnSub === "jokerPick" && s !== 0 && !isDone);
+          const placeIdx = this.finishOrder.indexOf(s);
+          const hCount = this.hands[s].length;
+          const upCount = this.faceUp[s].filter(Boolean).length;
+          const dnCount = this.faceDown[s].filter(Boolean).length;
+
+          let tag;
+          if (isDone) {
+            tag = placeIdx === 0 ? "👑 1ST" : (placeIdx === 1 ? "2ND" : "3RD");
+          } else if (hCount > 0) {
+            tag = `✋ ${hCount}`;
+          } else if (upCount > 0) {
+            tag = `UP ${upCount}`;
+          } else {
+            tag = `BLIND ${dnCount}`;
+          }
+          const label = `${getSeatName(s)} · ${tag}`;
+
+          ctx.font = "bold 10px ui-monospace, monospace";
+          const bw = Math.min(viewW * 0.44, Math.max(76, Math.round(ctx.measureText(label).width + 14)));
+          const bh = 18;
+          const bx = Math.round(Math.max(6, Math.min(viewW - bw - 6, S.badgePos.x - bw * 0.5)));
+          const by = Math.round(Math.max(4, Math.min(viewH - bh - 2, S.badgePos.y - bh * 0.5)));
+
+          ctx.fillStyle = isJokerTgt
+            ? "rgba(56, 26, 74, 0.96)"
+            : (isDone ? "rgba(20, 44, 30, 0.92)" : (isTurn ? "rgba(44, 34, 12, 0.95)" : "rgba(12, 16, 14, 0.86)"));
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = isJokerTgt
+            ? "#ffd966"
+            : (isDone ? "#6ef5c6" : (isTurn ? "#ffe066" : "rgba(255,240,200,0.24)"));
+          ctx.lineWidth = (isTurn || isJokerTgt || isDone) ? 1.8 : 1;
+          ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+          ctx.fillStyle = isJokerTgt
+            ? "#fff3b8"
+            : (isDone ? "#b8ffe5" : (isTurn ? "#fff3b8" : "#efe6cf"));
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, bx + bw * 0.5, by + bh * 0.5 + 0.5, bw - 8);
+        }
+
+        // Manual deal guide
+        if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active) && this.dealQueue.length) {
+          const next = this.dealQueue[0];
+          const S = L.seats[next.seat];
+          const tgt = next.zone === "hand" ? S.handAnchor : S.palaceSlots[next.slot];
+          drawDealGuide(ctx, L.drawPos, tgt, "DEAL", L.drawPos.y + Math.round(L.centerCH * 0.5) + 12);
+        }
+
+        ctx.restore();
+      }
+
+      drawOverlay(ctx) {
+        const L = this.layoutInfo;
+        ctx.save();
+
+        // 1) Crisp Draw Pile count badge + Discard Pile rule requirement badge
+        if (this.phase === "turn" || this.phase === "swap") {
+          const badgeY = Math.round(L.drawPos.y + L.centerCH * 0.5 + 5);
+          // Draw pile count pill
+          const drawTxt = this.drawPile.length > 0 ? `DRAW · ${this.drawPile.length}` : "EMPTY";
+          ctx.font = "bold 9px ui-monospace, monospace";
+          const dw = Math.max(58, Math.round(ctx.measureText(drawTxt).width + 10));
+          const dh = 15;
+          const dx = Math.round(L.drawPos.x - dw * 0.5);
+          ctx.fillStyle = "rgba(10, 16, 14, 0.88)";
+          ctx.fillRect(dx, badgeY, dw, dh);
+          ctx.strokeStyle = this.drawPile.length > 0 ? "rgba(255,240,200,0.28)" : "rgba(255,140,120,0.35)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(dx + 0.5, badgeY + 0.5, dw - 1, dh - 1);
+          ctx.fillStyle = this.drawPile.length > 0 ? "#e8dfc6" : "#f5a59b";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(drawTxt, L.drawPos.x, badgeY + dh * 0.5 + 0.5);
+
+          // Discard rule badge
+          const top = this.getTopDiscard();
+          let ruleTxt = "PLAY ANY", ruleBorder = "rgba(255,240,200,0.30)", ruleBg = "rgba(12, 18, 16, 0.90)", ruleFg = "#efe6cf";
+          if (top) {
+            if (top.isJoker) {
+              ruleTxt = "JOKER · ANY";
+              ruleBorder = "#d8b4fe"; ruleBg = "rgba(38, 18, 52, 0.92)"; ruleFg = "#f3dcff";
+            } else if (top.rank === 2) {
+              ruleTxt = "RESET · ANY";
+              ruleBorder = "#6ef5c6"; ruleBg = "rgba(12, 34, 26, 0.92)"; ruleFg = "#b8ffe5";
+            } else if (settings.palaceSevens && top.rank === 7) {
+              ruleTxt = "PLAY ≤ 7";
+              ruleBorder = "#7dd3fc"; ruleBg = "rgba(10, 28, 42, 0.94)"; ruleFg = "#d4f2ff";
+            } else {
+              ruleTxt = `PLAY ${palaceRankText(top)}+`;
+              ruleBorder = "#ffd966"; ruleBg = "rgba(36, 28, 10, 0.92)"; ruleFg = "#fff1b8";
+            }
+          }
+          const rw = Math.max(66, Math.round(ctx.measureText(ruleTxt).width + 12));
+          const rx = Math.round(L.discardPos.x - rw * 0.5);
+          ctx.fillStyle = ruleBg;
+          ctx.fillRect(rx, badgeY, rw, dh);
+          ctx.strokeStyle = ruleBorder;
+          ctx.lineWidth = 1.3;
+          ctx.strokeRect(rx + 0.5, badgeY + 0.5, rw - 1, dh - 1);
+          ctx.fillStyle = ruleFg;
+          ctx.fillText(ruleTxt, L.discardPos.x, badgeY + dh * 0.5 + 0.5);
+
+          // Live Streak Badge (×2 / ×3 🔥) at top-right of Discard Pile for Four-of-a-Kind tension!
+          const streak = this.getDiscardStreak();
+          if (streak >= 2 && this.phase === "turn") {
+            const hot = streak >= 3;
+            const sTxt = hot ? `×${streak} 🔥` : `×${streak}`;
+            ctx.font = "bold 9px ui-monospace, monospace";
+            const sw = Math.round(ctx.measureText(sTxt).width + 10);
+            const sh = 15;
+            const sx = Math.round(L.discardPos.x + L.centerCW * 0.5 - sw * 0.45);
+            const sy = Math.round(L.discardPos.y - L.centerCH * 0.5 - 6);
+            ctx.fillStyle = hot ? "rgba(72, 20, 10, 0.96)" : "rgba(42, 30, 10, 0.94)";
+            ctx.fillRect(sx, sy, sw, sh);
+            ctx.strokeStyle = hot ? "#ff8b3d" : "#ffd966";
+            ctx.lineWidth = hot ? 1.6 : 1.2;
+            ctx.strokeRect(sx + 0.5, sy + 0.5, sw - 1, sh - 1);
+            ctx.fillStyle = hot ? "#ffe0b2" : "#fff2b2";
+            ctx.fillText(sTxt, sx + sw * 0.5, sy + sh * 0.5 + 0.5);
+          }
+
+          // Subtle Discard pile count pill at top-left when pile grows (>= 3 cards)
+          if (this.discard.length >= 3) {
+            const pTxt = `${this.discard.length}`;
+            ctx.font = "bold 9px ui-monospace, monospace";
+            const pw = Math.max(18, Math.round(ctx.measureText(pTxt).width + 8));
+            const ph = 14;
+            const px = Math.round(L.discardPos.x - L.centerCW * 0.5 - pw * 0.35);
+            const py = Math.round(L.discardPos.y - L.centerCH * 0.5 - 5);
+            ctx.fillStyle = "rgba(12, 18, 16, 0.90)";
+            ctx.fillRect(px, py, pw, ph);
+            ctx.strokeStyle = "rgba(255, 240, 200, 0.35)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+            ctx.fillStyle = "#efe6cf";
+            ctx.fillText(pTxt, px + pw * 0.5, py + ph * 0.5 + 0.5);
+          }
+        }
+
+        // 2) Pre-Game Swap prompt pill above human Palace cards
+        if (this.phase === "swap" && !isCoachOpenFor("palace")) {
+          const S0 = L.seats[0];
+          const txt = this.swapPick ? "↕ TAP CARD IN OTHER ROW TO SWAP" : "↕ SWAP HAND ↔ FACE-UP (OPTIONAL)";
+          ctx.font = "bold 9px ui-monospace, monospace";
+          const pw = Math.min(viewW - 16, Math.round(ctx.measureText(txt).width + 16));
+          const ph = 18;
+          const px = Math.round(L.cx - pw * 0.5);
+          const py = Math.round(S0.promptY - ph);
+          ctx.fillStyle = "rgba(16, 36, 28, 0.92)";
+          ctx.fillRect(px, py, pw, ph);
+          ctx.strokeStyle = this.swapPick ? "#ffd966" : "#6ef5c6";
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+          ctx.fillStyle = this.swapPick ? "#fff3be" : "#caffec";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, L.cx, py + ph * 0.5 + 0.5, pw - 10);
+        }
+
+        // 3) Joker Pick Opponent pulsing prompt banner
+        if (this.phase === "turn" && this.turn === 0 && (this.turnSub === "jokerPick" || this.turnSub === "jokerDir")) {
+          const bob = Math.sin(wigClock * 7) * 2;
+          const txt = this.turnSub === "jokerPick"
+            ? "🃏 TAP AN OPPONENT TO SWAP HANDS"
+            : "🃏🃏 CHOOSE PASS DIRECTION BELOW";
+          ctx.font = "bold 10px ui-monospace, monospace";
+          const pw = Math.min(viewW - 16, Math.round(ctx.measureText(txt).width + 20));
+          const ph = 24;
+          const px = Math.round(L.cx - pw * 0.5);
+          const py = Math.round(L.bannerY - ph * 0.5 + bob);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+          ctx.fillRect(px + 2, py + 2, pw, ph);
+          ctx.fillStyle = "rgba(44, 18, 58, 0.96)";
+          ctx.fillRect(px, py, pw, ph);
+          ctx.strokeStyle = "#ffd966";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+          ctx.fillStyle = "#fff4bd";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, L.cx, py + ph * 0.5 + 0.5, pw - 10);
+        }
+
+        // 4) Action Callout Banner & Swap/Pass Arcs (Burn, Joker Swap, Double Joker Pass, 7 Lower, Bust!)
+        if (this.palaceFX && this.phase !== "gameOver") {
+          const fx = this.palaceFX;
+          const fadeIn = Math.min(1, fx.t / 0.10);
+          const fadeOut = Math.max(0, Math.min(1, (fx.dur - fx.t) / 0.36));
+          const alpha = fadeIn * fadeOut;
+
+          if (alpha > 0.02) {
+            if (fx.arcs) {
+              ctx.save();
+              ctx.globalAlpha = alpha * 0.9;
+              fx.arcs.forEach(a => {
+                const mx = (a.from.x + a.to.x) * 0.5;
+                const my = (a.from.y + a.to.y) * 0.5 - 24;
+                ctx.strokeStyle = a.color || fx.color;
+                ctx.lineWidth = 2.4;
+                if (ctx.setLineDash) ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(a.from.x, a.from.y);
+                ctx.quadraticCurveTo(mx, my, a.to.x, a.to.y);
+                ctx.stroke();
+                if (ctx.setLineDash) ctx.setLineDash([]);
+              });
+              ctx.restore();
+            }
+
+            if (!(this.turn === 0 && (this.turnSub === "jokerPick" || this.turnSub === "jokerDir"))) {
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.font = "bold 11px ui-monospace, monospace";
+              const w1 = ctx.measureText(fx.headline).width;
+              ctx.font = "bold 9px ui-monospace, monospace";
+              const w2 = fx.subline ? ctx.measureText(fx.subline).width : 0;
+              const bw = Math.min(viewW - 18, Math.max(148, Math.round(Math.max(w1, w2) + 24)));
+              const bh = fx.subline ? 36 : 24;
+              const bx = Math.round(L.cx - bw * 0.5);
+              const by = Math.round(L.bannerY - bh * 0.5);
+
+              ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+              ctx.fillRect(bx + 3, by + 3, bw, bh);
+              ctx.fillStyle = fx.bg;
+              ctx.fillRect(bx, by, bw, bh);
+              ctx.strokeStyle = fx.color;
+              ctx.lineWidth = 2;
+              ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.font = "bold 11px ui-monospace, monospace";
+              ctx.fillStyle = fx.textHi;
+              ctx.fillText(fx.headline, L.cx, fx.subline ? by + 12 : by + bh * 0.5 + 0.5, bw - 14);
+              if (fx.subline) {
+                ctx.font = "bold 9px ui-monospace, monospace";
+                ctx.fillStyle = "#efe6cf";
+                ctx.fillText(fx.subline, L.cx, by + 26, bw - 14);
+              }
+              ctx.restore();
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
     // 10. RENDERER (Pre-baked felt + zero-alloc sort + exact occlusion culling)
     // =========================================================================
     const renderOrder = [];
@@ -14100,6 +16621,61 @@
             return { boxes: [workBox, stockBox] };
           }
         }
+      ],
+      palace: [
+        {
+          title: "1 · Build Your Palace",
+          body: () => "Before play starts, swap your strongest cards (10s, 2s, Aces & Jokers) onto your 3 Face-Up slots — you'll need them late!",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.layoutInfo.seats?.[0]) return null;
+            const S = g.layoutInfo.seats[0];
+            const p0 = S.palaceSlots[0], p2 = S.palaceSlots[2];
+            const pad = 7;
+            return {
+              boxes: [{
+                x: p0.x - S.palaceCW * 0.5 - pad,
+                y: p0.y - S.palaceCH * 0.5 - pad,
+                w: (p2.x - p0.x) + S.palaceCW + pad * 2,
+                h: S.palaceCH + pad * 2
+              }]
+            };
+          }
+        },
+        {
+          title: "2 · Beat, Stack, or Burn",
+          body: () => "Play equal or higher onto Discard (stack multiples together!). 2 resets, 10 or 4-of-a-kind burns & gives another turn, 7 forces ≤ 7, Jokers swap hands!",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo) return null;
+            const L = g.layoutInfo;
+            const pad = 8;
+            const minX = Math.min(L.drawPos.x, L.discardPos.x) - L.centerCW * 0.5 - pad;
+            const maxX = Math.max(L.drawPos.x, L.discardPos.x) + L.centerCW * 0.5 + pad;
+            const minY = Math.min(L.drawPos.y, L.discardPos.y) - L.centerCH * 0.5 - pad;
+            const maxY = Math.max(L.drawPos.y, L.discardPos.y) + L.centerCH * 0.5 + pad;
+            return { boxes: [{ x: minX, y: minY, w: maxX - minX, h: maxY - minY }] };
+          }
+        },
+        {
+          title: "3 · Clear All 3 Stages",
+          body: () => "Empty your Hand → play your 3 Face-Up cards → then blindly flip your 3 Face-Down cards. First player with 0 cards wins!",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.layoutInfo.seats?.[0]) return null;
+            const S = g.layoutInfo.seats[0];
+            const p0 = S.palaceSlots[0], p2 = S.palaceSlots[2];
+            const pad = 7;
+            return {
+              boxes: [{
+                x: p0.x - S.palaceCW * 0.5 - pad,
+                y: p0.y - S.palaceCH * 0.5 - pad,
+                w: (p2.x - p0.x) + S.palaceCW + pad * 2,
+                h: (S.handAnchor.y + cardH * 0.5) - (p0.y - S.palaceCH * 0.5) + pad * 2
+              }]
+            };
+          }
+        }
       ]
     };
 
@@ -14159,14 +16735,14 @@
 
     function maybeStartCoach(modeId) {
       if (!COACH_TIPS[modeId]) return;
-      if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false };
+      if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false };
       if (settings.tipsSeen[modeId]) return;
       startCoach(modeId);
     }
 
     function hideCoach(markSeen = false) {
       if (markSeen && coachState && coachState.mode) {
-        if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false };
+        if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false };
         settings.tipsSeen[coachState.mode] = true;
         savePrefs();
       }
@@ -14431,7 +17007,8 @@
       hearts:   "Tip: Tap or flick 3 cards to pass, then tap, drag, or flick legal cards into the center trick!",
       holdem:   "Tip: When you hold D, flick or tap the deck to deal! Toggle Best Hand Highlight in Settings.",
       nertz:    "Tip: Real-time race! Tap, drag, or flick cards to Center (A→K by suit). Toggle Playable Highlight in Settings!",
-      flippy:   "Tip: Flick matching cards to Flip Out! Adjust AI Speed & AI Memory in Settings, or watch for glowing reach beams!"
+      flippy:   "Tip: Flick matching cards to Flip Out! Adjust AI Speed & AI Memory in Settings, or watch for glowing reach beams!",
+      palace:   "Tip: Stack multiples of the same rank! Toggle Jokers (resets match), 7s Play Lower, Deck Blind Flip, and End Mode in Settings."
     };
 
     const RESET_LABELS = {
@@ -14443,7 +17020,8 @@
       hearts:   "New Match",
       holdem:   "New Match",
       nertz:    "New Match",
-      flippy:   "New Match"
+      flippy:   "New Match",
+      palace:   "New Match"
     };
 
     const HOME_CATEGORIES = [
@@ -14721,6 +17299,39 @@
             "Wrong Rank Penalty: The card flashes face-up so everyone sees it, stays in its spot, and the player who missed draws 1 extra penalty card!",
             "Simultaneous flips favor you over AIs — if you spot a glowing reach beam heading for a card, flick it fast to beat them! Frozen cards cannot be flipped, and no chain flipping (max 1 flip-out per turn).",
             "Tuning: Adjust AI Speed (Easy → Blitz) and AI Memory (Low → Max) anytime in Settings!"
+          ]}
+        ]
+      },
+      {
+        id: "palace",
+        category: "multi",
+        title: "Palace",
+        players: "4P · Shedding & Strategy",
+        suit: "♛",
+        suitColor: "#ffd966",
+        tagline: "Clear your Hand, 3 Face-Up, and 3 Face-Down cards — dodge picking up the pile!",
+        rules: [
+          { h: "Goal & Rank Order", items: [
+            "Be the first player to clear ALL your cards: your Hand, your 3 Face-Up table cards, and your 3 Face-Down blind cards! (Or toggle Game Ends → Last in Settings to play until only one Palace Loser remains.)",
+            "Rank order (low → high): 2 (wild reset), 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, Ace (highest). Suits do not matter."
+          ]},
+          { h: "Setup & Pre-Game Swap", items: [
+            "Each player is dealt 3 Face-Down cards in a row (nobody may peek), 3 Face-Up cards stacked directly on top, and 3 starting Hand cards.",
+            "Before play begins, freely swap cards between your Hand and Face-Up slots (tap or drag, or hit Best Swap) to save your strongest cards (10s, 2s, Jokers, Aces) for the endgame!",
+            "Whoever holds the lowest regular card (usually a 3, saving 2s) opens the Discard Pile."
+          ]},
+          { h: "Special Cards & Stacking", items: [
+            "Stacking Multiples: Hold 2+ copies of the same legal rank? Tap to select and play them all together in one turn!",
+            "2 (Wild / Reset): Playable on any card. Resets the pile so the next player can play any card.",
+            "10 (Burn / Clear): Playable on any card. Burns the entire Discard Pile out of the game and gives you another turn immediately!",
+            "7 (Play Lower — toggleable in Settings): The next player must play 7 or lower (or a 2, 10, or Joker).",
+            "Four-of-a-Kind (Burn / Clear): If 4 cards of the same rank land consecutively on top of the Discard Pile (all at once or across turns), the pile burns and the player who completed it takes another turn!",
+            "Joker (Optional — toggle in Settings; toggling resets the match): Playable on any card! 1 Joker lets you pick another player to swap hands with (table cards stay put). A 2nd Joker directly on top of a Joker passes EVERY player's hand 1 seat Left or Right (your choice)!"
+          ]},
+          { h: "The 3 Stages & Blind Flip", items: [
+            "Stage 1 (Hand + Draw Pile): Play equal or higher onto Discard (or a special card). Draw back up to 3 cards at the end of your turn until the Draw Pile runs out. Can't play? Pick up the entire Discard Pile — or try Deck Blind Flip (if enabled in Settings) to gamble the top card of the Draw Pile!",
+            "Stage 2 (Face-Up Cards): Once the Draw Pile AND your hand are empty, play from your 3 Face-Up cards. If none are legal, pick up the Discard Pile plus one of your Face-Up cards and return to Stage 1.",
+            "Stage 3 (Face-Down Cards): Once your hand and Face-Up cards are gone, blindly flip 1 Face-Down card at a time. If legal, it stays (play your last one legally to WIN!). If not, pick up the pile + that card and return to Stage 1!"
           ]}
         ]
       }
@@ -15191,6 +17802,7 @@
         else if (mode === "holdem") activeGame = new HoldemMode();
         else if (mode === "nertz") activeGame = new NertzMode();
         else if (mode === "flippy") activeGame = new FlippyCardMode();
+        else if (mode === "palace") activeGame = new PalaceMode();
         savedGames[mode] = activeGame;
       }
 
@@ -15336,6 +17948,26 @@
         nhBtn.textContent = settings.nertzHighlight ? "ON" : "OFF";
         nhBtn.classList.toggle("active", settings.nertzHighlight);
       }
+
+      const pjBtn = document.getElementById("toggle-palace-jokers");
+      if (pjBtn) {
+        pjBtn.textContent = settings.palaceJokers ? "ON" : "OFF";
+        pjBtn.classList.toggle("active", settings.palaceJokers);
+      }
+      const p7Btn = document.getElementById("toggle-palace-sevens");
+      if (p7Btn) {
+        p7Btn.textContent = settings.palaceSevens ? "ON" : "OFF";
+        p7Btn.classList.toggle("active", settings.palaceSevens);
+      }
+      const pbBtn = document.getElementById("toggle-palace-blind");
+      if (pbBtn) {
+        pbBtn.textContent = settings.palaceBlindFlip ? "ON" : "OFF";
+        pbBtn.classList.toggle("active", settings.palaceBlindFlip);
+      }
+      const peFirst = document.getElementById("palace-end-first");
+      const peLast = document.getElementById("palace-end-last");
+      if (peFirst) peFirst.classList.toggle("active", settings.palacePlayOut !== "last");
+      if (peLast) peLast.classList.toggle("active", settings.palacePlayOut === "last");
 
       document.getElementById("draw-1").classList.toggle("active", settings.klondikeDraw === 1);
       document.getElementById("draw-3").classList.toggle("active", settings.klondikeDraw === 3);
@@ -15650,6 +18282,74 @@
       });
     });
 
+    const pjToggle = document.getElementById("toggle-palace-jokers");
+    if (pjToggle) {
+      pjToggle.addEventListener("click", () => {
+        sfx.unlock();
+        settings.palaceJokers = !settings.palaceJokers;
+        savePrefs();
+        syncSettingsUI();
+        sfx.shuffleBridge();
+        haptic(6);
+        if (activeGame && activeGame.id === "palace") {
+          hideCoach(false);
+          hideOverlay();
+          activeGame.newMatch();
+        } else if (savedGames.palace) {
+          delete savedGames.palace;
+        }
+      });
+    }
+
+    const p7Toggle = document.getElementById("toggle-palace-sevens");
+    if (p7Toggle) {
+      p7Toggle.addEventListener("click", () => {
+        sfx.unlock();
+        settings.palaceSevens = !settings.palaceSevens;
+        savePrefs();
+        syncSettingsUI();
+        if (activeGame && activeGame.id === "palace") {
+          activeGame.selectedIds.clear();
+          activeGame.layout(false);
+          activeGame.updateStatus();
+          refreshActionBar();
+        }
+        sfx.hoverTick(viewW * 0.5, settings.palaceSevens ? 6 : 2);
+        haptic(5);
+      });
+    }
+
+    const pbToggle = document.getElementById("toggle-palace-blind");
+    if (pbToggle) {
+      pbToggle.addEventListener("click", () => {
+        sfx.unlock();
+        settings.palaceBlindFlip = !settings.palaceBlindFlip;
+        savePrefs();
+        syncSettingsUI();
+        if (activeGame && activeGame.id === "palace") {
+          activeGame.layout(false);
+          activeGame.updateStatus();
+          refreshActionBar();
+        }
+        sfx.hoverTick(viewW * 0.5, settings.palaceBlindFlip ? 6 : 2);
+        haptic(5);
+      });
+    }
+
+    [["palace-end-first", "first"], ["palace-end-last", "last"]].forEach(([id, val]) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.addEventListener("click", () => {
+          sfx.unlock();
+          settings.palacePlayOut = val;
+          savePrefs();
+          syncSettingsUI();
+          sfx.hoverTick(viewW * 0.5, val === "first" ? 4 : 6);
+          haptic(5);
+        });
+      }
+    });
+
     document.getElementById("toggle-manual-deal").addEventListener("click", () => {
       settings.manualDeal = !settings.manualDeal;
       savePrefs();
@@ -15666,7 +18366,7 @@
         sfx.unlock();
         settingsSheet.classList.add("hidden");
         if (activeGame && COACH_TIPS[activeGame.id]) {
-          if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false };
+          if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false, palace: false };
           settings.tipsSeen[activeGame.id] = false;
           savePrefs();
           startCoach(activeGame.id);
