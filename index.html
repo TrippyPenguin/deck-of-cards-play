@@ -4155,7 +4155,7 @@
             { id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }
           ];
         }
-        return [
+        const btns = [
           { id: "undo", label: "Undo",     fn: () => this.undo() },
           { id: "hint", label: "Hint",     fn: () => this.showHint() },
           { id: "draw", label: `Draw ${settings.klondikeDraw}`, fn: () => {
@@ -4166,6 +4166,10 @@
             setStatus(`Switched to Draw ${settings.klondikeDraw}`);
           }}
         ];
+        if (this.canAutoComplete() && !this.autoRunning) {
+          btns.unshift({ id: "autocomplete", label: "Auto Complete!", primary: true, fn: () => { this.autoRunning = true; this.autoTimer = 0; refreshActionBar(); } });
+        }
+        return btns;
       }
 
       getStats() {
@@ -4180,9 +4184,6 @@
       }
 
       getCTA() {
-        if (this.canAutoComplete() && !this.autoRunning) {
-          return { label: "Auto Complete!", fn: () => { this.autoRunning = true; this.autoTimer = 0; } };
-        }
         return null;
       }
 
@@ -4956,10 +4957,14 @@
         if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
         }
-        return [
+        const btns = [
           { id: "undo", label: "Undo", fn: () => this.undo() },
           { id: "hint", label: "Hint", fn: () => this.showHint() }
         ];
+        if (this.canAutoComplete() && !this.autoRunning) {
+          btns.unshift({ id: "autocomplete", label: "Auto Complete!", primary: true, fn: () => { this.autoRunning = true; this.autoTimer = 0; refreshActionBar(); } });
+        }
+        return btns;
       }
 
       getStats() {
@@ -4982,9 +4987,6 @@
       }
 
       getCTA() {
-        if (this.canAutoComplete() && !this.autoRunning) {
-          return { label: "Auto Complete!", fn: () => { this.autoRunning = true; this.autoTimer = 0; } };
-        }
         return null;
       }
 
@@ -7303,9 +7305,13 @@
         if (this.phase === "deal" && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           return [{ id: "autodeal", label: "Auto Deal", primary: true, fn: () => this.autoFinishDeal() }];
         }
-        return [
-          { id: "hint", label: "Hint", fn: () => this.showHint() }
-        ];
+        const btns = [];
+        if (this.phase === "pass" && this.selectedPass.length === 3) {
+          const dir = this.passDir === 1 ? "Left" : (this.passDir === -1 ? "Right" : "Across");
+          btns.push({ id: "pass3", label: `Pass 3 ${dir}`, primary: true, fn: () => this.executePass() });
+        }
+        btns.push({ id: "hint", label: "Hint", fn: () => this.showHint() });
+        return btns;
       }
 
       getStats() {
@@ -7313,10 +7319,6 @@
       }
 
       getCTA() {
-        if (this.phase === "pass" && this.selectedPass.length === 3) {
-          const dir = this.passDir === 1 ? "Left" : (this.passDir === -1 ? "Right" : "Across");
-          return { label: `Pass 3 ${dir}`, fn: () => this.executePass() };
-        }
         return null;
       }
 
@@ -9184,7 +9186,7 @@
               { id: "newdeal", label: "New Deal", fn: () => this.newMatch() }
             ];
           }
-          return [{ id: "next", label: "Next Hand", fn: () => this.startHand(false) }];
+          return [{ id: "next", label: "Next Hand", primary: true, fn: () => this.startHand(false) }];
         }
         if (this.watchingAI && this.phase !== "gameOver" && this.phase !== "knockoutPrompt") {
           return [
@@ -9223,14 +9225,6 @@
       }
 
       getCTA() {
-        if (this.phase === "showdown") {
-          const aliveAfter = [0, 1, 2, 3].filter(s => this.stacks[s] > 0);
-          if (aliveAfter.length <= 1 || (this.stacks[0] <= 0 && !this.humanKnockoutPrompted)) {
-            return { label: "Continue →", fn: () => this.showHumanKnockoutPrompt() };
-          }
-          if (this.watchingAI) return null;
-          return { label: "Next Hand →", fn: () => this.startHand(false) };
-        }
         return null;
       }
 
@@ -14333,15 +14327,11 @@
     }
 
     function updateCTA() {
-      const cta = activeGame && activeGame.getCTA ? activeGame.getCTA() : null;
-      if (cta) {
-        ctaBtn.textContent = cta.label;
-        ctaAction = cta.fn;
-        ctaWrap.classList.remove("hidden");
-      } else {
-        ctaWrap.classList.add("hidden");
-        ctaAction = null;
-      }
+      // All contextual actions (Auto Complete, Pass 3, Next Hand, etc.) live in the bottom #action-bar
+      // rather than duplicating or floating a separate button above the status strip.
+      ctaWrap.classList.add("hidden");
+      ctaAction = null;
+      refreshActionBar();
       if (coachState) renderCoachCard();
     }
 
