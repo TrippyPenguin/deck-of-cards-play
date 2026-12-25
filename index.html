@@ -166,6 +166,24 @@
         <button id="cta-btn" class="pixel-btn active pulse-cta px-4 py-2 rounded-md text-xs font-bold tracking-wider uppercase shadow-lg"></button>
       </div>
 
+      <!-- First-Hand Quick Tips Coach Card (Flippy Card & Nertz) -->
+      <div id="coach-wrap" class="pointer-events-none hidden absolute inset-x-0 z-20 flex justify-center px-3" style="top: 12px;">
+        <div class="pointer-events-auto pixel-chip text-[#f5eedc] rounded-lg px-3.5 py-2.5 max-w-xs w-full space-y-2 border border-amber-300/55 shadow-xl">
+          <div class="flex items-center justify-between gap-2">
+            <span id="coach-title" class="text-xs font-bold tracking-wider uppercase text-amber-300"></span>
+            <span id="coach-step" class="text-[10px] font-bold tracking-wider text-[#bfb499] tabular-nums">1 / 3</span>
+          </div>
+          <p id="coach-body" class="text-xs leading-snug text-[#ece4d0]"></p>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button id="coach-skip" class="text-[11px] font-bold uppercase tracking-wider text-[#b7ac93] hover:text-amber-200 px-1 py-0.5 transition-colors">Skip</button>
+            <div class="flex items-center gap-1.5">
+              <div id="coach-dots" class="flex items-center gap-1 mr-1"></div>
+              <button id="coach-next" class="pixel-btn active px-3 py-1 rounded text-xs font-bold uppercase tracking-wider">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Collapsible Settings Drawer (scrollable on short phones) -->
       <div id="settings-sheet" class="hidden absolute top-2 right-2 z-30 w-72 max-w-[calc(100%-16px)] max-h-[calc(100%-16px)] overflow-y-auto pixel-chip text-[#f5eedc] rounded-lg p-3 space-y-2.5 border border-amber-200/25">
         <div class="flex items-center justify-between border-b border-white/10 pb-2">
@@ -320,6 +338,11 @@
             <button data-fmem="2" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">High</button>
             <button data-fmem="3" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">Max</button>
           </div>
+        </div>
+
+        <div data-modes="nertz flippy" class="settings-mode-row flex items-center justify-between text-xs pt-1 border-t border-white/10">
+          <span class="text-[#d6cbb2]">Quick Tips</span>
+          <button id="btn-replay-tips" class="pixel-btn px-2.5 py-1 rounded text-xs font-bold">Replay</button>
         </div>
 
         <!-- Safe Reset / New Match button tucked inside Settings menu (in-game only) -->
@@ -493,7 +516,8 @@
       nertzDiff: 1, // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
       nertzHighlight: false,
       flippySpeed: 1,  // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
-      flippyMemory: 1  // 0=Low, 1=Norm, 2=High, 3=Max
+      flippyMemory: 1, // 0=Low, 1=Norm, 2=High, 3=Max
+      tipsSeen: { flippy: false, nertz: false }
     };
 
     const PREFS_KEY = "a_deck_of_cards_prefs_v1";
@@ -524,6 +548,8 @@
           settings.showStats = settings.showStats !== false;
           settings.holdemHighlight = !!settings.holdemHighlight;
           settings.nertzHighlight = !!settings.nertzHighlight;
+          const ts = (data.settings.tipsSeen && typeof data.settings.tipsSeen === "object") ? data.settings.tipsSeen : {};
+          settings.tipsSeen = { flippy: !!ts.flippy, nertz: !!ts.nertz };
         }
         if (Array.isArray(data.opponents) && data.opponents.length === 3) {
           for (let i = 0; i < 3; i++) {
@@ -10141,6 +10167,7 @@
           haptic(8);
           refreshActionBar();
           updateCTA();
+          maybeStartCoach("nertz");
         } else if (settings.manualDeal) {
           this.updateStatus();
         }
@@ -10808,6 +10835,11 @@
         }
 
         if (this.phase === "play") {
+          // Pause AI racing timers while Quick Tips are open (e.g. via Replay Tips mid-round)
+          if (isCoachOpenFor("nertz")) {
+            updateCardsPhysics(this.cards, dt);
+            return;
+          }
           const aiDt = (this.eliminated[0] && this.spectateFast) ? dt * 2.4 : dt;
           // Resolve in-flight AI center plays (human ties already cancelled them!)
           for (let i = this.aiPendingPlays.length - 1; i >= 0; i--) {
@@ -11531,6 +11563,7 @@
           this.updateStatus();
           refreshActionBar();
           updateCTA();
+          maybeStartCoach("flippy");
         } else if (settings.manualDeal) {
           this.updateStatus();
         }
@@ -13206,6 +13239,11 @@
           }
         }
         if (this.phase === "turn") {
+          // Pause AI timers while first-hand Quick Tips are open so players can read calmly!
+          if (isCoachOpenFor("flippy")) {
+            updateCardsPhysics(this.cards, dt);
+            return;
+          }
           // 1) Wrong-flip reveal countdown (everyone sees the card before it flips back down!)
           if (this.wrongFlipReveal) {
             this.wrongFlipReveal.timer -= dt;
@@ -13903,6 +13941,11 @@
         activeGame.drawOverlay(ctx);
       }
 
+      // First-hand quick tips spotlight reticle & directional arrow (Flippy Card & Nertz)
+      if (coachState && activeGame && coachState.mode === activeGame.id) {
+        drawCoachHighlight(ctx, activeGame);
+      }
+
       ctx.restore();
     }
 
@@ -13924,6 +13967,13 @@
     const overlayRestoreBtn = document.getElementById("overlay-restore-btn");
     const ctaWrap = document.getElementById("cta-wrap");
     const ctaBtn = document.getElementById("cta-btn");
+    const coachWrap = document.getElementById("coach-wrap");
+    const coachTitle = document.getElementById("coach-title");
+    const coachStep = document.getElementById("coach-step");
+    const coachBody = document.getElementById("coach-body");
+    const coachDots = document.getElementById("coach-dots");
+    const coachNextBtn = document.getElementById("coach-next");
+    const coachSkipBtn = document.getElementById("coach-skip");
     const settingsSheet = document.getElementById("settings-sheet");
     const audioToast = document.getElementById("audio-toast");
 
@@ -13932,6 +13982,271 @@
     let overlayMinimized = false;
     let ctaAction = null;
     let toastTimer = null;
+    let coachState = null; // { mode: "flippy" | "nertz", step: 0..2 }
+
+    const COACH_TIPS = {
+      flippy: [
+        {
+          title: "1 · Memorize Your Edge",
+          body: () => "Study your bottom 2 cards — lowest total points wins the round. Red Kings (−2) & Black Queens (−1) are gold!",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.getSlotPos) return null;
+            const m = g.getSeatGridMetrics ? g.getSeatGridMetrics(0) : { cw: cardW, ch: cardH };
+            const p2 = g.getSlotPos(0, 2);
+            const p3 = g.getSlotPos(0, 3);
+            const pad = 7;
+            const minX = Math.min(p2.x, p3.x) - m.cw * 0.5 - pad;
+            const maxX = Math.max(p2.x, p3.x) + m.cw * 0.5 + pad;
+            const minY = Math.min(p2.y, p3.y) - m.ch * 0.5 - pad;
+            const maxY = Math.max(p2.y, p3.y) + m.ch * 0.5 + pad;
+            return { boxes: [{ x: minX, y: minY, w: maxX - minX, h: maxY - minY }] };
+          }
+        },
+        {
+          title: "2 · Draw or Take Discard",
+          body: () => "On your turn, Draw a mystery card to swap or discard — or grab the face-up Discard if you want a known low card.",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo) return null;
+            const L = g.layoutInfo;
+            const cw = Math.round(cardW * L.centerScale);
+            const ch = Math.round(cardH * L.centerScale);
+            const pad = 8;
+            const minX = Math.min(L.drawPos.x, L.discardPos.x) - cw * 0.5 - pad;
+            const maxX = Math.max(L.drawPos.x, L.discardPos.x) + cw * 0.5 + pad;
+            const minY = Math.min(L.drawPos.y, L.discardPos.y) - ch * 0.5 - pad;
+            const maxY = Math.max(L.drawPos.y, L.discardPos.y) + ch * 0.5 + pad;
+            return { boxes: [{ x: minX, y: minY, w: maxX - minX, h: maxY - minY }] };
+          }
+        },
+        {
+          title: "3 · Flip Outs & Powers",
+          body: () => "Match the top Discard rank? Flick ANY card (even a foe's!) onto Discard to Flip Out. 7–10 & face cards trigger powers!",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.getSlotPos) return null;
+            const L = g.layoutInfo;
+            const cw = Math.round(cardW * L.centerScale);
+            const ch = Math.round(cardH * L.centerScale);
+            const pad = 7;
+            const from = g.getSlotPos(0, 1);
+            return {
+              boxes: [{
+                x: L.discardPos.x - cw * 0.5 - pad,
+                y: L.discardPos.y - ch * 0.5 - pad,
+                w: cw + pad * 2,
+                h: ch + pad * 2
+              }],
+              arrow: { from: { x: from.x, y: from.y - cardH * 0.35 }, to: { x: L.discardPos.x, y: L.discardPos.y + ch * 0.45 } }
+            };
+          }
+        }
+      ],
+      nertz: [
+        {
+          title: "1 · Empty Your Nertz Pile",
+          body: () => `Empty your ${settings.nertzPileSize}-card Nertz pile first, then tap NERTZ! to end the round and score big.`,
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo) return null;
+            const p = g.layoutInfo.nertz;
+            const pad = 7;
+            return { boxes: [{ x: p.x - cardW * 0.5 - pad, y: p.y - cardH * 0.5 - pad, w: cardW + pad * 2, h: cardH + pad * 2 }] };
+          }
+        },
+        {
+          title: "2 · Race to the Center",
+          body: () => "Everyone races to build Aces → Kings by suit in the shared center. Flick cards up or tap to auto-play!",
+          pos: "bottom",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo || !g.layoutInfo.centerSlots?.length) return null;
+            const L = g.layoutInfo;
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            for (let i = 0; i < L.centerSlots.length; i++) {
+              const sl = L.centerSlots[i];
+              if (sl.x < minX) minX = sl.x;
+              if (sl.x > maxX) maxX = sl.x;
+              if (sl.y < minY) minY = sl.y;
+              if (sl.y > maxY) maxY = sl.y;
+            }
+            const pad = 6;
+            return {
+              boxes: [{
+                x: minX - L.cw * 0.5 - pad,
+                y: minY - L.ch * 0.5 - pad,
+                w: (maxX - minX) + L.cw + pad * 2,
+                h: (maxY - minY) + L.ch + pad * 2
+              }]
+            };
+          }
+        },
+        {
+          title: "3 · Work Piles & Draw 3",
+          body: () => "Stack alternating colors (K → A) on your 4 Work piles, or tap Stock to cycle 3 cards whenever you're stuck.",
+          pos: "top",
+          getRegion: (g) => {
+            if (!g || !g.layoutInfo) return null;
+            const L = g.layoutInfo;
+            const pad = 6;
+            const w0 = L.work[0];
+            const w3 = L.work[L.work.length - 1];
+            const workBox = {
+              x: w0.x - cardW * 0.5 - pad,
+              y: w0.y - cardH * 0.5 - pad,
+              w: (w3.x - w0.x) + cardW + pad * 2,
+              h: cardH + pad * 2
+            };
+            const stockBox = {
+              x: L.stock.x - cardW * 0.5 - pad,
+              y: L.stock.y - cardH * 0.5 - pad,
+              w: (L.waste.x - L.stock.x) + (L.wasteFanW || cardW) + pad * 2,
+              h: cardH + pad * 2
+            };
+            return { boxes: [workBox, stockBox] };
+          }
+        }
+      ]
+    };
+
+    function isCoachOpenFor(modeId) {
+      return !!(coachState && coachState.mode === modeId);
+    }
+
+    function renderCoachCard() {
+      if (!coachWrap) return;
+      if (!coachState || appView !== "game" || !activeGame || activeGame.id !== coachState.mode) {
+        coachWrap.classList.add("hidden");
+        return;
+      }
+      const steps = COACH_TIPS[coachState.mode];
+      if (!steps || !steps[coachState.step]) {
+        coachWrap.classList.add("hidden");
+        return;
+      }
+      const st = steps[coachState.step];
+      const isLast = coachState.step >= steps.length - 1;
+      coachTitle.textContent = st.title;
+      coachStep.textContent = `${coachState.step + 1} / ${steps.length}`;
+      coachBody.textContent = typeof st.body === "function" ? st.body() : st.body;
+      coachNextBtn.textContent = isLast ? "Got it!" : "Next →";
+
+      // Step indicator dots
+      if (coachDots) {
+        coachDots.innerHTML = "";
+        for (let i = 0; i < steps.length; i++) {
+          const d = document.createElement("span");
+          d.className = i === coachState.step
+            ? "inline-block w-2 h-2 rounded-full bg-amber-300"
+            : "inline-block w-1.5 h-1.5 rounded-full bg-white/25";
+          coachDots.appendChild(d);
+        }
+      }
+
+      // Position card in the open felt band opposite the highlighted zone (never covering target cards or CTA)
+      if (st.pos === "bottom") {
+        const ctaVisible = ctaWrap && !ctaWrap.classList.contains("hidden");
+        coachWrap.style.top = "";
+        coachWrap.style.bottom = ctaVisible ? "56px" : "12px";
+      } else {
+        coachWrap.style.bottom = "";
+        coachWrap.style.top = settings.showStats ? "36px" : "12px";
+      }
+      coachWrap.classList.remove("hidden");
+    }
+
+    function startCoach(modeId) {
+      if (!COACH_TIPS[modeId]) return;
+      if (appView !== "game" || !activeGame || activeGame.id !== modeId) return;
+      if (!overlayBanner.classList.contains("hidden")) return;
+      coachState = { mode: modeId, step: 0 };
+      renderCoachCard();
+    }
+
+    function maybeStartCoach(modeId) {
+      if (!COACH_TIPS[modeId]) return;
+      if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false };
+      if (settings.tipsSeen[modeId]) return;
+      startCoach(modeId);
+    }
+
+    function hideCoach(markSeen = false) {
+      if (markSeen && coachState && coachState.mode) {
+        if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false };
+        settings.tipsSeen[coachState.mode] = true;
+        savePrefs();
+      }
+      coachState = null;
+      if (coachWrap) coachWrap.classList.add("hidden");
+    }
+
+    function advanceCoach() {
+      if (!coachState) return;
+      const steps = COACH_TIPS[coachState.mode];
+      if (!steps || coachState.step + 1 >= steps.length) {
+        hideCoach(true);
+        sfx.snap(viewW * 0.5, 3);
+        haptic(6);
+      } else {
+        coachState.step++;
+        renderCoachCard();
+        sfx.hoverTick(viewW * 0.5, 4 + coachState.step);
+        haptic(4);
+      }
+    }
+
+    function drawCoachHighlight(ctx, game) {
+      if (!coachState || !game || coachState.mode !== game.id) return;
+      const steps = COACH_TIPS[coachState.mode];
+      const st = steps && steps[coachState.step];
+      if (!st || !st.getRegion) return;
+      const reg = st.getRegion(game);
+      if (!reg) return;
+      const pulse = 0.65 + Math.sin(wigClock * 6.5) * 0.30;
+
+      ctx.save();
+      if (reg.boxes) {
+        for (let i = 0; i < reg.boxes.length; i++) {
+          const b = reg.boxes[i];
+          const rx = Math.round(b.x);
+          const ry = Math.round(b.y);
+          const rw = Math.round(b.w);
+          const rh = Math.round(b.h);
+          ctx.fillStyle = `rgba(255, 217, 102, ${0.08 + pulse * 0.08})`;
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeStyle = `rgba(255, 224, 118, ${pulse})`;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+          ctx.strokeStyle = `rgba(255, 246, 204, ${pulse * 0.55})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx - 2.5, ry - 2.5, rw + 5, rh + 5);
+        }
+      }
+      if (reg.arrow) {
+        const { from, to } = reg.arrow;
+        const mx = (from.x + to.x) * 0.5 + 24;
+        const my = (from.y + to.y) * 0.5;
+        ctx.strokeStyle = `rgba(255, 224, 118, ${pulse})`;
+        ctx.lineWidth = 2.5;
+        if (ctx.setLineDash) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.quadraticCurveTo(mx, my, to.x, to.y);
+        ctx.stroke();
+        if (ctx.setLineDash) ctx.setLineDash([]);
+        // Arrowhead at destination
+        const ang = Math.atan2(to.y - my, to.x - mx);
+        const ah = 8;
+        ctx.fillStyle = `rgba(255, 232, 148, ${pulse})`;
+        ctx.beginPath();
+        ctx.moveTo(to.x, to.y);
+        ctx.lineTo(to.x - ah * Math.cos(ang - 0.5), to.y - ah * Math.sin(ang - 0.5));
+        ctx.lineTo(to.x - ah * Math.cos(ang + 0.5), to.y - ah * Math.sin(ang + 0.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     function showAudioToast() {
       audioToast.classList.remove("hidden");
@@ -13963,6 +14278,7 @@
     }
 
     function showOverlay(title, body, scoresArr, btnText, onBtn, btn2Text = null, onBtn2 = null) {
+      hideCoach(false);
       overlayTitle.textContent = title;
       overlayBody.textContent = body;
       if (scoresArr && scoresArr.length) {
@@ -14026,6 +14342,7 @@
         ctaWrap.classList.add("hidden");
         ctaAction = null;
       }
+      if (coachState) renderCoachCard();
     }
 
     function refreshActionBar() {
@@ -14759,6 +15076,7 @@
         snapshotCurrentGameUI();
       }
       settingsSheet.classList.add("hidden");
+      hideCoach(false);
       hideBetBar();
       hideOverlay();
       appView = "home";
@@ -14844,6 +15162,7 @@
         snapshotCurrentGameUI();
       }
       settingsSheet.classList.add("hidden");
+      hideCoach(false);
       hideBetBar();
       const meta = GAME_CATALOG.find(x => x.id === mode) || GAME_CATALOG[0];
       selectedHomeGame = mode;
@@ -15197,6 +15516,7 @@
         if (activeGame && activeGame.onResize) {
           activeGame.onResize(viewW, viewH);
         }
+        if (coachState) renderCoachCard();
       }
       sfx.hoverTick(viewW * 0.5, settings.showStats ? 6 : 2);
       haptic(5);
@@ -15350,9 +15670,42 @@
       }
     });
 
+    const replayTipsBtn = document.getElementById("btn-replay-tips");
+    if (replayTipsBtn) {
+      replayTipsBtn.addEventListener("click", () => {
+        sfx.unlock();
+        settingsSheet.classList.add("hidden");
+        if (activeGame && COACH_TIPS[activeGame.id]) {
+          if (!settings.tipsSeen) settings.tipsSeen = { flippy: false, nertz: false };
+          settings.tipsSeen[activeGame.id] = false;
+          savePrefs();
+          startCoach(activeGame.id);
+          sfx.hoverTick(viewW * 0.5, 5);
+          haptic(5);
+        }
+      });
+    }
+
+    if (coachNextBtn) {
+      coachNextBtn.addEventListener("click", () => {
+        sfx.unlock();
+        advanceCoach();
+      });
+    }
+
+    if (coachSkipBtn) {
+      coachSkipBtn.addEventListener("click", () => {
+        sfx.unlock();
+        hideCoach(true);
+        sfx.hoverTick(viewW * 0.5, 2);
+        haptic(4);
+      });
+    }
+
     document.getElementById("btn-reset-game").addEventListener("click", () => {
       sfx.unlock();
       settingsSheet.classList.add("hidden");
+      hideCoach(false);
       hideOverlay();
       hideBetBar();
       if (!activeGame) return;
