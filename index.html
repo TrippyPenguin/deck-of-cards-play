@@ -221,6 +221,11 @@
           <button id="toggle-motion" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
         </div>
 
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[#d6cbb2]">Top Status Box</span>
+          <button id="toggle-stats" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
+        </div>
+
         <div data-modes="klondike freecell spider pyramid hearts holdem nertz flippy" class="settings-mode-row flex items-center justify-between text-xs">
           <span class="text-[#d6cbb2]">Manual Deal</span>
           <button id="toggle-manual-deal" class="pixel-btn active px-2.5 py-1 rounded text-xs font-bold">ON</button>
@@ -475,6 +480,7 @@
       music: true,
       haptics: true,
       cardMotion: true,
+      showStats: true,
       klondikeDraw: 1,
       spiderSuits: 1, // 1 | 2 | 4
       pyramidPasses: 3, // 1 | 3 | 0 (unlimited)
@@ -515,6 +521,7 @@
           const fm = Number(settings.flippyMemory);
           settings.flippyMemory = Math.max(0, Math.min(3, Number.isFinite(fm) ? fm : 1));
           settings.music = settings.music !== false;
+          settings.showStats = settings.showStats !== false;
           settings.holdemHighlight = !!settings.holdemHighlight;
           settings.nertzHighlight = !!settings.nertzHighlight;
         }
@@ -2923,12 +2930,12 @@
 
       const dragLerp = 1 - Math.exp(-28 * dt);
       const dragRotLerp = 1 - Math.exp(-16 * dt);
-      const freeDamp = Math.exp(-4.4 * dt);
-      const freeRotDamp = Math.exp(-3.9 * dt);
+      const freeDamp = Math.exp(-4.8 * dt);
+      const freeRotDamp = Math.exp(-4.2 * dt);
       const dimLerp = 1 - Math.exp(-8 * dt);
       const liftFlickLerp = 1 - Math.exp(-20 * dt);
-      // Precompute rotational spring coefficients for springFlick (wR=22, zR=0.62)
-      const wR = 22, zR = 0.62, aR = wR * zR, wdR = wR * Math.sqrt(1 - zR * zR);
+      // Precompute rotational spring coefficients for springFlick (wR=24, zR=0.68)
+      const wR = 24, zR = 0.68, aR = wR * zR, wdR = wR * Math.sqrt(1 - zR * zR);
       const eR = Math.exp(-aR * dt), cR = Math.cos(wdR * dt), sR = Math.sin(wdR * dt);
 
       for (let i = 0; i < n; i++) {
@@ -2981,11 +2988,12 @@
           // Bounce softly off felt rails (rate-limit wall SFX so bursts like Explode sound crisp)
           const padX = cardW * 0.55;
           const padY = cardH * 0.55;
+          const topPadY = padY + (settings.showStats ? 26 : 8);
           let hitSpeed = 0;
-          if (c.x < padX) { c.x = padX; hitSpeed = Math.abs(c.vx); c.vx = hitSpeed * 0.60; }
-          else if (c.x > viewW - padX) { c.x = viewW - padX; hitSpeed = Math.abs(c.vx); c.vx = -hitSpeed * 0.60; }
-          if (c.y < padY + 26) { c.y = padY + 26; hitSpeed = Math.max(hitSpeed, Math.abs(c.vy)); c.vy = Math.abs(c.vy) * 0.60; }
-          else if (c.y > viewH - padY) { c.y = viewH - padY; hitSpeed = Math.max(hitSpeed, Math.abs(c.vy)); c.vy = -Math.abs(c.vy) * 0.60; }
+          if (c.x < padX) { c.x = padX; hitSpeed = Math.abs(c.vx); c.vx = hitSpeed * 0.58; }
+          else if (c.x > viewW - padX) { c.x = viewW - padX; hitSpeed = Math.abs(c.vx); c.vx = -hitSpeed * 0.58; }
+          if (c.y < topPadY) { c.y = topPadY; hitSpeed = Math.max(hitSpeed, Math.abs(c.vy)); c.vy = Math.abs(c.vy) * 0.58; }
+          else if (c.y > viewH - padY) { c.y = viewH - padY; hitSpeed = Math.max(hitSpeed, Math.abs(c.vy)); c.vy = -Math.abs(c.vy) * 0.58; }
           if (hitSpeed > 45) {
             const nowMs = performance.now();
             if (nowMs - lastWallSfxMs > 28) {
@@ -3293,15 +3301,15 @@
     function launchSpringFlick(cards, vel, opts = {}) {
       if (!cards || !vel) return;
       const list = Array.isArray(cards) ? cards : [cards];
-      const minSpeed = opts.minSpeed ?? 205;
-      if (vel.speed < minSpeed) return;
       const isMiss = !!opts.isMiss;
+      const minSpeed = opts.minSpeed ?? (isMiss ? 280 : 240);
+      if (vel.speed < minSpeed) return;
       const overrideFlight = !!opts.overrideFlight;
-      const p = Math.max(0, Math.min(1, (vel.speed - minSpeed) / 1150));
-      const scaleRef = Math.max(0.75, Math.min(1.45, Math.min(viewW, viewH) / 480));
-      const mult = isMiss ? (1.08 + p * 0.28) : (1.30 + p * 0.56);
-      const maxSpd = (isMiss ? 1550 : 2600) * scaleRef;
-      const minLaunch = (580 + p * 440) * scaleRef;
+      const p = Math.max(0, Math.min(1, (vel.speed - minSpeed) / 1450));
+      const scaleRef = Math.max(0.80, Math.min(1.25, Math.min(viewW, viewH) / 520));
+      const mult = isMiss ? (0.68 + p * 0.20) : (0.88 + p * 0.24);
+      const maxSpd = (isMiss ? 920 : 1450) * scaleRef;
+      const minLaunch = isMiss ? 0 : (340 + p * 180) * scaleRef;
 
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
@@ -3312,7 +3320,7 @@
           flipSlow = !!c.flight.flipSlow;
           c.flight = null;
         }
-        const stackDecay = 1 - Math.min(0.18, i * 0.032);
+        const stackDecay = 1 - Math.min(0.16, i * 0.03);
         let lvx = vel.vx * mult * stackDecay;
         let lvy = vel.vy * mult * stackDecay;
         const dx = c.tx - c.x;
@@ -3326,8 +3334,8 @@
           if (spd < minLaunch * stackDecay) spd = minLaunch * stackDecay;
           const fux = vel.speed > 0.001 ? vel.ux : tux;
           const fuy = vel.speed > 0.001 ? vel.uy : tuy;
-          let bx = fux * 0.70 + tux * 0.30;
-          let by = fuy * 0.70 + tuy * 0.30;
+          let bx = fux * 0.62 + tux * 0.38;
+          let by = fuy * 0.62 + tuy * 0.38;
           const bLen = Math.hypot(bx, by) || 1;
           lvx = (bx / bLen) * spd;
           lvy = (by / bLen) * spd;
@@ -3344,13 +3352,13 @@
         c.vy = lvy;
         const cross = dx * lvy - dy * lvx;
         const whipSign = cross !== 0 ? Math.sign(cross) : (lvx !== 0 ? Math.sign(lvx) : 1);
-        c.vrot = Math.max(-7.5, Math.min(7.5, lvx * 0.0028 + whipSign * (0.9 + p * 2.4)));
-        c.lift = Math.max(c.lift || 0, Math.min(1.15, (0.35 + p * 0.7) * stackDecay));
+        c.vrot = Math.max(-5.2, Math.min(5.2, lvx * 0.0020 + whipSign * (0.55 + p * 1.55)));
+        c.lift = Math.max(c.lift || 0, Math.min(0.90, (0.24 + p * 0.52) * stackDecay));
         c.springFlick = {
-          wOut: (isMiss ? 17.5 : (17.4 - p * 4.2)) + Math.min(1.8, i * 0.28),
-          zOut: isMiss ? 0.44 : (0.50 - p * 0.22),
-          wBack: isMiss ? 26 : 25,
-          zBack: 0.78,
+          wOut: (isMiss ? 22.0 : (21.5 - p * 4.5)) + Math.min(1.6, i * 0.25),
+          zOut: isMiss ? 0.56 : (0.62 - p * 0.22),
+          wBack: 27,
+          zBack: 0.82,
           overshot: false,
           snapping: false,
           t: 0,
@@ -3383,9 +3391,9 @@
       // On a fast directional flick, check aimed flick targets FIRST so passing near a neighbor doesn't hijack the shot!
       const vel = tracker ? tracker.getVelocity() : { vx: 0, vy: 0, speed: 0, ux: 0, uy: 0, ox: rx, oy: ry };
       const applyTargetFlick = (data, isFlick) => {
-        if (isFlick || vel.speed >= 230) {
+        if (isFlick || vel.speed >= 320) {
           const movedCards = (data && Array.isArray(data.stack)) ? data.stack : (cards || [lead]);
-          launchSpringFlick(movedCards, vel, { overrideFlight: isFlick || vel.speed >= 300 });
+          launchSpringFlick(movedCards, vel, { overrideFlight: isFlick || vel.speed >= 360 });
         }
       };
 
@@ -3411,7 +3419,7 @@
         return;
       }
       if (onMiss) onMiss();
-      if (vel.speed >= 240) {
+      if (vel.speed >= 280) {
         // Distinguish fallback moves inside onMiss (e.g. Nertz upward play / Pyramid King clear) from true rubber-band misses
         const proj = (lead.tx - vel.ox) * vel.ux + (lead.ty - vel.oy) * vel.uy;
         const movedForward = proj > cardW * 0.9 && Math.hypot(lead.tx - lead.x, lead.ty - lead.y) > cardW * 0.7;
@@ -3635,7 +3643,7 @@
         const seats = [
           { x: cx, y: viewH - cardH * 0.72, rot: 0, up: true },
           { x: cardW * 0.78, y: cy, rot: Math.PI / 2 * 0.85, up: false },
-          { x: cx, y: cardH * 0.88 + 18, rot: 0, up: false },
+          { x: cx, y: settings.showStats ? (cardH * 0.88 + 18) : (cardH * 0.55 + 10), rot: 0, up: false },
           { x: viewW - cardW * 0.78, y: cy, rot: -Math.PI / 2 * 0.85, up: false }
         ];
         const perSeat = 5;
@@ -3837,12 +3845,12 @@
 
         const { vx, vy, speed } = deckFlick.getVelocity();
         deckFlick.clear();
-        if (speed > 180) {
+        if (speed > 215) {
           c.freeMode = true;
-          c.vx = Math.max(-1950, Math.min(1950, vx * 1.18));
-          c.vy = Math.max(-1950, Math.min(1950, vy * 1.18));
-          c.vrot = (Math.random() - 0.5) * Math.min(13, speed / 95);
-          c.lift = Math.min(0.9, speed / 1200);
+          c.vx = Math.max(-1500, Math.min(1500, vx * 0.96));
+          c.vy = Math.max(-1500, Math.min(1500, vy * 0.96));
+          c.vrot = (Math.random() - 0.5) * Math.min(10, speed / 115);
+          c.lift = Math.min(0.65, speed / 1500);
           sfx.deal(c.x, 1);
           haptic(5);
         } else {
@@ -3960,7 +3968,7 @@
         cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
         const totalW = cardW * 7 + gap * 6;
         const startX = Math.round((w - totalW) * 0.5) + Math.round(cardW * 0.5);
-        const topY = Math.round(Math.max(38, h * 0.065) + cardH * 0.5);
+        const topY = Math.round((settings.showStats ? Math.max(38, h * 0.065) : 10) + cardH * 0.5);
         const tabY = Math.round(topY + cardH + Math.max(14, Math.min(26, h * 0.03)));
 
         this.slots = {
@@ -4750,7 +4758,7 @@
 
         const topTotalW = cardW * 8 + gap * 6 + midGap;
         const topStartX = Math.round((w - topTotalW) * 0.5) + Math.round(cardW * 0.5);
-        const topY = Math.round(Math.max(36, h * 0.06) + cardH * 0.5);
+        const topY = Math.round((settings.showStats ? Math.max(36, h * 0.06) : 10) + cardH * 0.5);
 
         const tabGap = Math.max(3, Math.min(9, Math.round(w * 0.013)));
         const tabTotalW = cardW * 8 + tabGap * 7;
@@ -5537,7 +5545,7 @@
 
         const totalW = cardW * 10 + gap * 9;
         const startX = Math.round((w - totalW) * 0.5) + Math.round(cardW * 0.5);
-        const topY = Math.round(Math.max(34, h * 0.055) + cardH * 0.5);
+        const topY = Math.round((settings.showStats ? Math.max(34, h * 0.055) : 10) + cardH * 0.5);
         const tabY = Math.round(topY + cardH + Math.max(12, Math.min(24, h * 0.026)));
 
         const stockStep = Math.max(6, Math.min(14, Math.round(cardW * 0.25)));
@@ -6328,7 +6336,7 @@
       onResize(w, h) {
         const margin = Math.max(8, Math.round(w * 0.025));
         const gapX = Math.max(4, Math.min(12, Math.round(w * 0.016)));
-        const topPad = Math.max(36, Math.round(h * 0.058));
+        const topPad = settings.showStats ? Math.max(36, Math.round(h * 0.058)) : 10;
         const botPad = Math.max(12, Math.round(h * 0.024));
 
         const maxCardByW = Math.floor((w - margin * 2 - gapX * 6) / 7);
@@ -6345,7 +6353,9 @@
         const pyrH = 6 * rowStepY + cardH;
         const trayGap = Math.max(14, Math.min(28, Math.round((h - topPad - botPad - pyrH - cardH) * 0.45)));
         const totalBlockH = pyrH + trayGap + cardH;
-        const startTop = Math.max(topPad, Math.round((h - totalBlockH) * 0.5));
+        const startTop = settings.showStats
+          ? Math.max(topPad, Math.round((h - totalBlockH) * 0.5))
+          : Math.max(topPad, Math.round((h - totalBlockH) * 0.28));
         const pyrTopY = Math.round(startTop + cardH * 0.5);
         const trayY = Math.round(startTop + pyrH + trayGap + cardH * 0.5);
 
@@ -7112,10 +7122,11 @@
         const cx = w * 0.5;
         const cy = h * 0.45;
         this.center = { x: cx, y: cy };
+        const topSeatY = settings.showStats ? Math.max(44, cardH * 0.55 + 14) : Math.max(24, cardH * 0.5 + 8);
         this.seatAnchors = [
           { x: cx, y: h - cardH * 0.72 - 22, labelY: h - cardH * 1.62 - 26 }, // Bottom: You
           { x: Math.max(26, cardW * 0.56), y: cy, labelY: cy - cardH * 0.72 }, // Left
-          { x: cx, y: Math.max(44, cardH * 0.55 + 14), labelY: Math.max(44, cardH * 0.55 + 14) + cardH * 0.62 }, // Top
+          { x: cx, y: topSeatY, labelY: topSeatY + cardH * 0.62 }, // Top
           { x: Math.min(w - 26, w - cardW * 0.56), y: cy, labelY: cy - cardH * 0.72 } // Right
         ];
         if (this.cards.length && !this.riffle) this.layout();
@@ -7786,7 +7797,7 @@
             const rotatedHalfH = cardW * 0.5 * 0.78;
             labelY = a.y - halfSpan - rotatedHalfH - 15;
           }
-          const by = Math.max(28, Math.min(viewH - 26, labelY - 10));
+          const by = Math.max(settings.showStats ? 28 : 10, Math.min(viewH - 26, labelY - 10));
 
           ctx.fillStyle = isTurn ? "rgba(217, 164, 65, 0.95)" : "rgba(10, 14, 12, 0.86)";
           ctx.fillRect(Math.round(bx), Math.round(by), Math.round(tw), 20);
@@ -8190,7 +8201,7 @@
 
       onResize(w, h) {
         const narrow = w < 640;
-        const safeTop = 34;
+        const safeTop = settings.showStats ? 34 : 10;
         const safeBot = 26;
         const gap = Math.max(4, Math.min(9, Math.round(w * 0.013)));
 
@@ -8306,7 +8317,7 @@
           const sa = L.seats[s];
           const pw = L.narrow && s !== 0 ? 78 : 96;
           const px = Math.max(6, Math.min(viewW - pw - 6, Math.round(sa.plateX - pw * 0.5)));
-          const py = Math.max(38, Math.min(viewH - 26, Math.round(sa.plateY - 11)));
+          const py = Math.max(settings.showStats ? 38 : 10, Math.min(viewH - 26, Math.round(sa.plateY - 11)));
           let tx = px + pw - 6;
           const ty = py - 3;
           for (let i = groups[s].length - 1; i >= 0; i--) {
@@ -9558,7 +9569,7 @@
             : Math.max(94, Math.round(ctx.measureText(nameTxt).width + 18));
           const plateH = 21;
           const px = Math.max(6, Math.min(viewW - plateW - 6, Math.round(sa.plateX - plateW * 0.5)));
-          const py = Math.max(38, Math.min(viewH - plateH - 6, Math.round(sa.plateY - plateH * 0.5)));
+          const py = Math.max(settings.showStats ? 38 : 10, Math.min(viewH - plateH - 6, Math.round(sa.plateY - plateH * 0.5)));
 
           // Animated golden glow halo around the winning seat plate!
           if (isWinner) {
@@ -9755,7 +9766,7 @@
 
       onResize(w, h) {
         // Spacious 2-row player workspace so Nertz, Stock, 3-card Waste fan, and Work piles are HUGE & readable!
-        const safeTop = 30;
+        const safeTop = settings.showStats ? 30 : 10;
         const botRowH = 34;
         const safeBot = 12;
         const gapX = Math.max(6, Math.min(12, Math.round(w * 0.02)));
@@ -11158,7 +11169,7 @@
         // Uniform cards for ALL 4 players, 10% smaller baseline so grids breathe cleanly (and shrink dynamically on 5+ cards!)
         const centerScale = 0.92;
         const maxWByWidth = Math.floor((w - 84) / (4 + 2 * centerScale));
-        const maxHByHeight = Math.floor((h - 140) / (4 + centerScale));
+        const maxHByHeight = Math.floor((h - (settings.showStats ? 140 : 124)) / (4 + centerScale));
         const maxWByHeight = Math.floor(maxHByHeight * SPRITE_W / SPRITE_H);
         const rawW = Math.min(58, maxWByWidth, maxWByHeight);
         cardW = Math.max(33, Math.min(52, Math.round(rawW * 0.90)));
@@ -11171,8 +11182,8 @@
         const gap = Math.max(4, Math.min(6, Math.round(cw * 0.10)));
         const cx = Math.round(w * 0.5);
 
-        // Top AI (Seat 2) 2x2 grid below top HUD clearance
-        const topPad = Math.max(38, Math.round(h * 0.065));
+        // Top AI (Seat 2) 2x2 grid below top HUD clearance (slides to top of felt when Top Status Box is off)
+        const topPad = settings.showStats ? Math.max(38, Math.round(h * 0.065)) : 30;
         const topStartY = topPad + Math.round(ch * 0.5);
         const topCenterY = topStartY + Math.round((ch + gap) * 0.5);
         const topBottomY = topCenterY + Math.round((ch + gap) * 0.5 + ch * 0.5);
@@ -14455,8 +14466,8 @@
       }
       if (ui.status) statusPill.textContent = ui.status;
       if (ui.stats) {
-        statsPill.textContent = ui.stats;
-        statsPill.classList.toggle("hidden", !!ui.statsHidden);
+        statsPill.textContent = settings.showStats ? ui.stats : "";
+        statsPill.classList.toggle("hidden", !settings.showStats || !!ui.statsHidden);
       }
       if (ui.overlayVisible && ui.overlayAction) {
         overlayTitle.textContent = ui.overlayTitle;
@@ -14838,7 +14849,8 @@
 
       homeScreen.classList.add("hidden");
       rulesScreen.classList.add("hidden");
-      hudTop.classList.remove("hidden");
+      hudTop.classList.toggle("hidden", !settings.showStats);
+      if (!settings.showStats) statsPill.classList.add("hidden");
       statusBar.classList.remove("hidden");
       actionBar.classList.remove("hidden");
       btnBack.classList.remove("hidden");
@@ -14986,6 +14998,12 @@
       const motBtn = document.getElementById("toggle-motion");
       motBtn.textContent = settings.cardMotion ? "ON" : "OFF";
       motBtn.classList.toggle("active", settings.cardMotion);
+
+      const stBtn = document.getElementById("toggle-stats");
+      if (stBtn) {
+        stBtn.textContent = settings.showStats ? "ON" : "OFF";
+        stBtn.classList.toggle("active", settings.showStats);
+      }
 
       const jBtn = document.getElementById("toggle-jokers");
       jBtn.textContent = settings.jokers ? "ON" : "OFF";
@@ -15159,6 +15177,25 @@
       savePrefs();
       syncSettingsUI();
       sfx.hoverTick(viewW * 0.5, settings.cardMotion ? 5 : 1);
+      haptic(5);
+    });
+
+    document.getElementById("toggle-stats").addEventListener("click", () => {
+      settings.showStats = !settings.showStats;
+      savePrefs();
+      syncSettingsUI();
+      if (appView === "game") {
+        hudTop.classList.toggle("hidden", !settings.showStats);
+        if (!settings.showStats) {
+          statsPill.classList.add("hidden");
+        }
+        lastStats = "";
+        statsDirty = true;
+        if (activeGame && activeGame.onResize) {
+          activeGame.onResize(viewW, viewH);
+        }
+      }
+      sfx.hoverTick(viewW * 0.5, settings.showStats ? 6 : 2);
       haptic(5);
     });
 
@@ -15437,11 +15474,11 @@
         if (statsDirty || ts - lastStatsMs >= 150) {
           statsDirty = false;
           lastStatsMs = ts;
-          const st = activeGame.getStats ? activeGame.getStats() : "";
+          const st = (settings.showStats && activeGame.getStats) ? activeGame.getStats() : "";
           if (st !== lastStats) {
             lastStats = st;
             statsPill.textContent = st;
-            statsPill.classList.toggle("hidden", !st);
+            statsPill.classList.toggle("hidden", !settings.showStats || !st);
           }
         }
         renderTable();
