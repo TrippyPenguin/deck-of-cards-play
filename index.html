@@ -365,7 +365,7 @@
     </div>
 
     <!-- Bottom Contextual Action Bar (mobile thumb-friendly) -->
-    <footer id="action-bar" class="hidden shrink-0 flex items-center justify-start gap-1.5 px-2 py-2 border-t border-[var(--border)] bg-[var(--card)] z-20 overflow-x-auto">
+    <footer id="action-bar" class="hidden shrink-0 min-h-[46px] flex items-center justify-start gap-1.5 px-2 py-2 border-t border-[var(--border)] bg-[var(--card)] z-20 overflow-x-auto">
       <!-- Populated dynamically per active game mode -->
     </footer>
   </div>
@@ -8302,8 +8302,8 @@
           };
         }
         if (this.cards.length && !this.riffle) this.layoutCards();
-        // Keep animated token targets synced on resize
-        this.syncTokenTargets(true);
+        // Keep animated token targets synced on resize without canceling an in-flight role rotation!
+        this.syncTokenTargets(true, true);
       }
 
       getTokenTargets() {
@@ -8328,14 +8328,17 @@
         return map;
       }
 
-      syncTokenTargets(snap = false) {
+      syncTokenTargets(snap = false, preserveFlight = false) {
         if (!this.layoutInfo) return;
         const tgts = this.getTokenTargets();
         ["D", "SB", "BB"].forEach((k, idx) => {
           const dst = tgts[k];
           if (!dst) { this.tokenPos[k] = null; return; }
           const cur = this.tokenPos[k];
-          if (!cur || snap) {
+          if (preserveFlight && cur && cur.t < 1) {
+            cur.tx = dst.x;
+            cur.ty = dst.y;
+          } else if (!cur || snap) {
             this.tokenPos[k] = { x: dst.x, y: dst.y, x0: dst.x, y0: dst.y, tx: dst.x, ty: dst.y, t: 1 };
           } else if (Math.hypot(cur.tx - dst.x, cur.ty - dst.y) > 4) {
             this.tokenPos[k] = { x: cur.x, y: cur.y, x0: cur.x, y0: cur.y, tx: dst.x, ty: dst.y, t: -idx * 0.16 };
