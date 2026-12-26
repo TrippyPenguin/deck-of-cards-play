@@ -15387,46 +15387,69 @@
       }
 
       onResize(w, h) {
-        // Uniform cards for ALL 4 players, 10% smaller baseline so grids breathe cleanly (and shrink dynamically on 5+ cards!)
-        const centerScale = 0.92;
-        const maxWByWidth = Math.floor((w - 84) / (4 + 2 * centerScale));
-        const maxHByHeight = Math.floor((h - (settings.showStats ? 140 : 124)) / (4 + centerScale));
+        // Maximize uniform card size across ALL 4 players on mobile while guaranteeing clean 2x2 channels & zero overlaps!
+        const centerScale = w < 460 ? 0.88 : 0.92;
+        const sidePadMin = 6;
+        const midGapMin = 8;
+        const centerGapMin = 6;
+        const gap = w < 420 ? 4 : (w < 540 ? 5 : 6);
+
+        // 1) Horizontal middle band: [sidePad][Left 2 cols][midGap][Draw][centerGap][Discard][midGap][Right 2 cols][sidePad]
+        const hMidOverhead = 2 * sidePadMin + 2 * gap + 2 * midGapMin + centerGapMin;
+        const maxWByMid = Math.floor((w - hMidOverhead) / (4 + 2 * centerScale));
+
+        // 2) Horizontal 2x2 corner channel: guarantees 2x2 Side AIs stay >=6px clear of 2x2 Top/Hero in X
+        const maxWByCornerX = Math.floor((w - (2 * sidePadMin + 3 * gap + 12)) / 6);
+
+        // 3) Vertical center column: clears top stats pill (on narrow phones), Top AI, Draw/Discard + power badge, Hero & bottom badge
+        const topPad = settings.showStats
+          ? (w < 460 ? 56 : Math.max(36, Math.min(44, Math.round(h * 0.058))))
+          : 28;
+        const botReserve = 25;
+        const vOverhead = topPad + botReserve + 2 * gap + 16 + 24;
+        const maxHByHeight = Math.floor((h - vOverhead) / (4 + centerScale));
         const maxWByHeight = Math.floor(maxHByHeight * SPRITE_W / SPRITE_H);
-        const rawW = Math.min(58, maxWByWidth, maxWByHeight);
-        cardW = Math.max(33, Math.min(52, Math.round(rawW * 0.90)));
+
+        cardW = Math.max(32, Math.min(58, maxWByMid, maxWByCornerX, maxWByHeight));
         cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
 
         const heroScale = 1.0;
         const botScale = 1.0;
         const cw = cardW;
         const ch = cardH;
-        const gap = Math.max(4, Math.min(6, Math.round(cw * 0.10)));
         const cx = Math.round(w * 0.5);
 
-        // Top AI (Seat 2) 2x2 grid below top HUD clearance (slides to top of felt when Top Status Box is off)
-        const topPad = settings.showStats ? Math.max(38, Math.round(h * 0.065)) : 30;
-        const topStartY = topPad + Math.round(ch * 0.5);
-        const topCenterY = topStartY + Math.round((ch + gap) * 0.5);
-        const topBottomY = topCenterY + Math.round((ch + gap) * 0.5 + ch * 0.5);
+        // Top AI (Seat 2) anchored cleanly below top HUD clearance (slides up when Top Status Box is off)
+        const topGridTopY = topPad;
+        const topBottomY = topGridTopY + 2 * ch + gap;
+        const topCenterY = Math.round((topGridTopY + topBottomY) * 0.5);
 
-        // Hero (Seat 0) 2x2 grid anchored cleanly near bottom with room underneath for the "You" score badge
-        const heroBottomY = h - Math.round(ch * 0.5) - 26;
-        const heroTopY = heroBottomY - ch - gap;
-        const heroCenterY = Math.round((heroTopY + heroBottomY) * 0.5);
-        const heroTopEdge = heroTopY - Math.round(ch * 0.5);
+        // Hero (Seat 0) anchored cleanly above the "You" score badge at bottom
+        const heroGridBotY = h - botReserve;
+        const heroTopEdge = heroGridBotY - (2 * ch + gap);
+        const heroCenterY = Math.round((heroTopEdge + heroGridBotY) * 0.5);
 
-        // Center Draw & Discard piles centered vertically in the open felt band between Top AI and Hero
-        const cy = Math.round((topBottomY + heroTopEdge) * 0.5);
+        // Center Draw & Discard piles positioned in open band (biased slightly up if vertical space is tight so Discard power badge clears Hero)
         const cW = Math.round(cardW * centerScale);
         const cH = Math.round(cardH * centerScale);
-        const pileSpread = Math.round(cW * 0.56 + 4);
+        const rawCy = Math.round((topBottomY + heroTopEdge) * 0.5);
+        const minCy = topBottomY + Math.round(cH * 0.5) + 6;
+        const maxCy = heroTopEdge - Math.round(cH * 0.5) - 23;
+        const cy = maxCy >= minCy ? Math.max(minCy, Math.min(maxCy, rawCy)) : rawCy;
+
+        const centerGap = Math.max(centerGapMin, Math.min(12, Math.round(cw * 0.13)));
+        const pileSpread = Math.round((cW + centerGap) * 0.5);
         const drawPos = { x: cx - pileSpread, y: cy };
         const discardPos = { x: cx + pileSpread, y: cy };
 
-        // Side AIs (Seat 1 Left, Seat 3 Right) with generous felt clearance
-        const sidePad = Math.max(8, Math.min(34, Math.round((w - (4 * cw + 2 * gap + 2 * cW + 20)) * 0.16)));
-        const leftCenterX = sidePad + cw + Math.round(gap * 0.5);
-        const rightCenterX = w - sidePad - cw - Math.round(gap * 0.5);
+        // Side AIs (Seat 1 Left, Seat 3 Right) anchored near outer edges without encroaching on the 2x2 corner channel
+        const freeH = w - (4 * cw + 2 * gap + 2 * cW + centerGap);
+        const maxSidePadForCorner = Math.max(sidePadMin, Math.floor(w * 0.5 - 3 * cw - 1.5 * gap - 6));
+        const sidePad = Math.max(sidePadMin, Math.min(34, maxSidePadForCorner, Math.floor(Math.max(0, freeH - 2 * midGapMin) * 0.25) + sidePadMin));
+        const leftEdge = sidePad;
+        const rightEdge = w - sidePad;
+        const leftCenterX = leftEdge + cw + Math.round(gap * 0.5);
+        const rightCenterX = rightEdge - cw - Math.round(gap * 0.5);
         const sideCenterY = cy;
 
         // Spotlight anchor for drawn / taken discard card right between Center piles and Hero grid
@@ -15436,36 +15459,154 @@
         const bannerY = Math.round((topBottomY + centerTopY) * 0.5);
 
         this.layoutInfo = {
-          w, h, cx, cy, bannerY,
-          heroScale, botScale, centerScale,
+          w, h, cx, cy, bannerY, topPad, botReserve,
+          topGridTopY, heroGridBotY, sidePad, sidePadMin, leftEdge, rightEdge,
+          heroScale, botScale, centerScale, cW, cH,
           bw: cw, bh: ch, hw: cw, hh: ch, gapHero: gap, gapBot: gap,
           drawPos, discardPos, drawnAnchor,
           seats: [
-            { x: cx, y: heroCenterY, scale: heroScale, cw, ch, gap, expand: "cols", badgeY: h - 12, promptY: heroTopEdge - 10 },
+            { x: cx, y: heroCenterY, scale: heroScale, cw, ch, gap, expand: "cols", badgeY: h - 11, promptY: heroTopEdge - 10 },
             { x: leftCenterX, y: sideCenterY, scale: botScale, cw, ch, gap, expand: "rows", badgeY: sideCenterY - ch - gap - 12 },
-            { x: cx, y: topCenterY, scale: botScale, cw, ch, gap, expand: "cols", badgeY: topPad - 13 },
+            { x: cx, y: topCenterY, scale: botScale, cw, ch, gap, expand: "cols", badgeY: topPad - 12 },
             { x: rightCenterX, y: sideCenterY, scale: botScale, cw, ch, gap, expand: "rows", badgeY: sideCenterY - ch - gap - 12 }
           ]
         };
+        this._seatMetricsKey = "";
+        this._seatMetrics = null;
         if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
       }
 
-      getSeatGridMetrics(seat) {
-        const S = this.layoutInfo.seats[seat];
-        const total = Math.max(4, this.grids[seat]?.length || 4);
-        const bands = Math.max(2, Math.ceil(total / 2)); // 2 = normal 2x2, 3 = 5-6 slots, 4 = 7-8 slots, etc.
-        let scaleMul = 1.0;
-        if (bands === 3) scaleMul = 0.80;
-        else if (bands === 4) scaleMul = 0.66;
-        else if (bands >= 5) scaleMul = Math.max(0.52, 2.65 / bands);
-        return {
-          bands,
-          scaleMul,
-          scale: S.scale * scaleMul,
-          cw: Math.round(S.cw * scaleMul),
-          ch: Math.round(S.ch * scaleMul),
-          gap: Math.max(3, Math.round(S.gap * scaleMul))
+      _solveSeatMetrics() {
+        const L = this.layoutInfo;
+        const bands = [0, 1, 2, 3].map(s => Math.max(2, Math.ceil(Math.max(4, this.grids[s]?.length || 4) / 2)));
+        const key = `${L.w}x${L.h}:${settings.showStats ? 1 : 0}:${bands.join(",")}`;
+        if (this._seatMetrics && this._seatMetricsKey === key) return this._seatMetrics;
+
+        const CLEAR = 6;
+        const SIDE_HDR = 23; // 18px nameplate + 5px gap above side seat top card
+        const SIDE_TOP_SAFE_L = 6;
+        const SIDE_TOP_SAFE_R = settings.showStats ? 38 : 6; // Right AI nameplate stays strictly below top-right stats pill
+        const SIDE_BOT_SAFE = 6;
+
+        const scales = [1.0, 1.0, 1.0, 1.0];
+        const sideY = [L.seats[0].y, L.cy, L.seats[2].y, L.cy];
+
+        const seatRect = (s, sc, customCy = null) => {
+          const S = L.seats[s];
+          const b = bands[s];
+          const cw = Math.round(S.cw * sc);
+          const ch = Math.round(S.ch * sc);
+          const g = Math.max(3, Math.round(S.gap * sc));
+          if (S.expand === "cols") {
+            const spanW = b * cw + (b - 1) * g;
+            const spanH = 2 * ch + g;
+            const x1 = Math.round(L.cx - spanW * 0.5);
+            const x2 = x1 + spanW;
+            const y1 = (s === 2) ? L.topGridTopY : (L.heroGridBotY - spanH);
+            const y2 = y1 + spanH;
+            return { x1, y1, x2, y2, cw, ch, g, cx: L.cx, cy: Math.round((y1 + y2) * 0.5) };
+          } else {
+            const spanW = 2 * cw + g;
+            const spanH = b * ch + (b - 1) * g;
+            const x1 = (s === 1) ? L.leftEdge : (L.rightEdge - spanW);
+            const x2 = x1 + spanW;
+            const midY = customCy !== null ? customCy : sideY[s];
+            const y1 = Math.round(midY - spanH * 0.5);
+            const y2 = y1 + spanH;
+            return { x1, y1, x2, y2, cw, ch, g, cx: Math.round((x1 + x2) * 0.5), cy: midY };
+          }
         };
+
+        // Pass 1: Keep expanded Top/Hero columns inside horizontal viewport margins
+        for (const s of [0, 2]) {
+          const b = bands[s];
+          if (b > 2) {
+            const S = L.seats[s];
+            const maxSpanW = L.w - 2 * L.sidePadMin;
+            const fullSpanW = b * S.cw + (b - 1) * S.gap;
+            if (fullSpanW > maxSpanW) scales[s] = Math.max(0.46, Math.min(scales[s], maxSpanW / fullSpanW));
+          }
+        }
+
+        // Pass 2: Iteratively nudge Side AIs into open corners and share ONLY the exact minimum shrink when corners pinch!
+        for (let iter = 0; iter < 24; iter++) {
+          let changed = false;
+          const needShrink = { 0: false, 1: false, 2: false, 3: false };
+          for (const side of [1, 3]) {
+            const sr = seatRect(side, scales[side], sideY[side]);
+            const rTop = seatRect(2, scales[2]);
+            const rHero = seatRect(0, scales[0]);
+
+            const sideBadgeW = Math.min(sr.x2 - sr.x1 + 4, L.w * 0.34, 92);
+            const sideBadgeX1 = Math.max(6, Math.min(L.w - sideBadgeW - 6, sr.cx - sideBadgeW * 0.5));
+            const sideBadgeX2 = sideBadgeX1 + sideBadgeW;
+
+            const ovTopCard  = (sr.x1 < rTop.x2 + CLEAR && sr.x2 > rTop.x1 - CLEAR);
+            const ovTopBadge = (sideBadgeX1 < rTop.x2 + CLEAR && sideBadgeX2 > rTop.x1 - CLEAR);
+            const ovHero     = (sr.x1 < rHero.x2 + CLEAR && sr.x2 > rHero.x1 - CLEAR);
+
+            const topSafe = (side === 3) ? SIDE_TOP_SAFE_R : SIDE_TOP_SAFE_L;
+            let minY1 = topSafe + SIDE_HDR;
+            if (ovTopCard || ovTopBadge) minY1 = Math.max(minY1, rTop.y2 + CLEAR + SIDE_HDR);
+            let maxY2 = L.h - SIDE_BOT_SAFE;
+            if (ovHero) maxY2 = Math.min(maxY2, rHero.y1 - CLEAR);
+
+            const availH = maxY2 - minY1;
+            const needH = sr.y2 - sr.y1;
+
+            if (needH <= availH) {
+              const targetY = Math.round(Math.max(minY1 + needH * 0.5, Math.min(maxY2 - needH * 0.5, L.cy)));
+              if (targetY !== sideY[side]) { sideY[side] = targetY; changed = true; }
+            } else {
+              const topCanYield  = (ovTopCard || ovTopBadge) && bands[2] > 2;
+              const heroCanYield = ovHero && bands[0] > 2;
+              const sideCanYield = bands[side] > 2;
+
+              if (!sideCanYield && (topCanYield || heroCanYield)) {
+                if (topCanYield)  needShrink[2] = true;
+                if (heroCanYield) needShrink[0] = true;
+              } else {
+                if (topCanYield && scales[2] >= scales[side] - 0.04) needShrink[2] = true;
+                if (heroCanYield && scales[0] >= scales[side] - 0.04) needShrink[0] = true;
+                if (sideCanYield || (!topCanYield && !heroCanYield)) needShrink[side] = true;
+              }
+            }
+          }
+          // Apply tiny 2.5% shrink steps simultaneously across all pinched seats so left/right stay perfectly symmetric!
+          const step = 0.025;
+          for (const s of [0, 1, 2, 3]) {
+            if (!needShrink[s]) continue;
+            const floor = (s === 0 || s === 2) ? 0.50 : 0.46;
+            const nextS = Math.max(floor, scales[s] - step);
+            if (nextS < scales[s]) { scales[s] = nextS; changed = true; }
+          }
+          if (!changed) break;
+        }
+
+        this._seatMetricsKey = key;
+        this._seatMetrics = [0, 1, 2, 3].map(s => {
+          const S = L.seats[s];
+          const r = seatRect(s, scales[s], sideY[s]);
+          return {
+            bands: bands[s],
+            scaleMul: scales[s],
+            scale: S.scale * scales[s],
+            cw: r.cw,
+            ch: r.ch,
+            gap: r.g,
+            cx: r.cx,
+            cy: r.cy,
+            x1: r.x1,
+            y1: r.y1,
+            x2: r.x2,
+            y2: r.y2
+          };
+        });
+        return this._seatMetrics;
+      }
+
+      getSeatGridMetrics(seat) {
+        return this._solveSeatMetrics()[seat];
       }
 
       launchCardFlight(card, x0, y0, opts = {}) {
@@ -15491,26 +15632,26 @@
         const S = this.layoutInfo.seats[seat];
         const m = this.getSeatGridMetrics(seat);
         if (S.expand === "cols") {
-          // 2 rows, 2..N columns centered horizontally (indices 0,1 = row 0; 2,3 = row 1; 4=col2 row0, 5=col2 row1, ...)
+          // 2 rows, 2..N columns centered horizontally and anchored to outer top/bottom edge
           const cols = m.bands;
           const col = slot < 4 ? (slot % 2) : (2 + Math.floor((slot - 4) / 2));
           const row = slot < 4 ? Math.floor(slot / 2) : ((slot - 4) % 2);
-          const maxSpanX = Math.max(m.cw * 2, this.layoutInfo.w - m.cw - 14);
+          const maxSpanX = Math.max(m.cw * 2, this.layoutInfo.w - m.cw - 12);
           const stepX = cols > 2 ? Math.min(m.cw + m.gap, Math.floor(maxSpanX / (cols - 1))) : (m.cw + m.gap);
           const stepY = m.ch + m.gap;
-          const x0 = S.x - ((cols - 1) * stepX) * 0.5;
-          const y0 = S.y - stepY * 0.5;
+          const x0 = m.cx - ((cols - 1) * stepX) * 0.5;
+          const y0 = m.cy - stepY * 0.5;
           return { x: Math.round(x0 + col * stepX), y: Math.round(y0 + row * stepY) };
         } else {
-          // Left/Right seats: 2 columns, 2..N rows centered vertically
+          // Left/Right seats: 2 columns anchored to outer left/right edge, 2..N rows in legal vertical window
           const rows = m.bands;
           const col = slot % 2;
           const row = Math.floor(slot / 2);
           const stepX = m.cw + m.gap;
-          const maxSpanY = Math.max(m.ch * 2, this.layoutInfo.h - m.ch - 78);
+          const maxSpanY = Math.max(m.ch * 2, this.layoutInfo.h - m.ch - 64);
           const stepY = rows > 2 ? Math.min(m.ch + m.gap, Math.floor(maxSpanY / (rows - 1))) : (m.ch + m.gap);
-          const x0 = S.x - stepX * 0.5;
-          const y0 = S.y - ((rows - 1) * stepY) * 0.5;
+          const x0 = m.cx - stepX * 0.5;
+          const y0 = m.cy - ((rows - 1) * stepY) * 0.5;
           return { x: Math.round(x0 + col * stepX), y: Math.round(y0 + row * stepY) };
         }
       }
@@ -17143,10 +17284,13 @@
           return;
         }
 
+        const pileHitW = Math.min(L.cW * 0.54, Math.floor((L.discardPos.x - L.drawPos.x) * 0.48));
+        const pileHitH = L.cH * 0.56;
+
         // Holding drawnCard (for both Draw and Take-from-Discard!)
         if (this.turn === 0 && (this.turnSub === "drawn" || this.turnSub === "takeDiscard") && this.drawnCard) {
           // Tap Discard Pile -> discard immediately (when drawn) or cancel back to Discard (when takeDiscard)!
-          if (Math.abs(x - L.discardPos.x) <= cardW * 0.58 && Math.abs(y - L.discardPos.y) <= cardH * 0.58) {
+          if (Math.abs(x - L.discardPos.x) <= pileHitW && Math.abs(y - L.discardPos.y) <= pileHitH) {
             if (this.turnSub === "drawn") this.actionDiscardDrawn(0);
             else this.actionCancelTakeDiscard();
             return;
@@ -17169,7 +17313,7 @@
         }
 
         // Tap Draw Pile on human turn (choose)
-        if (this.turn === 0 && this.turnSub === "choose" && Math.abs(x - L.drawPos.x) <= cardW * 0.56 && Math.abs(y - L.drawPos.y) <= cardH * 0.56) {
+        if (this.turn === 0 && this.turnSub === "choose" && Math.abs(x - L.drawPos.x) <= pileHitW && Math.abs(y - L.drawPos.y) <= pileHitH) {
           this.actionDraw(0);
           return;
         }
@@ -17177,7 +17321,7 @@
         // Tap Discard Pile on human turn (choose):
         // - If top card has an unused power -> trigger its power!
         // - Otherwise, if you have cards in your grid -> pick it up to place in your grid!
-        if (this.turn === 0 && this.turnSub === "choose" && this.discard.length && Math.abs(x - L.discardPos.x) <= cardW * 0.56 && Math.abs(y - L.discardPos.y) <= cardH * 0.56) {
+        if (this.turn === 0 && this.turnSub === "choose" && this.discard.length && Math.abs(x - L.discardPos.x) <= pileHitW && Math.abs(y - L.discardPos.y) <= pileHitH) {
           if (this.hasUnusedPower(this.discard[this.discard.length - 1])) {
             this.actionUseDiscardPower(0);
           } else if (this.activeGridSlots(0).length > 0) {
@@ -17557,15 +17701,20 @@
           const label = `${getSeatName(s)}${lockTag} · ${scoreStr}`;
 
           ctx.font = "bold 10px ui-monospace, monospace";
-          const bw = Math.min(viewW * 0.44, Math.max(82, Math.round(ctx.measureText(label).width + 14)));
+          const rawBw = Math.max(76, Math.round(ctx.measureText(label).width + 14));
+          const maxBw = S.expand === "rows"
+            ? Math.min(viewW * 0.34, Math.max(78, m.cw * 2 + m.gap + 4))
+            : viewW * 0.44;
+          const bw = Math.min(maxBw, rawBw);
           const bh = 18;
-          const bx = Math.round(Math.max(6, Math.min(viewW - bw - 6, S.x - bw * 0.5)));
+          const bx = Math.round(Math.max(6, Math.min(viewW - bw - 6, m.cx - bw * 0.5)));
           let badgeCenterY = S.badgeY;
           if (S.expand === "rows") {
             const topSlotPos = this.getSlotPos(s, 0);
             badgeCenterY = topSlotPos.y - Math.round(m.ch * 0.5) - 14;
           }
-          const by = Math.round(Math.max(8, badgeCenterY - bh * 0.5));
+          const minBadgeY = (s === 3 && settings.showStats) ? 38 : 6;
+          const by = Math.round(Math.max(minBadgeY, badgeCenterY - bh * 0.5));
 
           ctx.fillStyle = isTurn ? "rgba(42, 34, 14, 0.94)" : "rgba(12, 16, 14, 0.86)";
           ctx.fillRect(bx, by, bw, bh);
