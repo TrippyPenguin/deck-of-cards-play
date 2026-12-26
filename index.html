@@ -565,19 +565,20 @@
 
     // Premium Store Card Backs (VIP items are VIP Pack Exclusives so nobody can ever double-pay!)
     const PREMIUM_BACK_DEFS = [
-      { id: "prem_nebula",   sku: "back_nebula",   price: "VIP",   vip: true,  sparkle: "gold",   name: "Astral Nebula",   desc: "Spiral galaxy, ringed planet & cosmic stardust.", pattern: "custom", bg: "#121236", dark: "#07071a", accent: "#e066ff", hi: "#78f2ff", trim: "#f5efe0" },
-      { id: "prem_filigree", sku: "back_filigree", price: "VIP",   vip: true,  sparkle: "gold",   name: "Gilded Filigree", desc: "24K Venetian baroque scrollwork on obsidian.",    pattern: "custom", bg: "#15151a", dark: "#09090d", accent: "#f2c14e", hi: "#fff6cc", trim: "#ffd85c" },
-      { id: "prem_sakura",   sku: "back_sakura",   price: "$0.99", vip: false, sparkle: "silver", name: "Sakura Blossom",  desc: "Twilight cherry bough & drifting spring petals.", pattern: "custom", bg: "#4a223b", dark: "#210c1c", accent: "#ffa6c4", hi: "#fff0f5", trim: "#f5efe0" },
-      { id: "prem_cyber",    sku: "back_cyber",    price: "$0.99", vip: false, sparkle: "silver", name: "Cyber Circuit",   desc: "Carbon motherboard with neon holographic core.",  pattern: "custom", bg: "#101b24", dark: "#060c12", accent: "#38f5ec", hi: "#ff4db8", trim: "#a8f2ff" },
-      { id: "prem_dragon",   sku: "back_dragon",   price: "$0.99", vip: false, sparkle: "bronze", name: "Dragon Scale",    desc: "Coiling imperial dragon over jade scales.",       pattern: "custom", bg: "#103d30", dark: "#071f18", accent: "#f2c14e", hi: "#ff5447", trim: "#f5efe0" },
-      { id: "prem_ivory",    sku: "back_ivory",    price: "$0.99", vip: false, sparkle: "silver", name: "Ivory Porcelain", desc: "Ming dynasty cobalt lotus on glazed ivory.",      pattern: "custom", bg: "#f0e8d5", dark: "#d4c7ab", accent: "#1e4b8f", hi: "#5288d4", trim: "#1e4b8f" }
+      { id: "prem_nebula",   sku: "back_nebula",   price: "VIP",   vip: true,  sparkle: "gold",   name: "Celestial Nebula", desc: "Spiral galaxy, ringed planet & cosmic stardust.", pattern: "custom", bg: "#121236", dark: "#07071a", accent: "#e066ff", hi: "#78f2ff", trim: "#f5efe0" },
+      { id: "prem_filigree", sku: "back_filigree", price: "VIP",   vip: true,  sparkle: "gold",   name: "Gilded Filigree",  desc: "24K Venetian baroque scrollwork on obsidian.",    pattern: "custom", bg: "#15151a", dark: "#09090d", accent: "#f2c14e", hi: "#fff6cc", trim: "#ffd85c" },
+      { id: "prem_sakura",   sku: "back_sakura",   price: "$0.99", vip: false, sparkle: "silver", name: "Sakura Blossom",   desc: "Twilight cherry bough & drifting spring petals.", pattern: "custom", bg: "#4a223b", dark: "#210c1c", accent: "#ffa6c4", hi: "#fff0f5", trim: "#f5efe0" },
+      { id: "prem_cyber",    sku: "back_cyber",    price: "$0.99", vip: false, sparkle: "silver", name: "Cyber Circuit",    desc: "Carbon motherboard with neon holographic core.",  pattern: "custom", bg: "#101b24", dark: "#060c12", accent: "#38f5ec", hi: "#ff4db8", trim: "#a8f2ff" },
+      { id: "prem_dragon",   sku: "back_dragon",   price: "$0.99", vip: false, sparkle: "bronze", name: "Dragon Scale",     desc: "Coiling imperial dragon over jade scales.",       pattern: "custom", bg: "#103d30", dark: "#071f18", accent: "#f2c14e", hi: "#ff5447", trim: "#f5efe0" },
+      { id: "prem_ivory",    sku: "back_ivory",    price: "$0.99", vip: false, sparkle: "silver", name: "Ivory Porcelain",  desc: "Ming dynasty cobalt lotus on glazed ivory.",      pattern: "custom", bg: "#f0e8d5", dark: "#d4c7ab", accent: "#1e4b8f", hi: "#5288d4", trim: "#1e4b8f" }
     ];
 
     // Card Face Themes (Each theme has BOTH Classic & Simple layout modes! VIP faces are VIP Pack Exclusives!)
     const FACE_THEMES = {
       basic:     { id: "basic",     name: "Basic",             desc: "Timeless warm ivory card stock with classic crimson & ink pips.",           source: "starter" },
-      noir:      { id: "noir",      name: "Midnight Noir",     desc: "Matte obsidian dark-mode faces with glowing silver, ruby & gold trim.",    source: "store", sku: "face_noir",      price: "VIP",   vip: true  },
+      nebula:    { id: "nebula",    name: "Celestial Nebula",  desc: "Deep-space cosmos with faint starlight, nebula wisps & celestial courts.",  source: "store", sku: "face_nebula",    price: "VIP",   vip: true  },
       gilded:    { id: "gilded",    name: "Gilded Royal",      desc: "Pearl-ivory stock framed in 24K gold foil with jeweled royal courts.",     source: "store", sku: "face_gilded",    price: "VIP",   vip: true  },
+      noir:      { id: "noir",      name: "Midnight Noir",     desc: "Matte obsidian dark-mode faces with glowing silver, ruby & gold trim.",    source: "store", sku: "face_noir",      price: "$0.99", vip: false },
       fourcolor: { id: "fourcolor", name: "4-Color Pro",       desc: "Tournament deck: Black ♠, Crimson ♥, Emerald ♣ & Royal Blue ♦.",           source: "store", sku: "face_fourcolor", price: "$0.99", vip: false },
       parchment: { id: "parchment", name: "Vintage Parchment", desc: "Aged dungeon parchment, sepia woodcut ink & medieval tavern courts.",      source: "store", sku: "face_parchment", price: "$0.99", vip: false },
       neon:      { id: "neon",      name: "Neon Synthwave",    desc: "Midnight arcade indigo with electric cyan & hot-magenta neon pips.",       source: "store", sku: "face_neon",      price: "$0.99", vip: false },
@@ -594,7 +595,7 @@
         price: "$3.99",
         badge: "BEST VALUE",
         desc: "Permanently remove the gameplay banner ad + unlock 6 VIP-Exclusive cosmetics: 2 Sparkling Backs, 2 Luxury Card Faces (Classic & Simple), & 2 Felt Tables!",
-        includesSkus: ["felt_amethyst", "felt_obsidian", "back_nebula", "back_filigree", "face_noir", "face_gilded"]
+        includesSkus: ["felt_amethyst", "felt_obsidian", "back_nebula", "back_filigree", "face_nebula", "face_gilded"]
       }
     };
 
@@ -3049,6 +3050,25 @@
         "R": ["1110","1001","1001","1110","1010","1001","1001"],
         "★": ["010","111","010"]
       },
+      // Celestial Nebula: Graceful starlight astrolabe typography with flared celestial curves & open counters
+      nebula: {
+        "A": ["00100","01010","01010","10001","11111","10001","10001"],
+        "2": ["01110","10001","00001","00110","01000","10000","11111"],
+        "3": ["01110","10001","00001","00110","00001","10001","01110"],
+        "4": ["00100","01100","10100","10100","11111","00100","00110"],
+        "5": ["11111","10000","11110","00001","00001","10001","01110"],
+        "6": ["00110","01000","10000","11110","10001","10001","01110"],
+        "7": ["11111","10001","00010","00100","00100","00100","00100"],
+        "8": ["01110","10001","10001","01110","10001","10001","01110"],
+        "9": ["01110","10001","10001","01111","00001","00010","01100"],
+        "1": ["010","110","010","010","010","010","111"],
+        "0": ["0110","1001","1001","1001","1001","1001","0110"],
+        "J": ["00111","00010","00010","00010","10010","10010","01100"],
+        "Q": ["01110","10001","10001","10001","10101","01110","00011"],
+        "K": ["10001","10010","10100","11100","10100","10010","10001"],
+        "R": ["1110","1001","1001","1110","1010","1001","1001"],
+        "★": ["010","111","010"]
+      },
       // 8-Bit Retro: Heavy chunky 2px-stem NES/SNES arcade cartridge typography with crisp open counters!
       retro: {
         "A": ["01110","11011","11011","11111","11011","11011","11011"],
@@ -3133,6 +3153,16 @@
       ["0001000","0011100","0001000","1111111","0101010","0001000","0011100"],
       ["0001000","0011100","0011100","0111110","0011100","0011100","0001000"]
     ];
+    const SUIT_SM_CELESTIAL = [
+      // Swept Star-Wing Spade
+      ["0001000","0011100","0111110","1111111","1101011","0001000","0111110"],
+      // Astral Nebula Heart
+      ["0110110","1111111","1111111","0111110","0011100","0001000","0000000"],
+      // Constellation 3-Star Club
+      ["0001000","0011100","0001000","0101010","1111111","0101010","0011100"],
+      // 4-Point Twinkling Nova Star Diamond
+      ["0001000","0001000","0011100","1111111","0011100","0001000","0001000"]
+    ];
     const SUIT_SM_MEDIEVAL = [
       ["0001000","0011100","0111110","1111111","1011101","0001000","0111110"],
       ["0100010","1110111","1111111","0111110","0111110","0011100","0001000"],
@@ -3209,6 +3239,22 @@
               } else {
                 // Sleek elongated razor lozenge diamond
                 if (ax / 0.68 + Math.abs(ny) / 0.98 <= 1.0) set(x, y);
+              }
+            } else if (themeKey === "nebula") {
+              // Celestial Nebula: Star-winged cosmic spade, astral nebula heart, 3-star constellation club, 4-point supernova diamond!
+              if (suitId === 0) {
+                if (y <= 15 && ax <= Math.pow(y / 15, 0.78) * 0.92 + 0.04) set(x, y);
+                if (y > 15 && y <= 18 && ax >= 0.32 && ax <= 0.90 - (y - 15) * 0.16) set(x, y);
+                if (y >= 15 && y <= 23 && ax <= 0.12 + Math.max(0, (y - 19) * 0.14)) set(x, y);
+              } else if (suitId === 1) {
+                if (SUIT_SIMPLE[1][y][x] === "1") set(x, y);
+              } else if (suitId === 2) {
+                const topS = Math.pow(Math.abs(nx) / 0.42, 0.78) + Math.pow(Math.abs(ny + 0.56) / 0.42, 0.78);
+                const sideS = Math.pow(Math.abs(ax - 0.50) / 0.42, 0.78) + Math.pow(Math.abs(ny - 0.08) / 0.40, 0.78);
+                if (topS <= 1.05 || sideS <= 1.05 || (ax <= 0.13 && y >= 8 && y <= 22) || (y >= 20 && y <= 23 && ax <= (y - 18) * 0.14)) set(x, y);
+              } else {
+                // Gleaming 4-point Celestial Nova Star Diamond!
+                if (Math.pow(ax, 0.60) + Math.pow(Math.abs(ny), 0.60) <= 0.98) set(x, y);
               }
             } else if (themeKey === "parchment") {
               // Medieval woodcut: barbed spearhead spade, shield heart, Tudor clover, 4-point compass star diamond!
@@ -3290,6 +3336,7 @@
       let ox = x, oy = y;
       if (size === "sm") {
         if (themeKey === "noir" || themeKey === "neon") rows = SUIT_SM_DECO[suitId];
+        else if (themeKey === "nebula") rows = SUIT_SM_CELESTIAL[suitId];
         else if (themeKey === "parchment") rows = SUIT_SM_MEDIEVAL[suitId];
         else if (themeKey === "retro") rows = SUIT_SM_RETRO[suitId];
         else rows = SUIT_SMALL[suitId];
@@ -3298,6 +3345,7 @@
         if (themeKey === "retro") { rows = SUIT_SM_RETRO[suitId]; ox += scale; oy += scale; }
         else if (themeKey === "gilded") { rows = SUIT_SMALL[suitId]; ox += scale; oy += scale; }
         else if (themeKey === "neon") { rows = SUIT_SM_DECO[suitId]; ox += scale; oy += scale; }
+        else if (themeKey === "nebula") { rows = SUIT_SM_CELESTIAL[suitId]; ox += scale; oy += scale; }
         else if (themeKey === "noir") rows = SUIT_MD_DECO[suitId];
         else if (themeKey === "parchment") rows = SUIT_MD_MEDIEVAL[suitId];
         else if (themeKey === "porcelain") rows = SUIT_MD_BOTANICAL[suitId];
@@ -3307,6 +3355,30 @@
       }
 
       // Theme-signature multi-layered suit effects (consistent across Classic AND Simple!)
+      if (themeKey === "nebula") {
+        // Luminous starlight-rimmed cosmic suit with a gleaming golden-white 4-point star sparkle core!
+        const isRed = (suitId === 1 || suitId === 3);
+        const aura = isRed ? "rgba(224, 102, 255, 0.30)" : "rgba(89, 240, 255, 0.28)";
+        if (size !== "sm") {
+          drawBitmapOutline(ctx, rows, ox, oy, aura, flipY, scale);
+        }
+        drawBitmap(ctx, rows, ox, oy, col, flipY, scale);
+        if (size === "md") {
+          // Tiny golden starlight glint inside every cosmic pip
+          ctx.fillStyle = "#fff4bd";
+          ctx.fillRect(ox + 3 * scale, oy + (flipY ? 4 : 2) * scale, scale, scale);
+        } else if (size === "lg") {
+          // Gleaming 4-point celestial starlight core inside jumbo suit!
+          const cx = x + 11, cy = suitId === 1 ? y + 10 : y + 11;
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(cx - 2, cy, 6, 1);
+          ctx.fillRect(cx, cy - 2, 2, 5);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(cx, cy, 2, 1);
+        }
+        return;
+      }
+
       if (themeKey === "retro") {
         // Authentic 8-Bit black-outlined arcade sprite with bright specular shine pixels!
         if (size !== "sm") {
@@ -3456,6 +3528,7 @@
 
     function getFaceSuitColor(themeKey, suitId) {
       switch (themeKey) {
+        case "nebula":    return ["#78f2ff", "#ff6be6", "#b8d0ff", "#ff84c8"][suitId] || "#78f2ff";
         case "noir":      return ["#eef4ff", "#ff5468", "#d4e1f5", "#ff6e52"][suitId] || "#eef4ff";
         case "gilded":    return ["#181c2b", "#b31b2c", "#181c2b", "#bd2b24"][suitId] || "#181c2b";
         case "fourcolor": return ["#161924", "#d91e36", "#128547", "#1961d6"][suitId] || "#161924";
@@ -3470,6 +3543,7 @@
     function getFaceJokerColors(themeKey, jokerColor) {
       const red = jokerColor === 0;
       switch (themeKey) {
+        case "nebula":    return { col: red ? "#ff6be6" : "#78f2ff", hi: "#ffe494", bg: "#090720" };
         case "noir":      return { col: red ? "#ff5468" : "#dfe8f7", hi: red ? "#ffd866" : "#5cf2c6", bg: "#141722" };
         case "gilded":    return { col: red ? "#b31b2c" : "#181c2b", hi: "#e6b43c", bg: "#fffbf0" };
         case "fourcolor": return { col: red ? "#d91e36" : "#1961d6", hi: red ? "#f2b844" : "#128547", bg: "#ffffff" };
@@ -3487,6 +3561,7 @@
       // Distinct theme card stock palettes
       const stocks = {
         basic:     { edge: "#efe7d2", hi: "#fcf8ec", body: "#f7f1e1", grain: "#ece3cc", bev1: "#d5c9ab", bev2: "#b8ab8e", out: "#2b241d" },
+        nebula:    { edge: "#1b1442", hi: "#130f33", body: "#08071c", grain: "#141038", bev1: "#060516", bev2: "#03030d", out: "#020208" },
         noir:      { edge: "#202433", hi: "#191d2b", body: "#11131d", grain: "#171a26", bev1: "#0a0c12", bev2: "#05060a", out: "#030408" },
         gilded:    { edge: "#e8c468", hi: "#fffef6", body: "#faf2dd", grain: "#efe2bf", bev1: "#d6a43c", bev2: "#9e7019", out: "#3b270b" },
         fourcolor: { edge: "#f0f2f5", hi: "#ffffff", body: "#ffffff", grain: "#f3f5f8", bev1: "#d7dce3", bev2: "#b4bcc7", out: "#1a1f2b" },
@@ -3513,7 +3588,42 @@
       ctx.fillRect(2, 2, SPRITE_W - 4, SPRITE_H - 5);
 
       // Theme-specific card surface textures (kept clean behind corner rank indices!)
-      if (themeKey === "neon") {
+      if (themeKey === "nebula") {
+        // Deep-space cosmos matching Celestial Nebula back: subtle diagonal nebula wisps + faint dotted starfield!
+        for (let y = 3; y < SPRITE_H - 4; y++) {
+          for (let x = 3; x < SPRITE_W - 3; x++) {
+            const diag = (x - 22.5) * 0.68 + (y - 31.5) * 0.50;
+            const perp = -(x - 22.5) * 0.50 + (y - 31.5) * 0.68;
+            const swirl = Math.sin(diag * 0.17) * 5.0 + Math.cos(x * 0.22 - y * 0.16) * 2.5;
+            const d = Math.abs(perp - swirl);
+            if (d < 5.5) {
+              ctx.fillStyle = diag < 0 ? "rgba(43, 138, 201, 0.16)" : "rgba(184, 54, 204, 0.16)";
+              ctx.fillRect(x, y, 1, 1);
+            } else if (d < 12.5) {
+              ctx.fillStyle = "rgba(68, 32, 138, 0.16)";
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+        // Faintly dotted stars across the cosmos (intentionally soft & skipped behind corner indices for razor-sharp readability!)
+        const stars = [
+          [15, 7, 0], [27, 6, 1], [34, 11, 2], [20, 14, 0], [38, 18, 1],
+          [11, 24, 2], [32, 23, 0], [6, 30, 1], [39, 31, 0], [16, 33, 2],
+          [28, 37, 1], [8, 41, 0], [35, 40, 2], [18, 46, 1], [29, 50, 0],
+          [13, 55, 2], [23, 57, 1], [6, 51, 0], [36, 14, 0], [22, 22, 2]
+        ];
+        const starCols = [
+          "rgba(235, 244, 255, 0.40)",
+          "rgba(120, 242, 255, 0.38)",
+          "rgba(255, 228, 148, 0.38)"
+        ];
+        for (const [sx, sy, ci] of stars) {
+          if (isClassicCard && ((sx < 12 && sy < 20) || (sx > 33 && sy > 41))) continue;
+          if (isSimpleCard && (sx < 33 && sy < 21)) continue;
+          ctx.fillStyle = starCols[ci];
+          ctx.fillRect(sx, sy, 1, 1);
+        }
+      } else if (themeKey === "neon") {
         // Subtle CRT scanlines + iconic magenta Outrun perspective floor grid along bottom (stops cleanly before Classic bottom-right rank!)
         ctx.fillStyle = "rgba(0, 0, 0, 0.20)";
         for (let y = 3; y < SPRITE_H - 4; y += 2) ctx.fillRect(2, y, SPRITE_W - 4, 1);
@@ -3606,7 +3716,30 @@
       };
 
       // Theme-specific unmistakable card frames (100% clear of rank corners!)
-      if (themeKey === "noir") {
+      if (themeKey === "nebula") {
+        // Dual-tone cosmic border (Starlight Indigo top/left -> Nebula Violet bottom/right) + Golden Crescent Moon & 4-Point Star corners!
+        drawNotchedBorder("#5e4ab8", "#a84ec9");
+        // Subtle gleaming golden crescent moon tucked cleanly into top-right corner
+        ctx.fillStyle = "#ffe494";
+        ctx.fillRect(SPRITE_W - 7, 3, 3, 1);
+        ctx.fillRect(SPRITE_W - 8, 4, 2, 3);
+        ctx.fillRect(SPRITE_W - 7, 7, 3, 1);
+        ctx.fillStyle = "#78f2ff";
+        ctx.fillRect(SPRITE_W - 4, 5, 1, 1); // companion tiny star
+        // Delicate 4-point golden star at bottom-left corner
+        ctx.fillStyle = "#ffe494";
+        ctx.fillRect(4, SPRITE_H - 7, 3, 1);
+        ctx.fillRect(5, SPRITE_H - 8, 1, 3);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(5, SPRITE_H - 7, 1, 1);
+        if (mode === "simple") {
+          ctx.fillStyle = "#78f2ff";
+          ctx.fillRect(SPRITE_W - 7, SPRITE_H - 7, 3, 1);
+          ctx.fillRect(SPRITE_W - 6, SPRITE_H - 8, 1, 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(SPRITE_W - 6, SPRITE_H - 7, 1, 1);
+        }
+      } else if (themeKey === "noir") {
         // Art-Deco stepped 24K gold perimeter + geometric fan corners!
         drawNotchedBorder("#8f6b24");
         ctx.fillStyle = "#f0c869";
@@ -3730,6 +3863,142 @@
     // =========================================================================
     function drawCourtPortrait(ctx, rank, suitId, col, themeKey = "basic") {
       const isRed = (suitId === 1 || suitId === 3);
+
+      // 0) CELESTIAL NEBULA — Upright Cosmic Observatory Portraits matching Celestial Nebula back!
+      if (themeKey === "nebula") {
+        // Starlight-framed deep-space observatory panel (x=10..35, y=9..54)
+        ctx.fillStyle = isRed ? "#a84ec9" : "#5e4ab8";
+        ctx.fillRect(10, 9, 26, 46);
+        ctx.fillStyle = "#060618";
+        ctx.fillRect(11, 10, 24, 44);
+        // Subtle diagonal nebula cloud ribbon inside portrait backdrop
+        for (let y = 10; y <= 53; y++) {
+          for (let x = 11; x <= 34; x++) {
+            const d = Math.abs((y - 26) - (x - 22) * 0.55);
+            if (d < 4.5) {
+              ctx.fillStyle = isRed ? "rgba(224, 102, 255, 0.24)" : "rgba(89, 240, 255, 0.22)";
+              ctx.fillRect(x, y, 1, 1);
+            } else if (d < 9.5) {
+              ctx.fillStyle = "rgba(74, 38, 156, 0.26)";
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+        // Tiny golden observatory corner stars + faint backdrop stars
+        ctx.fillStyle = "#ffe494";
+        ctx.fillRect(11, 10, 1, 1); ctx.fillRect(34, 10, 1, 1);
+        ctx.fillRect(11, 53, 1, 1); ctx.fillRect(34, 53, 1, 1);
+        ctx.fillStyle = "rgba(235, 244, 255, 0.45)";
+        ctx.fillRect(14, 13, 1, 1); ctx.fillRect(31, 15, 1, 1);
+        ctx.fillRect(13, 25, 1, 1); ctx.fillRect(32, 29, 1, 1);
+
+        if (rank === 11) {
+          // JACK: Astral Star-Navigator in hooded cosmic cloak holding a gleaming Golden Astrolabe Staff!
+          // Hooded starlight mantle
+          ctx.fillStyle = isRed ? "#401859" : "#182359";
+          ctx.fillRect(16, 13, 14, 14);
+          ctx.fillRect(18, 11, 10, 2);
+          ctx.fillStyle = "#ffe494"; // Golden hood trim
+          ctx.fillRect(17, 13, 12, 1);
+          ctx.fillRect(16, 14, 1, 11); ctx.fillRect(29, 14, 1, 11);
+          // Deep cosmic shadow face + luminous glowing starlight eyes!
+          ctx.fillStyle = "#08071a";
+          ctx.fillRect(18, 15, 10, 11);
+          ctx.fillStyle = col;
+          ctx.fillRect(20, 19, 2, 2); ctx.fillRect(24, 19, 2, 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(20, 19, 1, 1); ctx.fillRect(24, 19, 1, 1);
+          // Starry cloak shoulders & cosmic tunic
+          ctx.fillStyle = isRed ? "#591d75" : "#223478";
+          ctx.fillRect(13, 27, 20, 26);
+          ctx.fillStyle = isRed ? "#8c2ca8" : "#3258a8"; // Cloak lapels
+          ctx.fillRect(15, 28, 5, 24); ctx.fillRect(26, 28, 5, 24);
+          // Golden constellation sash & clasp
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(21, 28, 4, 2);
+          ctx.fillRect(22, 31, 2, 18);
+          ctx.fillStyle = col;
+          ctx.fillRect(22, 35, 2, 2); ctx.fillRect(22, 41, 2, 2);
+          // Golden Astrolabe Star-Staff on right!
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(31, 20, 1, 32);
+          ctx.fillRect(29, 16, 5, 1); ctx.fillRect(29, 20, 5, 1);
+          ctx.fillRect(29, 16, 1, 5); ctx.fillRect(33, 16, 1, 5);
+          ctx.fillStyle = "#78f2ff";
+          ctx.fillRect(30, 17, 3, 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(31, 18, 1, 1);
+        } else if (rank === 12) {
+          // QUEEN: Celestial Moon Empress with floating Curved Crescent Moon Crown & Luminous Starlight Orb!
+          // Floating Golden Crescent Moon Halo Crown (upward crescent cradling a tiny star!)
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(17, 11, 2, 3); ctx.fillRect(27, 11, 2, 3); // upturned crescent horns
+          ctx.fillRect(18, 14, 10, 1); ctx.fillRect(20, 15, 6, 1); // curved crescent base
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(22, 11, 2, 2); // Star jewel floating inside crescent!
+          // Flowing midnight-cosmos hair dotted with tiny stars
+          ctx.fillStyle = isRed ? "#3b134d" : "#151c4d";
+          ctx.fillRect(15, 16, 16, 16);
+          ctx.fillStyle = "#78f2ff"; ctx.fillRect(16, 20, 1, 1); ctx.fillRect(29, 23, 1, 1);
+          // Radiant pale starlight face + serene eyes
+          ctx.fillStyle = "#ebe6f5";
+          ctx.fillRect(18, 18, 10, 10);
+          ctx.fillStyle = isRed ? "#6b1b78" : "#1e3a8a";
+          ctx.fillRect(20, 21, 2, 2); ctx.fillRect(24, 21, 2, 2);
+          ctx.fillStyle = col;
+          ctx.fillRect(21, 25, 4, 1);
+          // Royal Nebula Velvet Gown + Golden Starlight Belt!
+          ctx.fillStyle = isRed ? "#6e197d" : "#1f327a";
+          ctx.fillRect(14, 29, 18, 24);
+          ctx.fillStyle = isRed ? "#a632b8" : "#2f57b0";
+          ctx.fillRect(17, 30, 12, 22);
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(15, 36, 16, 2);
+          ctx.fillRect(22, 34, 2, 6);
+          // Luminous Starlight Orb held in center-right!
+          ctx.fillStyle = col;
+          ctx.fillRect(27, 39, 5, 5);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(28, 40, 3, 3);
+        } else {
+          // KING: Sovereign Cosmos King with Solar-Eclipse Crown, Stardust Beard & Ringed-Saturn Scepter!
+          // Radiant Golden Solar-Eclipse Crown
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(17, 14, 12, 4);
+          ctx.fillRect(17, 12, 2, 2); ctx.fillRect(20, 11, 2, 3);
+          ctx.fillRect(24, 11, 2, 3); ctx.fillRect(27, 12, 2, 2);
+          ctx.fillStyle = col;
+          ctx.fillRect(22, 15, 2, 2); // Crown cosmic gem
+          // Face + flowing silver-starlight beard!
+          ctx.fillStyle = "#e6dff2";
+          ctx.fillRect(18, 18, 10, 8);
+          ctx.fillStyle = "#141030";
+          ctx.fillRect(20, 20, 2, 2); ctx.fillRect(24, 20, 2, 2);
+          ctx.fillStyle = "#c8d4f5"; // Flowing cosmic beard
+          ctx.fillRect(17, 24, 12, 5);
+          ctx.fillRect(19, 29, 8, 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(21, 26, 4, 2);
+          // Sovereign Nebula Cape & Gold-Trimmed Robes
+          ctx.fillStyle = isRed ? "#5e156e" : "#182866";
+          ctx.fillRect(13, 31, 20, 22);
+          ctx.fillStyle = "#ffe494"; // Golden cosmic mantle trim
+          ctx.fillRect(13, 31, 20, 2);
+          ctx.fillRect(22, 33, 2, 20);
+          ctx.fillStyle = col;
+          ctx.fillRect(16, 36, 4, 4); ctx.fillRect(26, 36, 4, 4);
+          // Mini Ringed-Saturn Scepter on left echoing Celestial Nebula back!
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(14, 24, 1, 28);
+          ctx.fillStyle = "#c98632";
+          ctx.fillRect(12, 19, 5, 5);
+          ctx.fillStyle = "#ffe494";
+          ctx.fillRect(13, 20, 3, 3);
+          ctx.fillStyle = "#fff6cc";
+          ctx.fillRect(11, 22, 7, 1); // Saturn ring!
+        }
+        return;
+      }
 
       // 1) MIDNIGHT NOIR — Upright 1920s Art-Deco Speakeasy Portraits!
       if (themeKey === "noir") {
@@ -4349,6 +4618,38 @@
     }
 
     function drawThemedAce(ctx, suitId, col, themeKey) {
+      if (themeKey === "nebula") {
+        // Celestial Nebula Ace: Tilted Golden Saturn Orbital Ring + twinkling 4-point star accents!
+        // Back half of tilted golden orbital ring behind the jumbo suit
+        for (let t = -16; t <= 16; t++) {
+          const rx = Math.round(22.5 + t * 0.88);
+          const ry = Math.round(30.5 - t * 0.42 - Math.sqrt(Math.max(0, 1 - (t / 16) * (t / 16))) * 5.2);
+          if (rx >= 9 && rx <= 36 && ry >= 13 && ry <= 48) {
+            ctx.fillStyle = "rgba(184, 130, 46, 0.72)";
+            ctx.fillRect(rx, ry, 1, 1);
+          }
+        }
+        // Twinkling 4-point companion stars around the Ace
+        const star4 = (sx, sy, sc) => {
+          ctx.fillStyle = sc;
+          ctx.fillRect(sx - 1, sy, 3, 1); ctx.fillRect(sx, sy - 1, 1, 3);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(sx, sy, 1, 1);
+        };
+        star4(13, 18, "#ffe494"); star4(33, 44, "#78f2ff");
+        ctx.fillStyle = "rgba(255, 107, 230, 0.55)"; ctx.fillRect(32, 17, 1, 1); ctx.fillRect(14, 44, 1, 1);
+        // Jumbo Celestial Suit
+        drawThemedSuit(ctx, "nebula", suitId, "lg", 11, 19, col);
+        // Gleaming golden front arc of Saturn orbital ring sweeping across the front!
+        for (let t = -15; t <= 15; t++) {
+          const rx = Math.round(22.5 + t * 0.88);
+          const ry = Math.round(31.0 - t * 0.42 + Math.sqrt(Math.max(0, 1 - (t / 15) * (t / 15))) * 5.0);
+          if (rx >= 9 && rx <= 36 && ry >= 13 && ry <= 48) {
+            ctx.fillStyle = (Math.abs(t) < 6) ? "#fff6cc" : "#ffe494";
+            ctx.fillRect(rx, ry, 1, 1);
+          }
+        }
+        return;
+      }
       if (themeKey === "noir") {
         // Art-Deco sunburst rays radiating behind jumbo faceted suit (strictly clear of corner indices!)
         ctx.fillStyle = "rgba(240, 200, 105, 0.25)";
@@ -4451,6 +4752,34 @@
       const jk = getFaceJokerColors(themeKey, jokerColor);
       const col = jk.col, hi = jk.hi;
 
+      if (themeKey === "nebula") {
+        // Celestial Nebula: Radiant Sun-and-Moon Eclipse Spirit Joker!
+        ctx.fillStyle = "#8a6de0"; ctx.fillRect(9, 10, 28, 44);
+        ctx.fillStyle = "#08071c"; ctx.fillRect(10, 11, 26, 42);
+        // Orbiting stars inside cosmic frame
+        ctx.fillStyle = "#78f2ff"; ctx.fillRect(13, 14, 1, 1); ctx.fillRect(32, 39, 1, 1);
+        ctx.fillStyle = "#ff6be6"; ctx.fillRect(32, 15, 1, 1); ctx.fillRect(13, 38, 1, 1);
+        // Radiant golden solar rays on left half of Eclipse!
+        ctx.fillStyle = "#ffe494";
+        ctx.fillRect(12, 26, 4, 2);
+        ctx.fillRect(14, 19, 3, 2); ctx.fillRect(14, 33, 3, 2);
+        ctx.fillRect(19, 15, 2, 3); ctx.fillRect(19, 36, 2, 3);
+        // Left Half: Golden Sun Disc
+        ctx.fillStyle = "#f2c14e"; ctx.fillRect(16, 19, 7, 16);
+        ctx.fillStyle = "#ffe494"; ctx.fillRect(17, 20, 6, 14);
+        // Right Half: Luminous Silver-Cyan Crescent Moon!
+        ctx.fillStyle = col; ctx.fillRect(23, 19, 7, 16);
+        ctx.fillStyle = "#eef8ff"; ctx.fillRect(23, 20, 5, 14);
+        ctx.fillStyle = "#08071c"; ctx.fillRect(27, 22, 4, 10); // crescent cutout!
+        // Serene cosmic eyes & eclipse divider line
+        ctx.fillStyle = "#161036";
+        ctx.fillRect(18, 25, 3, 2); ctx.fillRect(24, 25, 2, 2);
+        ctx.fillRect(20, 30, 5, 1);
+        // Bottom starlight separator & JKR label
+        ctx.fillStyle = "#5e4ab8"; ctx.fillRect(13, 41, 20, 1);
+        drawTextPix(ctx, "JKR", 16, 44, col, 1, 1, "nebula");
+        return;
+      }
       if (themeKey === "noir") {
         // Midnight Noir: Dramatic 24K Gold Masquerade Mask!
         ctx.fillStyle = "#d9a944"; ctx.fillRect(9, 10, 28, 44);
@@ -4607,7 +4936,7 @@
       const col = getFaceSuitColor(themeKey, suitId);
       const rankStr = RANKS[rank];
       // Embossed sage shadow for 8-Bit Retro 1x keeps dark navy spades & inner counters razor-sharp!
-      const rankShadow = themeKey === "retro" ? "#95a676" : (themeKey === "noir" ? "#05060a" : null);
+      const rankShadow = themeKey === "retro" ? "#95a676" : (themeKey === "noir" ? "#05060a" : (themeKey === "nebula" ? "#040412" : null));
 
       // Top-left themed font rank & themed small suit pip (extra breathing room on all non-basic themes!)
       const rx = rank === 10 ? 2 : 3;
@@ -4695,8 +5024,8 @@
       const gap = rank === 10 ? 1 : 2;
       if (themeKey === "retro") {
         drawTextPix(ctx, rankStr, rx + 1, ry + 1, "#10121a", 2, gap, themeKey);
-      } else if (themeKey === "noir") {
-        drawTextPix(ctx, rankStr, rx + 1, ry + 1, "#05060a", 2, gap, themeKey);
+      } else if (themeKey === "noir" || themeKey === "nebula") {
+        drawTextPix(ctx, rankStr, rx + 1, ry + 1, themeKey === "nebula" ? "#040412" : "#05060a", 2, gap, themeKey);
       }
       drawTextPix(ctx, rankStr, rx, ry, col, 2, gap, themeKey);
 
