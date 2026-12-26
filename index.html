@@ -492,75 +492,75 @@
     };
 
     const BACK_THEMES = [
-      { id: "red",  name: "Classic Crimson", pattern: "lattice", emblem: "diamond", bg: "#9e242c", dark: "#63131b", accent: "#e8c474", hi: "#f8e4a8", trim: "#f5efe0" }, // 0: Red
-      { id: "navy", name: "Royal Navy",      pattern: "dots",    emblem: "diamond", bg: "#1f3e6e", dark: "#122342", accent: "#d8b46a", hi: "#f7df9d", trim: "#f5efe0" }, // 1: Navy
-      { id: "pine", name: "Emerald Pine",    pattern: "diag",    emblem: "diamond", bg: "#1e5642", dark: "#113327", accent: "#c7e09c", hi: "#e8f5c9", trim: "#f5efe0" }, // 2: Pine
-      { id: "gold", name: "Gilded Chevron",  pattern: "chevron", emblem: "diamond", bg: "#9e6b1e", dark: "#5c3b0d", accent: "#ffe394", hi: "#fff6cc", trim: "#f5efe0" }  // 3: Gold
+      { id: "red",  name: "Classic Crimson", bg: "#9e202b", dark: "#5c0f18", accent: "#e8c474", hi: "#fff0c2", trim: "#f5efe0" }, // 0: Red
+      { id: "navy", name: "Royal Navy",      bg: "#1b3a69", dark: "#0e203d", accent: "#d9b86c", hi: "#f7e6b5", trim: "#f5efe0" }, // 1: Navy
+      { id: "pine", name: "Emerald Pine",    bg: "#1b523e", dark: "#0d2e22", accent: "#b8db8c", hi: "#e6f5c9", trim: "#f5efe0" }, // 2: Pine
+      { id: "gold", name: "Gilded Chevron",  bg: "#966118", dark: "#543308", accent: "#ffe085", hi: "#fff7cc", trim: "#f5efe0" }  // 3: Gold
     ];
     const STARTER_BACK_IDS = ["red", "navy", "pine", "gold"];
 
     const PLAY_MILESTONES = [50, 100, 250];
     const WIN_MILESTONES = [
       { id: "standard", label: "Standard", wins: 0,   short: "Std",    badge: "" },
-      { id: "bronze",   label: "Bronze",   wins: 50,  short: "Bronze", badge: "🥉", trim: "#d4905a", rim: "#8f5126", hi: "#ffd1a6", sparkle: "#f0a465", glint: "rgba(255, 198, 145, 0.32)" },
-      { id: "silver",   label: "Silver",   wins: 100, short: "Silver", badge: "🥈", trim: "#dde6f0", rim: "#7f8f9e", hi: "#ffffff", sparkle: "#e0f4ff", glint: "rgba(235, 248, 255, 0.44)" },
-      { id: "gold",     label: "Gold",     wins: 250, short: "Gold",   badge: "🥇", trim: "#ffd85c", rim: "#a87412", hi: "#fff9d6", sparkle: "#ffe978", glint: "rgba(255, 236, 130, 0.56)" }
+      { id: "bronze",   label: "Bronze",   wins: 50,  short: "Bronze", badge: "🥉", trim: "#d4905a", rim: "#85491f", hi: "#ffd7b3", sparkle: "#f0a465", glint: "rgba(255, 198, 145, 0.24)" },
+      { id: "silver",   label: "Silver",   wins: 100, short: "Silver", badge: "🥈", trim: "#dde8f2", rim: "#778796", hi: "#ffffff", sparkle: "#e0f4ff", glint: "rgba(235, 248, 255, 0.34)" },
+      { id: "gold",     label: "Gold",     wins: 250, short: "Gold",   badge: "🥇", trim: "#ffd85c", rim: "#a36e0d", hi: "#fff9d6", sparkle: "#ffe978", glint: "rgba(255, 236, 130, 0.44)" }
     ];
 
     const STAT_GAME_IDS = ["klondike", "freecell", "spider", "pyramid", "scoundrel", "hearts", "holdem", "nertz", "flippy", "palace"];
 
-    // 30 Bespoke Game-Themed Unlockable Card Backs (Play 50 / 100 / 250 per game + Bronze/Silver/Gold at 50 / 100 / 250 Wins!)
+    // 30 Bespoke Full-Canvas Game-Themed Unlockable Card Backs (50 -> 100 -> 250 Played + Bronze/Silver/Gold at 50/100/250 Wins!)
     const UNLOCK_BACK_DEFS = [
       // Klondike
-      { id: "klondike_1", game: "klondike", tier: 1, reqPlayed: 50,  name: "Timber Trail",   pattern: "plaid",   emblem: "pine",    bg: "#1f4d36", dark: "#102b1d", accent: "#9ed490", hi: "#dcf7d0", trim: "#f5efe0" },
-      { id: "klondike_2", game: "klondike", tier: 2, reqPlayed: 100, name: "Gold Rush",      pattern: "chevron", emblem: "nugget",  bg: "#7a4e16", dark: "#452908", accent: "#f5c65b", hi: "#fff0b3", trim: "#f5efe0" },
-      { id: "klondike_3", game: "klondike", tier: 3, reqPlayed: 250, name: "Yukon Peak",     pattern: "stripes", emblem: "peak",    bg: "#263f54", dark: "#132230", accent: "#a8d8f0", hi: "#eefaff", trim: "#f5efe0" },
+      { id: "klondike_1", game: "klondike", tier: 1, reqPlayed: 50,  name: "Timber Trail",   bg: "#1f4d36", dark: "#0f291c", accent: "#9ed490", hi: "#f5c97a", trim: "#f5efe0" },
+      { id: "klondike_2", game: "klondike", tier: 2, reqPlayed: 100, name: "Gold Rush",      bg: "#6b3e12", dark: "#361d06", accent: "#f5c642", hi: "#fff3b8", trim: "#f5efe0" },
+      { id: "klondike_3", game: "klondike", tier: 3, reqPlayed: 250, name: "Yukon Peak",     bg: "#182c45", dark: "#0c1729", accent: "#5ef2c2", hi: "#eefaff", trim: "#f5efe0" },
       // FreeCell
-      { id: "freecell_1", game: "freecell", tier: 1, reqPlayed: 50,  name: "Blueprint",      pattern: "grid",    emblem: "cells",   bg: "#1b4478", dark: "#0f2747", accent: "#7cc2ff", hi: "#d6eeff", trim: "#f5efe0" },
-      { id: "freecell_2", game: "freecell", tier: 2, reqPlayed: 100, name: "Vault Key",      pattern: "weave",   emblem: "key",     bg: "#313b47", dark: "#192029", accent: "#e8c56b", hi: "#fff2c2", trim: "#f5efe0" },
-      { id: "freecell_3", game: "freecell", tier: 3, reqPlayed: 250, name: "Mastermind",     pattern: "lattice", emblem: "compass", bg: "#2b2259", dark: "#161033", accent: "#c4a8ff", hi: "#f0e6ff", trim: "#f5efe0" },
+      { id: "freecell_1", game: "freecell", tier: 1, reqPlayed: 50,  name: "Blueprint",      bg: "#163f78", dark: "#0d264d", accent: "#8fd0ff", hi: "#eef8ff", trim: "#f5efe0" },
+      { id: "freecell_2", game: "freecell", tier: 2, reqPlayed: 100, name: "Vault Key",      bg: "#2b3440", dark: "#161b24", accent: "#ebb954", hi: "#fff0ba", trim: "#f5efe0" },
+      { id: "freecell_3", game: "freecell", tier: 3, reqPlayed: 250, name: "Mastermind",     bg: "#241b4f", dark: "#110c2b", accent: "#e8bd5a", hi: "#c7e6ff", trim: "#f5efe0" },
       // Spider
-      { id: "spider_1",   game: "spider",   tier: 1, reqPlayed: 50,  name: "Silk Thread",    pattern: "diag",    emblem: "web",     bg: "#4a2452", dark: "#29112e", accent: "#d49ce0", hi: "#f6e0fa", trim: "#f5efe0" },
-      { id: "spider_2",   game: "spider",   tier: 2, reqPlayed: 100, name: "Black Widow",    pattern: "lattice", emblem: "widow",   bg: "#1f1d24", dark: "#0d0c10", accent: "#e03846", hi: "#ff8c96", trim: "#f5efe0" },
-      { id: "spider_3",   game: "spider",   tier: 3, reqPlayed: 250, name: "Arachnid Crest", pattern: "dots",    emblem: "spider",  bg: "#2b1640", dark: "#150921", accent: "#ffd266", hi: "#fff3c4", trim: "#f5efe0" },
+      { id: "spider_1",   game: "spider",   tier: 1, reqPlayed: 50,  name: "Silk Thread",    bg: "#421f4d", dark: "#220e29", accent: "#d8b4e8", hi: "#f7ecff", trim: "#f5efe0" },
+      { id: "spider_2",   game: "spider",   tier: 2, reqPlayed: 100, name: "Black Widow",    bg: "#18161d", dark: "#09080c", accent: "#e62e3d", hi: "#ff99a2", trim: "#f5efe0" },
+      { id: "spider_3",   game: "spider",   tier: 3, reqPlayed: 250, name: "Arachnid Crest", bg: "#261238", dark: "#12071c", accent: "#f0c24d", hi: "#5cf2b8", trim: "#f5efe0" },
       // Pyramid
-      { id: "pyramid_1",  game: "pyramid",  tier: 1, reqPlayed: 50,  name: "Desert Sand",    pattern: "brick",   emblem: "pyramid", bg: "#8c5c26", dark: "#523210", accent: "#f5d07a", hi: "#fff2c9", trim: "#f5efe0" },
-      { id: "pyramid_2",  game: "pyramid",  tier: 2, reqPlayed: 100, name: "Lapis Scarab",   pattern: "chevron", emblem: "scarab",  bg: "#16575c", dark: "#0a3033", accent: "#6be8db", hi: "#d2fff9", trim: "#f5efe0" },
-      { id: "pyramid_3",  game: "pyramid",  tier: 3, reqPlayed: 250, name: "Pharaoh's Tomb", pattern: "stripes", emblem: "suneye",  bg: "#211d26", dark: "#0e0c12", accent: "#f2c14e", hi: "#fff2b8", trim: "#f5efe0" },
+      { id: "pyramid_1",  game: "pyramid",  tier: 1, reqPlayed: 50,  name: "Desert Sand",    bg: "#9c5924", dark: "#542a0e", accent: "#f5cd70", hi: "#fff3c9", trim: "#f5efe0" },
+      { id: "pyramid_2",  game: "pyramid",  tier: 2, reqPlayed: 100, name: "Lapis Scarab",   bg: "#124c5c", dark: "#082733", accent: "#5ef0db", hi: "#ffd85c", trim: "#f5efe0" },
+      { id: "pyramid_3",  game: "pyramid",  tier: 3, reqPlayed: 250, name: "Pharaoh's Tomb", bg: "#1a2447", dark: "#0c1126", accent: "#f5c445", hi: "#59e8d8", trim: "#f5efe0" },
       // Scoundrel
-      { id: "scoundrel_1",game: "scoundrel",tier: 1, reqPlayed: 50,  name: "Torchlit Stone", pattern: "brick",   emblem: "torch",   bg: "#3b3532", dark: "#1f1b19", accent: "#ff9b42", hi: "#ffe09e", trim: "#f5efe0" },
-      { id: "scoundrel_2",game: "scoundrel",tier: 2, reqPlayed: 100, name: "Iron Blade",     pattern: "diag",    emblem: "swords",  bg: "#26323d", dark: "#121920", accent: "#c8dbe8", hi: "#f0f9ff", trim: "#f5efe0" },
-      { id: "scoundrel_3",game: "scoundrel",tier: 3, reqPlayed: 250, name: "Crypt Skull",    pattern: "lattice", emblem: "skull",   bg: "#4a161c", dark: "#24080b", accent: "#f2dfbe", hi: "#ff8c8c", trim: "#f5efe0" },
+      { id: "scoundrel_1",game: "scoundrel",tier: 1, reqPlayed: 50,  name: "Torchlit Stone", bg: "#38302d", dark: "#1c1715", accent: "#ff9538", hi: "#fff0b3", trim: "#f5efe0" },
+      { id: "scoundrel_2",game: "scoundrel",tier: 2, reqPlayed: 100, name: "Iron Blade",     bg: "#222f3b", dark: "#10171f", accent: "#c8dde8", hi: "#e64545", trim: "#f5efe0" },
+      { id: "scoundrel_3",game: "scoundrel",tier: 3, reqPlayed: 250, name: "Crypt Skull",    bg: "#3d1118", dark: "#1c060a", accent: "#f0dfc0", hi: "#5ef2a8", trim: "#f5efe0" },
       // Hearts
-      { id: "hearts_1",   game: "hearts",   tier: 1, reqPlayed: 50,  name: "Velvet Rose",    pattern: "lattice", emblem: "heart",   bg: "#7d1c34", dark: "#470c1b", accent: "#ff9cb5", hi: "#ffe0e8", trim: "#f5efe0" },
-      { id: "hearts_2",   game: "hearts",   tier: 2, reqPlayed: 100, name: "Moonshot",       pattern: "stars",   emblem: "moon",    bg: "#19254f", dark: "#0c132b", accent: "#ffe382", hi: "#fff7cc", trim: "#f5efe0" },
-      { id: "hearts_3",   game: "hearts",   tier: 3, reqPlayed: 250, name: "Queen's Curse",  pattern: "plaid",   emblem: "qspade",  bg: "#241b26", dark: "#110c12", accent: "#eb4d65", hi: "#ffd966", trim: "#f5efe0" },
+      { id: "hearts_1",   game: "hearts",   tier: 1, reqPlayed: 50,  name: "Velvet Rose",    bg: "#70172e", dark: "#3b0916", accent: "#ff6b8b", hi: "#ffe0e8", trim: "#f5efe0" },
+      { id: "hearts_2",   game: "hearts",   tier: 2, reqPlayed: 100, name: "Moonshot",       bg: "#1f3c4f", dark: "#10212e", accent: "#f5e6b8", hi: "#ff6154", trim: "#f5efe0" },
+      { id: "hearts_3",   game: "hearts",   tier: 3, reqPlayed: 250, name: "Queen's Curse",  bg: "#211321", dark: "#0f070f", accent: "#e83855", hi: "#ffd866", trim: "#f5efe0" },
       // Texas Hold'em
-      { id: "holdem_1",   game: "holdem",   tier: 1, reqPlayed: 50,  name: "Poker Chip",     pattern: "dots",    emblem: "chip",    bg: "#18523d", dark: "#0c2b20", accent: "#f0c869", hi: "#fff3cc", trim: "#f5efe0" },
-      { id: "holdem_2",   game: "holdem",   tier: 2, reqPlayed: 100, name: "High Roller",    pattern: "weave",   emblem: "crown",   bg: "#591d1d", dark: "#300d0d", accent: "#ffd25c", hi: "#fff4c2", trim: "#f5efe0" },
-      { id: "holdem_3",   game: "holdem",   tier: 3, reqPlayed: 250, name: "Vegas Neon",     pattern: "stripes", emblem: "star",    bg: "#1b1d40", dark: "#0d0e24", accent: "#4de8e8", hi: "#ff78c8", trim: "#f5efe0" },
+      { id: "holdem_1",   game: "holdem",   tier: 1, reqPlayed: 50,  name: "Poker Chip",     bg: "#154f3a", dark: "#0a291e", accent: "#d9323d", hi: "#f5eedc", trim: "#f5efe0" },
+      { id: "holdem_2",   game: "holdem",   tier: 2, reqPlayed: 100, name: "High Roller",    bg: "#61171f", dark: "#30090e", accent: "#f2c14e", hi: "#82f5e6", trim: "#f5efe0" },
+      { id: "holdem_3",   game: "holdem",   tier: 3, reqPlayed: 250, name: "Vegas Neon",     bg: "#161638", dark: "#0a091f", accent: "#ff4db8", hi: "#42f5f2", trim: "#f5efe0" },
       // Nertz
-      { id: "nertz_1",    game: "nertz",    tier: 1, reqPlayed: 50,  name: "Turbo Bolt",     pattern: "diag",    emblem: "bolt",    bg: "#145961", dark: "#092f33", accent: "#ffe054", hi: "#fff8c2", trim: "#f5efe0" },
-      { id: "nertz_2",    game: "nertz",    tier: 2, reqPlayed: 100, name: "Nitro Flag",     pattern: "checker", emblem: "bolt",    bg: "#363842", dark: "#191b22", accent: "#ff7e38", hi: "#ffe099", trim: "#f5efe0" },
-      { id: "nertz_3",    game: "nertz",    tier: 3, reqPlayed: 250, name: "Hypernova",      pattern: "stars",   emblem: "star",    bg: "#5e174b", dark: "#300926", accent: "#ffbd42", hi: "#fff2a8", trim: "#f5efe0" },
+      { id: "nertz_1",    game: "nertz",    tier: 1, reqPlayed: 50,  name: "Turbo Bolt",     bg: "#114d59", dark: "#08272e", accent: "#ffe042", hi: "#ffffff", trim: "#f5efe0" },
+      { id: "nertz_2",    game: "nertz",    tier: 2, reqPlayed: 100, name: "Nitro Flag",     bg: "#282b36", dark: "#12141a", accent: "#ff7326", hi: "#fff2a6", trim: "#f5efe0" },
+      { id: "nertz_3",    game: "nertz",    tier: 3, reqPlayed: 250, name: "Hypernova",      bg: "#521445", dark: "#240620", accent: "#ffb838", hi: "#fff7bf", trim: "#f5efe0" },
       // Flippy Card
-      { id: "flippy_1",   game: "flippy",   tier: 1, reqPlayed: 50,  name: "Memory Grid",    pattern: "grid",    emblem: "cells",   bg: "#1d4a4d", dark: "#0e282b", accent: "#6ef5c6", hi: "#d2fff0", trim: "#f5efe0" },
-      { id: "flippy_2",   game: "flippy",   tier: 2, reqPlayed: 100, name: "All-Seeing Eye", pattern: "dots",    emblem: "eye",     bg: "#3b235c", dark: "#1e1033", accent: "#ffd966", hi: "#c7f2ff", trim: "#f5efe0" },
-      { id: "flippy_3",   game: "flippy",   tier: 3, reqPlayed: 250, name: "Phantom Swap",   pattern: "chevron", emblem: "swap",    bg: "#1a2e2b", dark: "#0b1715", accent: "#5cf2be", hi: "#ffd966", trim: "#f5efe0" },
+      { id: "flippy_1",   game: "flippy",   tier: 1, reqPlayed: 50,  name: "Memory Grid",    bg: "#1c4a3c", dark: "#0e2921", accent: "#f5a642", hi: "#fff2c2", trim: "#f5efe0" },
+      { id: "flippy_2",   game: "flippy",   tier: 2, reqPlayed: 100, name: "All-Seeing Eye", bg: "#361e57", dark: "#1a0c2e", accent: "#ffd85c", hi: "#6bf2e0", trim: "#f5efe0" },
+      { id: "flippy_3",   game: "flippy",   tier: 3, reqPlayed: 250, name: "Phantom Swap",   bg: "#14292b", dark: "#091417", accent: "#5cf2be", hi: "#ffd45c", trim: "#f5efe0" },
       // Palace
-      { id: "palace_1",   game: "palace",   tier: 1, reqPlayed: 50,  name: "Royal Keep",     pattern: "brick",   emblem: "castle",  bg: "#6b1f2e", dark: "#380d16", accent: "#f0c869", hi: "#fff2c2", trim: "#f5efe0" },
-      { id: "palace_2",   game: "palace",   tier: 2, reqPlayed: 100, name: "Pyre Flame",     pattern: "chevron", emblem: "flame",   bg: "#361c17", dark: "#1c0c09", accent: "#ff8c38", hi: "#ffe47a", trim: "#f5efe0" },
-      { id: "palace_3",   game: "palace",   tier: 3, reqPlayed: 250, name: "Sovereign Crown",pattern: "lattice", emblem: "crown",   bg: "#3a1d5c", dark: "#1c0c30", accent: "#ffd85c", hi: "#fff7cc", trim: "#f5efe0" }
+      { id: "palace_1",   game: "palace",   tier: 1, reqPlayed: 50,  name: "Royal Keep",     bg: "#5c2030", dark: "#2e0d17", accent: "#e8c474", hi: "#ffad42", trim: "#f5efe0" },
+      { id: "palace_2",   game: "palace",   tier: 2, reqPlayed: 100, name: "Pyre Flame",     bg: "#26120e", dark: "#120705", accent: "#ff7a24", hi: "#fff29c", trim: "#f5efe0" },
+      { id: "palace_3",   game: "palace",   tier: 3, reqPlayed: 250, name: "Sovereign Crown",bg: "#421b69", dark: "#210b38", accent: "#ffd85c", hi: "#f5eedc", trim: "#f5efe0" }
     ];
 
     // Premium Store Card Backs ($0.99 each; Astral Nebula & Gilded Filigree also included in Remove Ads + VIP Pack!)
     const PREMIUM_BACK_DEFS = [
-      { id: "prem_nebula",   sku: "back_nebula",   price: "$0.99", vip: true,  sparkle: "gold",   name: "Astral Nebula",   desc: "Midnight stardust & golden constellations.", pattern: "stars",   emblem: "moon",   bg: "#18193d", dark: "#0a0a1f", accent: "#ffd966", hi: "#b8e6ff", trim: "#f5efe0" },
-      { id: "prem_filigree", sku: "back_filigree", price: "$0.99", vip: true,  sparkle: "gold",   name: "Gilded Filigree", desc: "Obsidian lacquer with 24K baroque weave.",   pattern: "lattice", emblem: "crown",  bg: "#1c1c22", dark: "#0d0d10", accent: "#f2c14e", hi: "#fff6cc", trim: "#ffd85c" },
-      { id: "prem_sakura",   sku: "back_sakura",   price: "$0.99", vip: false, sparkle: "silver", name: "Sakura Blossom",  desc: "Twilight plum petals with soft silver sheen.", pattern: "dots",  emblem: "blossom",bg: "#52213d", dark: "#290e1e", accent: "#ffadc7", hi: "#fff0f5", trim: "#f5efe0" },
-      { id: "prem_cyber",    sku: "back_cyber",    price: "$0.99", vip: false, sparkle: "silver", name: "Cyber Circuit",   desc: "Carbon matte with glowing cyan traces.",     pattern: "grid",    emblem: "bolt",   bg: "#12212b", dark: "#070f14", accent: "#42f5ec", hi: "#d1fffe", trim: "#b8f5ff" },
-      { id: "prem_dragon",   sku: "back_dragon",   price: "$0.99", vip: false, sparkle: "bronze", name: "Dragon Scale",    desc: "Imperial jade scales with ruby ember core.", pattern: "chevron", emblem: "flame",  bg: "#124234", dark: "#08211a", accent: "#e8544d", hi: "#ffd966", trim: "#f5efe0" },
-      { id: "prem_ivory",    sku: "back_ivory",    price: "$0.99", vip: false, sparkle: "silver", name: "Ivory Porcelain", desc: "Ming cobalt filigree on glazed ivory.",      pattern: "weave",   emblem: "compass",bg: "#ebe4d1", dark: "#cfc3a8", accent: "#234a85", hi: "#4a7bc2", trim: "#234a85" }
+      { id: "prem_nebula",   sku: "back_nebula",   price: "$0.99", vip: true,  sparkle: "gold",   name: "Astral Nebula",   desc: "Spiral galaxy, ringed planet & cosmic stardust.", pattern: "custom", bg: "#121236", dark: "#07071a", accent: "#e066ff", hi: "#78f2ff", trim: "#f5efe0" },
+      { id: "prem_filigree", sku: "back_filigree", price: "$0.99", vip: true,  sparkle: "gold",   name: "Gilded Filigree", desc: "24K Venetian baroque scrollwork on obsidian.",    pattern: "custom", bg: "#15151a", dark: "#09090d", accent: "#f2c14e", hi: "#fff6cc", trim: "#ffd85c" },
+      { id: "prem_sakura",   sku: "back_sakura",   price: "$0.99", vip: false, sparkle: "silver", name: "Sakura Blossom",  desc: "Twilight cherry bough & drifting spring petals.", pattern: "custom", bg: "#4a223b", dark: "#210c1c", accent: "#ffa6c4", hi: "#fff0f5", trim: "#f5efe0" },
+      { id: "prem_cyber",    sku: "back_cyber",    price: "$0.99", vip: false, sparkle: "silver", name: "Cyber Circuit",   desc: "Carbon motherboard with neon holographic core.",  pattern: "custom", bg: "#101b24", dark: "#060c12", accent: "#38f5ec", hi: "#ff4db8", trim: "#a8f2ff" },
+      { id: "prem_dragon",   sku: "back_dragon",   price: "$0.99", vip: false, sparkle: "bronze", name: "Dragon Scale",    desc: "Coiling imperial dragon over jade scales.",       pattern: "custom", bg: "#103d30", dark: "#071f18", accent: "#f2c14e", hi: "#ff5447", trim: "#f5efe0" },
+      { id: "prem_ivory",    sku: "back_ivory",    price: "$0.99", vip: false, sparkle: "silver", name: "Ivory Porcelain", desc: "Ming dynasty cobalt lotus on glazed ivory.",      pattern: "custom", bg: "#f0e8d5", dark: "#d4c7ab", accent: "#1e4b8f", hi: "#5288d4", trim: "#1e4b8f" }
     ];
 
     // Unified Store Product Catalog (Capacitor StoreKit / Google Play Billing ready!)
@@ -3157,287 +3157,1405 @@
       return c;
     }
 
-    const BACK_EMBLEMS = {
-      pine: [
-        "....1....",
-        "...111...",
-        "..11211..",
-        "...111...",
-        "..11211..",
-        ".1111111.",
-        "..11211..",
-        ".1111111.",
-        "111121111",
-        "...111...",
-        "...111..."
-      ],
-      nugget: [
-        "...111...",
-        "..12221..",
-        ".1221221.",
-        "122111221",
-        "121121121",
-        ".1122211.",
-        "..11111..",
-        "...111..."
-      ],
-      peak: [
-        "....2....",
-        "...222...",
-        "..22122..",
-        "..11111..",
-        ".1121111.",
-        ".1111121.",
-        "111111111",
-        "111111111"
-      ],
-      cells: [
-        "1111.1111",
-        "1221.1221",
-        "1221.1221",
-        "1111.1111",
-        ".........",
-        "1111.1111",
-        "1221.1221",
-        "1221.1221",
-        "1111.1111"
-      ],
-      key: [
-        "..11111..",
-        ".12...21.",
-        ".12...21.",
-        "..11111..",
-        "....1....",
-        "....111..",
-        "....1....",
-        "....11...",
-        "....1...."
-      ],
-      compass: [
-        "....2....",
-        "....1....",
-        "..1.1.1..",
-        "...121...",
-        "211222112",
-        "...121...",
-        "..1.1.1..",
-        "....1....",
-        "....2...."
-      ],
-      web: [
-        "1...1...1",
-        ".1.111.1.",
-        "..1...1..",
-        ".1.121.1.",
-        "11.212.11",
-        ".1.121.1.",
-        "..1...1..",
-        ".1.111.1.",
-        "1...1...1"
-      ],
-      widow: [
-        "111111111",
-        ".1222221.",
-        "..12221..",
-        "...121...",
-        "....1....",
-        "...121...",
-        "..12221..",
-        ".1222221.",
-        "111111111"
-      ],
-      spider: [
-        "1..1.1..1",
-        ".1.111.1.",
-        "1.11211.1",
-        ".1111111.",
-        "..11211..",
-        ".1.111.1.",
-        "1..1.1..1"
-      ],
-      pyramid: [
-        "....2....",
-        "...222...",
-        "...111...",
-        "..11211..",
-        "..11111..",
-        ".1112111.",
-        ".1111111.",
-        "111121111",
-        "111111111"
-      ],
-      scarab: [
-        "..2...2..",
-        "...111...",
-        "11.121.11",
-        ".1111111.",
-        ".1121211.",
-        "..11111..",
-        ".1.121.1.",
-        "1..111..1"
-      ],
-      suneye: [
-        "....2....",
-        ".2.111.2.",
-        "..11211..",
-        ".1211121.",
-        "212121212",
-        ".1211121.",
-        "..11211..",
-        ".2.111.2.",
-        "....2...."
-      ],
-      torch: [
-        "....2....",
-        "...212...",
-        "..21212..",
-        "...121...",
-        "..11111..",
-        "...111...",
-        "....1....",
-        "....1....",
-        "....1....",
-        "...111..."
-      ],
-      swords: [
-        "2.......2",
-        "21.....12",
-        ".11...11.",
-        "..11.11..",
-        "...121...",
-        "..11.11..",
-        ".12...21.",
-        "11.....11",
-        "1.......1"
-      ],
-      skull: [
-        "..11111..",
-        ".1111111.",
-        "112212211",
-        "112212211",
-        "111121111",
-        ".1111111.",
-        "..1.1.1..",
-        "..11111.."
-      ],
-      heart: [
-        ".11...11.",
-        "1221.1111",
-        "121111111",
-        "111111111",
-        ".1111111.",
-        "..11111..",
-        "...111...",
-        "....1...."
-      ],
-      moon: [
-        "...1112..",
-        "..112....",
-        ".111...2.",
-        ".111.....",
-        ".111....2",
-        ".111.....",
-        "..112..2.",
-        "...1112.."
-      ],
-      qspade: [
-        "2..222..2",
-        ".2222222.",
-        "....1....",
-        "...111...",
-        "..11211..",
-        ".1111111.",
-        ".1111111.",
-        "..1.1.1..",
-        "...111..."
-      ],
-      chip: [
-        "..12221..",
-        ".11...11.",
-        "12.111.21",
-        "2..121..2",
-        "2..111..2",
-        "12.111.21",
-        ".11...11.",
-        "..12221.."
-      ],
-      crown: [
-        "2...2...2",
-        "1...1...1",
-        "11.121.11",
-        "121111121",
-        "111121111",
-        "111111111",
-        "222222222"
-      ],
-      star: [
-        "....2....",
-        "....1....",
-        ".2..1..2.",
-        "..11211..",
-        "211222112",
-        "..11211..",
-        ".2..1..2.",
-        "....1....",
-        "....2...."
-      ],
-      bolt: [
-        "....222..",
-        "...221...",
-        "..221....",
-        ".2211111.",
-        "....221..",
-        "...221...",
-        "..221....",
-        ".21......"
-      ],
-      eye: [
-        "...111...",
-        ".11...11.",
-        "1..121..1",
-        "1.12121.1",
-        "1..121..1",
-        ".11...11.",
-        "...111..."
-      ],
-      swap: [
-        ".....2...",
-        "1111122..",
-        ".....2...",
-        ".........",
-        "...2.....",
-        "..2211111",
-        "...2....."
-      ],
-      castle: [
-        "1.1.1.1.1",
-        "111111111",
-        ".1111111.",
-        ".1122211.",
-        ".1121211.",
-        ".1121211.",
-        "111212111",
-        "111111111"
-      ],
-      flame: [
-        "....2....",
-        "...221...",
-        "..12221..",
-        ".1122211.",
-        ".1221221.",
-        "112111211",
-        ".1122211.",
-        "..11111.."
-      ],
-      blossom: [
-        "...111...",
-        "..12221..",
-        "11.121.11",
-        "121222121",
-        "11.121.11",
-        "..12221..",
-        "...111..."
-      ]
+    // =========================================================================
+    // BESPOKE FULL-CANVAS PIXEL-ART CARD BACK ENGINE (40 Unique Collector Backs)
+    // Inner art canvas: x = 3..42 (40px), y = 3..60 (58px) inside 46x64 sprite
+    // Perfect pixel symmetry: mirror X = 45 - x, mirror Y = 63 - y
+    // =========================================================================
+    const BAYER2 = [[0, 2], [3, 1]];
+
+    function createBackPainter(ctx) {
+      const X0 = 3, Y0 = 3, X1 = SPRITE_W - 4, Y1 = SPRITE_H - 4; // 3..42, 3..60
+      const px = (x, y, col) => {
+        const ix = Math.round(x), iy = Math.round(y);
+        if (ix < X0 || ix > X1 || iy < Y0 || iy > Y1) return;
+        ctx.fillStyle = col;
+        ctx.fillRect(ix, iy, 1, 1);
+      };
+      const rect = (x, y, w, h, col) => {
+        let rx0 = Math.max(X0, Math.round(x)), ry0 = Math.max(Y0, Math.round(y));
+        let rx1 = Math.min(X1 + 1, Math.round(x + w)), ry1 = Math.min(Y1 + 1, Math.round(y + h));
+        if (rx1 <= rx0 || ry1 <= ry0) return;
+        ctx.fillStyle = col;
+        ctx.fillRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+      };
+      const line = (x0, y0, x1, y1, col, thick = 1) => {
+        let ax = Math.round(x0), ay = Math.round(y0), bx = Math.round(x1), by = Math.round(y1);
+        const dx = Math.abs(bx - ax), dy = Math.abs(by - ay);
+        const sx = ax < bx ? 1 : -1, sy = ay < by ? 1 : -1;
+        let err = dx - dy;
+        while (true) {
+          if (thick <= 1) px(ax, ay, col);
+          else rect(ax - (thick >> 1), ay - (thick >> 1), thick, thick, col);
+          if (ax === bx && ay === by) break;
+          const e2 = err << 1;
+          if (e2 > -dy) { err -= dy; ax += sx; }
+          if (e2 < dx) { err += dx; ay += sy; }
+        }
+      };
+      const circle = (cx, cy, r, col, fill = true) => {
+        const r2 = r * r, rIn2 = (r - 1.15) * (r - 1.15);
+        for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+          for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+            const d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+            if (d2 <= r2 && (fill || d2 >= rIn2)) px(x, y, col);
+          }
+        }
+      };
+      const ellipse = (cx, cy, rx, ry, col, fill = true) => {
+        const irx = rx > 1 ? rx - 1.1 : 0, iry = ry > 1 ? ry - 1.1 : 0;
+        for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+          for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+            const dx = (x - cx) / rx, dy = (y - cy) / ry;
+            const d = dx * dx + dy * dy;
+            if (d <= 1.0) {
+              if (fill) px(x, y, col);
+              else {
+                const idx = irx > 0 ? (x - cx) / irx : 2, idy = iry > 0 ? (y - cy) / iry : 2;
+                if (idx * idx + idy * idy >= 1.0) px(x, y, col);
+              }
+            }
+          }
+        }
+      };
+      const ditherPick = (x, y, t, stops) => {
+        const cl = Math.max(0, Math.min(1, t));
+        const sc = cl * (stops.length - 1);
+        const i = Math.floor(sc);
+        const f = sc - i;
+        const th = (BAYER2[y & 1][x & 1] + 0.5) * 0.25;
+        return stops[Math.min(stops.length - 1, i + (f > th ? 1 : 0))];
+      };
+      const gradV = (stops, yStart = Y0, yEnd = Y1) => {
+        const span = Math.max(1, yEnd - yStart);
+        for (let y = yStart; y <= yEnd; y++) {
+          const t = (y - yStart) / span;
+          for (let x = X0; x <= X1; x++) px(x, y, ditherPick(x, y, t, stops));
+        }
+      };
+      const gradR = (cx, cy, maxR, stops) => {
+        for (let y = Y0; y <= Y1; y++) {
+          for (let x = X0; x <= X1; x++) {
+            const d = Math.hypot(x - cx, y - cy) / maxR;
+            px(x, y, ditherPick(x, y, d, stops));
+          }
+        }
+      };
+      const px4 = (x, y, col) => {
+        px(x, y, col); px(45 - x, y, col); px(x, 63 - y, col); px(45 - x, 63 - y, col);
+      };
+      const px2X = (x, y, col) => {
+        px(x, y, col); px(45 - x, y, col);
+      };
+      const px2Y = (x, y, col) => {
+        px(x, y, col); px(x, 63 - y, col);
+      };
+      const star4 = (x, y, r, col, core = "#ffffff") => {
+        for (let i = -r; i <= r; i++) { px(x + i, y, col); px(x, y + i, col); }
+        if (core) px(x, y, core);
+      };
+      const diamond = (cx, cy, rx, ry, col, fill = true) => {
+        for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+          for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+            const d = Math.abs(x - cx) / rx + Math.abs(y - cy) / ry;
+            if (d <= 1.0 && (fill || d >= 0.78)) px(x, y, col);
+          }
+        }
+      };
+      const sprite = (rows, ox, oy, pal, sc = 1) => {
+        for (let r = 0; r < rows.length; r++) {
+          const row = rows[r];
+          for (let c = 0; c < row.length; c++) {
+            const col = pal[row[c]];
+            if (col) rect(ox + c * sc, oy + r * sc, sc, sc, col);
+          }
+        }
+      };
+      const tri = (x0, y0, x1, y1, x2, y2, col) => {
+        const minX = Math.max(X0, Math.floor(Math.min(x0, x1, x2)));
+        const maxX = Math.min(X1, Math.ceil(Math.max(x0, x1, x2)));
+        const minY = Math.max(Y0, Math.floor(Math.min(y0, y1, y2)));
+        const maxY = Math.min(Y1, Math.ceil(Math.max(y0, y1, y2)));
+        const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+        if (Math.abs(area) < 0.01) return;
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const w0 = ((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) / area;
+            const w1 = ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / area;
+            const w2 = ((x0 - x2) * (y - y2) - (y0 - y2) * (x - x2)) / area;
+            if (w0 >= -0.001 && w1 >= -0.001 && w2 >= -0.001) px(x, y, col);
+          }
+        }
+      };
+      const ornateFrame = (c1, c2, style = "scroll") => {
+        for (let x = 5; x <= 40; x++) { px2Y(x, 5, c1); }
+        for (let y = 5; y <= 58; y++) { px2X(5, y, c1); }
+        if (style === "scroll") {
+          [[6,6],[7,6],[6,7],[8,6],[6,8],[7,8],[8,7],[9,5],[5,9],[10,6],[6,10]].forEach(([a,b]) => px4(a, b, c2));
+          px4(7, 7, c1);
+          px2X(22, 5, c2); px2X(22, 6, c2); px2X(22, 57, c2); px2X(22, 58, c2);
+          px2Y(5, 31, c2); px2Y(6, 31, c2); px2Y(39, 31, c2); px2Y(40, 31, c2);
+        } else if (style === "deco") {
+          for (let i = 0; i < 5; i++) { px4(5 + i, 9 - i, c2); px4(6 + i, 10 - i, c1); }
+          px4(6, 6, c2); px4(7, 6, c2); px4(6, 7, c2);
+        } else if (style === "gothic") {
+          for (let x = 6; x <= 22; x++) {
+            const archY = Math.round(5 + Math.pow((22.5 - x) / 16.5, 2) * 8);
+            px4(x, archY, c2);
+            if (archY + 1 <= 14) px4(x, archY + 1, c1);
+          }
+          px4(6, 6, c2); px4(7, 6, c2); px4(6, 7, c2);
+        } else if (style === "tech") {
+          [[5,5],[6,5],[7,5],[5,6],[5,7],[8,8],[9,8],[8,9]].forEach(([a,b]) => px4(a, b, c2));
+          for (let x = 10; x <= 22; x += 4) { px4(x, 5, c2); }
+          for (let y = 12; y <= 31; y += 5) { px4(5, y, c2); }
+        }
+      };
+      return { px, rect, line, circle, ellipse, gradV, gradR, px4, px2X, px2Y, star4, diamond, sprite, tri, ornateFrame, X0, Y0, X1, Y1 };
+    }
+
+    const BACK_ART_RENDERERS = {
+      // =====================================================================
+      // A. STARTER CLASSICS (4) — Timeless Bicycle / Parlor Collector Backs
+      // =====================================================================
+      red(p) {
+        p.gradR(22.5, 31.5, 32, ["#b82634", "#9c1e2a", "#781420", "#540c15"]);
+        for (let y = 6; y <= 57; y++) {
+          for (let x = 6; x <= 39; x++) {
+            const a = (x + y) % 8, b = (x - y + 64) % 8;
+            if (a === 0 || b === 0) p.px(x, y, "#61101a");
+            else if (a === 4 && b === 4) p.px(x, y, "#d9ae5b");
+          }
+        }
+        p.ornateFrame("#e8c474", "#fff0c2", "scroll");
+        // Scalloped Victorian ruby medallion
+        p.ellipse(22.5, 31.5, 11.5, 16.5, "#540c15");
+        p.ellipse(22.5, 31.5, 10.5, 15.5, "#e8c474", false);
+        p.ellipse(22.5, 31.5, 9.0, 14.0, "#8f1926");
+        p.diamond(22.5, 31.5, 7, 11, "#d9ae5b", false);
+        p.diamond(22.5, 31.5, 4.5, 7, "#b82634");
+        p.star4(22.5, 31.5, 4, "#fff0c2", "#ffffff");
+        // Top & bottom rose finials
+        p.px4(22, 11, "#fff0c2"); p.px4(21, 12, "#e8c474"); p.px4(22, 13, "#e8c474");
+      },
+
+      navy(p) {
+        p.gradR(22.5, 31.5, 34, ["#264d87", "#1b3a69", "#12274a", "#0b1830"]);
+        for (let y = 6; y <= 57; y++) {
+          for (let x = 6; x <= 39; x++) {
+            const tw = ((x >> 1) + (y >> 1)) & 1;
+            if (tw ? (y & 1) : (x & 1)) p.px(x, y, "#112445");
+          }
+        }
+        p.ornateFrame("#c7a65c", "#f5e3b0", "deco");
+        // Dual nautical star & compass rose
+        p.circle(22.5, 31.5, 12.5, "#0e1f3d");
+        p.circle(22.5, 31.5, 12.0, "#c7a65c", false);
+        p.circle(22.5, 31.5, 9.2, "#1c3c6e");
+        p.line(22, 15, 22, 48, "#f5e3b0"); p.line(23, 15, 23, 48, "#c7a65c");
+        p.line(9, 31, 36, 31, "#f5e3b0"); p.line(9, 32, 36, 32, "#c7a65c");
+        p.line(14, 23, 31, 40, "#85b2e0"); p.line(31, 23, 14, 40, "#85b2e0");
+        p.diamond(22.5, 31.5, 5, 5, "#f5e3b0");
+        p.diamond(22.5, 31.5, 2.5, 2.5, "#1b3a69");
+        p.px4(22, 31, "#ffffff");
+        // Corner compass pips
+        p.star4(10, 11, 2, "#d9b86c", "#fff3cc");
+        p.star4(35, 11, 2, "#d9b86c", "#fff3cc");
+        p.star4(10, 52, 2, "#d9b86c", "#fff3cc");
+        p.star4(35, 52, 2, "#d9b86c", "#fff3cc");
+      },
+
+      pine(p) {
+        p.gradV(["#113326", "#1d5741", "#256b4f", "#1d5741", "#113326"]);
+        p.ornateFrame("#a8d481", "#e6f5c9", "scroll");
+        // Sweeping symmetric botanical leaf vines from all 4 corners
+        for (let i = 0; i <= 14; i++) {
+          const vx = 7 + i;
+          const vy = Math.round(7 + Math.sin(i * 0.28) * 5 + i * 0.85);
+          p.px4(vx, vy, "#8cc46c");
+          if (i % 3 === 1) { p.px4(vx + 1, vy - 1, "#d8f0b4"); p.px4(vx - 1, vy + 1, "#123829"); }
+        }
+        // Center elongated botanical cartouche
+        p.diamond(22.5, 31.5, 10, 17, "#0f2e22");
+        p.diamond(22.5, 31.5, 9.2, 16, "#b8db8c", false);
+        p.diamond(22.5, 31.5, 6.5, 11.5, "#1f5e46");
+        p.diamond(22.5, 31.5, 3.5, 6, "#e6f5c9");
+        p.diamond(22.5, 31.5, 1.8, 3, "#1b523e");
+      },
+
+      gold(p) {
+        p.gradV(["#6e430b", "#9e6619", "#ba7d24", "#9e6619", "#6e430b"]);
+        // Crisp Art-Deco herringbone chevron weave
+        for (let y = 5; y <= 58; y++) {
+          for (let x = 5; x <= 40; x++) {
+            const m = (Math.abs(x - 22.5) + y * 0.85) % 6;
+            if (m < 1.2) p.px(x, y, "#523007");
+            else if (m > 3.2 && m < 4.3) p.px(x, y, "#d49835");
+          }
+        }
+        p.ornateFrame("#ffe085", "#fff7cc", "deco");
+        // Radiating Art-Deco center sunburst diamond
+        for (let a = 0; a < 12; a++) {
+          const ang = (a / 12) * Math.PI * 2;
+          p.line(22.5, 31.5, 22.5 + Math.cos(ang) * 14, 31.5 + Math.sin(ang) * 18, a % 2 ? "#ffe085" : "#d49835");
+        }
+        p.diamond(22.5, 31.5, 8.5, 12, "#543308");
+        p.diamond(22.5, 31.5, 7.5, 10.5, "#ffe085", false);
+        p.diamond(22.5, 31.5, 4.5, 6.5, "#fff7cc");
+        p.diamond(22.5, 31.5, 2, 3, "#8a5612");
+      },
+
+      // =====================================================================
+      // B. KLONDIKE — Timber Trail (50) -> Gold Rush (100) -> Yukon Peak (250)
+      // =====================================================================
+      klondike_1(p) {
+        // Warm frontier sunset behind layered forest & tall centerpiece pine
+        p.gradV(["#2b3d4f", "#5e6352", "#b88248", "#e0a960", "#f2cf88"], 3, 38);
+        p.rect(3, 39, 40, 22, "#132e20");
+        // Distant pine mountain ridges
+        for (let x = 3; x <= 42; x++) {
+          const h1 = 35 + Math.round(Math.sin(x * 0.24) * 3 + Math.cos(x * 0.52) * 2);
+          p.line(x, h1, x, 60, "#1c422e");
+          const h2 = 43 + Math.round(Math.cos(x * 0.31 + 1) * 3);
+          p.line(x, h2, x, 60, "#10291c");
+        }
+        // Small warm sun behind branches
+        p.circle(22.5, 22, 6.5, "#f7dd94");
+        p.circle(22.5, 22, 4.5, "#fff5cc");
+        // Tall sculpted Evergreen Pine Silhouette centered
+        p.rect(21, 46, 4, 11, "#3b2314");
+        p.rect(22, 46, 1, 11, "#5c3921");
+        const tiers = [[10, 4], [16, 7], [23, 10], [31, 13], [39, 15]];
+        tiers.forEach(([ty, hw]) => {
+          p.tri(22.5, ty, 22.5 - hw, ty + 11, 22.5 + hw, ty + 11, "#0d2417");
+          p.tri(22.5, ty + 1, 22.5 - hw + 2, ty + 10, 22.5 + 1, ty + 10, "#1e5235");
+          p.line(22.5, ty + 1, 22.5 + hw - 2, ty + 10, "#68a86b");
+        });
+        // Rustic cabin timber notch frame
+        for (let x = 4; x <= 41; x++) { p.px2Y(x, 4, "#6b4426"); p.px2Y(x, 5, "#422714"); }
+        for (let y = 4; y <= 59; y++) { p.px2X(4, y, "#6b4426"); p.px2X(5, y, "#422714"); }
+        p.px4(5, 5, "#d9a864"); p.px4(6, 6, "#d9a864");
+      },
+
+      klondike_2(p) {
+        // Gold Rush: River-sluice backdrop, aligned crossed pickaxes & overflowing glowing gold pan!
+        p.gradV(["#361c07", "#5e330e", "#7a4415", "#361e0c", "#143447", "#0d2333"]);
+        for (let y = 44; y <= 58; y += 3) {
+          for (let x = 6; x <= 39; x++) {
+            if (((x + y * 2) % 7) < 3) p.px(x, y, "#296985");
+            if (((x + y * 3) % 11) === 0) p.px(x, y + 1, "#94e6fa");
+          }
+        }
+        p.ornateFrame("#d49b38", "#fff0b3", "deco");
+        // Crossed Miner's Pickaxes with handles cleanly intersecting curved steel heads!
+        p.line(11, 43, 31, 16, "#5c3012", 3); p.line(11, 43, 31, 16, "#a86732", 1);
+        p.line(34, 43, 14, 16, "#5c3012", 3); p.line(34, 43, 14, 16, "#a86732", 1);
+        // Pickaxe curved iron heads centered cleanly on (14,16) and (31,16)
+        p.line(8, 22, 14, 15, "#a6bccf", 2); p.line(14, 15, 22, 11, "#dcebf5", 2);
+        p.line(8, 21, 22, 11, "#ffffff", 1);
+        p.line(37, 22, 31, 15, "#a6bccf", 2); p.line(31, 15, 23, 11, "#dcebf5", 2);
+        p.line(37, 21, 23, 11, "#ffffff", 1);
+        // Gleaming Iron Gold Pan + Heaping Glowing Gold Nuggets!
+        p.ellipse(22.5, 40, 14.5, 6.5, "#363d47");
+        p.ellipse(22.5, 39, 13.8, 5.5, "#788899");
+        p.ellipse(22.5, 38.5, 11.2, 4, "#1f252e");
+        [[22.5,35,4.8],[17,37,3.8],[28,37,3.8],[22.5,31.5,3.6],[19.5,38,3.2],[25.5,38,3.2]].forEach(([nx,ny,nr]) => {
+          p.circle(nx, ny, nr, "#a86a0c");
+          p.circle(nx - 0.5, ny - 0.5, nr - 1, "#f7c93b");
+          p.px(nx - 1, ny - 1, "#fffad1");
+        });
+        p.star4(22.5, 25, 4, "#ffe066", "#ffffff");
+        p.star4(13, 31, 2, "#ffd24d", "#ffffff");
+        p.star4(32, 31, 2, "#ffd24d", "#ffffff");
+      },
+
+      klondike_3(p) {
+        // Yukon Peak (250 Masterwork): High-Contrast Mirrored Alpine Peaks + Dancing Aurora Borealis!
+        p.gradV(["#080d21", "#121f42", "#1e3561", "#2c4c78", "#1e3561", "#121f42", "#080d21"]);
+        [[8,9],[15,7],[31,8],[37,11],[10,16],[35,16],[22,6]].forEach(([sx,sy]) => p.px4(sx, sy, "#eefaff"));
+        // Swirling Emerald, Mint & Cyan Aurora Borealis Ribbons (mirrored top & bottom!)
+        for (let x = 5; x <= 40; x++) {
+          const wave = Math.round(12 + Math.sin(x * 0.22) * 3.2 + Math.cos(x * 0.11) * 1.8);
+          for (let dy = -3; dy <= 3; dy++) {
+            const col = Math.abs(dy) <= 1 ? "#85ffd2" : (dy < 0 ? "#20b89c" : "#38d4f0");
+            if ((x + dy) % 2 === 0 || Math.abs(dy) <= 1) {
+              p.px(x, wave + dy, col);
+              p.px(45 - x, 63 - (wave + dy), col);
+            }
+          }
+        }
+        // High-Contrast Monumental Snow-Capped Yukon Mountain Range (upright + glacial reflection!)
+        const drawPeak = (flipY) => {
+          const fy = y => flipY ? (63 - y) : y;
+          const rockLit = flipY ? "#2f4e73" : "#436d99";
+          const rockDark = flipY ? "#0d182b" : "#101e36";
+          const snowBright = flipY ? "#9ed2eb" : "#ffffff";
+          const snowMid = flipY ? "#6ea6cc" : "#cbeeff";
+          // Flanking peaks (left & right)
+          p.tri(4, fy(31), 13, fy(21), 22, fy(31), rockLit);
+          p.tri(13, fy(21), 15, fy(31), 22, fy(31), rockDark);
+          p.tri(13, fy(21), 10, fy(25), 14, fy(25), snowMid);
+          p.tri(23, fy(31), 33, fy(21), 41, fy(31), rockLit);
+          p.tri(33, fy(21), 33, fy(31), 41, fy(31), rockDark);
+          p.tri(33, fy(21), 30, fy(25), 34, fy(25), snowMid);
+          // Hero Central Jagged Yukon Summit
+          p.tri(9, fy(31), 22.5, fy(14), 36, fy(31), rockLit);
+          p.tri(22.5, fy(14), 22.5, fy(31), 36, fy(31), rockDark);
+          p.tri(22.5, fy(14), 16.5, fy(22.5), 22.5, fy(23.5), snowBright);
+          p.tri(22.5, fy(14), 22.5, fy(23.5), 27.5, fy(21.5), snowMid);
+          p.line(9, fy(31), 22.5, fy(14), snowMid);
+        };
+        drawPeak(false);
+        drawPeak(true);
+        // Glacial horizon ripple shimmer
+        p.line(4, 31, 41, 31, "#a8faff");
+        p.line(4, 32, 41, 32, "#3da3c4");
+        for (let rx = 7; rx <= 38; rx += 5) p.line(rx, 34, rx + 2, 34, "#70d6f0");
+        p.star4(22.5, 31.5, 3, "#ffffff", "#85ffd2");
+        p.ornateFrame("#7cc8e8", "#eefaff", "deco");
+      },
+
+      // =====================================================================
+      // C. FREECELL — Blueprint (50) -> Vault Key (100) -> Mastermind (250)
+      // =====================================================================
+      freecell_1(p) {
+        // Authentic Cyanotype Architectural Blueprint (ZERO resemblance to Flippy Memory Grid!)
+        p.gradV(["#113161", "#184685", "#1c5096", "#163f78", "#0f2b57"]);
+        for (let x = 5; x <= 40; x += 5) p.line(x, 4, x, 59, "#1f59a3");
+        for (let y = 5; y <= 58; y += 5) p.line(4, y, 41, y, "#1f59a3");
+        p.rect(5, 5, 36, 1, "#9cd6ff"); p.rect(5, 58, 36, 1, "#9cd6ff");
+        p.rect(5, 5, 1, 54, "#9cd6ff"); p.rect(40, 5, 1, 54, "#9cd6ff");
+        for (let x = 8; x <= 38; x += 3) p.px2Y(x, 6, "#5ea8e6");
+        for (let y = 8; y <= 55; y += 3) p.px2X(6, y, "#5ea8e6");
+        p.px4(8, 8, "#ffffff"); p.px4(7, 8, "#8fd0ff"); p.px4(9, 8, "#8fd0ff"); p.px4(8, 7, "#8fd0ff"); p.px4(8, 9, "#8fd0ff");
+        p.circle(22.5, 31.5, 16, "#4c96d9", false);
+        p.line(7, 31, 38, 31, "#4c96d9");
+        p.line(22, 10, 22, 53, "#4c96d9");
+        p.diamond(22.5, 27, 13, 8, "#eef8ff", false);
+        p.diamond(22.5, 36, 13, 8, "#8fd0ff", false);
+        p.line(9.5, 27, 9.5, 36, "#eef8ff");
+        p.line(35.5, 27, 35.5, 36, "#eef8ff");
+        p.line(22.5, 35, 22.5, 44, "#eef8ff");
+        [[22.5, 22], [16, 26], [29, 26], [22.5, 30]].forEach(([cx, cy]) => {
+          p.diamond(cx, cy, 4.5, 2.8, "#ffffff", false);
+          p.px(cx, cy, "#78d9ff");
+        });
+        p.line(11, 12, 34, 12, "#d6eeff");
+        p.px(12, 11, "#ffffff"); p.px(12, 13, "#ffffff"); p.px(33, 11, "#ffffff"); p.px(33, 13, "#ffffff");
+        p.line(11, 51, 34, 51, "#d6eeff");
+        p.px(12, 50, "#ffffff"); p.px(12, 52, "#ffffff"); p.px(33, 50, "#ffffff"); p.px(33, 52, "#ffffff");
+      },
+
+      freecell_2(p) {
+        // Vault Key: Heavy Brushed Steel Bank Vault Wheel + Ornate Antique Gold Skeleton Key
+        p.gradR(22.5, 31.5, 32, ["#404b59", "#2e3742", "#1e252e", "#12171f"]);
+        for (let y = 5; y <= 58; y += 2) {
+          for (let x = 5; x <= 40; x++) if ((x * 13 + y * 7) % 11 === 0) p.px(x, y, "#4f5c6e");
+        }
+        p.circle(22.5, 31.5, 17.5, "#141920");
+        p.circle(22.5, 31.5, 17.0, "#6c7b8c", false);
+        p.circle(22.5, 31.5, 15.2, "#232a33");
+        p.circle(22.5, 31.5, 13.5, "#94a6ba", false);
+        p.circle(22.5, 31.5, 12.2, "#181e26");
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          p.line(22.5, 31.5, 22.5 + Math.cos(a) * 15, 31.5 + Math.sin(a) * 15, "#7e8fa3", 2);
+          p.px(22.5 + Math.cos(a) * 16.5, 31.5 + Math.sin(a) * 16.5, "#f5cc66");
+        }
+        p.circle(22.5, 31.5, 6, "#2c3540");
+        p.circle(22.5, 31.5, 5.5, "#b8c8db", false);
+        p.px4(7, 7, "#ebb954"); p.px4(8, 7, "#fff0ba"); p.px4(7, 8, "#94681c");
+        p.circle(22.5, 15, 6.2, "#8c5c12");
+        p.circle(22.5, 15, 5.2, "#f2c14e");
+        p.circle(22.5, 15, 2.8, "#181e26");
+        p.px(20, 12, "#fff9cc"); p.px(21, 11, "#fff9cc");
+        p.rect(21, 20, 4, 33, "#8c5c12");
+        p.rect(21, 20, 3, 32, "#f2c14e");
+        p.rect(22, 20, 1, 31, "#fff6c2");
+        p.rect(19, 23, 8, 2, "#ffd866");
+        p.rect(20, 31, 6, 2, "#ffd866");
+        p.rect(24, 42, 7, 3, "#f2c14e"); p.rect(24, 42, 6, 1, "#fff6c2");
+        p.rect(24, 47, 8, 4, "#f2c14e"); p.rect(24, 47, 7, 1, "#fff6c2");
+        p.rect(27, 45, 2, 2, "#8c5c12");
+      },
+
+      freecell_3(p) {
+        // Mastermind (250 Masterwork): Celestial Golden Astrolabe / Orrery!
+        p.gradR(22.5, 31.5, 34, ["#3c2a7d", "#261a57", "#170f38", "#0c0821"]);
+        for (let i = 0; i < 24; i++) {
+          const sx = 5 + ((i * 29 + 7) % 36), sy = 5 + ((i * 43 + 11) % 54);
+          p.px(sx, sy, i % 3 === 0 ? "#c7e6ff" : "#7c6bb8");
+        }
+        p.ornateFrame("#d9a941", "#fff2ba", "scroll");
+        p.ellipse(22.5, 31.5, 16.5, 23.5, "#8f6519", false);
+        p.ellipse(22.5, 31.5, 15.5, 22.5, "#f0c24d", false);
+        p.ellipse(22.5, 31.5, 14.5, 11, "#c79832", false);
+        p.ellipse(22.5, 31.5, 9.5, 19, "#e8bd5a", false);
+        p.circle(22.5, 31.5, 11.5, "#ffe485", false);
+        p.line(8, 12, 37, 51, "#a67921");
+        p.line(37, 12, 8, 51, "#a67921");
+        p.line(22.5, 7, 22.5, 56, "#ffe485");
+        p.line(6, 31.5, 39, 31.5, "#ffe485");
+        [[22.5, 10, "#75e3ff"], [22.5, 53, "#75e3ff"], [9, 31.5, "#c9a8ff"], [36, 31.5, "#c9a8ff"], [32, 18, "#ffe485"], [13, 45, "#ffe485"]].forEach(([ox, oy, oc]) => {
+          p.circle(ox, oy, 2.4, "#120a2b");
+          p.circle(ox, oy, 1.8, oc);
+          p.px(ox - 0.5, oy - 0.5, "#ffffff");
+        });
+        p.circle(22.5, 31.5, 5.2, "#190f3b");
+        p.circle(22.5, 31.5, 4.2, "#f0c24d");
+        p.star4(22.5, 31.5, 4, "#fff6cc", "#ffffff");
+      },
+
+      // =====================================================================
+      // D. SPIDER — Silk Thread (50) -> Black Widow (100) -> Arachnid Crest (250)
+      // =====================================================================
+      spider_1(p) {
+        p.gradR(22.5, 31.5, 35, ["#592b69", "#421f4d", "#2c1236", "#1a0921"]);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          p.line(22.5, 29, 22.5 + Math.cos(a) * 32, 29 + Math.sin(a) * 36, "#9e7ab0");
+        }
+        [6, 11, 17, 23, 29].forEach(rad => p.ellipse(22.5, 29, rad * 0.85, rad, "#d8b4e8", false));
+        [[14,19],[31,21],[11,36],[33,38],[27,13],[16,46],[29,48]].forEach(([dx, dy]) => {
+          p.circle(dx, dy, 1.4, "#c2f0ff");
+          p.px(dx - 0.5, dy - 0.5, "#ffffff");
+        });
+        p.line(22, 29, 22, 46, "#f7ecff");
+        p.circle(22.5, 47, 2.8, "#14081a");
+        p.circle(22.5, 51, 2.0, "#14081a");
+        p.px(21, 46, "#e5ccff");
+        p.line(18, 45, 27, 52, "#14081a"); p.line(27, 45, 18, 52, "#14081a");
+        p.line(17, 48, 28, 49, "#14081a");
+      },
+
+      spider_2(p) {
+        // Black Widow: Smoky Crimson-Noir Glow so the Glossy Black Widow Silhouette & 8 Legs POP!
+        p.gradR(22.5, 31.5, 31, ["#521724", "#36111c", "#1f0b14", "#10060c"]);
+        // Crimson corner web strands
+        [[4,16,16,4],[4,11,11,4],[41,16,29,4],[41,11,34,4],[4,47,16,59],[41,47,29,59]].forEach(([a,b,c,d]) => {
+          p.line(a, b, c, d, "#8a1c2d");
+        });
+        p.line(4, 4, 16, 16, "#b0273c"); p.line(41, 4, 29, 16, "#b0273c");
+        p.line(4, 59, 16, 47, "#b0273c"); p.line(41, 59, 29, 47, "#b0273c");
+        // Articulated 8 glossy black legs with crisp silver-slate specular highlight!
+        const drawLegs = (col, off = 0, w1 = 2, w2 = 1) => {
+          p.line(20, 33 + off, 11, 20 + off, col, w1); p.line(11, 20 + off, 7, 10 + off, col, w2);
+          p.line(25, 33 + off, 34, 20 + off, col, w1); p.line(34, 20 + off, 38, 10 + off, col, w2);
+          p.line(19, 35 + off, 8, 29 + off, col, w1);  p.line(8, 29 + off, 5, 22 + off, col, w2);
+          p.line(26, 35 + off, 37, 29 + off, col, w1); p.line(37, 29 + off, 40, 22 + off, col, w2);
+          p.line(19, 38 + off, 8, 42 + off, col, w1);  p.line(8, 42 + off, 5, 50 + off, col, w2);
+          p.line(26, 38 + off, 37, 42 + off, col, w1); p.line(37, 42 + off, 40, 50 + off, col, w2);
+          p.line(20, 40 + off, 12, 50 + off, col, w1); p.line(12, 50 + off, 9, 57 + off, col, w2);
+          p.line(25, 40 + off, 33, 50 + off, col, w1); p.line(33, 50 + off, 36, 57 + off, col, w2);
+        };
+        drawLegs("#6d6580", -1, 1, 1);
+        drawLegs("#06050a", 0, 2, 1);
+        // Glossy Widow Cephalothorax & Abdomen
+        p.ellipse(22.5, 41, 5.2, 4.5, "#3a3447");
+        p.ellipse(22.5, 41, 4.2, 3.6, "#08070d");
+        p.px(20, 44, "#ff3b4e"); p.px(25, 44, "#ff3b4e");
+        p.ellipse(22.5, 25, 9.8, 11.8, "#5e5670");
+        p.ellipse(22.5, 25, 8.6, 10.6, "#09080f");
+        p.line(16, 19, 15, 27, "#7d7494"); p.px(17, 17, "#c9c2db");
+        // Vivid Glowing Scarlet Hourglass!
+        p.tri(18, 19, 27, 19, 22.5, 25, "#ff263c");
+        p.tri(18, 31, 27, 31, 22.5, 25, "#ff263c");
+        p.tri(20, 20, 25, 20, 22.5, 24, "#ff99a2");
+        p.tri(20, 30, 25, 30, 22.5, 26, "#ff99a2");
+        p.px(22, 25, "#ffffff");
+      },
+
+      spider_3(p) {
+        p.gradV(["#1c092e", "#33144d", "#4a1b54", "#33144d", "#1c092e"]);
+        for (let y = 6; y <= 57; y++) {
+          for (let x = 6; x <= 39; x++) {
+            const ang = Math.atan2(y - 31.5, x - 22.5);
+            const seg = Math.floor(((ang + Math.PI) / (Math.PI * 2)) * 12);
+            const r = Math.hypot(x - 22.5, y - 31.5);
+            const ring = Math.floor(r / 7);
+            if (Math.abs((r % 7)) < 0.9 || Math.abs((((ang + Math.PI) * 12) / (Math.PI * 2)) % 1) < 0.08) {
+              p.px(x, y, "#14071f");
+            } else {
+              const glassCols = ["#6b1d45", "#431a6b", "#7d1d34", "#272363"];
+              p.px(x, y, glassCols[(seg + ring) % 4]);
+            }
+          }
+        }
+        p.ornateFrame("#d4a437", "#fff2b3", "gothic");
+        [[-14,-12],[-15,-3],[-15,7],[-11,16]].forEach(([dx, dy]) => {
+          p.line(22.5, 31, 22.5 + dx * 0.65, 31 + dy * 0.55, "#f0c24d", 2);
+          p.line(22.5 + dx * 0.65, 31 + dy * 0.55, 22.5 + dx, 31 + dy, "#fff2b3", 1);
+          p.line(22.5, 31, 22.5 - dx * 0.65, 31 + dy * 0.55, "#f0c24d", 2);
+          p.line(22.5 - dx * 0.65, 31 + dy * 0.55, 22.5 - dx, 31 + dy, "#fff2b3", 1);
+        });
+        p.ellipse(22.5, 26, 7.5, 9, "#8c6112");
+        p.ellipse(22.5, 26, 6.5, 8, "#f0c24d");
+        p.ellipse(22.5, 38, 4.5, 4, "#f0c24d");
+        p.diamond(22.5, 26, 4.5, 6, "#0d5940");
+        p.diamond(22.5, 26, 3.5, 4.8, "#2ce09c");
+        p.diamond(21.5, 24.5, 1.8, 2.5, "#b3ffdf");
+        p.px(21, 24, "#ffffff");
+        p.px(20, 40, "#ff4d6d"); p.px(25, 40, "#ff4d6d");
+      },
+
+      // =====================================================================
+      // E. PYRAMID — Desert Sand (50) -> Lapis Scarab (100) -> Pharaoh's Tomb (250)
+      // =====================================================================
+      pyramid_1(p) {
+        p.gradV(["#4a2138", "#8f3734", "#cf6332", "#eb9b46", "#f7cc74"], 3, 39);
+        p.circle(22.5, 21, 9.5, "#fae096");
+        p.circle(22.5, 21, 6.8, "#fff7d6");
+        p.tri(3, 42, 12, 29, 21, 42, "#8f521e");
+        p.tri(12, 29, 12, 42, 21, 42, "#5c3010");
+        p.tri(6, 46, 24, 21, 41, 46, "#c98532");
+        p.tri(24, 21, 24, 46, 41, 46, "#754114");
+        for (let y = 24; y < 46; y += 3) {
+          const half = Math.round((y - 21) * 0.7);
+          p.line(24 - half, y, 24, y, "#ebb052");
+          p.line(24, y, 24 + half, y, "#592e0d");
+        }
+        p.line(24, 21, 24, 46, "#ffe494");
+        for (let x = 3; x <= 42; x++) {
+          const d1 = 45 + Math.round(Math.sin(x * 0.14) * 3);
+          p.line(x, d1, x, 60, "#b86e28");
+          p.px(x, d1, "#f2c16b");
+          const d2 = 52 + Math.round(Math.cos(x * 0.17 + 1.4) * 3);
+          p.line(x, d2, x, 60, "#753c12");
+          p.px(x, d2, "#d99241");
+        }
+        p.ornateFrame("#f2c86b", "#fff3c9", "deco");
+      },
+
+      pyramid_2(p) {
+        p.gradV(["#082430", "#114657", "#185d70", "#114657", "#082430"]);
+        for (let y = 6; y <= 57; y += 6) p.line(5, y, 40, y, "#0c3545");
+        p.ornateFrame("#f0c24d", "#5ef0db", "deco");
+        p.circle(22.5, 16, 7.2, "#ffd85c");
+        p.circle(22.5, 16, 5.8, "#d92b3a");
+        p.circle(21.5, 15, 3.2, "#ff6b6b");
+        p.px(20, 14, "#fff2cc");
+        for (let i = 0; i < 4; i++) {
+          const yOff = 23 + i * 3;
+          const span = 16 - i * 2;
+          p.line(22 - span, yOff - 2, 22, yOff + 2, i % 2 === 0 ? "#4ce6d4" : "#f0c24d", 2);
+          p.line(23 + span, yOff - 2, 23, yOff + 2, i % 2 === 0 ? "#4ce6d4" : "#f0c24d", 2);
+          p.px(22 - span, yOff - 2, "#fff3ba");
+          p.px(23 + span, yOff - 2, "#fff3ba");
+        }
+        p.ellipse(22.5, 35, 6.5, 9, "#a37014");
+        p.ellipse(22.5, 35, 5.5, 8, "#1ec7b8");
+        p.ellipse(22.5, 37, 4.5, 5.5, "#117a8c");
+        p.line(22, 29, 22, 43, "#ffd85c");
+        p.line(18, 31, 27, 31, "#ffd85c");
+        p.px(20, 34, "#b8fff8"); p.px(20, 35, "#b8fff8");
+        p.circle(22.5, 49, 2.8, "#f0c24d", false);
+        p.line(22.5, 52, 22.5, 57, "#f0c24d");
+        p.line(19, 53, 26, 53, "#f0c24d");
+      },
+
+      pyramid_3(p) {
+        // Pharaoh's Tomb (250 Masterwork): Tutankhamun Nemes Stripes + Sculpted Cobra + Bold Eye of Horus!
+        p.rect(3, 3, 40, 58, "#0f1733");
+        for (let y = 4; y <= 59; y++) {
+          const stripe = Math.floor(y / 3) % 2 === 0;
+          for (let x = 4; x <= 41; x++) {
+            const distX = Math.abs(x - 22.5);
+            if (distX > 12 || y < 14 || y > 48) {
+              p.px(x, y, stripe ? "#ebb838" : "#162a61");
+              if (stripe && (y % 3 === 0)) p.px(x, y, "#fff0a6");
+            }
+          }
+        }
+        p.rect(10, 14, 26, 35, "#0d1224");
+        p.rect(10, 14, 26, 1, "#ffd85c"); p.rect(10, 48, 26, 1, "#ffd85c");
+        p.rect(10, 14, 1, 35, "#ffd85c"); p.rect(35, 14, 1, 35, "#ffd85c");
+        for (let y = 16; y <= 46; y += 4) { p.px2X(12, y, "#4ce6d4"); p.px2X(12, y + 1, "#e63b4d"); }
+        // Sculpted Golden Uraeus Cobra Hood at Top Crown
+        p.ellipse(22.5, 9.5, 5.5, 4.5, "#d99e26");
+        p.ellipse(22.5, 9.5, 4.2, 3.2, "#ffd85c");
+        p.ellipse(22.5, 10, 2.2, 2, "#e62e42");
+        p.px2X(21, 8, "#ffffff");
+        // Bold Iconic Eye of Horus!
+        p.line(14, 22, 31, 22, "#59f0e0", 2);
+        p.px(13, 24, "#59f0e0"); p.px(32, 24, "#59f0e0");
+        p.ellipse(22.5, 29, 8.8, 4.8, "#ffd85c");
+        p.ellipse(22.5, 29, 7.2, 3.3, "#faf5e6");
+        p.circle(22.5, 29, 3.0, "#14265c");
+        p.px(22, 28, "#59f0e0"); p.px(23, 28, "#ffffff");
+        // Crisp Horus Falcon Teardrop & Curl
+        p.rect(22, 34, 2, 10, "#ffd85c");
+        p.line(21, 34, 15, 42, "#59f0e0", 2);
+        p.circle(15, 43, 2.2, "#ffd85c", false);
+        p.line(30, 29, 34, 27, "#ffd85c", 2);
+        for (let x = 12; x <= 33; x += 3) {
+          p.rect(x, 51, 2, 4, (x % 6 === 0) ? "#4ce6d4" : "#e63b4d");
+          p.px(x, 50, "#fff2b3");
+        }
+      },
+
+      // =====================================================================
+      // F. SCOUNDREL — Torchlit Stone (50) -> Iron Blade (100) -> Crypt Skull (250)
+      // =====================================================================
+      scoundrel_1(p) {
+        p.gradR(22.5, 23, 30, ["#8c552b", "#663c22", "#422c23", "#2b2220", "#171414"]);
+        for (let y = 3; y <= 60; y++) {
+          const brickRow = Math.floor(y / 6);
+          const off = (brickRow & 1) ? 5 : 0;
+          for (let x = 3; x <= 42; x++) {
+            if (y % 6 === 0 || (x + off) % 10 === 0) p.px(x, y, "#120f0e");
+            else if (y % 6 === 1 && ((x + off) % 10 === 1)) p.px(x, y, "#594842");
+          }
+        }
+        p.rect(19, 34, 8, 3, "#1b1d24");
+        p.rect(20, 34, 6, 1, "#6c7585");
+        p.rect(21, 37, 4, 17, "#4d2b16");
+        p.rect(22, 37, 2, 16, "#7a4626");
+        p.rect(20, 52, 6, 3, "#2a2d36");
+        p.ellipse(22.5, 24, 7.5, 10, "#cc3518");
+        p.tri(15, 24, 22.5, 9, 30, 24, "#e8541c");
+        p.ellipse(22.5, 26, 5.5, 7.5, "#ff8c24");
+        p.tri(18, 26, 22.5, 13, 27, 26, "#ffad33");
+        p.ellipse(22.5, 28, 3.5, 5, "#ffe466");
+        p.ellipse(22.5, 30, 2, 3, "#ffffff");
+        p.px(18, 12, "#ffad33"); p.px(27, 10, "#ffe466"); p.px(24, 7, "#ff6b24"); p.px(16, 17, "#ff8c24");
+      },
+
+      scoundrel_2(p) {
+        // Iron Blade: Full-Length Sharp-Pointed Crossed Greatswords + Crimson Shield!
+        p.gradV(["#111921", "#1e2c38", "#283947", "#1e2c38", "#111921"]);
+        for (let y = 5; y <= 58; y++) {
+          for (let x = 5; x <= 40; x++) if ((x + y) % 5 === 0) p.px(x, y, "#17222b");
+        }
+        p.ornateFrame("#7d95ab", "#d6e9f5", "gothic");
+        // Sharp pointed Greatsword Blade 1 (top-left to bottom-right)
+        p.line(11, 13, 34, 49, "#6c8296", 3);
+        p.line(9, 10, 34, 49, "#d4e6f2", 1);
+        p.line(8, 9, 22, 31, "#ffffff", 1);
+        p.line(29, 48, 37, 42, "#ebb849", 2);
+        p.line(33, 47, 38, 54, "#5c261c", 2);
+        p.circle(38, 54, 1.8, "#ffd866");
+        // Sharp pointed Greatsword Blade 2 (top-right to bottom-left)
+        p.line(34, 13, 11, 49, "#6c8296", 3);
+        p.line(36, 10, 11, 49, "#d4e6f2", 1);
+        p.line(37, 9, 23, 31, "#ffffff", 1);
+        p.line(16, 48, 8, 42, "#ebb849", 2);
+        p.line(12, 47, 7, 54, "#5c261c", 2);
+        p.circle(7, 54, 1.8, "#ffd866");
+        // Crimson & Steel Heraldic Heater Shield with gilded center boss!
+        for (let y = 21; y <= 43; y++) {
+          const hw = y < 32 ? 10 : Math.max(0, Math.round(10 * (1 - (y - 32) / 11)));
+          p.rect(22.5 - hw, y, hw * 2 + 1, 1, "#9eb2c4");
+          if (hw > 1) p.rect(22.5 - hw + 1, y, (hw - 1) * 2 + 1, 1, "#8f1924");
+          if (hw > 2 && y < 32) p.rect(22.5 - hw + 2, y, Math.max(1, hw - 2), 1, "#bd2636");
+        }
+        p.line(22.5, 22, 22.5, 41, "#ffd866");
+        p.line(14, 30, 31, 30, "#ffd866");
+        p.diamond(22.5, 30, 2.8, 2.8, "#fff5cc");
+        p.px(22, 29, "#ffffff");
+      },
+
+      scoundrel_3(p) {
+        p.gradR(22.5, 29, 32, ["#591420", "#380c14", "#21060c", "#120306"]);
+        p.ornateFrame("#a32436", "#f0dfc0", "gothic");
+        p.line(7, 55, 38, 12, "#594c42", 2);
+        p.line(38, 55, 7, 12, "#594c42", 2);
+        p.line(7, 55, 37, 13, "#9c8b78", 1);
+        p.line(38, 55, 8, 13, "#9c8b78", 1);
+        p.tri(14, 17, 12, 8, 18, 15, "#5a6675");
+        p.tri(19, 14, 22.5, 6, 26, 14, "#94a6ba"); p.line(22.5, 6, 22.5, 14, "#ffffff");
+        p.tri(31, 17, 33, 8, 27, 15, "#5a6675");
+        p.ellipse(22.5, 26, 12, 11.5, "#8c7a64");
+        p.ellipse(22.5, 25.5, 11, 10.5, "#d9c6a5");
+        p.ellipse(22.5, 23, 9, 7.5, "#f5ead2");
+        p.ellipse(20, 20, 4, 3, "#ffffff");
+        p.rect(14, 34, 18, 10, "#9c886f");
+        p.rect(15, 34, 16, 9, "#e6d4b5");
+        p.ellipse(17.5, 28, 3.6, 3.4, "#0d0408");
+        p.ellipse(27.5, 28, 3.6, 3.4, "#0d0408");
+        p.circle(17.5, 28, 2.0, "#1ee098"); p.px(17, 27, "#ffffff");
+        p.circle(27.5, 28, 2.0, "#1ee098"); p.px(27, 27, "#ffffff");
+        p.line(17, 25, 15, 19, "#42f5b8"); p.px(14, 17, "#b8ffdf");
+        p.line(28, 25, 30, 19, "#42f5b8"); p.px(31, 17, "#b8ffdf");
+        p.tri(22.5, 31, 20.5, 36, 24.5, 36, "#14070c");
+        for (let tx = 16; tx <= 29; tx += 3) {
+          p.rect(tx, 39, 2, 5, "#f5ead2");
+          p.rect(tx + 2, 39, 1, 5, "#1a0a10");
+        }
+        p.line(15, 42, 30, 42, "#2e1a21");
+        p.diamond(22.5, 15, 2.5, 3, "#ff2e4c");
+        p.px(22, 14, "#ffffff");
+      },
+
+      // =====================================================================
+      // G. HEARTS — Velvet Rose (50) -> Moonshot (100) -> Queen's Curse (250)
+      // =====================================================================
+      hearts_1(p) {
+        p.gradR(22.5, 31.5, 33, ["#8c1c39", "#691229", "#470a1b", "#29050e"]);
+        for (let y = 7; y <= 56; y++) {
+          const vx = 7 + Math.round(Math.sin(y * 0.25) * 1.5);
+          p.px2X(vx, y, "#2e7545");
+          if (y % 7 === 0) { p.px2X(vx + 2, y, "#61b874"); p.px2X(vx + 3, y - 1, "#a6e6a8"); }
+        }
+        p.line(22, 36, 22, 56, "#235c35", 2);
+        p.line(22, 36, 22, 56, "#459e5b", 1);
+        p.ellipse(15, 45, 5, 2.5, "#2b7342"); p.line(12, 45, 20, 45, "#78d488");
+        p.ellipse(30, 48, 5, 2.5, "#2b7342"); p.line(25, 48, 33, 48, "#78d488");
+        p.circle(22.5, 26, 12.5, "#590c20");
+        p.circle(22.5, 26, 11.2, "#a8193b");
+        [[18,22,5.5,"#d92b54"],[27,22,5.5,"#d92b54"],[22.5,31,6,"#c41f46"],[17,28,5,"#c41f46"],[28,28,5,"#c41f46"]].forEach(([rx,ry,rr,rc]) => {
+          p.circle(rx, ry, rr, rc);
+          p.circle(rx, ry, rr - 1, "#ff6b8b", false);
+        });
+        p.circle(22.5, 25.5, 5.2, "#eb3b64");
+        p.circle(22.5, 25, 3.2, "#ff8ca6");
+        p.circle(22.5, 24.5, 1.6, "#ffe6ec");
+        p.px4(10, 9, "#ff9eb5");
+      },
+
+      hearts_2(p) {
+        // Moonshot: Warm Harvest Full Moon Pierced Diagonally by a Blazing Crimson Heart-Tipped Arrow!
+        p.gradV(["#112233", "#1d3b52", "#2b556e", "#3d6b7d", "#244354"]);
+        p.rect(5, 46, 18, 3, "#49798c"); p.rect(24, 51, 16, 3, "#365f70");
+        p.rect(6, 11, 12, 2, "#355a70");
+        p.circle(22.5, 29, 14.2, "#d6c08d");
+        p.circle(22.5, 29, 13.2, "#f5e6b8");
+        p.circle(20, 26, 9.8, "#fff8db");
+        p.circle(17, 24, 3.2, "#dec997");
+        p.circle(27, 23, 2.5, "#d6c08d");
+        p.circle(26, 34, 3.8, "#d6c08d");
+        p.circle(16, 34, 2.0, "#dec997");
+        // Blazing diagonal arrow piercing clean through the moon!
+        p.line(8, 49, 34, 17, "#d92b3a", 3);
+        p.line(8, 49, 34, 17, "#ffd866", 1);
+        [[12,47],[16,44],[10,43],[14,50],[19,40]].forEach(([sx,sy]) => p.px(sx, sy, "#fff2b3"));
+        // Crisp Bold Crimson Heart Arrowhead bursting out upper-right!
+        p.circle(32, 15.5, 3.2, "#d91c34");
+        p.circle(36.5, 18.5, 3.2, "#d91c34");
+        p.tri(30, 17.5, 36.5, 21.5, 39, 11, "#e82246");
+        p.px(34, 14, "#ff99a8"); p.px(35, 13, "#ffffff");
+        // Golden fletching feathers at bottom-left
+        p.line(6, 50, 12, 50, "#ffd866"); p.line(7, 49, 7, 43, "#ffd866");
+        p.line(9, 47, 15, 47, "#ff7854"); p.line(10, 46, 10, 40, "#ff7854");
+        p.star4(38, 10, 2, "#fff6cc", "#ffffff");
+        p.ornateFrame("#e6cf95", "#fff7d6", "scroll");
+      },
+
+      hearts_3(p) {
+        // Queen's Curse (250 Masterwork): Razor-Clean Gilded Obsidian Spade + Jeweled Tiara + Bleeding Ruby Heart!
+        p.gradR(22.5, 31.5, 34, ["#47163b", "#2b0d26", "#180717", "#0a030a"]);
+        p.ornateFrame("#b82542", "#ffd866", "gothic");
+        // Draw SOLID Gold Outer Spade silhouette first, then Obsidian Inner Spade (zero interior circles!)
+        const drawSpadeShape = (pad, col) => {
+          p.tri(22.5, 15.5 - pad, 8.5 - pad, 36, 36.5 + pad, 36, col);
+          p.circle(15.5, 36.5, 6.8 + pad, col);
+          p.circle(29.5, 36.5, 6.8 + pad, col);
+          p.tri(22.5, 38, 15.5 - pad, 54 + pad, 29.5 + pad, 54 + pad, col);
+        };
+        drawSpadeShape(1.3, "#ffd866");
+        drawSpadeShape(0, "#0c0812");
+        // Ornate Jagged Gold Queen's Tiara hovering right atop the Spade tip!
+        p.rect(14, 12, 18, 3, "#c79222");
+        p.rect(14, 12, 18, 1, "#fff2b3");
+        p.tri(14, 12, 13, 6, 18, 12, "#ffd866");
+        p.tri(19, 12, 22.5, 5, 26, 12, "#fff2b3");
+        p.tri(27, 12, 32, 6, 31, 12, "#ffd866");
+        p.px(22, 13, "#ff2e4c"); p.px(23, 13, "#ff2e4c");
+        p.px(16, 13, "#e066ff"); p.px(29, 13, "#e066ff");
+        // Glowing Pierced Ruby Heart centered inside the obsidian Spade!
+        p.circle(19.5, 31.5, 4.2, "#e82246");
+        p.circle(25.5, 31.5, 4.2, "#e82246");
+        p.tri(15.6, 33, 29.4, 33, 22.5, 42, "#e82246");
+        p.px(18, 30, "#ff9eb5"); p.px(19, 29, "#ffffff");
+        // Falling crimson crystal teardrop at stem
+        p.diamond(22.5, 48, 2.2, 3.4, "#ff2e4c");
+        p.px(22, 47, "#ffc2cf");
+        p.star4(11, 20, 2, "#ff6b8b", "#ffffff");
+        p.star4(34, 20, 2, "#ff6b8b", "#ffffff");
+      },
+
+      // =====================================================================
+      // H. TEXAS HOLD'EM — Poker Chip (50) -> High Roller (100) -> Vegas Neon (250)
+      // =====================================================================
+      holdem_1(p) {
+        // Monte Carlo Casino Baize + Crisp Circular Striped Clay Poker Chip + 4 Corner Pips!
+        p.gradR(22.5, 31.5, 33, ["#1f6e50", "#16523b", "#0e3828", "#082118"]);
+        p.ornateFrame("#d4b062", "#fff0c2", "scroll");
+        p.circle(22.5, 31.5, 14.8, "#071a12");
+        p.circle(22.5, 31.5, 13.8, "#c92432");
+        // 6 bold ivory clay edge stripes cleanly clipped inside chip radius!
+        for (let y = 17; y <= 46; y++) {
+          for (let x = 8; x <= 37; x++) {
+            const dx = x - 22.5, dy = y - 31.5;
+            const r = Math.hypot(dx, dy);
+            if (r >= 9.6 && r <= 13.6) {
+              const ang = ((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * 6;
+              if ((ang % 1) < 0.34) p.px(x, y, "#f5eedc");
+            }
+          }
+        }
+        p.circle(22.5, 31.5, 9.2, "#f0c869", false);
+        p.circle(22.5, 31.5, 8.2, "#f5eedc");
+        p.circle(22.5, 31.5, 6.2, "#a31826", false);
+        p.tri(22.5, 27, 19, 33, 26, 33, "#1b1d28");
+        p.circle(20.5, 32.5, 1.8, "#1b1d28");
+        p.circle(24.5, 32.5, 1.8, "#1b1d28");
+        p.rect(22, 33, 1, 3, "#1b1d28");
+        p.diamond(9, 10, 2.2, 2.8, "#ff6b6b");
+        p.diamond(36, 10, 2.2, 2.8, "#f5eedc");
+        p.diamond(9, 53, 2.2, 2.8, "#f5eedc");
+        p.diamond(36, 53, 2.2, 2.8, "#ff6b6b");
+      },
+
+      holdem_2(p) {
+        p.gradR(22.5, 31.5, 34, ["#821c27", "#5c111b", "#3b0910", "#210509"]);
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          p.line(22.5, 31.5, 22.5 + Math.cos(a) * 32, 31.5 + Math.sin(a) * 36, i % 2 ? "#7a2320" : "#b87a24");
+        }
+        p.ornateFrame("#f2c14e", "#fff4c2", "deco");
+        p.rect(11, 9, 24, 1, "#f2c14e"); p.rect(14, 11, 18, 1, "#fff4c2");
+        p.rect(11, 54, 24, 1, "#f2c14e"); p.rect(14, 52, 18, 1, "#fff4c2");
+        p.tri(11, 29, 16, 20, 29, 20, "#38c7c2");
+        p.tri(11, 29, 29, 20, 34, 29, "#78f5eb");
+        p.tri(11, 29, 34, 29, 22.5, 45, "#1f8f96");
+        p.tri(16, 29, 29, 29, 22.5, 45, "#4ce3db");
+        p.tri(16, 20, 22.5, 29, 29, 20, "#d6fffc");
+        p.line(11, 29, 16, 20, "#fff4c2"); p.line(16, 20, 29, 20, "#ffffff");
+        p.line(29, 20, 34, 29, "#fff4c2"); p.line(11, 29, 22.5, 45, "#f2c14e");
+        p.line(34, 29, 22.5, 45, "#f2c14e"); p.line(11, 29, 34, 29, "#ffffff");
+        p.star4(16, 21, 3, "#ffffff", "#fff9cc");
+        p.star4(32, 26, 2, "#82f5e6", "#ffffff");
+      },
+
+      holdem_3(p) {
+        p.gradV(["#08071a", "#121036", "#1f144a", "#381452", "#140f33"]);
+        for (let x = 4; x <= 41; x += 6) p.line(22.5, 43, x, 60, "#4c1c6e");
+        for (let y = 45; y <= 59; y += 3) p.line(4, y, 41, y, "#66248c");
+        p.diamond(22.5, 29, 17, 23, "#6b124e", false);
+        p.diamond(22.5, 29, 15.5, 21, "#ff38b5", false);
+        p.diamond(22.5, 29, 13, 17.5, "#199ec2", false);
+        p.diamond(22.5, 29, 12, 16.2, "#42f5f2", false);
+        for (let i = 0; i < 12; i++) {
+          const t = i / 12;
+          const bx = 22.5 + Math.cos(t * Math.PI * 2) * 15;
+          const by = 29 + Math.sin(t * Math.PI * 2) * 20;
+          p.px(bx, by, i % 2 ? "#fff59e" : "#ffffff");
+        }
+        p.star4(22.5, 11, 3, "#42f5f2", "#ffffff");
+        p.star4(22.5, 47, 3, "#ff4db8", "#ffffff");
+        p.diamond(22.5, 29, 8.5, 11, "#120c2e");
+        p.line(17, 24, 28, 24, "#ff4db8", 2);
+        p.line(27, 24, 20, 35, "#ff4db8", 2);
+        p.line(17, 24, 28, 24, "#ffc7eb", 1);
+        p.line(27, 24, 20, 35, "#ffffff", 1);
+        p.line(5, 7, 11, 7, "#42f5f2"); p.line(5, 7, 5, 14, "#42f5f2");
+        p.line(40, 7, 34, 7, "#42f5f2"); p.line(40, 7, 40, 14, "#42f5f2");
+        p.line(5, 56, 11, 56, "#ff4db8"); p.line(5, 56, 5, 49, "#ff4db8");
+        p.line(40, 56, 34, 56, "#ff4db8"); p.line(40, 56, 40, 49, "#ff4db8");
+      },
+
+      // =====================================================================
+      // I. NERTZ — Turbo Bolt (50) -> Nitro Flag (100) -> Hypernova (250)
+      // =====================================================================
+      nertz_1(p) {
+        p.gradV(["#08242e", "#0f424f", "#18626e", "#0f424f", "#08242e"]);
+        for (let i = -30; i < 65; i += 6) {
+          p.line(3, i, 42, i - 26, "#1f7e8a");
+          if (i % 12 === 0) p.line(3, i + 2, 42, i - 24, "#0a303b");
+        }
+        const pts = [[31, 5], [16, 28], [26, 28], [13, 58]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          p.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "#38f0ff", 6);
+          p.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "#ffbd1f", 4);
+          p.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "#fff05c", 2);
+          p.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "#ffffff", 1);
+        }
+        p.line(21, 20, 12, 16, "#78f7ff"); p.line(26, 36, 36, 40, "#78f7ff");
+        p.star4(23, 28, 3, "#ffffff", "#fff59e");
+      },
+
+      nertz_2(p) {
+        p.gradV(["#1a1c24", "#282b36", "#1e1a24", "#361412", "#140908"]);
+        for (let y = 5; y <= 37; y++) {
+          for (let x = 5; x <= 40; x++) {
+            const wave = Math.sin(x * 0.22) * 2.5;
+            const wy = y + wave;
+            if (wy < 6 || wy > 35) continue;
+            const cx = Math.floor((x - 5) / 5);
+            const cy = Math.floor((wy - 6) / 5);
+            const shade = Math.cos(x * 0.22) > 0;
+            const isWhite = ((cx + cy) & 1) === 0;
+            p.px(x, y, isWhite ? (shade ? "#f7f4eb" : "#c9c4b8") : (shade ? "#252833" : "#11131a"));
+          }
+        }
+        const drawFlame = (fx) => {
+          p.tri(fx - 7, 60, fx, 37, fx + 7, 60, "#d93518");
+          p.tri(fx - 5, 60, fx, 42, fx + 5, 60, "#ff7b1c");
+          p.tri(fx - 3, 60, fx, 47, fx + 3, 60, "#ffe45c");
+          p.tri(fx - 1, 60, fx, 52, fx + 1, 60, "#ffffff");
+        };
+        drawFlame(14);
+        drawFlame(31);
+        p.line(6, 42, 22.5, 33, "#ff8c24", 3); p.line(39, 42, 22.5, 33, "#ff8c24", 3);
+        p.line(6, 42, 22.5, 33, "#fff29e", 1); p.line(39, 42, 22.5, 33, "#fff29e", 1);
+      },
+
+      nertz_3(p) {
+        p.gradR(22.5, 31.5, 34, ["#fff7bf", "#ff9b38", "#b82475", "#521445", "#1c051f"]);
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const len = (i % 2 === 0) ? 34 : 22;
+          p.line(22.5, 31.5, 22.5 + Math.cos(a) * len, 31.5 + Math.sin(a) * len, i % 2 === 0 ? "#ffd85c" : "#ff5ea8", i % 4 === 0 ? 2 : 1);
+        }
+        p.circle(22.5, 31.5, 16, "#ff73c2", false);
+        p.circle(22.5, 31.5, 11, "#ffe066", false);
+        p.diamond(22.5, 31.5, 8.5, 12, "#ffae38");
+        p.diamond(22.5, 31.5, 6, 8.5, "#fff29c");
+        p.diamond(22.5, 31.5, 3.2, 4.5, "#ffffff");
+        [[9,11],[36,13],[10,51],[35,50],[8,31],[37,31]].forEach(([sx, sy]) => p.star4(sx, sy, 2, "#fff2a8", "#ffffff"));
+      },
+
+      // =====================================================================
+      // J. FLIPPY CARD — Memory Grid (50) -> All-Seeing Eye (100) -> Phantom Swap (250)
+      // =====================================================================
+      flippy_1(p) {
+        p.gradR(22.5, 31.5, 33, ["#245c49", "#1a4537", "#113026", "#0b1f19"]);
+        p.ellipse(22.5, 31.5, 18, 25, "#2f755d", false);
+        const drawMiniCard = (cx, cy, bg, trim, flipped) => {
+          p.rect(cx - 5, cy - 7, 12, 16, "rgba(0,0,0,0.35)");
+          if (flipped) {
+            p.rect(cx - 6, cy - 8, 12, 16, "#fff5cc");
+            p.rect(cx - 5, cy - 7, 10, 14, "#f5ead2");
+            p.diamond(cx, cy, 3.2, 4.2, "#d92b3a");
+            p.px(cx - 4, cy - 6, "#d92b3a");
+            p.star4(cx + 5, cy - 7, 2, "#ffe066", "#ffffff");
+          } else {
+            p.rect(cx - 6, cy - 8, 12, 16, "#f5eedc");
+            p.rect(cx - 5, cy - 7, 10, 14, bg);
+            p.rect(cx - 4, cy - 6, 8, 12, trim);
+            p.rect(cx - 3, cy - 5, 6, 10, bg);
+            p.diamond(cx, cy, 2, 3, trim);
+          }
+        };
+        drawMiniCard(14, 21, "#c44536", "#f5b878", false);
+        drawMiniCard(30, 21, "#266885", "#78d9f0", false);
+        drawMiniCard(14, 42, "#5c3078", "#d49cf0", false);
+        drawMiniCard(30, 42, "#d98c24", "#ffe066", true);
+        for (let i = 0; i <= 5; i++) p.px(19 + i, 29 + i, i % 2 ? "#ffd866" : "#6ef5c6");
+      },
+
+      flippy_2(p) {
+        p.gradR(22.5, 31.5, 34, ["#522b85", "#361b5c", "#210e3b", "#110621"]);
+        p.circle(22.5, 31.5, 22, "#4a2878", false);
+        p.circle(22.5, 31.5, 17, "#663a9e", false);
+        p.circle(22.5, 31.5, 13, "#9c6bd6", false);
+        p.ornateFrame("#d4a846", "#fff2b3", "scroll");
+        for (let i = -3; i <= 3; i++) {
+          p.line(22.5 + i * 3, 21, 22.5 + i * 5, 11 + Math.abs(i) * 2, "#ffd85c");
+          p.line(22.5 + i * 3, 42, 22.5 + i * 5, 52 - Math.abs(i) * 2, "#ffd85c");
+        }
+        for (let x = 7; x <= 38; x++) {
+          const u = (x - 22.5) / 15.5;
+          const h = Math.round((1 - u * u) * 9.5);
+          if (h > 0) {
+            p.line(x, 31.5 - h, x, 31.5 + h, "#f5eedc");
+            p.px(x, 31.5 - h, "#ffd85c"); p.px(x, 31.5 - h - 1, "#9c6d16");
+            p.px(x, 31.5 + h, "#ffd85c"); p.px(x, 31.5 + h + 1, "#9c6d16");
+          }
+        }
+        p.circle(22.5, 31.5, 6.8, "#107a85");
+        p.circle(22.5, 31.5, 5.5, "#38e3d2");
+        p.circle(22.5, 31.5, 3.8, "#a8fff7");
+        p.ellipse(22.5, 31.5, 1.5, 5.2, "#110621");
+        p.px(20, 29, "#ffffff"); p.px(21, 28, "#ffffff");
+        p.diamond(22.5, 10, 2, 3, "#6bf2e0");
+        p.diamond(22.5, 53, 2, 3, "#6bf2e0");
+      },
+
+      flippy_3(p) {
+        // Phantom Swap (250 Masterwork): Clean Swirling Dual-Arc Swap Vortex Between Spectral Jade & Mystic Gold Cards!
+        for (let y = 3; y <= 60; y++) {
+          for (let x = 3; x <= 42; x++) {
+            const side = (x - 22.5) * 1.05 + (y - 31.5) * 0.65;
+            const d = Math.hypot(x - 22.5, y - 31.5) / 34;
+            if (side < 0) p.px(x, y, d < 0.48 ? "#17544f" : (d < 0.78 ? "#0e3636" : "#071d1f"));
+            else p.px(x, y, d < 0.48 ? "#5c3f14" : (d < 0.78 ? "#38240a" : "#1c1104"));
+          }
+        }
+        p.ornateFrame("#5cf2be", "#ffd45c", "scroll");
+        // Smooth circular swap arcs sweeping cleanly around center with twin arrowheads!
+        for (let i = 0; i <= 40; i++) {
+          // Upper-right jade arc sweeping top-left -> bottom-right
+          const a1 = -Math.PI * 0.78 + (i / 40) * Math.PI * 0.78;
+          const x1 = 22.5 + Math.cos(a1) * 14.5, y1 = 31.5 + Math.sin(a1) * 17.5;
+          p.circle(x1, y1, 1.5, "#1bb88e"); p.px(x1, y1, "#8cffe0");
+          // Lower-left gold arc sweeping bottom-right -> top-left
+          const a2 = Math.PI * 0.22 + (i / 40) * Math.PI * 0.78;
+          const x2 = 22.5 + Math.cos(a2) * 14.5, y2 = 31.5 + Math.sin(a2) * 17.5;
+          p.circle(x2, y2, 1.5, "#d48d1c"); p.px(x2, y2, "#fff099");
+        }
+        // Crisp arrowheads on the two orbital swap rings
+        p.tri(37, 32, 33, 27, 40, 28, "#8cffe0");
+        p.tri(8, 31, 12, 36, 5, 35, "#fff099");
+        // Top-Left Glowing Spectral Jade Card
+        p.rect(10, 14, 13, 18, "#08211f");
+        p.rect(11, 15, 11, 16, "#5cf2be");
+        p.rect(12, 16, 9, 14, "#11453e");
+        p.diamond(16.5, 23, 3.2, 4.5, "#b8ffea");
+        p.px(16, 22, "#ffffff");
+        // Bottom-Right Glowing Mystic Gold Card
+        p.rect(23, 32, 13, 18, "#291804");
+        p.rect(24, 33, 11, 16, "#ffd45c");
+        p.rect(25, 34, 9, 14, "#4a2e0a");
+        p.diamond(29.5, 41, 3.2, 4.5, "#fff4ba");
+        p.px(29, 40, "#ffffff");
+        // Center swap flash sparkle
+        p.star4(22.5, 31.5, 4, "#ffffff", "#7dffdb");
+      },
+
+      // =====================================================================
+      // K. PALACE — Royal Keep (50) -> Pyre Flame (100) -> Sovereign Crown (250)
+      // =====================================================================
+      palace_1(p) {
+        p.gradV(["#290d19", "#521a2d", "#802b3d", "#b54c48", "#de8059"], 3, 35);
+        p.circle(34, 11, 3.2, "#ffe8a6"); p.circle(35.5, 10, 2.8, "#3d1424");
+        p.px(11, 9, "#fff0c2"); p.px(22, 8, "#fff0c2"); p.px(17, 13, "#f0c869");
+        p.rect(6, 20, 10, 40, "#4a434a"); p.rect(6, 20, 4, 40, "#665e66");
+        p.rect(30, 20, 10, 40, "#4a434a"); p.rect(30, 20, 4, 40, "#665e66");
+        for (let bx = 6; bx <= 14; bx += 3) p.rect(bx, 17, 2, 3, "#7a717a");
+        for (let bx = 30; bx <= 38; bx += 3) p.rect(bx, 17, 2, 3, "#7a717a");
+        p.line(11, 10, 11, 17, "#d9c29c"); p.tri(11, 10, 17, 12, 11, 14, "#e62e46");
+        p.line(35, 10, 35, 17, "#d9c29c"); p.tri(35, 10, 41, 12, 35, 14, "#e62e46");
+        p.rect(16, 28, 14, 32, "#383238");
+        for (let bx = 16; bx <= 28; bx += 3) p.rect(bx, 25, 2, 3, "#5e565e");
+        p.ellipse(22.5, 48, 5.5, 6, "#1a110e");
+        p.rect(17, 48, 12, 12, "#1a110e");
+        for (let gx = 19; gx <= 26; gx += 2) p.line(gx, 43, gx, 59, "#694730");
+        for (let gy = 46; gy <= 56; gy += 3) p.line(17, gy, 28, gy, "#694730");
+        [[10,27],[10,36],[34,27],[34,36],[22,34]].forEach(([wx, wy]) => {
+          p.rect(wx, wy, 2, 4, "#ffad38");
+          p.px(wx, wy + 1, "#fff5b8");
+        });
+      },
+
+      palace_2(p) {
+        // Pyre Flame: Unobstructed Towering 10-Burn Inferno Erupting from Glowing Hearth Coals!
+        p.gradV(["#0a0303", "#1a0605", "#380c07", "#661709", "#942b0b"]);
+        [[11,10],[18,7],[29,9],[35,14],[14,18],[31,19],[23,5],[9,23],[36,24]].forEach(([ex, ey], i) => {
+          p.px(ex, ey, i % 2 ? "#ffae38" : "#ff571c");
+          if (i % 3 === 0) p.px(ex, ey - 1, "#fff09e");
+        });
+        for (let x = 4; x <= 41; x++) {
+          const dist = Math.abs(x - 22.5) / 19;
+          const wave1 = Math.sin(x * 0.44) * 5.5 + Math.cos(x * 0.88) * 3;
+          const hRed = Math.round(11 + dist * 21 + wave1);
+          const hOrg = Math.round(22 + dist * 19 + Math.sin(x * 0.55 + 1) * 4);
+          const hYel = Math.round(35 + dist * 16 + Math.cos(x * 0.65) * 3);
+          const hWht = Math.round(46 + dist * 12 + Math.sin(x * 0.7) * 2);
+          if (hRed < 59) p.line(x, hRed, x, 59, "#c42412");
+          if (hOrg < 59) p.line(x, hOrg, x, 59, "#f56816");
+          if (hYel < 59) p.line(x, hYel, x, 59, "#ffd43b");
+          if (hWht < 59) p.line(x, hWht, x, 59, "#fff8cf");
+        }
+        // Charred iron hearth grate & glowing embers along bottom
+        p.rect(3, 56, 40, 5, "#1a0907");
+        for (let x = 5; x <= 40; x += 4) {
+          p.rect(x, 57, 2, 2, "#ff6b1c");
+          p.px(x, 57, "#ffe47a");
+        }
+        // Top pointed iron flame arch only (leaving roaring flames unobstructed!)
+        for (let x = 5; x <= 22; x++) {
+          const ay = Math.round(5 + Math.pow((22.5 - x) / 17.5, 2) * 8);
+          p.px2X(x, ay, "#ff9138");
+        }
+        p.px2X(5, 5, "#ffe47a"); p.px2X(6, 5, "#ff9138");
+      },
+
+      palace_3(p) {
+        for (let x = 3; x <= 42; x++) {
+          const fold = Math.sin(x * 0.55);
+          const col = fold > 0.35 ? "#5c278f" : (fold > -0.3 ? "#41196b" : "#270c45");
+          p.line(x, 3, x, 60, col);
+        }
+        p.rect(3, 3, 40, 7, "#f5eedc"); p.rect(3, 10, 40, 1, "#d9b04c");
+        p.rect(3, 54, 40, 7, "#f5eedc"); p.rect(3, 53, 40, 1, "#d9b04c");
+        for (let ex = 7; ex <= 39; ex += 6) {
+          p.px(ex, 6, "#1a161c"); p.rect(ex - 1, 7, 3, 1, "#1a161c");
+          p.px(ex, 57, "#1a161c"); p.rect(ex - 1, 58, 3, 1, "#1a161c");
+        }
+        p.line(9, 48, 36, 17, "#d9a532", 2); p.line(36, 48, 9, 17, "#d9a532", 2);
+        p.line(9, 48, 36, 17, "#fff2b3", 1); p.line(36, 48, 9, 17, "#fff2b3", 1);
+        p.circle(9, 17, 2.2, "#ffd85c"); p.circle(36, 17, 2.2, "#ffd85c");
+        p.ellipse(22.5, 29, 10, 7.5, "#9e192f");
+        p.ellipse(22.5, 27, 7, 4.5, "#c92440");
+        p.ellipse(22.5, 29, 11.5, 8.5, "#f5c445", false);
+        p.line(22.5, 20, 22.5, 38, "#ffd85c", 2);
+        p.circle(22.5, 18, 2.4, "#ffd85c"); p.px(22, 17, "#ffffff");
+        p.line(22.5, 13, 22.5, 16, "#fff5cc"); p.line(21, 14, 24, 14, "#fff5cc");
+        p.rect(10, 34, 26, 8, "#b88219");
+        p.rect(11, 35, 24, 6, "#ffd85c");
+        p.rect(11, 35, 24, 1, "#fff8cc");
+        [11, 16, 22.5, 29, 34].forEach((sx, i) => {
+          const sh = i === 2 ? 25 : (i === 1 || i === 3 ? 28 : 30);
+          p.tri(sx - 2.5, 35, sx, sh, sx + 2.5, 35, "#ffd85c");
+          p.circle(sx, sh, 1.3, "#fff8cc");
+        });
+        [[14, 38, "#38e39e"], [22.5, 38, "#ff2e4c"], [31, 38, "#4cc2ff"]].forEach(([jx, jy, jc]) => {
+          p.circle(jx, jy, 2.0, "#240a18");
+          p.circle(jx, jy, 1.5, jc);
+          p.px(jx - 0.5, jy - 0.5, "#ffffff");
+        });
+      },
+
+      // =====================================================================
+      // L. 6 PREMIUM BOUTIQUE SHOWSTOPPERS ($0.99 / VIP) — ABSOLUTE BEST ART!
+      // =====================================================================
+      prem_nebula(p) {
+        p.gradV(["#050514", "#0c0a29", "#170e3b", "#0e0a2b", "#050514"]);
+        for (let y = 3; y <= 60; y++) {
+          for (let x = 3; x <= 42; x++) {
+            const diag = ((x - 22.5) * 0.72 + (y - 31.5) * 0.52);
+            const perp = (-(x - 22.5) * 0.52 + (y - 31.5) * 0.72);
+            const swirl = Math.sin(diag * 0.19) * 5.5 + Math.cos(x * 0.25 - y * 0.18) * 3;
+            const d = Math.abs(perp - swirl);
+            const bayer = (BAYER2[y & 1][x & 1] + 0.5) * 0.25;
+            if (d < 4.5 + bayer * 3) p.px(x, y, diag < 0 ? "#59f0ff" : "#ff6be6");
+            else if (d < 9.5 + bayer * 4) p.px(x, y, diag < 0 ? "#2b8ac9" : "#b836cc");
+            else if (d < 15.5 + bayer * 4) p.px(x, y, "#3b1b78");
+          }
+        }
+        p.circle(22.5, 32, 6.2, "#c26eff");
+        p.circle(22.5, 32, 4.0, "#9ef7ff");
+        p.star4(22.5, 32, 6, "#ffffff", "#fff9cc");
+        // Ringed Golden Saturn Planet (back ring -> planet sphere -> gleaming front ring!)
+        p.line(25, 17, 40, 10, "#b8822e", 2);
+        p.circle(32.5, 13.5, 4.4, "#c98632");
+        p.circle(31.5, 12.5, 3.2, "#ffe494");
+        p.px(30.5, 11.5, "#ffffff");
+        p.line(25, 18, 40, 11, "#fff6cc", 1);
+        const cPts = [[8, 44], [14, 49], [11, 55], [20, 54], [25, 57]];
+        for (let i = 0; i < cPts.length - 1; i++) p.line(cPts[i][0], cPts[i][1], cPts[i + 1][0], cPts[i + 1][1], "#8ca8f0");
+        cPts.forEach(([cx, cy]) => p.px(cx, cy, "#ffffff"));
+        [[9,9,"#ffffff"],[16,14,"#78f2ff"],[10,24,"#ffd866"],[36,28,"#ffffff"],[34,47,"#ff9ef0"],[38,54,"#78f2ff"],[14,37,"#ffffff"],[28,44,"#ffe685"]].forEach(([sx, sy, sc]) => {
+          p.star4(sx, sy, 1, sc, "#ffffff");
+        });
+      },
+
+      prem_filigree(p) {
+        p.gradR(22.5, 31.5, 35, ["#1e1d24", "#15141a", "#0d0d12", "#07070a"]);
+        for (let x = 4; x <= 41; x++) {
+          p.px2Y(x, 4, "#b8841c");
+          p.px2Y(x, 6, (x & 1) ? "#ffd85c" : "#8f6110");
+        }
+        for (let y = 4; y <= 59; y++) {
+          p.px2X(4, y, "#b8841c");
+          p.px2X(6, y, (y & 1) ? "#ffd85c" : "#8f6110");
+        }
+        const scrollPts = [
+          [8,8],[9,8],[10,8],[11,9],[12,10],[12,11],[11,12],[10,12],[9,11],
+          [8,9],[8,10],[9,13],[10,14],[11,15],[12,16],[13,17],[14,17],[15,16],[15,15],[14,14],
+          [13,9],[15,9],[17,10],[18,11],[19,12],[20,14],[21,15],[22,16],
+          [17,8],[19,8],[21,9],[22,10],[22,11],[22,12],
+          [8,15],[9,17],[10,19],[11,21],[11,23],[10,25],[9,27],[8,29],[9,31],
+          [12,24],[13,26],[14,28],[14,30],[12,29],[11,27]
+        ];
+        scrollPts.forEach(([sx, sy]) => {
+          p.px4(sx + 1, sy + 1, "#6b4709");
+          p.px4(sx, sy, "#ebb838");
+        });
+        [[8,8],[10,8],[12,10],[14,17],[18,11],[22,10],[11,21],[9,27],[14,28]].forEach(([sx, sy]) => p.px4(sx, sy, "#fff6cc"));
+        p.px4(7, 7, "#fff6cc"); p.px4(6, 7, "#ffd85c"); p.px4(7, 6, "#ffd85c");
+        p.ellipse(22.5, 31.5, 9.5, 14.5, "#9c6c12", false);
+        p.ellipse(22.5, 31.5, 8.5, 13.5, "#ffd85c", false);
+        p.ellipse(22.5, 31.5, 7.2, 12.0, "#100f14");
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          p.line(22.5, 31.5, 22.5 + Math.cos(a) * 6.5, 31.5 + Math.sin(a) * 10, i % 2 ? "#c79324" : "#ffd85c");
+        }
+        p.diamond(22.5, 31.5, 3.8, 5.5, "#fff2b3");
+        p.diamond(22.5, 31.5, 1.8, 2.8, "#15141a");
+        p.px4(22, 31, "#ffffff");
+      },
+
+      prem_sakura(p) {
+        p.gradV(["#261029", "#471c3d", "#732c4d", "#a84c65", "#d97e8c", "#f2b8b3"]);
+        p.circle(32, 16, 7.5, "#fce2c2");
+        p.circle(32, 16, 5.8, "#fff5e6");
+        p.tri(3, 55, 14, 46, 26, 55, "#361830");
+        p.tri(18, 55, 33, 48, 42, 55, "#2b1126");
+        p.rect(3, 55, 40, 6, "#261229");
+        p.line(25, 57, 37, 57, "#f5c2b8"); p.line(28, 59, 34, 59, "#d97e8c");
+        p.line(3, 18, 17, 25, "#1f0e17", 3);
+        p.line(17, 25, 35, 31, "#1f0e17", 2);
+        p.line(14, 24, 24, 15, "#2b1420", 2);
+        p.line(22, 27, 30, 39, "#2b1420", 2);
+        p.line(10, 22, 15, 34, "#2b1420", 1);
+        const drawBlossom = (bx, by, big = false) => {
+          const r = big ? 2.4 : 1.7;
+          const off = big ? 2.5 : 1.8;
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2 - 0.3;
+            p.circle(bx + Math.cos(a) * off, by + Math.sin(a) * off, r, "#ff99bb");
+            p.circle(bx + Math.cos(a) * (off * 0.85), by + Math.sin(a) * (off * 0.85), r * 0.65, "#ffe6f0");
+          }
+          p.circle(bx, by, big ? 1.4 : 1.0, "#e84878");
+          p.px(bx, by, "#fff099");
+        };
+        drawBlossom(11, 17, true);
+        drawBlossom(23, 16, true);
+        drawBlossom(18, 27, true);
+        drawBlossom(31, 29, true);
+        drawBlossom(13, 33, false);
+        drawBlossom(29, 38, false);
+        drawBlossom(36, 33, false);
+        [[8,40],[21,42],[16,49],[35,44],[26,51],[11,53],[37,24],[19,10]].forEach(([px0, py0], i) => {
+          p.px(px0, py0, "#ffe6f0");
+          p.px(px0 + 1, py0 + (i % 2), "#ff99bb");
+        });
+      },
+
+      prem_cyber(p) {
+        p.gradV(["#070d12", "#0d1821", "#12222e", "#0d1821", "#070d12"]);
+        for (let y = 4; y <= 59; y++) {
+          for (let x = 4; x <= 41; x++) if (((x + (y >> 1)) % 4 === 0) && (y & 1)) p.px(x, y, "#172b38");
+        }
+        p.ornateFrame("#1e9cb8", "#38f5ec", "tech");
+        const traces = [
+          [[7,12],[13,12],[17,16],[17,22]],
+          [[7,18],[11,18],[14,21],[14,27]],
+          [[13,7],[13,10],[18,15],[22,15]],
+          [[7,26],[10,26],[12,28]]
+        ];
+        traces.forEach((path, idx) => {
+          const col = idx === 1 ? "#ff4db8" : "#38f5ec";
+          const glow = idx === 1 ? "#6e174e" : "#105c6e";
+          for (let i = 0; i < path.length - 1; i++) {
+            const [x0, y0] = path[i], [x1, y1] = path[i + 1];
+            [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx, sy]) => {
+              const ax = sx > 0 ? x0 : 45 - x0, ay = sy > 0 ? y0 : 63 - y0;
+              const bx = sx > 0 ? x1 : 45 - x1, by = sy > 0 ? y1 : 63 - y1;
+              p.line(ax, ay, bx, by, glow, 3);
+              p.line(ax, ay, bx, by, col, 1);
+            });
+          }
+          p.px4(path[0][0], path[0][1], "#ffd85c");
+        });
+        p.diamond(22.5, 31.5, 11, 14, "#061017");
+        p.diamond(22.5, 31.5, 10, 13, "#38f5ec", false);
+        p.diamond(22.5, 31.5, 7.5, 9.5, "#ff4db8", false);
+        p.diamond(22.5, 31.5, 5.2, 6.5, "#114d63");
+        p.diamond(22.5, 31.5, 3.2, 4.2, "#9efcff");
+        p.star4(22.5, 31.5, 3, "#ffffff", "#38f5ec");
+        for (let i = 0; i < 5; i++) {
+          p.rect(17 + i * 3, 9, 2, 2, i === 2 ? "#ff4db8" : "#38f5ec");
+          p.rect(17 + i * 3, 53, 2, 2, i === 2 ? "#ff4db8" : "#38f5ec");
+        }
+      },
+
+      prem_dragon(p) {
+        // Dragon Scale (Showstopper): Overlapping Imperial Jade Scales + Sculpted Coiling Golden-Crimson Dragon + Clutched Ruby Pearl!
+        p.rect(3, 3, 40, 58, "#071f17");
+        for (let row = 0; row < 12; row++) {
+          const sy = 5 + row * 5;
+          const off = (row & 1) ? 4 : 0;
+          for (let sx = 3 + off; sx <= 44; sx += 8) {
+            p.circle(sx, sy, 4.2, "#0d382a");
+            p.circle(sx, sy, 3.6, "#1b6149", false);
+            p.px(sx, sy - 2, "#45b089");
+          }
+        }
+        p.ornateFrame("#c9942c", "#ffd866", "scroll");
+        // Majestic Coiling S-Curve Dragon Body tapering gracefully toward fiery tail tip!
+        const spine = [];
+        for (let i = 0; i <= 40; i++) {
+          const t = i / 40;
+          const dy = 53 - t * 36;
+          const dx = 22.5 + Math.sin(t * Math.PI * 2.1 + 0.4) * 10;
+          spine.push([dx, dy, t]);
+        }
+        spine.forEach(([dx, dy, t]) => {
+          const rad = 1.4 + Math.pow(t, 0.45) * 2.8;
+          p.circle(dx, dy, rad + 1.1, "#1c0907");
+        });
+        spine.forEach(([dx, dy, t]) => {
+          const rad = 1.2 + Math.pow(t, 0.45) * 2.6;
+          p.circle(dx, dy, rad, "#a81d24");
+          p.circle(dx - 0.5, dy - 0.5, rad * 0.65, "#eb4d38");
+        });
+        // Gleaming Golden Ventral Belly Plates & Dorsal Spines along coils
+        spine.forEach(([dx, dy], i) => {
+          if (i % 3 === 0) {
+            p.px(dx + 1, dy, "#ffd85c");
+            p.px(dx + 2, dy - 1, "#fff5ba");
+          }
+        });
+        // Flaming Tail Plume at bottom-right
+        p.tri(25, 53, 33, 56, 30, 50, "#ff9938");
+        p.px(32, 55, "#fff299");
+        // Fierce Sculpted Imperial Dragon Head (clear horns, golden mane, snout, glowing jade eye!)
+        p.ellipse(24, 15, 6.2, 4.5, "#1c0907");
+        p.ellipse(24, 15, 5.2, 3.6, "#c9242b");
+        p.ellipse(20, 16, 4.0, 2.5, "#f0c24d"); // sculpted golden snout & jaw
+        p.rect(16, 17, 6, 2, "#ffd85c");
+        p.px(17, 16, "#1c0907"); // nostril
+        // Sweeping Ivory-Gold Dragon Horns & Flowing Mane
+        p.line(26, 12, 33, 7, "#ffd85c", 2); p.line(26, 12, 33, 7, "#fff8cc", 1);
+        p.line(24, 11, 28, 7, "#ffd85c", 1);
+        p.line(28, 15, 34, 14, "#ff7838"); p.line(28, 17, 35, 18, "#ffd85c");
+        // Flowing golden whisker curving down
+        p.line(16, 18, 11, 22, "#ffd85c"); p.line(11, 22, 13, 25, "#fff5ba");
+        // Glowing Emerald-Cyan Dragon Eye!
+        p.rect(22, 13, 3, 2, "#1c0907");
+        p.px(23, 13, "#59ffdb"); p.px(24, 13, "#ffffff");
+        // Glowing Flaming Ruby Dragon Pearl clutched by golden claw!
+        p.circle(29, 31, 5.2, "#ffd85c");
+        p.circle(29, 31, 4.0, "#e62438");
+        p.circle(28, 30, 2.2, "#ff9466");
+        p.px(27.5, 29.5, "#ffffff");
+        // Golden dragon claws reaching onto pearl
+        p.line(22, 31, 25, 30, "#ffd85c"); p.line(22, 33, 25, 33, "#ffd85c");
+        // Traditional golden cloud scrolls
+        p.ellipse(11, 47, 3.8, 1.8, "#f0c24d", false);
+        p.ellipse(34, 45, 3.8, 1.8, "#f0c24d", false);
+      },
+
+      prem_ivory(p) {
+        // Ivory Porcelain: Ming Dynasty Blue-and-White Fine China with Pointed Lotus Blossoms & Peony!
+        p.gradR(22.5, 31.5, 36, ["#fcf8ed", "#f2ead6", "#e5dac0", "#d4c6a5"]);
+        for (let x = 4; x <= 41; x++) { p.px2Y(x, 4, "#1a4282"); p.px2Y(x, 8, "#295ea8"); }
+        for (let y = 4; y <= 59; y++) { p.px2X(4, y, "#1a4282"); p.px2X(8, y, "#295ea8"); }
+        for (let x = 5; x <= 40; x += 4) {
+          p.px2Y(x, 6, "#1a4282"); p.px2Y(x + 1, 6, "#1a4282"); p.px2Y(x + 2, 5, "#427bc7"); p.px2Y(x + 2, 7, "#427bc7");
+        }
+        for (let y = 9; y <= 54; y += 4) {
+          p.px2X(6, y, "#1a4282"); p.px2X(6, y + 1, "#1a4282"); p.px2X(5, y + 2, "#427bc7"); p.px2X(7, y + 2, "#427bc7");
+        }
+        // Crisp Pointed Ming Lotus Blossoms Top & Bottom!
+        const drawLotus = (cy, dir) => {
+          p.diamond(22.5, cy, 3.6, 6.2, "#1a4282");
+          p.diamond(22.5, cy, 1.8, 4.0, "#7eb3ed");
+          p.px(22.5, cy, "#fcf8ed");
+          p.tri(12, cy + dir * 3, 19, cy + dir * 1, 18, cy + dir * 5, "#2356a3");
+          p.tri(33, cy + dir * 3, 26, cy + dir * 1, 27, cy + dir * 5, "#2356a3");
+          p.px(16, cy + dir * 3, "#fcf8ed"); p.px(29, cy + dir * 3, "#fcf8ed");
+          p.line(11, cy + dir * 5, 16, cy + dir * 7, "#4c84cc");
+          p.line(34, cy + dir * 5, 29, cy + dir * 7, "#4c84cc");
+        };
+        drawLotus(15, 1);
+        drawLotus(48, -1);
+        p.circle(22.5, 31.5, 10.5, "#1a4282", false);
+        p.circle(22.5, 31.5, 9.2, "#4c84cc", false);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const px0 = 22.5 + Math.cos(a) * 5.2, py0 = 31.5 + Math.sin(a) * 5.2;
+          p.circle(px0, py0, 2.5, "#1e4b8f");
+          p.circle(px0, py0, 1.3, "#7eb3ed");
+        }
+        p.circle(22.5, 31.5, 3.2, "#fcf8ed");
+        p.circle(22.5, 31.5, 1.8, "#1a4282");
+        p.px(22, 31, "#ffffff");
+        p.px4(11, 31, "#295ea8"); p.px4(11, 29, "#6ea3e0"); p.px4(11, 26, "#1e4b8f");
+      }
     };
 
     function buildCardBackSprite(specOrIdx) {
@@ -3445,167 +4563,71 @@
       const th = info.def;
       const plate = info.plating !== "standard" ? PLATING_MAP.get(info.plating) : null;
       const trimCol = plate ? plate.trim : th.trim;
-      const accentCol = plate ? plate.trim : th.accent;
       const hiCol = plate ? plate.hi : th.hi;
       const rimCol = plate ? plate.rim : th.dark;
 
       const { c, ctx } = mkCanvas(SPRITE_W, SPRITE_H);
-      // Outer ivory / metallic border
+      // Outer ivory / metallic sculpted card border
       ctx.fillStyle = trimCol;
       ctx.fillRect(2, 0, SPRITE_W - 4, SPRITE_H);
       ctx.fillRect(1, 1, SPRITE_W - 2, SPRITE_H - 2);
       ctx.fillRect(0, 2, SPRITE_W, SPRITE_H - 4);
 
-      // Metallic bevel highlight on plated backs
-      if (plate) {
-        ctx.fillStyle = hiCol;
-        ctx.fillRect(2, 1, SPRITE_W - 6, 1);
-        ctx.fillRect(1, 2, 1, SPRITE_H - 6);
-        ctx.fillStyle = rimCol;
-        ctx.fillRect(3, SPRITE_H - 2, SPRITE_W - 5, 1);
-        ctx.fillRect(SPRITE_W - 2, 3, 1, SPRITE_H - 5);
-      }
-
-      // Inner color field
+      // Base inner field fill
       ctx.fillStyle = th.bg;
       ctx.fillRect(3, 3, SPRITE_W - 6, SPRITE_H - 6);
 
-      // Inner crisp frame (double frame for Silver & Gold plating!)
-      ctx.fillStyle = accentCol;
-      ctx.fillRect(5, 5, SPRITE_W - 10, 1);
-      ctx.fillRect(5, SPRITE_H - 6, SPRITE_W - 10, 1);
-      ctx.fillRect(5, 5, 1, SPRITE_H - 10);
-      ctx.fillRect(SPRITE_W - 6, 5, 1, SPRITE_H - 10);
+      // Paint bespoke full-canvas pixel artwork (40 unique artworks across Starter / 50 / 100 / 250 / Premium!)
+      const painter = createBackPainter(ctx);
+      const renderFn = BACK_ART_RENDERERS[info.base] || BACK_ART_RENDERERS.red;
+      renderFn(painter);
 
+      // Sculpted Metallic Plating Frame (Bronze 50W -> Silver 100W -> Gold 250W)
+      // Enhances perimeter with beveled metal, corner rivets/finials & live animated sparkles while keeping artwork razor-clean!
       if (plate) {
-        // Metallic corner rivets & inner ornate trim
+        // Outer metallic 3D bevel highlight & shaded bottom-right rim
         ctx.fillStyle = hiCol;
-        ctx.fillRect(5, 5, 2, 2);
-        ctx.fillRect(SPRITE_W - 7, 5, 2, 2);
-        ctx.fillRect(5, SPRITE_H - 7, 2, 2);
-        ctx.fillRect(SPRITE_W - 7, SPRITE_H - 7, 2, 2);
-        if (info.plating === "silver" || info.plating === "gold") {
-          ctx.fillStyle = rimCol;
-          ctx.fillRect(7, 7, SPRITE_W - 14, 1);
-          ctx.fillRect(7, SPRITE_H - 8, SPRITE_W - 14, 1);
-          ctx.fillRect(7, 7, 1, SPRITE_H - 14);
-          ctx.fillRect(SPRITE_W - 8, 7, 1, SPRITE_H - 14);
-        }
-      }
-
-      // Unique pixel weave pattern per card back
-      const pat = th.pattern || "lattice";
-      const halfW = SPRITE_W >> 1;
-      for (let y = 8; y < SPRITE_H - 8; y++) {
-        for (let x = 8; x < SPRITE_W - 8; x++) {
-          if (pat === "lattice") {
-            if (((x + y) % 6 === 0) || ((x - y + 60) % 6 === 0)) {
-              ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1);
-            } else if (((x + y) % 6 === 3) && ((x - y + 60) % 6 === 3)) {
-              ctx.fillStyle = accentCol; ctx.fillRect(x, y, 1, 1);
-            }
-          } else if (pat === "dots") {
-            if (((x ^ y) & 3) === 0) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-            if ((x % 8 === 4) && (y % 8 === 4)) { ctx.fillStyle = accentCol; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "diag") {
-            if ((x + y) % 4 === 0) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-            if (x % 6 === 0 && y % 6 === 0) { ctx.fillStyle = hiCol; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "chevron") {
-            const m = (Math.abs(x - halfW) + y) % 5;
-            if (m === 0) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-            else if (m === 2 && (y & 1)) { ctx.fillStyle = hiCol; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "plaid") {
-            if (x % 7 === 0 || y % 7 === 0) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-            else if (x % 7 === 3 && y % 7 === 3) { ctx.fillStyle = accentCol; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "stripes") {
-            if (x % 4 === 0) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-            else if (x % 8 === 2 && y % 6 === 0) { ctx.fillStyle = accentCol; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "grid") {
-            if (x % 6 === 0 || y % 6 === 0) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-            if (x % 6 === 0 && y % 6 === 0) { ctx.fillStyle = accentCol; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "weave") {
-            const b = ((x >> 1) + (y >> 1)) & 1;
-            if (b ? (y & 1) : (x & 1)) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "brick") {
-            const off = ((y >> 2) & 1) ? 4 : 0;
-            if (y % 4 === 0 || (x + off) % 8 === 0) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "stars") {
-            const h = (x * 41 + y * 97 + (x ^ y) * 19) & 63;
-            if (h === 7) { ctx.fillStyle = hiCol; ctx.fillRect(x, y, 1, 1); }
-            else if (h === 23) { ctx.fillStyle = accentCol; ctx.fillRect(x, y, 1, 1); }
-            else if (h < 5) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-          } else if (pat === "checker") {
-            if (((x >> 2) + (y >> 2)) & 1) { ctx.fillStyle = th.dark; ctx.fillRect(x, y, 1, 1); }
-          }
-        }
-      }
-
-      // Subtle baked metallic sheen band on plated backs
-      if (plate) {
-        ctx.save();
-        ctx.fillStyle = plate.glint;
-        for (let y = 6; y < SPRITE_H - 6; y++) {
-          const sx = 6 + ((y * 0.65) | 0);
-          if (sx < SPRITE_W - 8) ctx.fillRect(sx, y, info.plating === "gold" ? 4 : 2, 1);
-        }
-        ctx.restore();
-      }
-
-      // Center ornate medallion + theme-specific pixel emblem!
-      const cx = SPRITE_W >> 1;
-      const cy = SPRITE_H >> 1;
-      const emb = BACK_EMBLEMS[th.emblem];
-      if (!emb) {
-        // Classic ornate diamond medallion
-        for (let dy = -8; dy <= 8; dy++) {
-          const w = 8 - Math.abs(dy);
-          ctx.fillStyle = rimCol;
-          ctx.fillRect(cx - w - 1, cy + dy, (w + 1) * 2, 1);
-          ctx.fillStyle = accentCol;
-          ctx.fillRect(cx - w, cy + dy, w * 2, 1);
-        }
-        for (let dy = -5; dy <= 5; dy++) {
-          const w = 5 - Math.abs(dy);
-          ctx.fillStyle = th.bg;
-          ctx.fillRect(cx - w, cy + dy, w * 2, 1);
-        }
-        ctx.fillStyle = hiCol;
-        ctx.fillRect(cx - 2, cy - 1, 4, 2);
-        ctx.fillRect(cx - 1, cy - 2, 2, 4);
-      } else {
-        // Framed crest badge behind custom pixel emblem
-        const bh = 24, bw = 22;
-        const bx = cx - (bw >> 1), by = cy - (bh >> 1);
+        ctx.fillRect(2, 1, SPRITE_W - 5, 1);
+        ctx.fillRect(1, 2, 1, SPRITE_H - 5);
         ctx.fillStyle = rimCol;
-        ctx.fillRect(bx - 1, by, bw + 2, bh);
-        ctx.fillRect(bx, by - 1, bw, bh + 2);
-        ctx.fillStyle = accentCol;
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = th.bg;
-        ctx.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
-        // Draw crisp 2x pixel emblem centered inside crest!
-        const rows = emb.length;
-        const cols = emb[0].length;
-        const sc = 2;
-        const ox = cx - Math.floor((cols * sc) / 2);
-        const oy = cy - Math.floor((rows * sc) / 2);
-        for (let r = 0; r < rows; r++) {
-          const row = emb[r];
-          for (let col = 0; col < cols; col++) {
-            const ch = row[col];
-            if (ch === "1") {
-              ctx.fillStyle = accentCol;
-              ctx.fillRect(ox + col * sc, oy + r * sc, sc, sc);
-            } else if (ch === "2") {
-              ctx.fillStyle = hiCol;
-              ctx.fillRect(ox + col * sc, oy + r * sc, sc, sc);
-            }
-          }
+        ctx.fillRect(3, SPRITE_H - 2, SPRITE_W - 5, 1);
+        ctx.fillRect(SPRITE_W - 2, 3, 1, SPRITE_H - 5);
+
+        // Crisp 1px inner metallic bezel framing the artwork
+        ctx.fillStyle = trimCol;
+        ctx.fillRect(3, 3, SPRITE_W - 6, 1);
+        ctx.fillRect(3, SPRITE_H - 4, SPRITE_W - 6, 1);
+        ctx.fillRect(3, 3, 1, SPRITE_H - 6);
+        ctx.fillRect(SPRITE_W - 4, 3, 1, SPRITE_H - 6);
+
+        // Progressive Corner Ornaments: Bronze Rivets -> Silver Brackets -> Gold Baroque Finials!
+        const put4 = (x, y, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(x, y, 1, 1);
+          ctx.fillRect(45 - x, y, 1, 1);
+          ctx.fillRect(x, 63 - y, 1, 1);
+          ctx.fillRect(45 - x, 63 - y, 1, 1);
+        };
+        if (info.plating === "bronze") {
+          [[3,3],[4,3],[3,4],[4,4]].forEach(([x,y]) => put4(x, y, rimCol));
+          put4(3, 3, hiCol); put4(4, 4, trimCol);
+        } else if (info.plating === "silver") {
+          [[3,3],[4,3],[5,3],[6,3],[3,4],[3,5],[3,6],[4,4],[5,4],[4,5]].forEach(([x,y]) => put4(x, y, rimCol));
+          [[3,3],[4,3],[5,3],[3,4],[3,5]].forEach(([x,y]) => put4(x, y, hiCol));
+          put4(4, 4, trimCol);
+        } else if (info.plating === "gold") {
+          [[3,3],[4,3],[5,3],[6,3],[7,3],[3,4],[3,5],[3,6],[3,7],[4,4],[5,4],[4,5],[5,5],[6,4],[4,6]].forEach(([x,y]) => put4(x, y, rimCol));
+          [[3,3],[4,3],[5,3],[6,3],[3,4],[3,5],[3,6],[5,5]].forEach(([x,y]) => put4(x, y, trimCol));
+          [[3,3],[4,4],[6,3],[3,6]].forEach(([x,y]) => put4(x, y, hiCol));
+          // Mid-edge 24K golden jewels at top, bottom, left, right centers
+          ctx.fillStyle = hiCol;
+          ctx.fillRect(22, 3, 2, 2); ctx.fillRect(22, 59, 2, 2);
+          ctx.fillRect(3, 31, 2, 2); ctx.fillRect(41, 31, 2, 2);
         }
       }
 
-      // Crisp 1px outer border outline
-      ctx.fillStyle = "#1f1913";
+      // Crisp 1px outer dark card edge outline
+      ctx.fillStyle = "#1a1510";
       ctx.fillRect(2, 0, SPRITE_W - 4, 1);
       ctx.fillRect(2, SPRITE_H - 1, SPRITE_W - 4, 1);
       ctx.fillRect(0, 2, 1, SPRITE_H - 4);
