@@ -490,9 +490,9 @@
       crimson:  { name: "Crimson Parlor",  desc: "Rich velvet burgundy & dark mahogany trim.",  source: "starter", base: "#5c2128", dark: "#321015", light: "#7a2e38", rail: "#3d2518", railHi: "#5e3a27", slot: "rgba(255, 232, 200, 0.22)" },
       navy:     { name: "Midnight Club",   desc: "Deep sapphire lounge felt & aged cedar.",     source: "starter", base: "#1e3550", dark: "#0f1c2e", light: "#2a4a6e", rail: "#3b2c1e", railHi: "#5a442f", slot: "rgba(218, 232, 255, 0.24)" },
       walnut:   { name: "Walnut Study",    desc: "Cozy espresso leather-felt & oiled walnut.",  source: "starter", base: "#3e2b20", dark: "#221710", light: "#523a2c", rail: "#291c14", railHi: "#4c3627", slot: "rgba(255, 230, 190, 0.22)" },
-      // Premium Store Felts ($0.99 each; Amethyst & Obsidian also included in Remove Ads + VIP Pack!)
-      amethyst: { name: "Royal Amethyst",  desc: "Imperial plum velvet with gilded walnut trim.", source: "store", sku: "felt_amethyst", price: "$0.99", vip: true,  base: "#3c2054", dark: "#1e0e2e", light: "#553075", rail: "#3a2518", railHi: "#8f6a2e", slot: "rgba(242, 222, 255, 0.24)" },
-      obsidian: { name: "Obsidian Gold",   desc: "Matte noir felt framed by brushed 24K rail.",   source: "store", sku: "felt_obsidian", price: "$0.99", vip: true,  base: "#1e2229", dark: "#0f1116", light: "#2e3440", rail: "#2e2415", railHi: "#c99a3e", slot: "rgba(255, 225, 145, 0.24)" },
+      // Luxury Store Felts (Amethyst & Obsidian are VIP Pack Exclusives; Jade & Sakura are $0.99 each!)
+      amethyst: { name: "Royal Amethyst",  desc: "Imperial plum velvet with gilded walnut trim.", source: "store", sku: "felt_amethyst", price: "VIP",   vip: true,  base: "#3c2054", dark: "#1e0e2e", light: "#553075", rail: "#3a2518", railHi: "#8f6a2e", slot: "rgba(242, 222, 255, 0.24)" },
+      obsidian: { name: "Obsidian Gold",   desc: "Matte noir felt framed by brushed 24K rail.",   source: "store", sku: "felt_obsidian", price: "VIP",   vip: true,  base: "#1e2229", dark: "#0f1116", light: "#2e3440", rail: "#2e2415", railHi: "#c99a3e", slot: "rgba(255, 225, 145, 0.24)" },
       jade:     { name: "Jade Palace",     desc: "Luminous imperial jade & lacquered rosewood.",  source: "store", sku: "felt_jade",     price: "$0.99", vip: false, base: "#144d4b", dark: "#0a2a2a", light: "#1e6e6a", rail: "#471f1c", railHi: "#70342d", slot: "rgba(210, 255, 244, 0.24)" },
       sakura:   { name: "Sakura Velvet",   desc: "Dusty twilight rose & dark cherrywood rail.",   source: "store", sku: "felt_sakura",   price: "$0.99", vip: false, base: "#57283f", dark: "#2e1220", light: "#783b59", rail: "#361c22", railHi: "#663640", slot: "rgba(255, 224, 236, 0.24)" }
     };
@@ -556,13 +556,17 @@
       // Palace
       { id: "palace_1",   game: "palace",   tier: 1, reqPlayed: 50,  name: "Royal Keep",     bg: "#5c2030", dark: "#2e0d17", accent: "#e8c474", hi: "#ffad42", trim: "#f5efe0" },
       { id: "palace_2",   game: "palace",   tier: 2, reqPlayed: 100, name: "Pyre Flame",     bg: "#26120e", dark: "#120705", accent: "#ff7a24", hi: "#fff29c", trim: "#f5efe0" },
-      { id: "palace_3",   game: "palace",   tier: 3, reqPlayed: 250, name: "Sovereign Crown",bg: "#421b69", dark: "#210b38", accent: "#ffd85c", hi: "#f5eedc", trim: "#f5efe0" }
+      { id: "palace_3",   game: "palace",   tier: 3, reqPlayed: 250, name: "Sovereign Crown",bg: "#421b69", dark: "#210b38", accent: "#ffd85c", hi: "#f5eedc", trim: "#f5efe0" },
+      // Sandbox (Hidden Secret Unlocks — never display criteria or counters!)
+      { id: "sandbox_1",  game: "sandbox",  tier: 1, secret: true, secretKey: "explodes", reqCount: 50, name: "Chaos Burst",    bg: "#26174a", dark: "#120a26", accent: "#ff7b29", hi: "#fff0a8", trim: "#f5efe0" },
+      { id: "sandbox_2",  game: "sandbox",  tier: 2, secret: true, secretKey: "riffles",  reqCount: 50, name: "Riffle Cascade", bg: "#13473e", dark: "#092420", accent: "#f0c869", hi: "#fcf8eb", trim: "#f5efe0" },
+      { id: "sandbox_3",  game: "sandbox",  tier: 3, secret: true, secretKey: "flips",    reqCount: 50, name: "Mirage Flip",    bg: "#1b2042", dark: "#0d1024", accent: "#5cf2e6", hi: "#ff9b54", trim: "#f5efe0" }
     ];
 
-    // Premium Store Card Backs ($0.99 each; Astral Nebula & Gilded Filigree also included in Remove Ads + VIP Pack!)
+    // Premium Store Card Backs (VIP items are VIP Pack Exclusives so nobody can ever double-pay!)
     const PREMIUM_BACK_DEFS = [
-      { id: "prem_nebula",   sku: "back_nebula",   price: "$0.99", vip: true,  sparkle: "gold",   name: "Astral Nebula",   desc: "Spiral galaxy, ringed planet & cosmic stardust.", pattern: "custom", bg: "#121236", dark: "#07071a", accent: "#e066ff", hi: "#78f2ff", trim: "#f5efe0" },
-      { id: "prem_filigree", sku: "back_filigree", price: "$0.99", vip: true,  sparkle: "gold",   name: "Gilded Filigree", desc: "24K Venetian baroque scrollwork on obsidian.",    pattern: "custom", bg: "#15151a", dark: "#09090d", accent: "#f2c14e", hi: "#fff6cc", trim: "#ffd85c" },
+      { id: "prem_nebula",   sku: "back_nebula",   price: "VIP",   vip: true,  sparkle: "gold",   name: "Astral Nebula",   desc: "Spiral galaxy, ringed planet & cosmic stardust.", pattern: "custom", bg: "#121236", dark: "#07071a", accent: "#e066ff", hi: "#78f2ff", trim: "#f5efe0" },
+      { id: "prem_filigree", sku: "back_filigree", price: "VIP",   vip: true,  sparkle: "gold",   name: "Gilded Filigree", desc: "24K Venetian baroque scrollwork on obsidian.",    pattern: "custom", bg: "#15151a", dark: "#09090d", accent: "#f2c14e", hi: "#fff6cc", trim: "#ffd85c" },
       { id: "prem_sakura",   sku: "back_sakura",   price: "$0.99", vip: false, sparkle: "silver", name: "Sakura Blossom",  desc: "Twilight cherry bough & drifting spring petals.", pattern: "custom", bg: "#4a223b", dark: "#210c1c", accent: "#ffa6c4", hi: "#fff0f5", trim: "#f5efe0" },
       { id: "prem_cyber",    sku: "back_cyber",    price: "$0.99", vip: false, sparkle: "silver", name: "Cyber Circuit",   desc: "Carbon motherboard with neon holographic core.",  pattern: "custom", bg: "#101b24", dark: "#060c12", accent: "#38f5ec", hi: "#ff4db8", trim: "#a8f2ff" },
       { id: "prem_dragon",   sku: "back_dragon",   price: "$0.99", vip: false, sparkle: "bronze", name: "Dragon Scale",    desc: "Coiling imperial dragon over jade scales.",       pattern: "custom", bg: "#103d30", dark: "#071f18", accent: "#f2c14e", hi: "#ff5447", trim: "#f5efe0" },
@@ -576,7 +580,7 @@
         title: "Remove Ads + VIP Table Pack",
         price: "$3.99",
         badge: "BEST VALUE",
-        desc: "Permanently remove the gameplay banner ad + unlock Royal Amethyst & Obsidian Gold felts and Astral Nebula & Gilded Filigree card backs!",
+        desc: "Permanently remove the gameplay banner ad + unlock 4 VIP-Exclusive cosmetics: Royal Amethyst & Obsidian Gold felts and Astral Nebula & Gilded Filigree card backs!",
         includesSkus: ["felt_amethyst", "felt_obsidian", "back_nebula", "back_filigree"]
       }
     };
@@ -693,6 +697,16 @@
     const playerStats = {};
     STAT_GAME_IDS.forEach(id => { playerStats[id] = makeEmptyStat(); });
 
+    // Hidden lifetime Sandbox secret progress (never displayed numerically anywhere!)
+    const sandboxSecrets = {
+      explodes: 0,
+      riffles: 0,
+      flips: 0,
+      bronze: false,
+      silver: false,
+      gold: false
+    };
+
     const storeState = {
       removeAds: false,
       ownedSkus: [],    // e.g. ["felt_amethyst", "back_nebula"]
@@ -751,10 +765,16 @@
       return isSkuOwned(th.sku);
     }
 
+    function isSandboxBackUnlocked(def) {
+      if (!def || def.game !== "sandbox") return false;
+      return (sandboxSecrets[def.secretKey] || 0) >= (def.reqCount || 50);
+    }
+
     function isPlatingUnlocked(gameId, platingId) {
       if (platingId === "standard") return true;
       const p = PLATING_MAP.get(platingId);
       if (!p) return false;
+      if (gameId === "sandbox") return !!sandboxSecrets[platingId];
       const st = playerStats[gameId];
       return !!(st && st.won >= p.wins);
     }
@@ -764,6 +784,10 @@
       if (STARTER_BACK_MAP.has(info.base)) return true;
       if (PREMIUM_BACK_MAP.has(info.base)) return isSkuOwned(info.def.sku);
       if (UNLOCK_BACK_MAP.has(info.base)) {
+        if (info.def.game === "sandbox") {
+          if (!isSandboxBackUnlocked(info.def)) return false;
+          return isPlatingUnlocked("sandbox", info.plating);
+        }
         const st = playerStats[info.def.game];
         if (!st || st.played < info.def.reqPlayed) return false;
         return isPlatingUnlocked(info.def.game, info.plating);
@@ -774,7 +798,11 @@
     function getMasteryUnlockCounts() {
       let backs = 0, platings = 0;
       for (const d of UNLOCK_BACK_DEFS) {
-        if ((playerStats[d.game]?.played || 0) >= d.reqPlayed) backs++;
+        if (d.game === "sandbox") {
+          if (isSandboxBackUnlocked(d)) backs++;
+        } else if ((playerStats[d.game]?.played || 0) >= d.reqPlayed) {
+          backs++;
+        }
       }
       for (const gid of STAT_GAME_IDS) {
         const w = playerStats[gid]?.won || 0;
@@ -782,7 +810,10 @@
         if (w >= 100) platings++;
         if (w >= 250) platings++;
       }
-      return { backs, totalBacks: UNLOCK_BACK_DEFS.length, platings, totalPlatings: STAT_GAME_IDS.length * 3 };
+      if (sandboxSecrets.bronze) platings++;
+      if (sandboxSecrets.silver) platings++;
+      if (sandboxSecrets.gold) platings++;
+      return { backs, totalBacks: UNLOCK_BACK_DEFS.length, platings, totalPlatings: (STAT_GAME_IDS.length + 1) * 3 };
     }
 
     // Store Adapter Shell (runs in interactive Preview Mode on web; swap for Capacitor StoreKit / Google Play Billing on mobile!)
@@ -798,6 +829,9 @@
           STORE_PRODUCTS.vipBundle.includesSkus.forEach(s => {
             if (!storeState.ownedSkus.includes(s)) storeState.ownedSkus.push(s);
           });
+        } else if (STORE_PRODUCTS.vipBundle.includesSkus.includes(sku)) {
+          // VIP Pack items are exclusive to the VIP Pack so players can never pay twice!
+          return { ok: false, vipExclusive: true, demo: !this.nativeMode };
         } else if (!storeState.ownedSkus.includes(sku)) {
           storeState.ownedSkus.push(sku);
         }
@@ -825,7 +859,7 @@
     const PREFS_KEY = "a_deck_of_cards_prefs_v1";
     function savePrefs() {
       try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify({ settings, opponents, playerStats, storeState }));
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ settings, opponents, playerStats, sandboxSecrets, storeState }));
       } catch (_) {}
     }
     function loadPrefs() {
@@ -848,6 +882,14 @@
               };
             }
           }
+        }
+        if (data.sandboxSecrets && typeof data.sandboxSecrets === "object") {
+          sandboxSecrets.explodes = Math.max(0, Math.floor(Number(data.sandboxSecrets.explodes) || 0));
+          sandboxSecrets.riffles = Math.max(0, Math.floor(Number(data.sandboxSecrets.riffles) || 0));
+          sandboxSecrets.flips = Math.max(0, Math.floor(Number(data.sandboxSecrets.flips) || 0));
+          sandboxSecrets.bronze = !!data.sandboxSecrets.bronze;
+          sandboxSecrets.silver = !!data.sandboxSecrets.silver;
+          sandboxSecrets.gold = !!data.sandboxSecrets.gold;
         }
         if (data.storeState && typeof data.storeState === "object") {
           storeState.removeAds = !!data.storeState.removeAds;
@@ -965,6 +1007,31 @@
       }
       checkMilestonesAfterStat(gameId, prevPlayed, prevWon);
       savePrefs();
+    }
+
+    function recordSandboxAction(actionKey) {
+      if (actionKey !== "explodes" && actionKey !== "riffles" && actionKey !== "flips") return;
+      const prev = sandboxSecrets[actionKey] || 0;
+      sandboxSecrets[actionKey] = prev + 1;
+      for (const def of UNLOCK_BACK_DEFS) {
+        if (def.game === "sandbox" && def.secretKey === actionKey && prev < def.reqCount && sandboxSecrets[actionKey] >= def.reqCount) {
+          if (!storeState.newUnlocks.includes(def.id)) storeState.newUnlocks.push(def.id);
+          queueUnlockToast("✦ SECRET BACK UNLOCKED!", `Sandbox Secret · ${def.name}`);
+        }
+      }
+      savePrefs();
+    }
+
+    function unlockSandboxPlating(platingId) {
+      if (platingId !== "bronze" && platingId !== "silver" && platingId !== "gold") return false;
+      if (sandboxSecrets[platingId]) return false;
+      sandboxSecrets[platingId] = true;
+      const pl = PLATING_MAP.get(platingId);
+      const tag = `sandbox:${platingId}`;
+      if (!storeState.newUnlocks.includes(tag)) storeState.newUnlocks.push(tag);
+      queueUnlockToast(`${pl ? pl.badge : "★"} SECRET ${(pl ? pl.label : platingId).toUpperCase()} UNLOCKED!`, `Sandbox Secret · Sparkling ${pl ? pl.label : platingId} Plating!`);
+      savePrefs();
+      return true;
     }
 
     // Card object factory (separates immutable identity from spring visual state)
@@ -4561,6 +4628,157 @@
         p.circle(22.5, 31.5, 1.8, "#1a4282");
         p.px(22, 31, "#ffffff");
         p.px4(11, 31, "#295ea8"); p.px4(11, 29, "#6ea3e0"); p.px4(11, 26, "#1e4b8f");
+      },
+
+      sandbox_1(p) {
+        // Chaos Burst (Explode 50 Secret): Radial energy blast flinging miniature cards & confetti outward!
+        p.gradR(22.5, 31.5, 36, ["#5c268c", "#2d1457", "#180b33", "#0d061c"]);
+        // Explosive comic starburst rays from center
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + 0.12;
+          const len = (i % 2 === 0) ? 26 : 19;
+          p.line(22.5, 31.5, 22.5 + Math.cos(a) * len, 31.5 + Math.sin(a) * len, i % 2 === 0 ? "#ff8c2e" : "#ffd64d");
+        }
+        // Jagged explosion flash star core
+        p.circle(22.5, 31.5, 7.6, "#ff5e2b");
+        p.circle(22.5, 31.5, 5.2, "#ffcf4d");
+        p.circle(22.5, 31.5, 2.8, "#fff9d6");
+        // Helper for crisp mini flying cards (face-up or back-up)
+        const miniCard = (cx, cy, tilt, isFace, fillCol, pipCol) => {
+          for (let dy = -5; dy <= 5; dy++) {
+            const ox = Math.round(dy * tilt);
+            p.rect(cx - 4 + ox + 1, cy + dy + 1, 9, 1, "#090414");
+          }
+          for (let dy = -5; dy <= 5; dy++) {
+            const ox = Math.round(dy * tilt);
+            p.rect(cx - 4 + ox, cy + dy, 9, 1, "#f7f0de");
+            if (dy >= -4 && dy <= 4) {
+              p.rect(cx - 3 + ox, cy + dy, 7, 1, isFace ? "#faf4e6" : fillCol);
+            }
+          }
+          if (isFace) {
+            p.diamond(cx, cy, 1.8, 2.2, pipCol);
+          } else {
+            p.px(cx, cy, "#ffe48f");
+            p.px(cx - 2, cy - 3, "#ffe48f"); p.px(cx + 2, cy + 3, "#ffe48f");
+          }
+        };
+        p.ornateFrame("#ff9e42", "#fff0b3", "deco");
+        // 6 cards flying outward from the blast center
+        miniCard(12, 14, -0.22, false, "#b82334", "#ffd966");
+        miniCard(33, 14,  0.22, true,  "#faf4e6", "#d92b3a");
+        miniCard(10, 32,  0.16, true,  "#faf4e6", "#1d2236");
+        miniCard(35, 31, -0.16, false, "#2054a8", "#ffd966");
+        miniCard(12, 49,  0.22, true,  "#faf4e6", "#d92b3a");
+        miniCard(33, 49, -0.22, false, "#1b7858", "#ffd966");
+        // Festive confetti & spark dots
+        const confetti = [
+          [22, 8, "#5cf2e6"], [24, 55, "#ff4d94"], [19, 19, "#ffffff"], [27, 44, "#ffffff"],
+          [8, 22, "#ffe666"], [37, 22, "#5cf2e6"], [8, 41, "#ff4d94"], [37, 41, "#ffe666"],
+          [22, 56, "#5cf2e6"], [23, 7, "#ff4d94"], [17, 40, "#5cf2e6"], [29, 22, "#ff4d94"]
+        ];
+        confetti.forEach(([x, y, c]) => p.px(x, y, c));
+      },
+
+      sandbox_2(p) {
+        // Riffle Cascade (Riffle 50 Secret): Two arched deck halves forming an interlocking golden waterfall bridge!
+        p.gradV(["#0c332d", "#154f45", "#1b6357", "#113d36", "#081f1b"]);
+        // Subtle diagonal baize weave shimmer
+        for (let y = 5; y <= 58; y += 2) {
+          for (let x = 5 + (y % 4 === 1 ? 0 : 1); x <= 40; x += 2) {
+            p.px(x, y, "rgba(255,255,255,0.035)");
+          }
+        }
+        p.ornateFrame("#d9b154", "#fff0ba", "deco");
+        // Lower-left and lower-right fanned deck halves rising into the bridge
+        for (let i = 0; i < 6; i++) {
+          const ly = 53 - i * 3;
+          p.rect(6 + i, ly, 12, 5, "#081a17");
+          p.rect(6 + i, ly - 1, 11, 4, i % 2 === 0 ? "#fcf8eb" : "#e8dfc8");
+          p.rect(7 + i, ly, 9, 2, i % 2 === 0 ? "#b8293a" : "#224d8c");
+          const ry = 53 - i * 3;
+          p.rect(28 - i, ry, 12, 5, "#081a17");
+          p.rect(29 - i, ry - 1, 11, 4, i % 2 === 0 ? "#fcf8eb" : "#e8dfc8");
+          p.rect(30 - i, ry, 9, 2, i % 2 === 0 ? "#224d8c" : "#b8293a");
+        }
+        // Iconic central interlocking waterfall riffle arch!
+        for (let k = 0; k < 15; k++) {
+          const t = k / 14; // 0..1 left to right across the arch
+          const ax = Math.round(9 + t * 27);
+          const ay = Math.round(35 - Math.sin(t * Math.PI) * 18);
+          // Shadow under flying card leaf
+          p.rect(ax - 2, ay + 2, 5, 9, "#071a16");
+          // Crisp ivory card edge
+          p.rect(ax - 2, ay, 5, 8, "#fcf8eb");
+          // Alternating crimson & gilded-navy back interior
+          p.rect(ax - 1, ay + 1, 3, 6, k % 2 === 0 ? "#c42b3c" : "#e8bd54");
+          p.px(ax, ay + 3, k % 2 === 0 ? "#ffd966" : "#163b6e");
+        }
+        // Upper golden kinetic bridge aura & sparkle glints
+        for (let x = 10; x <= 35; x++) {
+          const t = (x - 10) / 25;
+          const ay = Math.round(14 - Math.sin(t * Math.PI) * 5);
+          if (x % 2 === 0) p.px(x, ay, "#ffd866");
+          if (x % 4 === 1) p.px(x, ay - 2, "#fff7cc");
+        }
+        // Crisp center crest diamond star above waterfall
+        p.diamond(22.5, 8, 2.2, 2.6, "#ffd866");
+        p.px(22.5, 8, "#ffffff");
+        // Lower center golden clasp medallion uniting both halves
+        p.diamond(22.5, 51, 5.2, 3.6, "#d9b154");
+        p.diamond(22.5, 51, 3.2, 2.0, "#103831");
+        p.px(22.5, 51, "#fff2b3");
+      },
+
+      sandbox_3(p) {
+        // Mirage Flip (Flip 50 Secret): Split crimson-gold vs midnight-cyan duality with hovering mid-flip spinning card!
+        for (let y = 3; y <= 60; y++) {
+          const t = (y - 3) / 57;
+          const splitX = Math.round(22.5 + (0.5 - t) * 7);
+          for (let x = 3; x <= 42; x++) {
+            const d = Math.abs(x - splitX);
+            if (x < splitX) {
+              p.px(x, y, d < 5 ? "#992b3f" : (y < 24 || y > 40 ? "#4a1220" : "#6e1c2e"));
+            } else {
+              p.px(x, y, d < 5 ? "#1b6b8a" : (y < 24 || y > 40 ? "#0c2240" : "#124266"));
+            }
+          }
+          // Luminous energy seam along diagonal axis
+          p.px(splitX, y, y % 2 === 0 ? "#fff5d1" : "#7bf5ff");
+        }
+        // Twin sweeping orbital flip rings (gold above, cyan below)
+        for (let i = 0; i <= 40; i++) {
+          const a = (i / 40) * Math.PI;
+          // Top gold arc sweeping left -> right
+          const tx = 22.5 + Math.cos(Math.PI + a) * 14.5;
+          const ty = 26 + Math.sin(Math.PI + a) * 7.5;
+          p.px(tx, ty, "#ffd866");
+          if (i % 3 === 0) p.px(tx, ty - 1, "#fff6cc");
+          // Bottom cyan arc sweeping right -> left
+          const bx = 22.5 + Math.cos(a) * 14.5;
+          const by = 37 + Math.sin(a) * 7.5;
+          p.px(bx, by, "#5cf2e6");
+          if (i % 3 === 0) p.px(bx, by + 1, "#d4fffc");
+        }
+        // Arrowheads on the orbital flip rings
+        p.tri(36, 26, 33, 22, 39, 23, "#fff0a8");
+        p.tri(9,  37, 12, 41, 6,  40, "#8ffcf5");
+        // Centerpiece hovering mid-flip foreshortened card (split face/back!)
+        p.rect(16, 17, 14, 30, "#090b18"); // crisp dark drop shadow
+        p.rect(15, 16, 15, 30, "#fcf8eb"); // ivory frame
+        // Left half of flipping card: warm ivory face with ruby heart diamond
+        p.rect(16, 17, 7, 28, "#f7eedb");
+        p.diamond(19, 31, 2.2, 2.8, "#d42638");
+        p.px(18, 20, "#d42638");
+        // Right half of flipping card: deep sapphire back with glowing cyan/gold stars
+        p.rect(23, 17, 6, 28, "#163566");
+        p.rect(22, 16, 1, 30, "#ffd866"); // gleaming golden spine edge!
+        p.px(26, 22, "#78f5ff"); p.px(25, 31, "#ffd866"); p.px(27, 40, "#78f5ff");
+        p.diamond(26, 31, 1.5, 2.2, "#5cf2e6");
+        // Mirror starlight accents in opposite corners
+        p.px(9, 10, "#ffd866"); p.px(8, 10, "#fff4c2"); p.px(10, 10, "#fff4c2"); p.px(9, 9, "#fff4c2"); p.px(9, 11, "#fff4c2");
+        p.px(36, 53, "#5cf2e6"); p.px(35, 53, "#d4fffc"); p.px(37, 53, "#d4fffc"); p.px(36, 52, "#d4fffc"); p.px(36, 54, "#d4fffc");
+        p.ornateFrame("#e6c770", "#78f5ff", "scroll");
       }
     };
 
@@ -5441,6 +5659,8 @@
         this.fanned = false;
         this.lastHoverIdx = -1;
         this.explodeFlips = [];
+        this.silverSeq = 0;
+        this.goldSeq = 0;
         this.onResize(viewW, viewH);
         this.resetDeck();
       }
@@ -5455,6 +5675,8 @@
         this.shuffling = false;
         this.shuffleQueue = [];
         this.explodeFlips = [];
+        this.silverSeq = 0;
+        this.goldSeq = 0;
         this.cards = createDeck(settings.jokers);
         shuffleArray(this.cards);
         const cx = viewW * 0.5;
@@ -5517,6 +5739,7 @@
 
       startRiffle() {
         if (this.shuffling) return;
+        recordSandboxAction("riffles");
         this.fanned = false;
         this.explodeFlips = [];
         const ordered = this.sorted();
@@ -5679,6 +5902,7 @@
 
       flipTopOrAll() {
         if (this.shuffling) return;
+        recordSandboxAction("flips");
         this.explodeFlips = [];
         const ordered = this.sorted();
         const anyDown = ordered.some(c => !c.faceUp);
@@ -5687,6 +5911,7 @@
           c.tflip = anyDown ? 1 : 0;
           if (i % 4 === 0) setTimeout(() => { if (activeGame === this) sfx.flip(c.x); }, i * 8);
         });
+        this.checkBronzeSecret();
         haptic(10, 1.5);
         setStatus(anyDown ? "Flipped all cards face up" : "Flipped all cards face down");
       }
@@ -5698,6 +5923,7 @@
         this.explodeFlips = [];
         const n = this.cards.length;
         if (!n) return;
+        recordSandboxAction("explodes");
 
         // Compute card centroid; if tightly clustered near center, blast from centroid so a stacked deck explodes 360°
         let avgX = 0, avgY = 0;
@@ -5788,10 +6014,70 @@
         setStatus("Gathered deck to center");
       }
 
+      checkBronzeSecret() {
+        if (sandboxSecrets.bronze) return;
+        let redUp = null, blkUp = null, redCount = 0, blkCount = 0;
+        for (let i = 0; i < this.cards.length; i++) {
+          const c = this.cards[i];
+          if (c.isJoker) continue;
+          const up = !!c.faceUp;
+          if (c.suit === 1 || c.suit === 3) {
+            redCount++;
+            if (redUp === null) redUp = up;
+            else if (redUp !== up) return;
+          } else {
+            blkCount++;
+            if (blkUp === null) blkUp = up;
+            else if (blkUp !== up) return;
+          }
+        }
+        if (redCount === 26 && blkCount === 26 && redUp !== null && blkUp !== null && redUp !== blkUp) {
+          if (unlockSandboxPlating("bronze")) {
+            spawnSpark(viewW * 0.5, viewH * 0.5, 22, "#f0a465");
+          }
+        }
+      }
+
+      trackSilverTouch(card) {
+        if (!card) return;
+        if (!card.isJoker && card.suit === 0 && card.rank === this.silverSeq + 1) {
+          this.silverSeq++;
+          if (this.silverSeq >= 13) {
+            this.silverSeq = 0;
+            if (unlockSandboxPlating("silver")) {
+              spawnSpark(card.x, card.y, 24, "#e0f4ff");
+            }
+          }
+        } else {
+          this.silverSeq = (!card.isJoker && card.suit === 0 && card.rank === 1) ? 1 : 0;
+        }
+      }
+
+      trackGoldTap(card) {
+        if (!card) return;
+        const matches =
+          (this.goldSeq === 0 && !card.isJoker && card.suit === 3 && card.rank === 1) || // A♦
+          (this.goldSeq === 1 && !card.isJoker && card.suit === 2 && card.rank === 3) || // 3♣
+          (this.goldSeq === 2 && !!card.isJoker && card.jokerColor === 0) ||             // Red Joker
+          (this.goldSeq === 3 && !card.isJoker && card.suit === 0 && card.rank === 8);   // 8♠
+        if (matches) {
+          this.goldSeq++;
+          if (this.goldSeq >= 4) {
+            this.goldSeq = 0;
+            if (unlockSandboxPlating("gold")) {
+              spawnSpark(card.x, card.y, 28, "#ffe978");
+            }
+          }
+        } else {
+          this.goldSeq = (!card.isJoker && card.suit === 3 && card.rank === 1) ? 1 : 0;
+        }
+      }
+
       onPointerDown(x, y) {
         if (this.shuffling) return;
         const hit = hitTestCard(this.cards, x, y);
         if (!hit) return;
+        this.trackSilverTouch(hit);
         hit.freeMode = false;
         hit.dragging = true;
         hit.z = topZ++;
@@ -5832,6 +6118,9 @@
           c.faceUp = !c.faceUp;
           c.tflip = c.faceUp ? 1 : 0;
           c.pulse = 0.6;
+          recordSandboxAction("flips");
+          this.checkBronzeSecret();
+          this.trackGoldTap(c);
           sfx.flip(c.x);
           haptic(7);
           spawnDust(c.x, c.y, 4);
@@ -5858,6 +6147,7 @@
 
       update(dt) {
         if (this.explodeFlips && this.explodeFlips.length) {
+          let flippedAny = false;
           for (let i = this.explodeFlips.length - 1; i >= 0; i--) {
             const ef = this.explodeFlips[i];
             ef.t -= dt;
@@ -5866,10 +6156,12 @@
               if (!ef.c.dragging) {
                 ef.c.faceUp = !ef.c.faceUp;
                 ef.c.tflip = ef.c.faceUp ? 1 : 0;
+                flippedAny = true;
                 if (ef.sfx) sfx.flip(ef.c.x);
               }
             }
           }
+          if (flippedAny) this.checkBronzeSecret();
         }
         if (this.shuffling) {
           this.shuffleTimer += dt;
@@ -18952,7 +19244,14 @@
                 setStatus(`${cardLabel(c)} (Final Potion): +${v} bonus score at 20 HP!`);
               } else {
                 const gain = Math.min(20 - this.hp, v);
-                setStatus(`${cardLabel(c)} (Potion): Restores +${gain} HP (${this.hp} → ${this.hp + gain})`);
+                const over = Math.max(0, v - gain);
+                if (gain === 0) {
+                  setStatus(`${cardLabel(c)} (Potion): Already at 20 HP (${over} over cap)`);
+                } else if (over > 0) {
+                  setStatus(`${cardLabel(c)} (Potion): Restores +${gain} HP (${this.hp} → ${this.hp + gain} · ${over} over cap)`);
+                } else {
+                  setStatus(`${cardLabel(c)} (Potion): Restores +${gain} HP (${this.hp} → ${this.hp + gain})`);
+                }
               }
             } else if (t === "weapon") {
               const rep = this.weapon ? ` — replaces ${cardLabel(this.weapon)}` : "";
@@ -18991,10 +19290,13 @@
             const btns = [];
             if (t === "potion") {
               const gain = this.potionUsedThisRoom ? 0 : Math.min(20 - this.hp, v);
+              const over = this.potionUsedThisRoom ? 0 : Math.max(0, v - gain);
               const isBonus = !this.potionUsedThisRoom && this.dungeon.length === 0 && this.getRoomCount() === 1 && this.hp === 20;
               const lbl = isBonus
                 ? `♥ Final Bonus (+${v})`
-                : (this.potionUsedThisRoom ? `Discard ${cardLabel(c)} (+0 HP)` : `♥ Drink (+${gain} HP)`);
+                : (this.potionUsedThisRoom
+                  ? `Discard ${cardLabel(c)} (+0 HP)`
+                  : (over > 0 ? `♥ Drink (+${gain} HP · ${over} over)` : `♥ Drink (+${gain} HP)`));
               btns.push({ id: "drink", label: lbl, primary: true, fn: () => this.resolveCard(sl, "auto") });
             } else if (t === "weapon") {
               btns.push({ id: "equip", label: `⚔ Equip ${cardLabel(c)}`, primary: true, fn: () => this.resolveCard(sl, "auto") });
@@ -19553,7 +19855,8 @@
             const pos = L.roomSlots[i];
             const t = scoundrelType(c);
             const v = scoundrelValue(c);
-            let txt = "", fg = "#efe6cf", bg = "rgba(12, 18, 16, 0.92)", brd = "rgba(255,240,200,0.28)";
+            let txt = "", subTxt = "", subFg = "#ffd166";
+            let fg = "#efe6cf", bg = "rgba(12, 18, 16, 0.92)", brd = "rgba(255,240,200,0.28)";
 
             if (t === "potion") {
               if (this.potionUsedThisRoom) {
@@ -19564,7 +19867,18 @@
                 fg = "#fff3b8"; bg = "rgba(42, 32, 10, 0.94)"; brd = "#ffd966";
               } else {
                 const gain = Math.min(20 - this.hp, v);
-                txt = gain > 0 ? `+${gain} HP` : "MAX HP";
+                const over = Math.max(0, v - gain);
+                if (gain > 0 && over > 0) {
+                  txt = `+${gain} HP`;
+                  subTxt = ` · ${over} over`;
+                  subFg = "#ffd166";
+                } else if (gain === 0) {
+                  txt = "MAX";
+                  subTxt = ` · ${v} over`;
+                  subFg = "#ffd166";
+                } else {
+                  txt = `+${gain} HP`;
+                }
                 fg = "#b8ffe5"; bg = "rgba(12, 36, 26, 0.94)"; brd = "#6ef5c6";
               }
             } else if (t === "weapon") {
@@ -19588,7 +19902,15 @@
             }
 
             ctx.font = "bold 9px ui-monospace, monospace";
-            const bw = Math.min(cardW + 6, Math.max(cardW - 2, Math.round(ctx.measureText(txt).width + 8)));
+            const mainW = ctx.measureText(txt).width;
+            let subW = 0;
+            if (subTxt) {
+              ctx.font = "bold 8px ui-monospace, monospace";
+              subW = ctx.measureText(subTxt).width;
+              ctx.font = "bold 9px ui-monospace, monospace";
+            }
+            const totalTextW = mainW + subW;
+            const bw = Math.min(cardW + 6, Math.max(cardW - 2, Math.round(totalTextW + 8)));
             const bh = 16;
             const bx = Math.round(pos.x - bw * 0.5);
             const by = Math.round(L.roomBadgeY);
@@ -19597,10 +19919,26 @@
             ctx.strokeStyle = brd;
             ctx.lineWidth = 1.2;
             ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-            ctx.fillStyle = fg;
-            ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(txt, pos.x, by + bh * 0.5 + 0.5, bw - 4);
+            const textY = by + bh * 0.5 + 0.5;
+            if (subTxt) {
+              const availW = bw - 6;
+              const scale = totalTextW > availW ? (availW / totalTextW) : 1;
+              const drawMainW = mainW * scale;
+              const drawSubW = subW * scale;
+              const startX = pos.x - (drawMainW + drawSubW) * 0.5;
+              ctx.textAlign = "left";
+              ctx.font = "bold 9px ui-monospace, monospace";
+              ctx.fillStyle = fg;
+              ctx.fillText(txt, startX, textY, drawMainW);
+              ctx.font = "bold 8px ui-monospace, monospace";
+              ctx.fillStyle = subFg;
+              ctx.fillText(subTxt, startX + drawMainW, textY, drawSubW);
+            } else {
+              ctx.fillStyle = fg;
+              ctx.textAlign = "center";
+              ctx.fillText(txt, pos.x, textY, bw - 4);
+            }
           }
         }
 
@@ -21128,26 +21466,32 @@
       // Right: Crisp HTML pixel-chip plaque matching the rest of the UI text boxes
       const plateInfo = PLATING_MAP.get(bInfo.plating);
       const backLabel = bInfo.def.name + (bInfo.plating !== "standard" && plateInfo ? ` · ${plateInfo.label}` : "");
+      const isOverride = !!customPreviewOverride;
       const isLockedPrev = !!(customPreviewOverride && customPreviewOverride.locked);
       const feltLine = `Felt: ${th.name}`;
-      const subLine = (isLockedPrev && customPreviewOverride.note)
+      const hasNote = !!(customPreviewOverride && customPreviewOverride.note);
+      const subLine = hasNote
         ? customPreviewOverride.note
         : `Faces: ${settings.front === "simple" ? "Simple (Bold)" : "Classic"}`;
-      const plaqueKey = `${isLockedPrev ? 1 : 0}|${backLabel}|${feltLine}|${subLine}`;
+      const plaqueKey = `${isOverride ? 1 : 0}|${isLockedPrev ? 1 : 0}|${backLabel}|${feltLine}|${subLine}`;
       if (plaqueKey !== lastPreviewPlaqueKey) {
         lastPreviewPlaqueKey = plaqueKey;
         if (customPreviewPlaque) {
-          customPreviewPlaque.style.borderColor = isLockedPrev ? "rgba(255, 217, 102, 0.75)" : "";
+          customPreviewPlaque.style.borderColor = isLockedPrev
+            ? "rgba(255, 217, 102, 0.75)"
+            : (isOverride ? "rgba(110, 245, 198, 0.65)" : "");
         }
         if (customPreviewKicker) {
-          customPreviewKicker.textContent = isLockedPrev ? "LIVE PREVIEW (LOCKED)" : "LIVE TABLETOP PREVIEW";
+          customPreviewKicker.textContent = isLockedPrev
+            ? "LIVE PREVIEW (LOCKED)"
+            : (isOverride ? "LIVE PREVIEW" : "LIVE TABLETOP PREVIEW");
           customPreviewKicker.className = `text-[9px] font-bold uppercase tracking-wider leading-tight truncate ${isLockedPrev ? "text-amber-300" : "text-emerald-300"}`;
         }
         if (customPreviewTitle) customPreviewTitle.textContent = backLabel;
         if (customPreviewFelt) customPreviewFelt.textContent = feltLine;
         if (customPreviewSub) {
           customPreviewSub.textContent = subLine;
-          customPreviewSub.className = `text-[10px] leading-tight truncate ${(isLockedPrev && customPreviewOverride.note) ? "font-bold text-amber-300" : "text-[#bfb499]"}`;
+          customPreviewSub.className = `text-[10px] leading-tight truncate ${hasNote ? (isLockedPrev ? "font-bold text-amber-300" : "font-bold text-emerald-300") : "text-[#bfb499]"}`;
         }
       }
     }
@@ -21750,7 +22094,7 @@
         secStarter.appendChild(gridS);
         customContent.appendChild(secStarter);
 
-        // 2. Premium Boutique Backs ($0.99 / VIP)
+        // 2. Premium Boutique Backs (VIP Pack Exclusives + $0.99 Individual Backs)
         const secPrem = document.createElement("div");
         secPrem.className = "space-y-2 pt-1";
         const ownedPrem = PREMIUM_BACK_DEFS.filter(d => isSkuOwned(d.sku)).length;
@@ -21774,7 +22118,7 @@
           if (def.vip) {
             const vb = document.createElement("span");
             vb.className = "absolute -top-1.5 -right-2 px-1 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[8px] font-bold uppercase tracking-wider shadow";
-            vb.textContent = "VIP";
+            vb.textContent = "VIP ONLY";
             canvasWrap.appendChild(vb);
           }
           card.appendChild(canvasWrap);
@@ -21796,7 +22140,7 @@
             : (owned
               ? "pixel-btn active w-full py-1 rounded text-[10px] font-bold uppercase tracking-wider"
               : "pixel-btn w-full py-1 rounded text-[10px] font-bold uppercase tracking-wider text-purple-200 border-purple-300/40");
-          btn.textContent = isEq ? "✓ Equipped" : (owned ? "Equip" : `${def.price} · Store →`);
+          btn.textContent = isEq ? "✓ Equipped" : (owned ? "Equip" : (def.vip ? "VIP Pack →" : `${def.price} · Store →`));
           btn.addEventListener("click", ev => {
             ev.stopPropagation();
             sfx.unlock();
@@ -21813,7 +22157,8 @@
             if (owned) {
               equipBack(def.id);
             } else {
-              customPreviewOverride = { back: def.id, locked: true, note: `${def.price} in Store (or VIP Pack)` };
+              const note = def.vip ? `VIP Pack Exclusive (${STORE_PRODUCTS.vipBundle.price})` : `${def.price} in Store`;
+              customPreviewOverride = { back: def.id, locked: true, note };
               sfx.hoverTick(viewW * 0.5, 5);
               renderCustomPreview(wigClock);
             }
@@ -21823,28 +22168,32 @@
         secPrem.appendChild(gridP);
         customContent.appendChild(secPrem);
 
-        // 3. Mastery Unlocks (50 / 100 / 250 Played + Bronze / Silver / Gold Win Plating!)
+        // 3. Mastery Unlocks (50 / 100 / 250 Played + Bronze / Silver / Gold Win Plating + Sandbox Secret Unlocks!)
         const secMast = document.createElement("div");
         secMast.className = "space-y-2.5 pt-1";
         const counts = getMasteryUnlockCounts();
-        secMast.innerHTML = `<div class="space-y-0.5"><div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Mastery Unlocks (50 · 100 · 250)</h2><span class="text-[10px] text-amber-200 font-bold">${counts.backs}/${counts.totalBacks} Backs</span></div><p class="text-[11px] text-[#c7bca1]">Play 50, 100, and 250 games to unlock game-themed backs. Win 50, 100, and 250 to unlock sparkling Bronze, Silver, and Gold plating! Tap any card to preview live.</p></div>`;
+        secMast.innerHTML = `<div class="space-y-0.5"><div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Mastery Unlocks (50 · 100 · 250)</h2><span class="text-[10px] text-amber-200 font-bold">${counts.backs}/${counts.totalBacks} Backs</span></div><p class="text-[11px] text-[#c7bca1]">Play 50, 100, and 250 games to unlock game-themed backs. Win 50, 100, and 250 to unlock sparkling Bronze, Silver, and Gold plating! Tap any card or plating to preview live.</p></div>`;
 
-        STAT_GAME_IDS.forEach(gid => {
+        const masteryGameIds = [...STAT_GAME_IDS, "sandbox"];
+        masteryGameIds.forEach(gid => {
+          const isSecretGame = gid === "sandbox";
           const meta = GAME_CATALOG.find(g => g.id === gid);
           const st = playerStats[gid] || { played: 0, won: 0 };
           const defs = UNLOCK_BACK_DEFS.filter(d => d.game === gid);
 
           if (!customPlatingByGame[gid]) {
-            if (st.won >= 250) customPlatingByGame[gid] = "gold";
-            else if (st.won >= 100) customPlatingByGame[gid] = "silver";
-            else if (st.won >= 50) customPlatingByGame[gid] = "bronze";
+            if (isPlatingUnlocked(gid, "gold")) customPlatingByGame[gid] = "gold";
+            else if (isPlatingUnlocked(gid, "silver")) customPlatingByGame[gid] = "silver";
+            else if (isPlatingUnlocked(gid, "bronze")) customPlatingByGame[gid] = "bronze";
             else customPlatingByGame[gid] = "standard";
           }
           const selPlate = customPlatingByGame[gid];
           const selPlateUnlocked = isPlatingUnlocked(gid, selPlate);
 
           const group = document.createElement("div");
-          group.className = "rounded-lg border border-white/15 bg-[#0d1f18]/85 p-3 space-y-2.5";
+          group.className = "rounded-lg border p-3 space-y-2.5 " + (
+            isSecretGame ? "border-amber-300/25 bg-[#121c22]/88" : "border-white/15 bg-[#0d1f18]/85"
+          );
 
           // Game Header Row
           const hdr = document.createElement("div");
@@ -21858,12 +22207,16 @@
           hLeft.appendChild(gBadge);
           const gTitle = document.createElement("div");
           gTitle.className = "min-w-0";
-          gTitle.innerHTML = `<div class="text-xs font-bold text-[#f5eedc] truncate">${meta ? meta.title : gid}</div><div class="text-[10px] text-[#bfb499] tabular-nums">Played: <span class="text-[#f5eedc] font-bold">${st.played}</span> · Won: <span class="text-amber-200 font-bold">${st.won}</span></div>`;
+          if (isSecretGame) {
+            gTitle.innerHTML = `<div class="text-xs font-bold text-[#f5eedc] truncate">${meta ? meta.title : "Sandbox"}</div><div class="text-[10px] text-amber-200/80 font-bold tracking-wider">Secret Unlocks · ???</div>`;
+          } else {
+            gTitle.innerHTML = `<div class="text-xs font-bold text-[#f5eedc] truncate">${meta ? meta.title : gid}</div><div class="text-[10px] text-[#bfb499] tabular-nums">Played: <span class="text-[#f5eedc] font-bold">${st.played}</span> · Won: <span class="text-amber-200 font-bold">${st.won}</span></div>`;
+          }
           hLeft.appendChild(gTitle);
           hdr.appendChild(hLeft);
           group.appendChild(hdr);
 
-          // Metallic Plating Selector Strip
+          // Metallic Plating Selector Strip (updates Live Preview immediately on click!)
           const plateRow = document.createElement("div");
           plateRow.className = "grid grid-cols-4 gap-1";
           WIN_MILESTONES.forEach(pl => {
@@ -21878,30 +22231,58 @@
                 : (pUnl ? "border-white/15 bg-black/25 text-[#e8dfcb] hover:border-amber-200/40" : "border-white/10 bg-black/20 text-[#968c77] hover:border-white/25")
             );
             const prefix = pl.badge ? `${pl.badge} ` : "";
-            const suffix = pl.wins > 0 ? (pUnl ? (isNewP ? " ★" : "") : ` ${pl.wins}W`) : "";
+            const suffix = pl.id !== "standard"
+              ? (pUnl ? (isNewP ? " ★" : "") : (isSecretGame ? " ???" : ` ${pl.wins}W`))
+              : "";
             pBtn.textContent = `${prefix}${pl.label}${suffix}`;
-            pBtn.title = pl.wins > 0 ? (pUnl ? `${pl.label} Plating Unlocked!` : `Win ${pl.wins} games of ${meta ? meta.title : gid} to unlock ${pl.label} plating`) : "Standard finish";
+            pBtn.title = pl.id !== "standard"
+              ? (pUnl ? `${pl.label} Plating Unlocked!` : (isSecretGame ? "???" : `Win ${pl.wins} games of ${meta ? meta.title : gid} to unlock ${pl.label} plating`))
+              : "Standard finish";
             pBtn.addEventListener("click", () => {
               sfx.unlock();
               customPlatingByGame[gid] = pl.id;
+              // Pick the active previewed/equipped card from this game (or highest unlocked / first card) and update Live Preview immediately!
+              const curPrevBase = customPreviewOverride && customPreviewOverride.back ? parseBackSpec(customPreviewOverride.back).base : null;
+              const eqBase = parseBackSpec(settings.back).base;
+              let chosenDef = defs.find(d => d.id === curPrevBase) || defs.find(d => d.id === eqBase);
+              if (!chosenDef) {
+                const unlDefs = defs.filter(d => isSecretGame ? isSandboxBackUnlocked(d) : st.played >= d.reqPlayed);
+                chosenDef = unlDefs.length ? unlDefs[unlDefs.length - 1] : defs[0];
+              }
+              if (chosenDef) {
+                const newSpec = pl.id === "standard" ? chosenDef.id : `${chosenDef.id}:${pl.id}`;
+                const cardOk = isSecretGame ? isSandboxBackUnlocked(chosenDef) : st.played >= chosenDef.reqPlayed;
+                const combUnlocked = cardOk && pUnl;
+                if (newSpec === normalizeBackSpec(settings.back)) {
+                  customPreviewOverride = null;
+                } else if (combUnlocked) {
+                  customPreviewOverride = { back: newSpec, locked: false, note: "Tap card below to equip" };
+                } else {
+                  const note = isSecretGame
+                    ? "How to unlock: ???"
+                    : (!cardOk ? `Play ${chosenDef.reqPlayed - st.played} more to unlock` : `Win ${pl.wins - st.won} more for ${pl.label}`);
+                  customPreviewOverride = { back: newSpec, locked: true, note };
+                }
+              }
               sfx.hoverTick(viewW * 0.5, pl.id === "gold" ? 7 : (pl.id === "silver" ? 5 : 3));
               haptic(4);
               renderCustomization();
+              renderCustomPreview(wigClock);
             });
             plateRow.appendChild(pBtn);
           });
           group.appendChild(plateRow);
 
-          // 3 Mastery Cards (50 / 100 / 250)
+          // 3 Cards per Game
           const rowCards = document.createElement("div");
           rowCards.className = "grid grid-cols-3 gap-2";
           defs.forEach(def => {
             const spec = selPlate === "standard" ? def.id : `${def.id}:${selPlate}`;
-            const playedOk = st.played >= def.reqPlayed;
+            const playedOk = isSecretGame ? isSandboxBackUnlocked(def) : (st.played >= def.reqPlayed);
             const unlocked = playedOk && selPlateUnlocked;
             const isEq = activeBackSpec === spec;
             const isNew = freshNewUnlocks.has(def.id);
-            const pct = Math.min(100, Math.round((st.played / def.reqPlayed) * 100));
+            const pct = isSecretGame ? 0 : Math.min(100, Math.round((st.played / def.reqPlayed) * 100));
 
             const tile = document.createElement("button");
             tile.type = "button";
@@ -21919,7 +22300,7 @@
             if (!unlocked) {
               const lk = document.createElement("span");
               lk.className = "absolute bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-black/80 border border-white/20 text-[8px] font-bold uppercase tracking-wider text-amber-200 whitespace-nowrap";
-              lk.textContent = !playedOk ? `🔒 ${def.reqPlayed}P` : `🔒 ${PLATING_MAP.get(selPlate)?.wins || 50}W`;
+              lk.textContent = isSecretGame ? "🔒 ???" : (!playedOk ? `🔒 ${def.reqPlayed}P` : `🔒 ${PLATING_MAP.get(selPlate)?.wins || 50}W`);
               cWrap.appendChild(lk);
             } else if (isNew) {
               const nw = document.createElement("span");
@@ -21944,6 +22325,11 @@
               eq.className = "text-[9px] font-bold uppercase tracking-wider text-emerald-300";
               eq.textContent = "Tap to Equip";
               tile.appendChild(eq);
+            } else if (isSecretGame) {
+              const mys = document.createElement("div");
+              mys.className = "text-[10px] font-bold tracking-widest text-amber-200/80 py-0.5";
+              mys.textContent = "???";
+              tile.appendChild(mys);
             } else {
               const barWrap = document.createElement("div");
               barWrap.className = "w-full space-y-0.5";
@@ -21968,9 +22354,11 @@
                 equipBack(spec);
               } else {
                 const reqW = PLATING_MAP.get(selPlate)?.wins || 50;
-                const note = !playedOk
-                  ? `Play ${def.reqPlayed - st.played} more to unlock`
-                  : `Win ${reqW - st.won} more for ${PLATING_MAP.get(selPlate)?.label}`;
+                const note = isSecretGame
+                  ? "How to unlock: ???"
+                  : (!playedOk
+                    ? `Play ${def.reqPlayed - st.played} more to unlock`
+                    : `Win ${reqW - st.won} more for ${PLATING_MAP.get(selPlate)?.label}`);
                 customPreviewOverride = { back: spec, locked: true, note };
                 sfx.hoverTick(viewW * 0.5, 3);
                 haptic(4);
@@ -22051,7 +22439,7 @@
             if (th.vip) {
               const vb = document.createElement("span");
               vb.className = "absolute top-1 right-1 px-1.5 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[8px] font-bold uppercase tracking-wider shadow";
-              vb.textContent = "VIP";
+              vb.textContent = "VIP ONLY";
               swWrap.appendChild(vb);
             }
             card.appendChild(swWrap);
@@ -22067,7 +22455,7 @@
               : (unlocked
                 ? "pixel-btn active w-full py-1 rounded text-[10px] font-bold uppercase tracking-wider"
                 : "pixel-btn w-full py-1 rounded text-[10px] font-bold uppercase tracking-wider text-purple-200 border-purple-300/40");
-            btn.textContent = isEq ? "✓ Equipped" : (unlocked ? "Equip" : `${th.price} · Store →`);
+            btn.textContent = isEq ? "✓ Equipped" : (unlocked ? "Equip" : (th.vip ? "VIP Pack →" : `${th.price} · Store →`));
             btn.addEventListener("click", ev => {
               ev.stopPropagation();
               sfx.unlock();
@@ -22084,7 +22472,8 @@
               if (unlocked) {
                 equipFelt(k);
               } else {
-                customPreviewOverride = { felt: k, locked: true, note: `${th.price} in Store (or VIP Pack)` };
+                const note = th.vip ? `VIP Pack Exclusive (${STORE_PRODUCTS.vipBundle.price})` : `${th.price} in Store`;
+                customPreviewOverride = { felt: k, locked: true, note };
                 sfx.hoverTick(viewW * 0.5, 4);
                 renderCustomPreview(wigClock);
               }
@@ -22365,7 +22754,7 @@
       topBar.appendChild(utilRow);
       storeContent.appendChild(topBar);
 
-      // 2. Featured Bundle: Remove Ads + VIP Table Pack ($3.99)
+      // 2. Featured Bundle: Remove Ads + VIP Table Pack ($3.99) — 4 VIP-Exclusive Cosmetics!
       const vip = STORE_PRODUCTS.vipBundle;
       const vipOwned = storeState.removeAds;
       const vipCard = document.createElement("div");
@@ -22373,7 +22762,7 @@
       vipCard.innerHTML = `
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span class="inline-block px-1.5 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[9px] font-bold uppercase tracking-wider mb-1">Best Value · One-Time Purchase</span>
+            <span class="inline-block px-1.5 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[9px] font-bold uppercase tracking-wider mb-1">VIP Exclusive · One-Time Purchase</span>
             <h2 class="text-base font-bold text-[#f5eedc]">${vip.title}</h2>
             <p class="text-xs text-[#d6cbb2] mt-0.5">${vip.desc}</p>
           </div>
@@ -22384,24 +22773,43 @@
         </div>
       `;
 
-      // Preview strip of the 2 VIP Felts + 2 VIP Backs included
+      // Preview strip of the 2 VIP-Exclusive Backs + 2 VIP-Exclusive Felts (tap to equip once owned!)
       const vipShowcase = document.createElement("div");
       vipShowcase.className = "grid grid-cols-4 gap-2 items-center bg-black/25 rounded p-2 border border-amber-200/20";
       const vipBackIds = PREMIUM_BACK_DEFS.filter(d => d.vip).map(d => d.id);
       const vipFeltIds = Object.keys(FELT_THEMES).filter(k => FELT_THEMES[k].vip);
       vipBackIds.forEach(bid => {
-        const col = document.createElement("div");
-        col.className = "flex flex-col items-center gap-1";
+        const isEq = normalizeBackSpec(settings.back) === bid;
+        const col = document.createElement("button");
+        col.type = "button";
+        col.className = "flex flex-col items-center gap-1 rounded p-1 transition-colors " + (
+          vipOwned
+            ? (isEq ? "bg-amber-300/20 ring-1 ring-amber-300 cursor-pointer" : "hover:bg-white/5 cursor-pointer")
+            : "cursor-default"
+        );
         col.appendChild(makeBackCanvas(bid, 44, 62, true));
         const cap = document.createElement("span");
         cap.className = "text-[9px] text-amber-100 text-center leading-tight";
         cap.textContent = PREMIUM_BACK_MAP.get(bid)?.name || bid;
         col.appendChild(cap);
+        if (vipOwned) {
+          const stLbl = document.createElement("span");
+          stLbl.className = isEq ? "text-[8px] font-bold uppercase text-amber-300" : "text-[8px] uppercase text-emerald-300";
+          stLbl.textContent = isEq ? "✓ Equipped" : "Equip";
+          col.appendChild(stLbl);
+          col.addEventListener("click", () => { sfx.unlock(); equipBack(bid); });
+        }
         vipShowcase.appendChild(col);
       });
       vipFeltIds.forEach(fid => {
-        const col = document.createElement("div");
-        col.className = "flex flex-col items-center gap-1";
+        const isEq = settings.felt === fid;
+        const col = document.createElement("button");
+        col.type = "button";
+        col.className = "flex flex-col items-center gap-1 rounded p-1 transition-colors " + (
+          vipOwned
+            ? (isEq ? "bg-amber-300/20 ring-1 ring-amber-300 cursor-pointer" : "hover:bg-white/5 cursor-pointer")
+            : "cursor-default"
+        );
         const fcv = makeFeltCanvas(fid, 66, 44);
         fcv.style.width = "66px";
         fcv.style.height = "44px";
@@ -22410,6 +22818,13 @@
         cap.className = "text-[9px] text-amber-100 text-center leading-tight";
         cap.textContent = FELT_THEMES[fid]?.name || fid;
         col.appendChild(cap);
+        if (vipOwned) {
+          const stLbl = document.createElement("span");
+          stLbl.className = isEq ? "text-[8px] font-bold uppercase text-amber-300" : "text-[8px] uppercase text-emerald-300";
+          stLbl.textContent = isEq ? "✓ Equipped" : "Equip";
+          col.appendChild(stLbl);
+          col.addEventListener("click", () => { sfx.unlock(); equipFelt(fid); });
+        }
         vipShowcase.appendChild(col);
       });
       vipCard.appendChild(vipShowcase);
@@ -22425,19 +22840,19 @@
       vipBtn.addEventListener("click", () => {
         sfx.unlock();
         StoreBridge.purchase(vip.sku);
-        showUnlockToast("★ VIP TABLE PACK UNLOCKED!", "Ad banner removed + 2 Luxury Felts & 2 Sparkling Backs ready!", false, 4200);
+        showUnlockToast("★ VIP TABLE PACK UNLOCKED!", "Ad banner removed + 4 VIP-Exclusive themes ready!", false, 4200);
         renderStore();
       });
       vipCard.appendChild(vipBtn);
       storeContent.appendChild(vipCard);
 
-      // 3. Premium Card Backs ($0.99 each)
+      // 3. Individual Boutique Card Backs ($0.99 each — completely separate from VIP Pack!)
       const secB = document.createElement("div");
       secB.className = "space-y-2";
-      secB.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Premium Card Backs</h2><span class="text-[10px] text-[#b9ae95]">$0.99 Each</span></div>`;
+      secB.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Boutique Card Backs</h2><span class="text-[10px] text-[#b9ae95]">$0.99 Each</span></div>`;
       const gridB = document.createElement("div");
       gridB.className = "grid grid-cols-2 gap-2.5";
-      PREMIUM_BACK_DEFS.forEach(def => {
+      PREMIUM_BACK_DEFS.filter(d => !d.vip).forEach(def => {
         const owned = isSkuOwned(def.sku);
         const isEq = normalizeBackSpec(settings.back) === def.id;
         const card = document.createElement("div");
@@ -22445,12 +22860,6 @@
         const cWrap = document.createElement("div");
         cWrap.className = "relative";
         cWrap.appendChild(makeBackCanvas(def.id, 66, 92, true));
-        if (def.vip) {
-          const vb = document.createElement("span");
-          vb.className = "absolute -top-1 -right-2 px-1 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[8px] font-bold uppercase";
-          vb.textContent = "In VIP";
-          cWrap.appendChild(vb);
-        }
         card.appendChild(cWrap);
         const nm = document.createElement("div");
         nm.className = "text-xs font-bold text-[#f5eedc]";
@@ -22484,13 +22893,13 @@
       secB.appendChild(gridB);
       storeContent.appendChild(secB);
 
-      // 4. Luxury Felt Tables ($0.99 each)
+      // 4. Individual Luxury Felt Tables ($0.99 each — completely separate from VIP Pack!)
       const secF = document.createElement("div");
       secF.className = "space-y-2";
       secF.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Luxury Felt Tables</h2><span class="text-[10px] text-[#b9ae95]">$0.99 Each</span></div>`;
       const gridF = document.createElement("div");
       gridF.className = "grid grid-cols-2 gap-2.5";
-      Object.keys(FELT_THEMES).filter(k => FELT_THEMES[k].source !== "starter").forEach(k => {
+      Object.keys(FELT_THEMES).filter(k => FELT_THEMES[k].source !== "starter" && !FELT_THEMES[k].vip).forEach(k => {
         const th = FELT_THEMES[k];
         const owned = isSkuOwned(th.sku);
         const isEq = settings.felt === k;
@@ -22499,12 +22908,6 @@
         const sw = document.createElement("div");
         sw.className = "relative";
         sw.appendChild(makeFeltCanvas(k, 148, 66));
-        if (th.vip) {
-          const vb = document.createElement("span");
-          vb.className = "absolute top-1 right-1 px-1 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[8px] font-bold uppercase";
-          vb.textContent = "In VIP";
-          sw.appendChild(vb);
-        }
         card.appendChild(sw);
         const info = document.createElement("div");
         info.innerHTML = `<div class="text-xs font-bold text-[#f5eedc]">${th.name}</div><div class="text-[10px] text-[#bfb499] leading-snug mt-0.5 min-h-[26px]">${th.desc}</div>`;
