@@ -573,6 +573,19 @@
       { id: "prem_ivory",    sku: "back_ivory",    price: "$0.99", vip: false, sparkle: "silver", name: "Ivory Porcelain", desc: "Ming dynasty cobalt lotus on glazed ivory.",      pattern: "custom", bg: "#f0e8d5", dark: "#d4c7ab", accent: "#1e4b8f", hi: "#5288d4", trim: "#1e4b8f" }
     ];
 
+    // Card Face Themes (Each theme has BOTH Classic & Simple layout modes! VIP faces are VIP Pack Exclusives!)
+    const FACE_THEMES = {
+      basic:     { id: "basic",     name: "Basic",             desc: "Timeless warm ivory card stock with classic crimson & ink pips.",           source: "starter" },
+      noir:      { id: "noir",      name: "Midnight Noir",     desc: "Matte obsidian dark-mode faces with glowing silver, ruby & gold trim.",    source: "store", sku: "face_noir",      price: "VIP",   vip: true  },
+      gilded:    { id: "gilded",    name: "Gilded Royal",      desc: "Pearl-ivory stock framed in 24K gold foil with jeweled royal courts.",     source: "store", sku: "face_gilded",    price: "VIP",   vip: true  },
+      fourcolor: { id: "fourcolor", name: "4-Color Pro",       desc: "Tournament deck: Black ♠, Crimson ♥, Emerald ♣ & Royal Blue ♦.",           source: "store", sku: "face_fourcolor", price: "$0.99", vip: false },
+      parchment: { id: "parchment", name: "Vintage Parchment", desc: "Aged dungeon parchment, sepia woodcut ink & medieval tavern courts.",      source: "store", sku: "face_parchment", price: "$0.99", vip: false },
+      neon:      { id: "neon",      name: "Neon Synthwave",    desc: "Midnight arcade indigo with electric cyan & hot-magenta neon pips.",       source: "store", sku: "face_neon",      price: "$0.99", vip: false },
+      porcelain: { id: "porcelain", name: "Ink & Blossom",     desc: "Glazed Ming porcelain faces with cobalt blue, sakura rose & petals.",      source: "store", sku: "face_porcelain", price: "$0.99", vip: false },
+      retro:     { id: "retro",     name: "8-Bit Retro",       desc: "Chunky cartridge bevels, crisp pixel shadows & playful 8-bit RPG courts.", source: "store", sku: "face_retro",     price: "$0.99", vip: false }
+    };
+    const FACE_THEME_IDS = Object.keys(FACE_THEMES);
+
     // Unified Store Product Catalog (Capacitor StoreKit / Google Play Billing ready!)
     const STORE_PRODUCTS = {
       vipBundle: {
@@ -580,8 +593,8 @@
         title: "Remove Ads + VIP Table Pack",
         price: "$3.99",
         badge: "BEST VALUE",
-        desc: "Permanently remove the gameplay banner ad + unlock 4 VIP-Exclusive cosmetics: Royal Amethyst & Obsidian Gold felts and Astral Nebula & Gilded Filigree card backs!",
-        includesSkus: ["felt_amethyst", "felt_obsidian", "back_nebula", "back_filigree"]
+        desc: "Permanently remove the gameplay banner ad + unlock 6 VIP-Exclusive cosmetics: 2 Sparkling Backs, 2 Luxury Card Faces (Classic & Simple), & 2 Felt Tables!",
+        includesSkus: ["felt_amethyst", "felt_obsidian", "back_nebula", "back_filigree", "face_noir", "face_gilded"]
       }
     };
 
@@ -660,8 +673,9 @@
 
     const settings = {
       felt: "emerald",
-      front: "classic", // "classic" | "simple"
-      back: "red",      // starter ("red"|"navy"|"pine"|"gold"), unlock ("<id>" | "<id>:bronze|silver|gold"), or premium ("prem_*")
+      front: "classic",     // "classic" | "simple" (layout mode applied to every face theme!)
+      faceTheme: "basic",   // "basic" | "noir" | "gilded" | "fourcolor" | "parchment" | "neon" | "porcelain" | "retro"
+      back: "red",          // starter ("red"|"navy"|"pine"|"gold"), unlock ("<id>" | "<id>:bronze|silver|gold"), or premium ("prem_*")
       sound: true,
       music: true,
       haptics: true,
@@ -765,6 +779,13 @@
       return isSkuOwned(th.sku);
     }
 
+    function isFaceThemeUnlocked(faceKey) {
+      const ft = FACE_THEMES[faceKey];
+      if (!ft) return false;
+      if (ft.source === "starter") return true;
+      return isSkuOwned(ft.sku);
+    }
+
     function isSandboxBackUnlocked(def) {
       if (!def || def.game !== "sandbox") return false;
       return (sandboxSecrets[def.secretKey] || 0) >= (def.reqCount || 50);
@@ -849,6 +870,7 @@
         storeState.removeAds = false;
         storeState.ownedSkus = [];
         if (!isFeltUnlocked(settings.felt)) settings.felt = "emerald";
+        if (!isFaceThemeUnlocked(settings.faceTheme)) settings.faceTheme = "basic";
         if (!isBackUnlocked(settings.back)) settings.back = "red";
         savePrefs();
         if (typeof refreshFeltPattern === "function") refreshFeltPattern();
@@ -903,6 +925,7 @@
         if (data.settings && typeof data.settings === "object") {
           Object.assign(settings, data.settings);
           settings.front = settings.front === "simple" ? "simple" : "classic";
+          settings.faceTheme = (FACE_THEMES[settings.faceTheme] && isFaceThemeUnlocked(settings.faceTheme)) ? settings.faceTheme : "basic";
           settings.felt = (FELT_THEMES[settings.felt] && isFeltUnlocked(settings.felt)) ? settings.felt : "emerald";
           const nb = normalizeBackSpec(data.settings.back);
           settings.back = isBackUnlocked(nb) ? nb : "red";
@@ -2921,40 +2944,194 @@
       }
     }
 
-    function drawCardBase(ctx) {
-      // Transparent rounded corners (pixel-chamfered 2px)
+    function getFaceSuitColor(themeKey, suitId) {
+      switch (themeKey) {
+        case "noir":      return ["#eef4ff", "#ff475a", "#d4e1f5", "#ff6347"][suitId] || "#eef4ff";
+        case "gilded":    return ["#181c2b", "#b31b2c", "#181c2b", "#bd2b24"][suitId] || "#181c2b";
+        case "fourcolor": return ["#181b26", "#cc1f34", "#147a43", "#1b5ec7"][suitId] || "#181b26";
+        case "parchment": return ["#332114", "#8f1d24", "#332114", "#9c2b23"][suitId] || "#332114";
+        case "neon":      return ["#3cf2ff", "#ff42b3", "#5cffd6", "#ff6bd6"][suitId] || "#3cf2ff";
+        case "porcelain": return ["#184287", "#cf2b52", "#2052a3", "#d93b5e"][suitId] || "#184287";
+        case "retro":     return ["#161826", "#e62633", "#161826", "#eb3e26"][suitId] || "#161826";
+        default:          return SUITS[suitId] ? SUITS[suitId].hex : "#1b1d28";
+      }
+    }
+
+    function getFaceJokerColors(themeKey, jokerColor) {
+      const red = jokerColor === 0;
+      switch (themeKey) {
+        case "noir":      return { col: red ? "#ff475a" : "#dfe8f7", hi: red ? "#ffd866" : "#5cf2c6", bg: "#181c26" };
+        case "gilded":    return { col: red ? "#b31b2c" : "#181c2b", hi: "#e6b43c", bg: "#fffbf0" };
+        case "fourcolor": return { col: red ? "#cc1f34" : "#1b5ec7", hi: red ? "#e6a435" : "#147a43", bg: "#fdfcf8" };
+        case "parchment": return { col: red ? "#8f1d24" : "#332114", hi: "#c7963e", bg: "#e2cfa6" };
+        case "neon":      return { col: red ? "#ff42b3" : "#3cf2ff", hi: red ? "#ffe042" : "#b866ff", bg: "#141638" };
+        case "porcelain": return { col: red ? "#cf2b52" : "#184287", hi: red ? "#f598b2" : "#5c92d9", bg: "#f5f8fd" };
+        case "retro":     return { col: red ? "#e62633" : "#1e42a8", hi: red ? "#ffcc29" : "#22b562", bg: "#f2f2e6" };
+        default:          return { col: red ? "#bf2633" : "#1f3458", hi: red ? "#e6a435" : "#44a088", bg: "#fcf8ec" };
+      }
+    }
+
+    function drawCardBase(ctx, themeKey = "basic", mode = "classic") {
       ctx.clearRect(0, 0, SPRITE_W, SPRITE_H);
-      // Warm cream card stock
-      ctx.fillStyle = "#efe7d2";
+
+      // Theme card stock palettes
+      const stocks = {
+        basic:     { edge: "#efe7d2", hi: "#fcf8ec", body: "#f7f1e1", grain: "#ece3cc", bev1: "#d5c9ab", bev2: "#b8ab8e", out: "#2b241d" },
+        noir:      { edge: "#242938", hi: "#1e2330", body: "#151822", grain: "#1c202e", bev1: "#0d0f17", bev2: "#08090e", out: "#05060a" },
+        gilded:    { edge: "#e6c36c", hi: "#fffdf5", body: "#f9f2e1", grain: "#efe4c7", bev1: "#d9a944", bev2: "#a87b22", out: "#38260e" },
+        fourcolor: { edge: "#ededeb", hi: "#ffffff", body: "#f8f8f5", grain: "#ecece6", bev1: "#d4d4cc", bev2: "#b4b4aa", out: "#1e222e" },
+        parchment: { edge: "#d4bd8e", hi: "#ebdbb6", body: "#e0cca1", grain: "#ccb380", bev1: "#b89b67", bev2: "#967948", out: "#382414" },
+        neon:      { edge: "#24275c", hi: "#181a42", body: "#10112e", grain: "#171940", bev1: "#0a0b1f", bev2: "#060714", out: "#04040d" },
+        porcelain: { edge: "#dde6f5", hi: "#fcfdff", body: "#f4f7fc", grain: "#e5edf8", bev1: "#c6d4eb", bev2: "#9cb2d6", out: "#173361" },
+        retro:     { edge: "#e0e0d2", hi: "#fafaf0", body: "#f0f0e4", grain: "#e4e4d4", bev1: "#c4c4b4", bev2: "#969686", out: "#12121a" }
+      };
+      const st = stocks[themeKey] || stocks.basic;
+
+      // Pixel-chamfered 2px card silhouette
+      ctx.fillStyle = st.edge;
       ctx.fillRect(2, 0, SPRITE_W - 4, SPRITE_H);
       ctx.fillRect(1, 1, SPRITE_W - 2, SPRITE_H - 2);
       ctx.fillRect(0, 2, SPRITE_W, SPRITE_H - 4);
 
-      // Subtle ivory top highlight
-      ctx.fillStyle = "#fcf8ec";
+      // Highlight layer
+      ctx.fillStyle = st.hi;
       ctx.fillRect(2, 1, SPRITE_W - 4, SPRITE_H - 4);
       ctx.fillRect(1, 2, SPRITE_W - 2, SPRITE_H - 6);
 
-      // Inner linen paper grain
-      ctx.fillStyle = "#f7f1e1";
+      // Inner card stock body
+      ctx.fillStyle = st.body;
       ctx.fillRect(2, 2, SPRITE_W - 4, SPRITE_H - 5);
-      for (let y = 3; y < SPRITE_H - 4; y += 2) {
-        for (let x = 3 + ((y >> 1) & 1); x < SPRITE_W - 3; x += 3) {
-          if (((x * 13 + y * 7) & 15) === 0) {
-            ctx.fillStyle = "#ece3cc";
-            ctx.fillRect(x, y, 1, 1);
+
+      // Theme-specific paper/surface texture
+      if (themeKey === "neon") {
+        // Subtle CRT cyber scanlines
+        ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+        for (let y = 3; y < SPRITE_H - 4; y += 2) {
+          ctx.fillRect(2, y, SPRITE_W - 4, 1);
+        }
+      } else if (themeKey === "parchment") {
+        // Warm aged parchment vignette & subtle foxing speckles
+        ctx.fillStyle = "rgba(138, 102, 52, 0.22)";
+        ctx.fillRect(2, 2, SPRITE_W - 4, 2);
+        ctx.fillRect(2, SPRITE_H - 5, SPRITE_W - 4, 2);
+        ctx.fillRect(2, 2, 2, SPRITE_H - 5);
+        ctx.fillRect(SPRITE_W - 4, 2, 2, SPRITE_H - 5);
+        for (let y = 4; y < SPRITE_H - 5; y += 2) {
+          for (let x = 4; x < SPRITE_W - 4; x += 3) {
+            const h = (x * 19 + y * 11) & 31;
+            if (h === 0 || h === 7) {
+              ctx.fillStyle = h === 0 ? "#c2a570" : "#f0e2c0";
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      } else {
+        for (let y = 3; y < SPRITE_H - 4; y += 2) {
+          for (let x = 3 + ((y >> 1) & 1); x < SPRITE_W - 3; x += 3) {
+            if (((x * 13 + y * 7) & 15) === 0) {
+              ctx.fillStyle = st.grain;
+              ctx.fillRect(x, y, 1, 1);
+            }
           }
         }
       }
 
-      // Bottom warm thickness bevel
-      ctx.fillStyle = "#d5c9ab";
+      // Bottom card thickness bevel
+      ctx.fillStyle = st.bev1;
       ctx.fillRect(2, SPRITE_H - 3, SPRITE_W - 4, 2);
-      ctx.fillStyle = "#b8ab8e";
+      ctx.fillStyle = st.bev2;
       ctx.fillRect(2, SPRITE_H - 1, SPRITE_W - 4, 1);
 
-      // Crisp dark ink pixel outline
-      ctx.fillStyle = "#2b241d";
+      // Theme-specific bespoke inner frames & luxury trims (kept clear of top-left rank corners!)
+      if (themeKey === "noir") {
+        // Brushed 24K gold hairline perimeter frame + gleaming corner glints
+        ctx.fillStyle = "#8a6826";
+        ctx.fillRect(2, 1, SPRITE_W - 4, 1);
+        ctx.fillRect(2, SPRITE_H - 3, SPRITE_W - 4, 1);
+        ctx.fillRect(1, 2, 1, SPRITE_H - 5);
+        ctx.fillRect(SPRITE_W - 2, 2, 1, SPRITE_H - 5);
+        ctx.fillStyle = "#e6be63";
+        ctx.fillRect(2, 1, 5, 1); ctx.fillRect(1, 2, 1, 4);
+        ctx.fillRect(SPRITE_W - 7, 1, 5, 1); ctx.fillRect(SPRITE_W - 2, 2, 1, 4);
+        ctx.fillRect(2, SPRITE_H - 3, 5, 1); ctx.fillRect(1, SPRITE_H - 7, 1, 4);
+        ctx.fillRect(SPRITE_W - 7, SPRITE_H - 3, 5, 1); ctx.fillRect(SPRITE_W - 2, SPRITE_H - 7, 1, 4);
+      } else if (themeKey === "gilded") {
+        // 24K gold-foil edge rim + shimmering top/side corner flecks & delicate filigree!
+        ctx.fillStyle = "#d9a441";
+        ctx.fillRect(2, 1, SPRITE_W - 4, 1);
+        ctx.fillRect(2, SPRITE_H - 3, SPRITE_W - 4, 1);
+        ctx.fillRect(1, 2, 1, SPRITE_H - 5);
+        ctx.fillRect(SPRITE_W - 2, 2, 1, SPRITE_H - 5);
+        ctx.fillStyle = "#fff4bd";
+        ctx.fillRect(3, 1, 9, 1); ctx.fillRect(SPRITE_W - 12, 1, 9, 1);
+        ctx.fillRect(1, 3, 1, 7); ctx.fillRect(SPRITE_W - 2, SPRITE_H - 11, 1, 7);
+        if (mode === "simple") {
+          // Ornate bottom-right 24K corner ornament in Simple mode
+          ctx.fillStyle = "#d9a441";
+          ctx.fillRect(SPRITE_W - 9, SPRITE_H - 6, 6, 1);
+          ctx.fillRect(SPRITE_W - 4, SPRITE_H - 11, 1, 6);
+          ctx.fillStyle = "#ffe985";
+          ctx.fillRect(SPRITE_W - 6, SPRITE_H - 8, 2, 2);
+        } else {
+          // Delicate 24K filigree flourishes in top-right & bottom-left open corners
+          ctx.fillStyle = "#d9a441";
+          ctx.fillRect(SPRITE_W - 8, 3, 5, 1); ctx.fillRect(SPRITE_W - 4, 3, 1, 5);
+          ctx.fillRect(3, SPRITE_H - 5, 5, 1); ctx.fillRect(3, SPRITE_H - 9, 1, 5);
+          ctx.fillStyle = "#ffe985";
+          ctx.fillRect(SPRITE_W - 6, 5, 1, 1);
+          ctx.fillRect(5, SPRITE_H - 7, 1, 1);
+        }
+      } else if (themeKey === "parchment") {
+        // Aged tavern woodcut inner edge marks
+        ctx.fillStyle = "#9c7848";
+        ctx.fillRect(2, 1, SPRITE_W - 4, 1);
+        ctx.fillRect(1, 2, 1, SPRITE_H - 5);
+        ctx.fillRect(SPRITE_W - 2, 2, 1, SPRITE_H - 5);
+        ctx.fillRect(2, SPRITE_H - 4, SPRITE_W - 4, 1);
+        // Corner rivets
+        ctx.fillStyle = "#6e4e2a";
+        ctx.fillRect(SPRITE_W - 4, 3, 1, 1);
+        ctx.fillRect(3, SPRITE_H - 6, 1, 1);
+      } else if (themeKey === "neon") {
+        // Dual-tone glowing synthwave neon rim (Cyan top/left, Magenta bottom/right!)
+        ctx.fillStyle = "#26b8cc";
+        ctx.fillRect(2, 1, SPRITE_W - 4, 1);
+        ctx.fillRect(1, 2, 1, SPRITE_H - 5);
+        ctx.fillStyle = "#d93294";
+        ctx.fillRect(2, SPRITE_H - 3, SPRITE_W - 4, 1);
+        ctx.fillRect(SPRITE_W - 2, 2, 1, SPRITE_H - 5);
+        // Bright neon corner nodes
+        ctx.fillStyle = "#b8fcff";
+        ctx.fillRect(2, 1, 3, 1); ctx.fillRect(1, 2, 1, 2);
+        ctx.fillStyle = "#ffb8e6";
+        ctx.fillRect(SPRITE_W - 5, SPRITE_H - 3, 3, 1); ctx.fillRect(SPRITE_W - 2, SPRITE_H - 5, 1, 2);
+      } else if (themeKey === "porcelain") {
+        // Ming Dynasty cobalt inner corner brackets + delicate sakura dots
+        ctx.fillStyle = "#2b62b0";
+        ctx.fillRect(2, 1, SPRITE_W - 4, 1);
+        ctx.fillRect(2, SPRITE_H - 3, SPRITE_W - 4, 1);
+        ctx.fillRect(1, 2, 1, SPRITE_H - 5);
+        ctx.fillRect(SPRITE_W - 2, 2, 1, SPRITE_H - 5);
+        ctx.fillStyle = "#8cb8ed";
+        ctx.fillRect(SPRITE_W - 6, 3, 3, 1); ctx.fillRect(SPRITE_W - 4, 3, 1, 3);
+        ctx.fillRect(3, SPRITE_H - 5, 3, 1); ctx.fillRect(3, SPRITE_H - 7, 1, 3);
+        ctx.fillStyle = "#f285a7";
+        ctx.fillRect(SPRITE_W - 5, 4, 1, 1);
+        ctx.fillRect(4, SPRITE_H - 6, 1, 1);
+      } else if (themeKey === "retro") {
+        // Authentic 8-bit RPG beveled inner cartridge border!
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(2, 1, SPRITE_W - 4, 1);
+        ctx.fillRect(1, 2, 1, SPRITE_H - 5);
+        ctx.fillStyle = "#8d92a3";
+        ctx.fillRect(SPRITE_W - 2, 2, 1, SPRITE_H - 5);
+        ctx.fillRect(2, SPRITE_H - 4, SPRITE_W - 4, 1);
+        ctx.fillStyle = "#2b3042";
+        ctx.fillRect(2, SPRITE_H - 3, SPRITE_W - 4, 1);
+      }
+
+      // Crisp outer pixel outline
+      ctx.fillStyle = st.out;
       ctx.fillRect(2, 0, SPRITE_W - 4, 1);
       ctx.fillRect(2, SPRITE_H - 1, SPRITE_W - 4, 1);
       ctx.fillRect(0, 2, 1, SPRITE_H - 4);
@@ -2965,120 +3142,238 @@
       ctx.fillRect(SPRITE_W - 2, SPRITE_H - 2, 1, 1);
     }
 
-    function drawCourtPortrait(ctx, rank, suitId, col) {
-      const accent = (suitId === 1 || suitId === 3) ? "#e0a53a" : "#4b79a1";
-      const tunic = (suitId === 1 || suitId === 3) ? "#a82430" : "#223456";
-      const tunicDark = (suitId === 1 || suitId === 3) ? "#731520" : "#152138";
-      const skin = "#f0c8a0";
-      const skinSh = "#d3a175";
-      const hair = rank === 11 ? "#6b4326" : (rank === 12 ? "#c78e34" : "#4a382c");
+    function drawCourtPortrait(ctx, rank, suitId, col, themeKey = "basic") {
+      const isRedSuit = (suitId === 1 || suitId === 3);
+      // Theme-tailored court palettes
+      let boxOut = "#e8dec3", boxIn = "#fff9ea", boxRim = col, divider = "#d9a441";
+      let bgFill = isRedSuit ? "#f5e3df" : "#dfe6f0";
+      let accent = isRedSuit ? "#e0a53a" : "#4b79a1";
+      let tunic = isRedSuit ? "#a82430" : "#223456";
+      let tunicDark = isRedSuit ? "#731520" : "#152138";
+      let skin = "#f0c8a0", skinSh = "#d3a175", eyeCol = "#1b1d28";
+      let hair = rank === 11 ? "#6b4326" : (rank === 12 ? "#c78e34" : "#4a382c");
+      let crownMain = "#d99b26", crownHi = "#ffd966", collar = "#f5efe0";
+
+      if (themeKey === "noir") {
+        boxOut = "#2c2418"; boxIn = "#141722"; boxRim = "#d9aa43"; divider = "#f2cf72";
+        bgFill = isRedSuit ? "#2e141c" : "#1a2233";
+        tunic = isRedSuit ? "#b82338" : "#2d3b59";
+        tunicDark = isRedSuit ? "#6b111e" : "#192236";
+        accent = isRedSuit ? "#ffd166" : "#8fb8e6";
+        skin = "#e3c09d"; skinSh = "#ba9068"; collar = "#dce6f5";
+        hair = rank === 11 ? "#593e2e" : (rank === 12 ? "#e0b86c" : "#8f99ad");
+      } else if (themeKey === "gilded") {
+        boxOut = "#f0d37d"; boxIn = "#fffbf0"; boxRim = "#c99428"; divider = "#f5cb56";
+        bgFill = isRedSuit ? "#faebd2" : "#edf0f7";
+        tunic = isRedSuit ? "#a81829" : "#1a2b52";
+        tunicDark = isRedSuit ? "#6b0d19" : "#0f1a36";
+        crownMain = "#e6b02e"; crownHi = "#fff5b8"; accent = "#f5cb56";
+      } else if (themeKey === "fourcolor") {
+        // Distinct 4-suit court color coding!
+        const fcBg = ["#e1e5ed", "#fae1e4", "#dcf2e5", "#ddebfa"];
+        const fcTu = ["#222838", "#b81d30", "#167a44", "#1b58b8"];
+        const fcDk = ["#12151f", "#7a111e", "#0c4d2a", "#103778"];
+        const fcAc = ["#9aa8bd", "#f0b443", "#e6c34e", "#6bb5ff"];
+        bgFill = fcBg[suitId]; tunic = fcTu[suitId]; tunicDark = fcDk[suitId]; accent = fcAc[suitId];
+        boxRim = col;
+      } else if (themeKey === "parchment") {
+        boxOut = "#c4a774"; boxIn = "#e6d4ad"; boxRim = "#4a301b"; divider = "#8a6230";
+        bgFill = isRedSuit ? "#d9bfa0" : "#cfc09e";
+        tunic = isRedSuit ? "#872323" : "#3f3428";
+        tunicDark = isRedSuit ? "#571313" : "#261e16";
+        accent = "#c4943b"; skin = "#e0c094"; skinSh = "#bfa074";
+        hair = rank === 11 ? "#573b22" : (rank === 12 ? "#9e6b2b" : "#3d2c1e");
+        crownMain = "#b88428"; crownHi = "#e8c468"; collar = "#ede0c0"; eyeCol = "#26180d";
+      } else if (themeKey === "neon") {
+        boxOut = "#231a4d"; boxIn = "#0e1029"; boxRim = col; divider = isRedSuit ? "#ff42b3" : "#3cf2ff";
+        bgFill = isRedSuit ? "#291038" : "#0e2240";
+        tunic = isRedSuit ? "#c92083" : "#157e9c";
+        tunicDark = isRedSuit ? "#6b0e47" : "#0b4157";
+        accent = isRedSuit ? "#ffe042" : "#5effd2";
+        skin = "#e8c2ab"; skinSh = "#bd8f80"; collar = "#dff8ff";
+        hair = rank === 11 ? "#3cf2ff" : (rank === 12 ? "#ff6bd6" : "#b866ff");
+        crownMain = "#ffd842"; crownHi = "#ffffff";
+      } else if (themeKey === "porcelain") {
+        boxOut = "#c9d9f0"; boxIn = "#f7faff"; boxRim = "#184287"; divider = "#2b62b0";
+        bgFill = isRedSuit ? "#fcebf0" : "#e3edf9";
+        tunic = isRedSuit ? "#c72c54" : "#1c4a94";
+        tunicDark = isRedSuit ? "#851836" : "#102e61";
+        accent = isRedSuit ? "#f598b2" : "#6ea2e6";
+        hair = "#1b2438"; crownMain = "#d9aa38"; crownHi = "#fff0a8"; collar = "#ffffff";
+      } else if (themeKey === "retro") {
+        boxOut = "#8c92a6"; boxIn = "#fafaf2"; boxRim = "#141624"; divider = "#ffcc29";
+        bgFill = isRedSuit ? "#ffe6cf" : "#cfe8ff";
+        tunic = isRedSuit ? "#e0242c" : "#1e56d9";
+        tunicDark = isRedSuit ? "#961218" : "#11338a";
+        accent = "#ffcc29"; skin = "#ffd1a4"; skinSh = "#e0a16e";
+        hair = rank === 11 ? "#249e47" : (rank === 12 ? "#ffd029" : "#4a3322");
+        crownMain = "#ffae19"; crownHi = "#fff266"; collar = "#ffffff";
+      }
 
       // Framed court box
-      ctx.fillStyle = "#e8dec3";
+      ctx.fillStyle = boxOut;
       ctx.fillRect(10, 10, SPRITE_W - 20, SPRITE_H - 20);
-      ctx.fillStyle = "#fff9ea";
+      ctx.fillStyle = boxIn;
       ctx.fillRect(11, 11, SPRITE_W - 22, SPRITE_H - 22);
-      ctx.fillStyle = col;
+      ctx.fillStyle = boxRim;
       ctx.fillRect(10, 10, SPRITE_W - 20, 1);
       ctx.fillRect(10, SPRITE_H - 11, SPRITE_W - 20, 1);
       ctx.fillRect(10, 10, 1, SPRITE_H - 20);
       ctx.fillRect(SPRITE_W - 11, 10, 1, SPRITE_H - 20);
 
-      // Helper draws half portrait symmetrically rotated 180 for classic playing card charm
+      // Helper draws half portrait symmetrically rotated 180° for classic playing card charm
       const drawHalf = (flip) => {
         ctx.save();
         if (flip) {
           ctx.translate(SPRITE_W, SPRITE_H);
           ctx.rotate(Math.PI);
         }
-        // Subtle patterned backdrop behind head
-        ctx.fillStyle = (suitId === 1 || suitId === 3) ? "#f5e3df" : "#dfe6f0";
+        // Patterned backdrop behind head
+        ctx.fillStyle = bgFill;
         ctx.fillRect(11, 11, 24, 20);
 
-        // Crown / Hat
+        // Theme-specific backdrop textures inside portrait box
+        if (themeKey === "neon") {
+          ctx.fillStyle = isRedSuit ? "rgba(255,66,179,0.28)" : "rgba(60,242,255,0.24)";
+          for (let gy = 13; gy < 31; gy += 4) ctx.fillRect(11, gy, 24, 1);
+          for (let gx = 14; gx < 35; gx += 5) ctx.fillRect(gx, 11, 1, 20);
+        } else if (themeKey === "parchment") {
+          ctx.fillStyle = "rgba(74, 48, 27, 0.14)";
+          for (let gy = 12; gy < 30; gy += 3) ctx.fillRect(11, gy, 24, 1);
+        } else if (themeKey === "gilded") {
+          ctx.fillStyle = "#f2d67c";
+          ctx.fillRect(12, 12, 2, 1); ctx.fillRect(12, 12, 1, 2);
+          ctx.fillRect(32, 12, 2, 1); ctx.fillRect(33, 12, 1, 2);
+        } else if (themeKey === "porcelain") {
+          // Tiny sakura blossom accent in upper corner
+          ctx.fillStyle = "#f285a7";
+          ctx.fillRect(31, 13, 3, 1); ctx.fillRect(32, 12, 1, 3);
+          ctx.fillStyle = "#fff4f8";
+          ctx.fillRect(32, 13, 1, 1);
+        }
+
+        // Crown / Hat / Helm
         if (rank === 13) {
-          // King golden crown
-          ctx.fillStyle = "#d99b26";
+          ctx.fillStyle = crownMain;
           ctx.fillRect(17, 13, 12, 5);
-          ctx.fillStyle = "#ffd966";
+          ctx.fillStyle = crownHi;
           ctx.fillRect(17, 12, 2, 2);
           ctx.fillRect(22, 11, 2, 3);
           ctx.fillRect(27, 12, 2, 2);
           ctx.fillStyle = col;
           ctx.fillRect(22, 15, 2, 2);
+          if (themeKey === "gilded" || themeKey === "noir") {
+            ctx.fillStyle = "#5cf2e6";
+            ctx.fillRect(18, 15, 1, 1); ctx.fillRect(27, 15, 1, 1);
+          }
         } else if (rank === 12) {
-          // Queen tiara + veil
           ctx.fillStyle = accent;
           ctx.fillRect(18, 13, 10, 4);
-          ctx.fillStyle = "#ffe680";
+          ctx.fillStyle = crownHi;
           ctx.fillRect(22, 12, 2, 2);
           ctx.fillRect(19, 13, 2, 1);
           ctx.fillRect(25, 13, 2, 1);
-          ctx.fillStyle = "#fff5e0";
+          ctx.fillStyle = collar;
           ctx.fillRect(16, 17, 2, 8);
           ctx.fillRect(28, 17, 2, 8);
         } else {
-          // Jack feathered cap
-          ctx.fillStyle = tunic;
-          ctx.fillRect(17, 13, 12, 4);
-          ctx.fillStyle = "#ffd966";
-          ctx.fillRect(17, 16, 12, 1);
-          ctx.fillStyle = "#f2efe6";
-          ctx.fillRect(27, 11, 3, 4);
-          ctx.fillRect(29, 10, 2, 2);
+          if (themeKey === "parchment") {
+            // Medieval iron knight helm!
+            ctx.fillStyle = "#6e7378";
+            ctx.fillRect(17, 12, 12, 6);
+            ctx.fillStyle = "#a8aeb5";
+            ctx.fillRect(18, 13, 10, 2);
+            ctx.fillStyle = col;
+            ctx.fillRect(22, 10, 2, 3); // plume!
+          } else {
+            ctx.fillStyle = tunic;
+            ctx.fillRect(17, 13, 12, 4);
+            ctx.fillStyle = crownHi;
+            ctx.fillRect(17, 16, 12, 1);
+            ctx.fillStyle = collar;
+            ctx.fillRect(27, 11, 3, 4);
+            ctx.fillRect(29, 10, 2, 2);
+          }
         }
 
         // Hair
         ctx.fillStyle = hair;
         ctx.fillRect(17, 17, 12, 8);
 
+        // Retro 8-bit dark sprite outline around head
+        if (themeKey === "retro") {
+          ctx.fillStyle = "#141624";
+          ctx.fillRect(18, 17, 10, 9);
+        }
+
         // Face
         ctx.fillStyle = skin;
         ctx.fillRect(19, 18, 8, 7);
         ctx.fillStyle = skinSh;
         ctx.fillRect(19, 23, 8, 2);
-        // Eyes
-        ctx.fillStyle = "#1b1d28";
-        ctx.fillRect(20, 20, 1, 2);
-        ctx.fillRect(25, 20, 1, 2);
-        // Beard for King
+
+        // Eyes (or glowing cyberpunk visor for Neon!)
+        if (themeKey === "neon") {
+          ctx.fillStyle = "#090a1c";
+          ctx.fillRect(19, 20, 8, 2);
+          ctx.fillStyle = isRedSuit ? "#ff42b3" : "#3cf2ff";
+          ctx.fillRect(19, 20, 8, 1);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(20, 20, 2, 1);
+        } else {
+          ctx.fillStyle = eyeCol;
+          ctx.fillRect(20, 20, 1, 2);
+          ctx.fillRect(25, 20, 1, 2);
+        }
+
+        // Beard for King / Smile for Queen & Jack
         if (rank === 13) {
           ctx.fillStyle = hair;
           ctx.fillRect(19, 23, 8, 3);
           ctx.fillRect(21, 25, 4, 2);
-          ctx.fillStyle = "#1b1d28";
+          ctx.fillStyle = eyeCol;
           ctx.fillRect(21, 23, 4, 1);
         } else {
-          ctx.fillStyle = "#9c4e43";
+          ctx.fillStyle = themeKey === "neon" ? "#ff42b3" : "#9c4e43";
           ctx.fillRect(22, 23, 2, 1);
         }
 
         // Royal collar & shoulders
-        ctx.fillStyle = "#f5efe0";
+        ctx.fillStyle = collar;
         ctx.fillRect(16, 26, 14, 2);
         ctx.fillStyle = tunic;
         ctx.fillRect(13, 28, 20, 4);
         ctx.fillStyle = tunicDark;
         ctx.fillRect(13, 28, 3, 4);
         ctx.fillRect(30, 28, 3, 4);
-        // Gold trim stripe down center
-        ctx.fillStyle = "#ffd166";
+        ctx.fillStyle = crownHi;
         ctx.fillRect(22, 28, 2, 4);
-        // Tiny weapon/flower motif on side
+
+        // Side motif: Sword / Rose (or Chalice in Parchment / Laser Blade in Neon / Wand in Retro!)
         if (rank === 13) {
-          ctx.fillStyle = "#c8d0dc";
+          ctx.fillStyle = themeKey === "neon" ? "#3cf2ff" : (themeKey === "gilded" ? "#ffe485" : "#c8d0dc");
           ctx.fillRect(13, 14, 1, 16);
-          ctx.fillStyle = "#ffd166";
+          ctx.fillStyle = crownHi;
           ctx.fillRect(12, 22, 3, 1);
         } else if (rank === 12) {
-          ctx.fillStyle = "#3f8749";
-          ctx.fillRect(32, 20, 1, 9);
-          ctx.fillStyle = "#e05263";
-          ctx.fillRect(31, 18, 3, 3);
+          if (themeKey === "parchment") {
+            // Golden tavern chalice
+            ctx.fillStyle = "#d9a441";
+            ctx.fillRect(31, 19, 3, 3); ctx.fillRect(32, 22, 1, 4); ctx.fillRect(31, 26, 3, 1);
+          } else if (themeKey === "retro") {
+            // 8-Bit star wand
+            ctx.fillStyle = "#b87a3d"; ctx.fillRect(32, 20, 1, 9);
+            ctx.fillStyle = "#fff266"; ctx.fillRect(31, 18, 3, 3);
+          } else {
+            ctx.fillStyle = themeKey === "neon" ? "#5cffd6" : "#3f8749";
+            ctx.fillRect(32, 20, 1, 9);
+            ctx.fillStyle = themeKey === "neon" ? "#ff42b3" : (themeKey === "porcelain" ? "#f2799e" : "#e05263");
+            ctx.fillRect(31, 18, 3, 3);
+          }
         } else {
-          ctx.fillStyle = "#d99b26";
+          ctx.fillStyle = crownMain;
           ctx.fillRect(13, 15, 1, 15);
-          ctx.fillStyle = "#c8d0dc";
+          ctx.fillStyle = themeKey === "neon" ? "#ff42b3" : "#c8d0dc";
           ctx.fillRect(12, 13, 3, 3);
         }
 
@@ -3089,23 +3384,22 @@
       drawHalf(true);
 
       // Center ornate divider line
-      ctx.fillStyle = "#d9a441";
+      ctx.fillStyle = divider;
       ctx.fillRect(11, 31, SPRITE_W - 22, 2);
       ctx.fillStyle = col;
       ctx.fillRect(21, 31, 4, 2);
     }
 
-    function buildCardFace(suitId, rank, isJoker = false, jokerColor = 0) {
+    function buildCardFace(suitId, rank, isJoker = false, jokerColor = 0, themeKey = "basic") {
       const { c, ctx } = mkCanvas(SPRITE_W, SPRITE_H);
-      drawCardBase(ctx);
+      drawCardBase(ctx, themeKey, "classic");
 
       if (isJoker) {
-        const col = jokerColor === 0 ? "#bf2633" : "#1f3458";
-        const hi = jokerColor === 0 ? "#e6a435" : "#44a088";
-        // Decorative inner border
+        const jk = getFaceJokerColors(themeKey, jokerColor);
+        const col = jk.col, hi = jk.hi;
         ctx.fillStyle = col;
         ctx.fillRect(8, 8, SPRITE_W - 16, SPRITE_H - 16);
-        ctx.fillStyle = "#fcf8ec";
+        ctx.fillStyle = jk.bg;
         ctx.fillRect(9, 9, SPRITE_W - 18, SPRITE_H - 18);
         // Cute Jester Hat
         ctx.fillStyle = col;
@@ -3120,12 +3414,12 @@
         ctx.fillRect(21, 12, 4, 3);
         ctx.fillRect(33, 16, 3, 3);
         // Face
-        ctx.fillStyle = "#f2cfb0";
+        ctx.fillStyle = themeKey === "parchment" ? "#e0c094" : "#f2cfb0";
         ctx.fillRect(17, 27, 12, 10);
-        ctx.fillStyle = "#1b1d28";
+        ctx.fillStyle = themeKey === "neon" ? "#3cf2ff" : "#1b1d28";
         ctx.fillRect(19, 30, 2, 2);
         ctx.fillRect(25, 30, 2, 2);
-        ctx.fillStyle = "#bf2633";
+        ctx.fillStyle = col;
         ctx.fillRect(20, 34, 6, 1);
         ctx.fillRect(19, 33, 1, 1);
         ctx.fillRect(26, 33, 1, 1);
@@ -3141,11 +3435,15 @@
         return c;
       }
 
-      const col = SUITS[suitId].hex;
+      const col = getFaceSuitColor(themeKey, suitId);
       const rankStr = RANKS[rank];
+      const retroShadow = themeKey === "retro" ? "#96a0b5" : (themeKey === "noir" ? "#07080d" : null);
 
-      // Top-left rank & small pip (5x7 rank at y=2..8, 7x7 pip at y=10..16, clean margin from x=10 frame)
+      // Top-left rank & small pip
       const rx = rank === 10 ? 2 : 3;
+      if (retroShadow) {
+        drawTextPix(ctx, rankStr, rx + 1, 3, retroShadow);
+      }
       drawTextPix(ctx, rankStr, rx, 2, col);
       drawBitmap(ctx, SUIT_SMALL[suitId], 2, 10, col);
 
@@ -3153,43 +3451,93 @@
       ctx.save();
       ctx.translate(SPRITE_W, SPRITE_H);
       ctx.rotate(Math.PI);
+      if (retroShadow) {
+        drawTextPix(ctx, rankStr, rx + 1, 3, retroShadow);
+      }
       drawTextPix(ctx, rankStr, rx, 2, col);
       drawBitmap(ctx, SUIT_SMALL[suitId], 2, 10, col);
       ctx.restore();
 
       // Center artwork
       if (rank >= 11) {
-        drawCourtPortrait(ctx, rank, suitId, col);
-      } else if (rank === 1 && suitId === 0) {
-        // Ornate Ace of Spades!
-        drawBitmap(ctx, SUIT_LARGE[0], 14, 21, col, false, 2);
-        ctx.fillStyle = "#d9a441";
-        ctx.fillRect(18, 41, 10, 1);
-        ctx.fillRect(22, 33, 2, 2);
-        ctx.fillStyle = "#fcf8ec";
-        ctx.fillRect(21, 27, 2, 2);
+        drawCourtPortrait(ctx, rank, suitId, col, themeKey);
       } else if (rank === 1) {
-        drawBitmap(ctx, SUIT_LARGE[suitId], 14, 23, col, false, 2);
+        // Ornate Aces with theme-specific collector flourishes!
+        const ay = suitId === 0 ? 21 : 23;
+        if (themeKey === "gilded" || themeKey === "noir") {
+          // Subtle 24K gold diamond halo behind Aces
+          const gCol = themeKey === "noir" ? "#b88d35" : "#e6b84c";
+          ctx.fillStyle = gCol;
+          ctx.fillRect(13, 18, 20, 1); ctx.fillRect(13, 45, 20, 1);
+          ctx.fillRect(11, 20, 1, 24); ctx.fillRect(34, 20, 1, 24);
+          ctx.fillStyle = "#fff2b3";
+          ctx.fillRect(12, 19, 1, 1); ctx.fillRect(33, 19, 1, 1);
+          ctx.fillRect(12, 44, 1, 1); ctx.fillRect(33, 44, 1, 1);
+        } else if (themeKey === "neon") {
+          // Glowing synthwave cyber brackets around Aces
+          const glow = (suitId === 1 || suitId === 3) ? "rgba(255,66,179,0.28)" : "rgba(60,242,255,0.24)";
+          drawBitmap(ctx, SUIT_LARGE[suitId], 13, ay, glow, false, 2);
+          drawBitmap(ctx, SUIT_LARGE[suitId], 15, ay, glow, false, 2);
+          ctx.fillStyle = (suitId === 1 || suitId === 3) ? "#3cf2ff" : "#ff42b3";
+          ctx.fillRect(12, 18, 5, 1); ctx.fillRect(12, 18, 1, 5);
+          ctx.fillRect(29, 18, 5, 1); ctx.fillRect(33, 18, 1, 5);
+          ctx.fillRect(12, 45, 5, 1); ctx.fillRect(12, 41, 1, 5);
+          ctx.fillRect(29, 45, 5, 1); ctx.fillRect(33, 41, 1, 5);
+        } else if (themeKey === "porcelain") {
+          // Delicate sakura blossoms framing the Ace!
+          const drawPetal = (px, py) => {
+            ctx.fillStyle = "#f27ca0";
+            ctx.fillRect(px - 1, py, 3, 1); ctx.fillRect(px, py - 1, 1, 3);
+            ctx.fillStyle = "#fff5f8";
+            ctx.fillRect(px, py, 1, 1);
+          };
+          drawPetal(14, 19); drawPetal(31, 19); drawPetal(14, 44); drawPetal(31, 44);
+        } else if (themeKey === "parchment") {
+          ctx.fillStyle = "#9c7848";
+          ctx.fillRect(16, 18, 14, 1); ctx.fillRect(16, 45, 14, 1);
+          ctx.fillRect(22, 17, 2, 1); ctx.fillRect(22, 46, 2, 1);
+        } else if (themeKey === "retro") {
+          drawBitmap(ctx, SUIT_LARGE[suitId], 15, ay + 1, "#96a0b5", false, 2);
+        }
+
+        drawBitmap(ctx, SUIT_LARGE[suitId], 14, ay, col, false, 2);
+
+        if (suitId === 0) {
+          ctx.fillStyle = themeKey === "neon" ? "#ff42b3" : (themeKey === "porcelain" ? "#f27ca0" : "#d9a441");
+          ctx.fillRect(18, 41, 10, 1);
+          ctx.fillRect(22, 33, 2, 2);
+          ctx.fillStyle = themeKey === "noir" ? "#151822" : (themeKey === "neon" ? "#10112e" : "#fcf8ec");
+          ctx.fillRect(21, 27, 2, 2);
+        } else if (themeKey === "gilded") {
+          ctx.fillStyle = "#fff2b3";
+          ctx.fillRect(22, 31, 2, 2);
+        }
       } else {
         const pips = PIP_LAYOUTS[rank];
         const x0 = 6, y0 = 6, iw = SPRITE_W - 12, ih = SPRITE_H - 12;
         for (const [px, py, inv] of pips) {
           const sx = Math.round(x0 + px * iw - 4.5);
           const sy = Math.round(y0 + py * ih - 4.5);
+          if (themeKey === "retro") {
+            drawBitmap(ctx, SUIT_LARGE[suitId], sx + 1, sy + 1, "#96a0b5", !!inv, 1);
+          } else if (themeKey === "neon") {
+            const bloom = (suitId === 1 || suitId === 3) ? "rgba(255,66,179,0.22)" : "rgba(60,242,255,0.20)";
+            drawBitmap(ctx, SUIT_LARGE[suitId], sx + 1, sy, bloom, !!inv, 1);
+          }
           drawBitmap(ctx, SUIT_LARGE[suitId], sx, sy, col, !!inv, 1);
         }
       }
       return c;
     }
 
-    function buildSimpleCardFace(suitId, rank, isJoker = false, jokerColor = 0) {
+    function buildSimpleCardFace(suitId, rank, isJoker = false, jokerColor = 0, themeKey = "basic") {
       const { c, ctx } = mkCanvas(SPRITE_W, SPRITE_H);
-      drawCardBase(ctx);
+      drawCardBase(ctx, themeKey, "simple");
 
       if (isJoker) {
-        const col = jokerColor === 0 ? "#bf2633" : "#1f3458";
-        const hi = jokerColor === 0 ? "#e6a435" : "#44a088";
-        // Large top-left "J" + crisp centered pixel star emblem
+        const jk = getFaceJokerColors(themeKey, jokerColor);
+        const col = jk.col, hi = jk.hi;
+        if (themeKey === "retro") drawTextPix(ctx, "J", 5, 5, "#96a0b5", 2, 2);
         drawTextPix(ctx, "J", 4, 4, col, 2, 2);
         const cx = SPRITE_W >> 1;
         const cy = 35;
@@ -3208,25 +3556,58 @@
         }
         ctx.fillStyle = hi;
         ctx.fillRect(cx - 3, cy - 3, 6, 6);
-        ctx.fillStyle = "#fcf8ec";
+        ctx.fillStyle = jk.bg;
         ctx.fillRect(cx - 1, cy - 1, 2, 2);
         return c;
       }
 
-      const col = SUITS[suitId].hex;
+      const col = getFaceSuitColor(themeKey, suitId);
       const rankStr = RANKS[rank];
 
       // Large, bold top-left rank (2x pixel font: 10x14 for single char, 15x14 for 10)
       const rx = rank === 10 ? 3 : 4;
       const gap = rank === 10 ? 1 : 2;
+      if (themeKey === "retro") {
+        drawTextPix(ctx, rankStr, rx + 1, 5, "#96a0b5", 2, gap);
+      } else if (themeKey === "noir") {
+        drawTextPix(ctx, rankStr, rx + 1, 5, "#06070c", 2, gap);
+      }
       drawTextPix(ctx, rankStr, rx, 4, col, 2, gap);
 
       // Crisp suit icon directly to the right of the rank so stacked cards (Klondike / FreeCell) stay readable
       const suitX = rank === 10 ? 20 : 17;
       drawBitmap(ctx, SUIT_LARGE[suitId], suitX, 6, col, false, 1);
 
+      // Theme-signature accents behind/on the giant 24x24 center suit (zero compromise on clarity!)
+      if (themeKey === "retro") {
+        drawBitmap(ctx, SUIT_SIMPLE[suitId], 12, 24, "#96a0b5", false, 1);
+      } else if (themeKey === "neon") {
+        const glow = (suitId === 1 || suitId === 3) ? "rgba(255,66,179,0.28)" : "rgba(60,242,255,0.24)";
+        drawBitmap(ctx, SUIT_SIMPLE[suitId], 10, 23, glow, false, 1);
+        drawBitmap(ctx, SUIT_SIMPLE[suitId], 12, 23, glow, false, 1);
+        drawBitmap(ctx, SUIT_SIMPLE[suitId], 11, 22, glow, false, 1);
+        drawBitmap(ctx, SUIT_SIMPLE[suitId], 11, 24, glow, false, 1);
+      } else if (themeKey === "noir") {
+        drawBitmap(ctx, SUIT_SIMPLE[suitId], 12, 24, "#06070c", false, 1);
+      }
+
       // One singular large, crisp 24x24 suit icon centered on the card
       drawBitmap(ctx, SUIT_SIMPLE[suitId], 11, 23, col, false, 1);
+
+      // Delicate theme-signature micro-highlights
+      if (themeKey === "gilded") {
+        ctx.fillStyle = "#ffe985";
+        ctx.fillRect(22, 34, 2, 2);
+      } else if (themeKey === "noir") {
+        ctx.fillStyle = "#d9aa43";
+        ctx.fillRect(22, 34, 2, 2);
+      } else if (themeKey === "porcelain") {
+        // Tiny pink sakura blossom in bottom-right corner
+        ctx.fillStyle = "#f27ca0";
+        ctx.fillRect(37, 55, 3, 1); ctx.fillRect(38, 54, 1, 3);
+        ctx.fillStyle = "#fff5f8";
+        ctx.fillRect(38, 55, 1, 1);
+      }
       return c;
     }
 
@@ -4941,33 +5322,72 @@
       return c;
     }
 
-    function initAtlas() {
-      atlas.faceArr = new Array(66);
-      atlas.faceSimpleArr = new Array(66);
-      atlas.backMap = new Map();
+    function getFaceThemeEntry(themeKey) {
+      const key = FACE_THEMES[themeKey] ? themeKey : "basic";
+      if (!atlas.faceThemeCache) atlas.faceThemeCache = new Map();
+      let entry = atlas.faceThemeCache.get(key);
+      if (!entry) {
+        entry = {
+          classic: new Map(),
+          simple: new Map(),
+          classicArr: new Array(66),
+          simpleArr: new Array(66),
+          builtClassic: false,
+          builtSimple: false
+        };
+        atlas.faceThemeCache.set(key, entry);
+      }
+      return { key, entry };
+    }
+
+    function getFaceCardSprite(themeKey, mode, suit, rank, isJoker = false, jokerColor = 0) {
+      const { key, entry } = getFaceThemeEntry(themeKey);
+      const isSimple = mode === "simple";
+      const map = isSimple ? entry.simple : entry.classic;
+      const arr = isSimple ? entry.simpleArr : entry.classicArr;
+      const mapKey = isJoker ? `joker-${jokerColor ? 1 : 0}` : `${suit}-${rank}`;
+      let spr = map.get(mapKey);
+      if (!spr) {
+        spr = isSimple
+          ? buildSimpleCardFace(suit, rank, isJoker, jokerColor, key)
+          : buildCardFace(suit, rank, isJoker, jokerColor, key);
+        map.set(mapKey, spr);
+        arr[isJoker ? (64 + (jokerColor ? 1 : 0)) : ((suit << 4) | rank)] = spr;
+      }
+      return spr;
+    }
+
+    function ensureFaceThemeMode(themeKey, mode) {
+      const { key, entry } = getFaceThemeEntry(themeKey);
+      const isSimple = mode === "simple";
+      if (isSimple ? entry.builtSimple : entry.builtClassic) {
+        return isSimple ? entry.simpleArr : entry.classicArr;
+      }
       for (let s = 0; s < 4; s++) {
         for (let r = 1; r <= 13; r++) {
-          const fc = buildCardFace(s, r);
-          const fs = buildSimpleCardFace(s, r);
-          atlas.faces.set(`${s}-${r}`, fc);
-          atlas.facesSimple.set(`${s}-${r}`, fs);
-          const idx = (s << 4) | r;
-          atlas.faceArr[idx] = fc;
-          atlas.faceSimpleArr[idx] = fs;
+          getFaceCardSprite(key, mode, s, r, false, 0);
         }
       }
-      const j0 = buildCardFace(4, 0, true, 0);
-      const j1 = buildCardFace(4, 0, true, 1);
-      const js0 = buildSimpleCardFace(4, 0, true, 0);
-      const js1 = buildSimpleCardFace(4, 0, true, 1);
-      atlas.faces.set("joker-0", j0);
-      atlas.faces.set("joker-1", j1);
-      atlas.facesSimple.set("joker-0", js0);
-      atlas.facesSimple.set("joker-1", js1);
-      atlas.faceArr[64] = j0;
-      atlas.faceArr[65] = j1;
-      atlas.faceSimpleArr[64] = js0;
-      atlas.faceSimpleArr[65] = js1;
+      getFaceCardSprite(key, mode, 4, 0, true, 0);
+      getFaceCardSprite(key, mode, 4, 0, true, 1);
+      if (isSimple) entry.builtSimple = true;
+      else entry.builtClassic = true;
+      return isSimple ? entry.simpleArr : entry.classicArr;
+    }
+
+    function initAtlas() {
+      atlas.faceThemeCache = new Map();
+      atlas.backMap = new Map();
+      const basic = getFaceThemeEntry("basic").entry;
+      ensureFaceThemeMode("basic", "classic");
+      ensureFaceThemeMode("basic", "simple");
+      atlas.faces = basic.classic;
+      atlas.facesSimple = basic.simple;
+      atlas.faceArr = basic.classicArr;
+      atlas.faceSimpleArr = basic.simpleArr;
+      if (settings.faceTheme && settings.faceTheme !== "basic") {
+        ensureFaceThemeMode(settings.faceTheme, settings.front);
+      }
       atlas.backs = BACK_THEMES.map((b) => getBackSprite(b.id));
       Object.keys(FELT_THEMES).forEach(k => {
         atlas.feltTiles[k] = buildFeltTile(k);
@@ -4975,7 +5395,7 @@
     }
 
     function getFaceSprite(card) {
-      const arr = settings.front === "simple" ? atlas.faceSimpleArr : atlas.faceArr;
+      const arr = ensureFaceThemeMode(settings.faceTheme || "basic", settings.front);
       if (card.isJoker) return arr[64 + (card.jokerColor ? 1 : 0)];
       return arr[(card.suit << 4) | card.rank];
     }
@@ -21303,6 +21723,27 @@
 
     function equipFront(frontKey) {
       settings.front = frontKey === "simple" ? "simple" : "classic";
+      // Keep an active locked face-theme preview intact so players can toggle Classic <-> Simple while previewing!
+      if (customPreviewOverride && !customPreviewOverride.faceTheme) {
+        customPreviewOverride = null;
+      }
+      savePrefs();
+      syncSettingsUI();
+      sfx.flip(viewW * 0.5);
+      haptic(6);
+      if (appView === "custom") {
+        renderCustomization();
+        renderCustomPreview(wigClock);
+      } else if (appView === "store") {
+        renderStore();
+      }
+      return true;
+    }
+
+    function equipFaceTheme(faceKey) {
+      if (!FACE_THEMES[faceKey] || !isFaceThemeUnlocked(faceKey)) return false;
+      settings.faceTheme = faceKey;
+      ensureFaceThemeMode(faceKey, settings.front);
       customPreviewOverride = null;
       savePrefs();
       syncSettingsUI();
@@ -21311,6 +21752,8 @@
       if (appView === "custom") {
         renderCustomization();
         renderCustomPreview(wigClock);
+      } else if (appView === "store") {
+        renderStore();
       }
       return true;
     }
@@ -21354,8 +21797,8 @@
       return c;
     }
 
-    function makeFaceCanvas(suit, rank, style = "classic", cssW = 54, cssH = 75) {
-      const spr = (style === "simple" ? atlas.facesSimple : atlas.faces).get(`${suit}-${rank}`);
+    function makeFaceCanvas(suit, rank, style = "classic", cssW = 54, cssH = 75, themeKey = settings.faceTheme) {
+      const spr = getFaceCardSprite(themeKey || "basic", style, suit, rank, false, 0);
       const c = document.createElement("canvas");
       c.width = SPRITE_W;
       c.height = SPRITE_H;
@@ -21366,6 +21809,33 @@
       if (g && spr) {
         g.imageSmoothingEnabled = false;
         g.drawImage(spr, 0, 0, SPRITE_W, SPRITE_H);
+      }
+      return c;
+    }
+
+    function makeFaceFanCanvas(themeKey = "basic", style = settings.front, cssW = 114, cssH = 74) {
+      const W = 114, H = 74;
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      c.className = "pixel-art block mx-auto";
+      c.style.width = `${cssW}px`;
+      c.style.height = `${cssH}px`;
+      const g = c.getContext("2d");
+      if (g) {
+        g.imageSmoothingEnabled = false;
+        const cards = [
+          [0, 1, 2, 6],   // A♠
+          [2, 10, 22, 4], // 10♣
+          [3, 7, 42, 6],  // 7♦
+          [1, 13, 64, 4]  // K♥
+        ];
+        cards.forEach(([s, r, x, y]) => {
+          const spr = getFaceCardSprite(themeKey, style, s, r, false, 0);
+          g.fillStyle = "rgba(0,0,0,0.34)";
+          g.fillRect(x + 2, y + 3, SPRITE_W, SPRITE_H);
+          g.drawImage(spr, x, y, SPRITE_W, SPRITE_H);
+        });
       }
       return c;
     }
@@ -21414,13 +21884,16 @@
 
       const feltKey = (customPreviewOverride && customPreviewOverride.felt) || settings.felt;
       const backSpec = (customPreviewOverride && customPreviewOverride.back) || settings.back;
+      const faceThemeKey = (customPreviewOverride && customPreviewOverride.faceTheme) || settings.faceTheme || "basic";
+      const faceMode = settings.front === "simple" ? "simple" : "classic";
       const th = FELT_THEMES[feltKey] || FELT_THEMES.emerald;
+      const ft = FACE_THEMES[faceThemeKey] || FACE_THEMES.basic;
       const tile = atlas.feltTiles[feltKey] || buildFeltTile(feltKey);
       const bInfo = parseBackSpec(backSpec);
       const backSpr = getBackSprite(bInfo.key);
-      const faceMap = settings.front === "simple" ? atlas.facesSimple : atlas.faces;
-      const aceSpr = faceMap.get("0-1");
-      const kingSpr = faceMap.get("1-13");
+      const aceSpr = getFaceCardSprite(faceThemeKey, faceMode, 0, 1, false, 0);
+      const diaSpr = getFaceCardSprite(faceThemeKey, faceMode, 3, 7, false, 0);
+      const kingSpr = getFaceCardSprite(faceThemeKey, faceMode, 1, 13, false, 0);
 
       g.imageSmoothingEnabled = false;
       for (let y = 0; y < H; y += 48) {
@@ -21440,8 +21913,8 @@
       g.strokeRect(6.5, 6.5, W - 13, H - 13);
 
       // Left: Equipped / Previewed Card Back with live sparkle animation
-      const cw = 52, ch = 72;
-      const bx = 18, by = 16;
+      const cw = 48, ch = 67;
+      const bx = 13, by = 19;
       g.fillStyle = "rgba(0,0,0,0.34)";
       g.fillRect(bx + 3, by + 4, cw, ch);
       g.drawImage(backSpr, bx, by, cw, ch);
@@ -21449,15 +21922,21 @@
         drawBackSparkleOverlay(g, bx, by, cw, ch, bInfo.sparkle, 11, clock);
       }
 
-      // Middle: Two fanned sample card faces (A♠ and K♥)
+      // Middle: Three crisp fanned sample card faces (A♠, 7♦, K♥) showing Ace, suit color & court!
       if (aceSpr) {
-        const ax = 82, ay = 18;
+        const ax = 68, ay = 20;
         g.fillStyle = "rgba(0,0,0,0.32)";
         g.fillRect(ax + 3, ay + 4, cw, ch);
         g.drawImage(aceSpr, ax, ay, cw, ch);
       }
+      if (diaSpr) {
+        const dx = 92, dy = 18;
+        g.fillStyle = "rgba(0,0,0,0.32)";
+        g.fillRect(dx + 3, dy + 4, cw, ch);
+        g.drawImage(diaSpr, dx, dy, cw, ch);
+      }
       if (kingSpr) {
-        const kx = 114, ky = 14;
+        const kx = 116, ky = 16;
         g.fillStyle = "rgba(0,0,0,0.34)";
         g.fillRect(kx + 3, ky + 4, cw, ch);
         g.drawImage(kingSpr, kx, ky, cw, ch);
@@ -21466,14 +21945,22 @@
       // Right: Crisp HTML pixel-chip plaque matching the rest of the UI text boxes
       const plateInfo = PLATING_MAP.get(bInfo.plating);
       const backLabel = bInfo.def.name + (bInfo.plating !== "standard" && plateInfo ? ` · ${plateInfo.label}` : "");
+      const faceModeLbl = faceMode === "simple" ? "Simple" : "Classic";
       const isOverride = !!customPreviewOverride;
       const isLockedPrev = !!(customPreviewOverride && customPreviewOverride.locked);
-      const feltLine = `Felt: ${th.name}`;
+      const isFacePrev = !!(customPreviewOverride && customPreviewOverride.faceTheme);
+      const isFeltPrev = !!(customPreviewOverride && customPreviewOverride.felt);
+      const titleLine = isFacePrev
+        ? `${ft.name} · ${faceModeLbl}`
+        : (isFeltPrev ? th.name : backLabel);
+      const midLine = isFacePrev
+        ? `Felt: ${th.name}`
+        : (isFeltPrev ? `Deck: ${bInfo.def.name}` : `Felt: ${th.name}`);
       const hasNote = !!(customPreviewOverride && customPreviewOverride.note);
       const subLine = hasNote
         ? customPreviewOverride.note
-        : `Faces: ${settings.front === "simple" ? "Simple (Bold)" : "Classic"}`;
-      const plaqueKey = `${isOverride ? 1 : 0}|${isLockedPrev ? 1 : 0}|${backLabel}|${feltLine}|${subLine}`;
+        : `Faces: ${ft.name} · ${faceModeLbl}`;
+      const plaqueKey = `${isOverride ? 1 : 0}|${isLockedPrev ? 1 : 0}|${titleLine}|${midLine}|${subLine}`;
       if (plaqueKey !== lastPreviewPlaqueKey) {
         lastPreviewPlaqueKey = plaqueKey;
         if (customPreviewPlaque) {
@@ -21487,8 +21974,8 @@
             : (isOverride ? "LIVE PREVIEW" : "LIVE TABLETOP PREVIEW");
           customPreviewKicker.className = `text-[9px] font-bold uppercase tracking-wider leading-tight truncate ${isLockedPrev ? "text-amber-300" : "text-emerald-300"}`;
         }
-        if (customPreviewTitle) customPreviewTitle.textContent = backLabel;
-        if (customPreviewFelt) customPreviewFelt.textContent = feltLine;
+        if (customPreviewTitle) customPreviewTitle.textContent = titleLine;
+        if (customPreviewFelt) customPreviewFelt.textContent = midLine;
         if (customPreviewSub) {
           customPreviewSub.textContent = subLine;
           customPreviewSub.className = `text-[10px] leading-tight truncate ${hasNote ? (isLockedPrev ? "font-bold text-amber-300" : "font-bold text-emerald-300") : "text-[#bfb499]"}`;
@@ -21655,6 +22142,7 @@
         // Customization Menu Item
         const mastery = getMasteryUnlockCounts();
         const bInfo = parseBackSpec(settings.back);
+        const faceName = (FACE_THEMES[settings.faceTheme] || FACE_THEMES.basic).name;
         const feltName = (FELT_THEMES[settings.felt] || FELT_THEMES.emerald).name;
         const newCount = storeState.newUnlocks.length;
         homeGameList.appendChild(makeHomeMenuCard({
@@ -21668,7 +22156,7 @@
             ? "px-1.5 py-0.5 rounded bg-amber-400 text-[#1b160d] text-[10px] font-bold uppercase tracking-wider pulse-cta"
             : "px-1.5 py-0.5 rounded bg-emerald-300/15 border border-emerald-300/40 text-[10px] font-bold uppercase tracking-wider text-emerald-200",
           subtitle: "Card Backs · Card Faces · Felt Tables",
-          detail: `${bInfo.def.name} · ${settings.front === "simple" ? "Simple" : "Classic"} · ${feltName}`,
+          detail: `${bInfo.def.name} · ${faceName} (${settings.front === "simple" ? "Simple" : "Classic"}) · ${feltName}`,
           onClick: () => {
             sfx.unlock();
             sfx.flip(viewW * 0.5);
@@ -22372,46 +22860,136 @@
         });
         customContent.appendChild(secMast);
       } else if (customTab === "faces") {
-        const faceDefs = [
-          {
-            id: "classic",
-            title: "Classic Deck",
-            sub: "Traditional illustrated court portraits & vintage pip layouts",
-            samples: [[0, 1], [1, 13], [2, 10], [3, 7]]
-          },
-          {
-            id: "simple",
-            title: "Simple High-Clarity",
-            sub: "Extra-bold corner ranks & clean jumbo center suit for quick scanning",
-            samples: [[0, 1], [1, 13], [2, 10], [3, 7]]
-          }
+        // 1. Face Layout Mode Toggle (Classic vs Simple — applies to Basic and every Boutique/VIP Face Theme!)
+        const modeBox = document.createElement("div");
+        modeBox.className = "rounded-lg border border-amber-200/25 bg-[#0c1d16]/92 p-3 space-y-2";
+        modeBox.innerHTML = `<div class="flex items-center justify-between gap-2"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Face Layout Mode</h2><span class="text-[10px] text-[#b9ae95]">Applies to all face styles</span></div>`;
+        const modeGrid = document.createElement("div");
+        modeGrid.className = "grid grid-cols-2 gap-2";
+        const modeOpts = [
+          { id: "classic", title: "Classic", sub: "Court portraits & full pips" },
+          { id: "simple",  title: "Simple",  sub: "Jumbo ranks & giant suit" }
         ];
-        faceDefs.forEach(fd => {
-          const isEq = settings.front === fd.id;
+        modeOpts.forEach(mo => {
+          const active = settings.front === mo.id;
+          const mBtn = document.createElement("button");
+          mBtn.type = "button";
+          mBtn.dataset.frontMode = mo.id;
+          mBtn.className = "rounded-md border px-2.5 py-2 text-left transition-colors " + (
+            active
+              ? "border-amber-300 bg-amber-300/20 text-[#f5eedc] shadow"
+              : "border-white/15 bg-black/25 text-[#d6cbb2] hover:border-amber-200/50"
+          );
+          mBtn.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="text-xs font-bold ${active ? "text-amber-200" : "text-[#f5eedc]"}">${mo.title}</span>${active ? `<span class="text-[9px] font-bold uppercase text-amber-300">Active</span>` : ""}</div><div class="text-[10px] text-[#bfb499] leading-tight mt-0.5">${mo.sub}</div>`;
+          mBtn.addEventListener("click", () => {
+            sfx.unlock();
+            equipFront(mo.id);
+          });
+          modeGrid.appendChild(mBtn);
+        });
+        modeBox.appendChild(modeGrid);
+        customContent.appendChild(modeBox);
+
+        const activeFaceTheme = settings.faceTheme || "basic";
+        const curMode = settings.front === "simple" ? "simple" : "classic";
+        const samples = [[0, 1], [1, 13], [2, 10], [3, 7]]; // A♠, K♥, 10♣, 7♦
+
+        const renderFaceCard = (ft) => {
+          const unlocked = isFaceThemeUnlocked(ft.id);
+          const isEq = activeFaceTheme === ft.id;
           const card = document.createElement("div");
-          card.className = "rounded-lg border p-3.5 space-y-3 cursor-pointer transition-colors " + (
+          card.className = "rounded-lg border p-3 space-y-2.5 cursor-pointer transition-colors " + (
             isEq
               ? "border-amber-300 bg-[#1a3f2f]/95 shadow-lg"
-              : "border-white/15 bg-[#0d1f18]/88 hover:border-amber-200/50"
+              : (unlocked
+                ? "border-purple-300/35 bg-[#0d1f18]/88 hover:border-amber-200/60"
+                : "border-white/15 bg-[#0c1a15]/85 hover:border-purple-300/50")
           );
+
           const hdr = document.createElement("div");
-          hdr.className = "flex items-center justify-between gap-2";
-          hdr.innerHTML = `<div><div class="text-sm font-bold text-[#f5eedc]">${fd.title}</div><div class="text-[11px] text-[#d6cbb2]">${fd.sub}</div></div><span class="${isEq ? "px-2 py-1 rounded bg-amber-300 text-[#1b160d] text-[10px] font-bold uppercase tracking-wider shrink-0" : "pixel-btn px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider shrink-0"}">${isEq ? "✓ Equipped" : "Equip"}</span>`;
+          hdr.className = "flex items-start justify-between gap-2";
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "min-w-0";
+          const titleRow = document.createElement("div");
+          titleRow.className = "flex items-center gap-1.5 flex-wrap";
+          const nm = document.createElement("span");
+          nm.className = "text-sm font-bold text-[#f5eedc]";
+          nm.textContent = ft.name;
+          titleRow.appendChild(nm);
+          if (ft.vip) {
+            const vb = document.createElement("span");
+            vb.className = "px-1.5 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[8px] font-bold uppercase tracking-wider";
+            vb.textContent = "VIP ONLY";
+            titleRow.appendChild(vb);
+          }
+          titleWrap.appendChild(titleRow);
+          const sub = document.createElement("div");
+          sub.className = "text-[11px] text-[#d6cbb2] leading-snug mt-0.5";
+          sub.textContent = ft.desc;
+          titleWrap.appendChild(sub);
+          hdr.appendChild(titleWrap);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = isEq
+            ? "px-2.5 py-1 rounded bg-amber-300 text-[#1b160d] text-[10px] font-bold uppercase tracking-wider shrink-0"
+            : (unlocked
+              ? "pixel-btn active px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider shrink-0"
+              : "pixel-btn px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-purple-200 border-purple-300/40 shrink-0");
+          btn.textContent = isEq ? "✓ Equipped" : (unlocked ? "Equip" : (ft.vip ? "VIP Pack →" : `${ft.price} · Store →`));
+          btn.addEventListener("click", ev => {
+            ev.stopPropagation();
+            sfx.unlock();
+            if (unlocked) {
+              equipFaceTheme(ft.id);
+            } else {
+              openStore(returnViewAfterMeta === "game");
+            }
+          });
+          hdr.appendChild(btn);
           card.appendChild(hdr);
 
           const row = document.createElement("div");
-          row.className = "flex items-center justify-around gap-2 py-1";
-          fd.samples.forEach(([s, r]) => {
-            row.appendChild(makeFaceCanvas(s, r, fd.id, 62, 86));
+          row.className = "flex items-center justify-around gap-1.5 py-0.5";
+          samples.forEach(([s, r]) => {
+            const cv = makeFaceCanvas(s, r, curMode, 60, 84, ft.id);
+            if (!unlocked) cv.style.opacity = "0.88";
+            row.appendChild(cv);
           });
           card.appendChild(row);
 
           card.addEventListener("click", () => {
             sfx.unlock();
-            equipFront(fd.id);
+            if (unlocked) {
+              equipFaceTheme(ft.id);
+            } else {
+              const note = ft.vip ? `VIP Pack Exclusive (${STORE_PRODUCTS.vipBundle.price})` : `${ft.price} in Store`;
+              customPreviewOverride = { faceTheme: ft.id, locked: true, note };
+              sfx.hoverTick(viewW * 0.5, 5);
+              haptic(4);
+              renderCustomPreview(wigClock);
+            }
           });
-          customContent.appendChild(card);
+          return card;
+        };
+
+        // 2. Starter Face (Basic)
+        const secStarterF = document.createElement("div");
+        secStarterF.className = "space-y-2";
+        secStarterF.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Starter Face</h2><span class="text-[10px] text-[#b9ae95]">Always Unlocked</span></div>`;
+        secStarterF.appendChild(renderFaceCard(FACE_THEMES.basic));
+        customContent.appendChild(secStarterF);
+
+        // 3. Boutique Card Faces (2 VIP Pack Exclusives + 5 Individual $0.99 Themes)
+        const premFaces = FACE_THEME_IDS.filter(k => FACE_THEMES[k].source !== "starter").map(k => FACE_THEMES[k]);
+        const ownedPremFaces = premFaces.filter(ft => isFaceThemeUnlocked(ft.id)).length;
+        const secPremF = document.createElement("div");
+        secPremF.className = "space-y-2.5 pt-1";
+        secPremF.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-purple-200">Boutique Card Faces</h2><span class="text-[10px] text-[#b9ae95]">${ownedPremFaces}/${premFaces.length} Owned</span></div>`;
+        premFaces.forEach(ft => {
+          secPremF.appendChild(renderFaceCard(ft));
         });
+        customContent.appendChild(secPremF);
       } else if (customTab === "felts") {
         const starterKeys = Object.keys(FELT_THEMES).filter(k => FELT_THEMES[k].source === "starter");
         const storeKeys = Object.keys(FELT_THEMES).filter(k => FELT_THEMES[k].source !== "starter");
@@ -22754,7 +23332,7 @@
       topBar.appendChild(utilRow);
       storeContent.appendChild(topBar);
 
-      // 2. Featured Bundle: Remove Ads + VIP Table Pack ($3.99) — 4 VIP-Exclusive Cosmetics!
+      // 2. Featured Bundle: Remove Ads + VIP Table Pack ($3.99) — 6 VIP-Exclusive Cosmetics!
       const vip = STORE_PRODUCTS.vipBundle;
       const vipOwned = storeState.removeAds;
       const vipCard = document.createElement("div");
@@ -22773,59 +23351,49 @@
         </div>
       `;
 
-      // Preview strip of the 2 VIP-Exclusive Backs + 2 VIP-Exclusive Felts (tap to equip once owned!)
+      // 3x2 Showcase of the 6 VIP-Exclusive items (2 Backs + 2 Faces + 2 Felts; tap to equip once owned!)
       const vipShowcase = document.createElement("div");
-      vipShowcase.className = "grid grid-cols-4 gap-2 items-center bg-black/25 rounded p-2 border border-amber-200/20";
+      vipShowcase.className = "grid grid-cols-3 gap-2 items-center bg-black/25 rounded p-2 border border-amber-200/20";
       const vipBackIds = PREMIUM_BACK_DEFS.filter(d => d.vip).map(d => d.id);
+      const vipFaceIds = FACE_THEME_IDS.filter(k => FACE_THEMES[k].vip);
       const vipFeltIds = Object.keys(FELT_THEMES).filter(k => FELT_THEMES[k].vip);
-      vipBackIds.forEach(bid => {
-        const isEq = normalizeBackSpec(settings.back) === bid;
+      const addVipCell = (kindLbl, canvasEl, name, isEq, onEquip) => {
         const col = document.createElement("button");
         col.type = "button";
-        col.className = "flex flex-col items-center gap-1 rounded p-1 transition-colors " + (
+        col.className = "flex flex-col items-center gap-1 rounded p-1.5 transition-colors " + (
           vipOwned
             ? (isEq ? "bg-amber-300/20 ring-1 ring-amber-300 cursor-pointer" : "hover:bg-white/5 cursor-pointer")
             : "cursor-default"
         );
-        col.appendChild(makeBackCanvas(bid, 44, 62, true));
+        const kTag = document.createElement("span");
+        kTag.className = "text-[8px] font-bold uppercase tracking-wider text-amber-300/80";
+        kTag.textContent = kindLbl;
+        col.appendChild(kTag);
+        col.appendChild(canvasEl);
         const cap = document.createElement("span");
         cap.className = "text-[9px] text-amber-100 text-center leading-tight";
-        cap.textContent = PREMIUM_BACK_MAP.get(bid)?.name || bid;
+        cap.textContent = name;
         col.appendChild(cap);
         if (vipOwned) {
           const stLbl = document.createElement("span");
           stLbl.className = isEq ? "text-[8px] font-bold uppercase text-amber-300" : "text-[8px] uppercase text-emerald-300";
           stLbl.textContent = isEq ? "✓ Equipped" : "Equip";
           col.appendChild(stLbl);
-          col.addEventListener("click", () => { sfx.unlock(); equipBack(bid); });
+          col.addEventListener("click", () => { sfx.unlock(); onEquip(); });
         }
         vipShowcase.appendChild(col);
+      };
+      vipBackIds.forEach(bid => {
+        addVipCell("Back", makeBackCanvas(bid, 38, 53, true), PREMIUM_BACK_MAP.get(bid)?.name || bid, normalizeBackSpec(settings.back) === bid, () => equipBack(bid));
+      });
+      vipFaceIds.forEach(fid => {
+        addVipCell("Face", makeFaceFanCanvas(fid, settings.front, 78, 51), FACE_THEMES[fid]?.name || fid, settings.faceTheme === fid, () => equipFaceTheme(fid));
       });
       vipFeltIds.forEach(fid => {
-        const isEq = settings.felt === fid;
-        const col = document.createElement("button");
-        col.type = "button";
-        col.className = "flex flex-col items-center gap-1 rounded p-1 transition-colors " + (
-          vipOwned
-            ? (isEq ? "bg-amber-300/20 ring-1 ring-amber-300 cursor-pointer" : "hover:bg-white/5 cursor-pointer")
-            : "cursor-default"
-        );
         const fcv = makeFeltCanvas(fid, 66, 44);
         fcv.style.width = "66px";
         fcv.style.height = "44px";
-        col.appendChild(fcv);
-        const cap = document.createElement("span");
-        cap.className = "text-[9px] text-amber-100 text-center leading-tight";
-        cap.textContent = FELT_THEMES[fid]?.name || fid;
-        col.appendChild(cap);
-        if (vipOwned) {
-          const stLbl = document.createElement("span");
-          stLbl.className = isEq ? "text-[8px] font-bold uppercase text-amber-300" : "text-[8px] uppercase text-emerald-300";
-          stLbl.textContent = isEq ? "✓ Equipped" : "Equip";
-          col.appendChild(stLbl);
-          col.addEventListener("click", () => { sfx.unlock(); equipFelt(fid); });
-        }
-        vipShowcase.appendChild(col);
+        addVipCell("Felt", fcv, FELT_THEMES[fid]?.name || fid, settings.felt === fid, () => equipFelt(fid));
       });
       vipCard.appendChild(vipShowcase);
 
@@ -22840,7 +23408,7 @@
       vipBtn.addEventListener("click", () => {
         sfx.unlock();
         StoreBridge.purchase(vip.sku);
-        showUnlockToast("★ VIP TABLE PACK UNLOCKED!", "Ad banner removed + 4 VIP-Exclusive themes ready!", false, 4200);
+        showUnlockToast("★ VIP TABLE PACK UNLOCKED!", "Ad banner removed + 6 VIP-Exclusive themes ready!", false, 4200);
         renderStore();
       });
       vipCard.appendChild(vipBtn);
@@ -22893,7 +23461,65 @@
       secB.appendChild(gridB);
       storeContent.appendChild(secB);
 
-      // 4. Individual Luxury Felt Tables ($0.99 each — completely separate from VIP Pack!)
+      // 4. Individual Boutique Card Faces ($0.99 each — both Classic & Simple included!)
+      const secFc = document.createElement("div");
+      secFc.className = "space-y-2";
+      const fcHdr = document.createElement("div");
+      fcHdr.className = "flex items-center justify-between gap-2";
+      fcHdr.innerHTML = `<div><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Boutique Card Faces</h2><div class="text-[10px] text-[#b9ae95]">Includes both Classic & Simple · $0.99 Each</div></div>`;
+      const fcModeToggle = document.createElement("button");
+      fcModeToggle.type = "button";
+      fcModeToggle.className = "pixel-btn px-2 py-1 rounded text-[9px] font-bold uppercase tracking-wider shrink-0";
+      fcModeToggle.textContent = settings.front === "simple" ? "Mode: Simple ⇄" : "Mode: Classic ⇄";
+      fcModeToggle.addEventListener("click", () => {
+        sfx.unlock();
+        equipFront(settings.front === "simple" ? "classic" : "simple");
+      });
+      fcHdr.appendChild(fcModeToggle);
+      secFc.appendChild(fcHdr);
+
+      const gridFc = document.createElement("div");
+      gridFc.className = "grid grid-cols-2 gap-2.5";
+      FACE_THEME_IDS.filter(k => FACE_THEMES[k].source !== "starter" && !FACE_THEMES[k].vip).forEach(k => {
+        const ft = FACE_THEMES[k];
+        const owned = isSkuOwned(ft.sku);
+        const isEq = settings.faceTheme === k;
+        const card = document.createElement("div");
+        card.className = "rounded-lg border border-white/15 bg-[#0d1f18]/90 p-2.5 flex flex-col items-center gap-1.5 text-center";
+        card.appendChild(makeFaceFanCanvas(k, settings.front, 114, 74));
+        const nm = document.createElement("div");
+        nm.className = "text-xs font-bold text-[#f5eedc]";
+        nm.textContent = ft.name;
+        card.appendChild(nm);
+        const ds = document.createElement("div");
+        ds.className = "text-[10px] text-[#bfb499] leading-snug min-h-[26px]";
+        ds.textContent = ft.desc;
+        card.appendChild(ds);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.sku = ft.sku;
+        btn.className = isEq
+          ? "w-full py-1.5 rounded bg-amber-300 text-[#1b160d] text-[10px] font-bold uppercase tracking-wider"
+          : (owned ? "pixel-btn active w-full py-1.5 rounded text-[10px] font-bold uppercase tracking-wider" : "pixel-btn w-full py-1.5 rounded text-[10px] font-bold uppercase tracking-wider text-amber-200 border-amber-300/40");
+        btn.textContent = isEq ? "✓ Equipped" : (owned ? "Equip Now" : `Unlock · ${ft.price}`);
+        btn.addEventListener("click", () => {
+          sfx.unlock();
+          if (owned) {
+            equipFaceTheme(k);
+          } else {
+            StoreBridge.purchase(ft.sku);
+            equipFaceTheme(k);
+            showUnlockToast("✦ CARD FACE UNLOCKED!", `${ft.name} equipped (Classic & Simple ready)!`, false, 3200);
+            renderStore();
+          }
+        });
+        card.appendChild(btn);
+        gridFc.appendChild(card);
+      });
+      secFc.appendChild(gridFc);
+      storeContent.appendChild(secFc);
+
+      // 5. Individual Luxury Felt Tables ($0.99 each — completely separate from VIP Pack!)
       const secF = document.createElement("div");
       secF.className = "space-y-2";
       secF.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Luxury Felt Tables</h2><span class="text-[10px] text-[#b9ae95]">$0.99 Each</span></div>`;
@@ -23093,8 +23719,9 @@
         const bInfo = parseBackSpec(settings.back);
         const plateInfo = PLATING_MAP.get(bInfo.plating);
         const backTxt = bInfo.def.name + (bInfo.plating !== "standard" && plateInfo ? ` (${plateInfo.label})` : "");
+        const faceName = (FACE_THEMES[settings.faceTheme] || FACE_THEMES.basic).name;
         const frontTxt = settings.front === "simple" ? "Simple" : "Classic";
-        styleSum.textContent = `${feltName} · ${frontTxt} · ${backTxt}`;
+        styleSum.textContent = `${feltName} · ${faceName} (${frontTxt}) · ${backTxt}`;
       }
       const hapBtn = document.getElementById("toggle-haptics");
       hapBtn.textContent = settings.haptics ? "ON" : "OFF";
