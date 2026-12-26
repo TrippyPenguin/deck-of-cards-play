@@ -5038,38 +5038,6 @@
       return c;
     }
 
-    // Narrow-screen Spider Classic hybrid face: preserves authentic Classic art below while giving
-    // stacked cards a bold, theme-matched 2x rank + medium suit header strip along the top edge.
-    function buildSpiderHeaderFace(suitId, rank, themeKey = "basic") {
-      const { c, ctx } = mkCanvas(SPRITE_W, SPRITE_H);
-      drawCardBase(ctx, themeKey, "simple", suitId);
-
-      // Copy authentic Classic lower body so exposed slivers below the header strip stay seamless
-      const classicSpr = getFaceCardSprite(themeKey, "classic", suitId, rank, false, 0);
-      ctx.drawImage(classicSpr, 2, 20, SPRITE_W - 4, SPRITE_H - 23, 2, 20, SPRITE_W - 4, SPRITE_H - 23);
-
-      // Subtle hairline rule separating the enlarged Spider header strip from the Classic body
-      const isDark = (themeKey === "nebula" || themeKey === "noir" || themeKey === "neon");
-      ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.13)" : "rgba(0, 0, 0, 0.10)";
-      ctx.fillRect(2, 19, SPRITE_W - 4, 1);
-
-      const col = getFaceSuitColor(themeKey, suitId);
-      const rankStr = RANKS[rank];
-      const rx = rank === 10 ? 2 : 3;
-      const ry = themeKey === "retro" ? 4 : 3;
-      const gap = rank === 10 ? 1 : 2;
-      if (themeKey === "retro") {
-        drawTextPix(ctx, rankStr, rx + 1, ry + 1, "#10121a", 2, gap, themeKey);
-      } else if (themeKey === "noir" || themeKey === "nebula") {
-        drawTextPix(ctx, rankStr, rx + 1, ry + 1, themeKey === "nebula" ? "#040412" : "#05060a", 2, gap, themeKey);
-      }
-      drawTextPix(ctx, rankStr, rx, ry, col, 2, gap, themeKey);
-
-      const suitX = rank === 10 ? (themeKey === "retro" ? 21 : 19) : (themeKey === "retro" ? 17 : 16);
-      drawThemedSuit(ctx, themeKey, suitId, "md", suitX, ry + 2, col, false, 1);
-      return c;
-    }
-
     // =========================================================================
     // BESPOKE FULL-CANVAS PIXEL-ART CARD BACK ENGINE (40 Unique Collector Backs)
     // Inner art canvas: x = 3..42 (40px), y = 3..60 (58px) inside 46x64 sprite
@@ -6791,24 +6759,12 @@
           simple: new Map(),
           classicArr: new Array(66),
           simpleArr: new Array(66),
-          spiderClassicArr: new Array(66),
           builtClassic: false,
           builtSimple: false
         };
         atlas.faceThemeCache.set(key, entry);
       }
       return { key, entry };
-    }
-
-    function getSpiderHeaderSprite(themeKey, suit, rank) {
-      const { key, entry } = getFaceThemeEntry(themeKey);
-      const idx = (suit << 4) | rank;
-      let spr = entry.spiderClassicArr[idx];
-      if (!spr) {
-        spr = buildSpiderHeaderFace(suit, rank, key);
-        entry.spiderClassicArr[idx] = spr;
-      }
-      return spr;
     }
 
     function getFaceCardSprite(themeKey, mode, suit, rank, isJoker = false, jokerColor = 0) {
@@ -6866,22 +6822,7 @@
     }
 
     function getFaceSprite(card) {
-      const themeKey = settings.faceTheme || "basic";
-      if (
-        !card.isJoker &&
-        activeGame &&
-        activeGame.id === "spider" &&
-        activeGame.useCompactHeader &&
-        settings.front === "classic" &&
-        card.owner &&
-        card.owner.zone === "tableau"
-      ) {
-        const col = activeGame.tableau[card.owner.idx];
-        if (col && card.owner.row < col.length - 1) {
-          return getSpiderHeaderSprite(themeKey, card.suit, card.rank);
-        }
-      }
-      const arr = ensureFaceThemeMode(themeKey, settings.front);
+      const arr = ensureFaceThemeMode(settings.faceTheme || "basic", settings.front);
       if (card.isJoker) return arr[64 + (card.jokerColor ? 1 : 0)];
       return arr[(card.suit << 4) | card.rank];
     }
@@ -9750,91 +9691,12 @@
         this.dragOffY = 0;
         this.dealDragging = false;
         this.emptyWarnTimer = 0;
-        this.focusCol = -1;
-        this.focusTimer = 0;
-        this.useCompactHeader = false;
         this.slots = {};
         this.riffle = null;
         this.dealQueue = [];
         this.dealTimer = 0;
         this.onResize(viewW, viewH);
         this.newGame();
-      }
-
-      _computeColXs(focusCol = -1) {
-        const s = this.slots;
-        const xs = new Array(10);
-        if (!s || !s.shingled || focusCol < 0 || focusCol > 9) {
-          for (let i = 0; i < 10; i++) xs[i] = Math.round(s.baseStartX + i * s.colStep);
-          return xs;
-        }
-        // Accordion reveal: open gap to the right of focusCol to full cardW + 3px so it is 100% uncovered,
-        // and gently nudge the left gap by +3px; remaining gaps absorb the few pixels evenly within bounds.
-        const totalSpan = s.baseEndX - s.baseStartX;
-        const gaps = new Array(9).fill(0);
-        let used = 0;
-        let locked = 0;
-        if (focusCol < 9) {
-          gaps[focusCol] = Math.min(totalSpan * 0.25, cardW + 3);
-          used += gaps[focusCol];
-          locked++;
-        }
-        if (focusCol > 0) {
-          gaps[focusCol - 1] = Math.min(cardW + 2, s.colStep + 3);
-          used += gaps[focusCol - 1];
-          locked++;
-        }
-        const otherStep = (9 - locked) > 0 ? Math.max(cardW * 0.66, (totalSpan - used) / (9 - locked)) : s.colStep;
-        let cur = s.baseStartX;
-        xs[0] = Math.round(cur);
-        for (let i = 0; i < 9; i++) {
-          cur += gaps[i] > 0 ? gaps[i] : otherStep;
-          xs[i + 1] = Math.round(cur);
-        }
-        return xs;
-      }
-
-      setFocusCol(colIdx, duration = 2.4) {
-        if (!this.slots || !this.slots.shingled) {
-          this.focusCol = -1;
-          this.focusTimer = 0;
-          return;
-        }
-        const next = (colIdx >= 0 && colIdx <= 9) ? colIdx : -1;
-        const changed = (next !== this.focusCol);
-        this.focusCol = next;
-        this.focusTimer = next >= 0 ? duration : 0;
-        if (changed) this._applyAccordion(false);
-      }
-
-      _applyAccordion(instant = false) {
-        if (!this.slots || !this.slots.tableau) return;
-        const xs = this._computeColXs(this.focusCol);
-        for (let ci = 0; ci < 10; ci++) {
-          this.slots.tableau[ci].x = xs[ci];
-        }
-        // Update tableau card targets & z-order (skip actively dragged cards so they stay glued to pointer)
-        let z = (this.completed.length * 13) + this.stock.length + 1;
-        const order = [];
-        for (let ci = 0; ci < 10; ci++) {
-          if (ci !== this.focusCol) order.push(ci);
-        }
-        if (this.focusCol >= 0 && this.focusCol <= 9) order.push(this.focusCol);
-        for (let oi = 0; oi < order.length; oi++) {
-          const ci = order[oi];
-          const col = this.tableau[ci];
-          const tx = xs[ci];
-          const isFocused = (ci === this.focusCol);
-          for (let ri = 0; ri < col.length; ri++) {
-            const c = col[ri];
-            if (c.dragging) continue;
-            c.tx = tx;
-            c.z = z++;
-            c.shingleShadow = this.slots.shingled && (ci > 0 || isFocused);
-            if (instant) c.x = c.tx;
-          }
-        }
-        if (z + 20 > topZ) topZ = z + 20;
       }
 
       onResize(w, h) {
@@ -9863,16 +9725,10 @@
           shingled = false;
         }
         cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
-        this.useCompactHeader = (cardW < 49);
-        if (!shingled) {
-          this.focusCol = -1;
-          this.focusTimer = 0;
-        }
 
         const totalW = Math.round(colStep * 9 + cardW);
         const leftEdge = Math.round((w - totalW) * 0.5);
         const baseStartX = leftEdge + Math.round(cardW * 0.5);
-        const baseEndX = Math.round(baseStartX + 9 * colStep);
 
         const topCardW = Math.round(cardW * topScale);
         const topCardH = Math.round(cardH * topScale);
@@ -9897,8 +9753,6 @@
           topScale,
           topCardW,
           topCardH,
-          baseStartX,
-          baseEndX,
           topY,
           tabY,
           stockStep,
@@ -9906,10 +9760,6 @@
           completed: Array.from({ length: 8 }, (_, i) => ({ x: compStartX + i * compStep, y: topY })),
           tableau: Array.from({ length: 10 }, (_, i) => ({ x: Math.round(baseStartX + i * colStep), y: tabY }))
         };
-        if (this.focusCol >= 0) {
-          const xs = this._computeColXs(this.focusCol);
-          for (let i = 0; i < 10; i++) this.slots.tableau[i].x = xs[i];
-        }
         if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
       }
 
@@ -9936,8 +9786,6 @@
         this.dragFrom = null;
         this.dealDragging = false;
         this.emptyWarnTimer = 0;
-        this.focusCol = -1;
-        this.focusTimer = 0;
         this.dealQueue = [];
 
         this.cards.forEach(c => {
@@ -10069,8 +9917,6 @@
         this.score = snap.score;
         this.moves = snap.moves;
         this.won = false;
-        this.focusCol = -1;
-        this.focusTimer = 0;
         this.layout(false);
         this.updateStatus();
         refreshActionBar();
@@ -10110,8 +9956,6 @@
           return;
         }
         this.snapshot();
-        this.focusCol = -1;
-        this.focusTimer = 0;
         this.moves++;
         this.score = Math.max(0, this.score - 1);
         for (let ci = 0; ci < 10 && this.stock.length; ci++) {
@@ -10238,25 +10082,12 @@
           if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; }
         });
 
-        // Apply live accordion column X positions when shingled
-        const xs = this._computeColXs(this.focusCol);
-        for (let ci = 0; ci < 10; ci++) s.tableau[ci].x = xs[ci];
-
-        // 10 Tableau columns with smart vertical compression so long stacks stay clear of bottom bar
+        // 10 Tableau columns layered left->right so every column's top-left rank & suit stay completely uncovered
         const maxBottom = viewH - cardH * 0.56 - (s.isLandscape ? 8 : 14);
         const baseDown = Math.max(5, Math.round(cardH * (s.isLandscape ? 0.11 : 0.14)));
         const baseUp = Math.max(14, Math.round(cardH * (s.isLandscape ? 0.27 : 0.31)));
 
-        // Layer non-focused columns left->right so every column's top-left index stays uncovered; pop focusCol to top
-        const colOrder = [];
-        for (let ci = 0; ci < 10; ci++) {
-          if (!s.shingled || ci !== this.focusCol) colOrder.push(ci);
-        }
-        if (s.shingled && this.focusCol >= 0 && this.focusCol <= 9) colOrder.push(this.focusCol);
-
-        for (let oi = 0; oi < colOrder.length; oi++) {
-          const ci = colOrder[oi];
-          const col = this.tableau[ci];
+        this.tableau.forEach((col, ci) => {
           const sl = s.tableau[ci];
           let downCnt = 0, upCnt = 0;
           for (let ri = 0; ri < col.length - 1; ri++) {
@@ -10274,7 +10105,6 @@
           }
 
           let cy = sl.y;
-          const isFocused = s.shingled && (ci === this.focusCol);
           col.forEach((c, ri) => {
             c.tx = sl.x;
             c.ty = cy;
@@ -10283,13 +10113,13 @@
             c.tscale = 1;
             c.tlift = 0;
             c.tdim = 0;
-            c.shingleShadow = s.shingled && (ci > 0 || isFocused);
+            c.shingleShadow = s.shingled && ci > 0;
             c.z = z++;
             c.owner = { zone: "tableau", idx: ci, row: ri };
             if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; }
             cy += c.faceUp ? stepUp : stepDown;
           });
-        }
+        });
 
         topZ = z + 20;
       }
@@ -10321,10 +10151,6 @@
         this.moves++;
         this.score = Math.max(0, this.score - 1);
         const didComplete = this.checkCompletedSuits();
-        if (this.slots.shingled) {
-          this.focusCol = didComplete ? -1 : toIdx;
-          this.focusTimer = didComplete ? 0 : 1.15;
-        }
         this.layout(false);
         if (!didComplete) this.updateStatus();
       }
@@ -10556,22 +10382,8 @@
         }
 
         const hit = this._hitTableauCard(x, y, true);
-        if (!hit || !hit.owner) {
-          if (this.slots.shingled) {
-            // Tapping a face-down card in a shingled column fans that column open to peek; tapping open felt closes focus
-            const anyHit = this._hitTableauCard(x, y, false);
-            if (anyHit && anyHit.owner) {
-              this.setFocusCol(anyHit.owner.idx, 2.0);
-              sfx.hoverTick(x, 4);
-              haptic(3);
-            } else if (this.focusCol !== -1) {
-              this.setFocusCol(-1);
-            }
-          }
-          return;
-        }
+        if (!hit || !hit.owner) return;
         const own = hit.owner;
-        if (this.slots.shingled) this.setFocusCol(own.idx, 2.6);
         const col = this.tableau[own.idx];
         if (!this.isMovableRun(col, own.row)) {
           sfx.invalid(hit.x);
@@ -10603,17 +10415,11 @@
           return;
         }
         if (!this.dragStack.length) return;
-        const leadX = x + this.dragOffX;
         const step = Math.max(12, Math.round(cardH * 0.28));
         this.dragStack.forEach((c, i) => {
-          c.tx = leadX;
+          c.tx = x + this.dragOffX;
           c.ty = y + this.dragOffY + i * step;
         });
-        if (this.slots.shingled) {
-          // Dynamically accordion-open whichever column you hover over while dragging so you can read its top card clearly!
-          const hoverIdx = Math.max(0, Math.min(9, Math.round((leadX - this.slots.baseStartX) / Math.max(1, this.slots.colStep))));
-          if (hoverIdx !== this.focusCol) this.setFocusCol(hoverIdx, 2.4);
-        }
         deckFlick.push(x, y);
       }
 
@@ -10663,10 +10469,6 @@
           onMiss: () => {
             sfx.invalid(lead.x);
             haptic([12, 16, 12], 1.5);
-            if (this.slots.shingled) {
-              this.focusCol = from.idx;
-              this.focusTimer = 1.6;
-            }
             this.layout(false);
           }
         });
@@ -10675,14 +10477,6 @@
 
       update(dt) {
         if (this.emptyWarnTimer > 0) this.emptyWarnTimer = Math.max(0, this.emptyWarnTimer - dt);
-        if (this.focusCol >= 0 && !this.dragStack.length) {
-          this.focusTimer -= dt;
-          if (this.focusTimer <= 0) {
-            this.focusCol = -1;
-            this.focusTimer = 0;
-            this._applyAccordion(false);
-          }
-        }
         if (this.riffle) {
           const r = this.riffle;
           if (!r.update(dt) && this.riffle === r) this.riffle = null;
@@ -10733,8 +10527,7 @@
         // 10 tableau column outlines
         s.tableau.forEach((t, i) => {
           const warn = this.emptyWarnTimer > 0 && this.tableau[i].length === 0;
-          const focused = s.shingled && this.focusCol === i;
-          drawSlot(t.x, t.y, "", focused, warn, cardW, cardH);
+          drawSlot(t.x, t.y, "", false, warn, cardW, cardH);
         });
 
         if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
