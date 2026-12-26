@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>A Deck of Cards — Pixel Tabletop Prototype</title>
+  <meta name="theme-color" content="#141716" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>A Deck of Cards</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -28,6 +32,8 @@
       flex-direction: column;
       height: 100dvh;
       width: 100%;
+      box-sizing: border-box;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
       background: var(--background, #141716);
     }
     #game-wrap {
@@ -188,7 +194,7 @@
       </section>
 
       <!-- Floating Milestone / Unlock Celebration Toast -->
-      <div id="unlock-toast" class="hidden pointer-events-none fixed left-1/2 z-50 px-3.5 py-2 rounded-lg border-2 border-amber-300/85 bg-[#121e18]/95 shadow-2xl text-center max-w-[320px] w-[calc(100%-28px)]" style="top: 56px; transform: translateX(-50%);">
+      <div id="unlock-toast" class="hidden pointer-events-none fixed left-1/2 z-50 px-3.5 py-2 rounded-lg border-2 border-amber-300/85 bg-[#121e18]/95 shadow-2xl text-center max-w-[320px] w-[calc(100%-28px)]" style="top: calc(56px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);">
         <div id="unlock-toast-title" class="text-xs font-bold uppercase tracking-wider text-amber-300"></div>
         <div id="unlock-toast-sub" class="text-[11px] text-[#f2ead7] mt-0.5 leading-snug"></div>
       </div>
@@ -925,6 +931,14 @@
         }
         if (data.settings && typeof data.settings === "object") {
           Object.assign(settings, data.settings);
+          settings.sound = settings.sound !== false;
+          settings.haptics = settings.haptics !== false;
+          settings.cardMotion = settings.cardMotion !== false;
+          settings.manualDeal = settings.manualDeal !== false;
+          settings.jokers = settings.jokers !== false;
+          settings.klondikeDraw = settings.klondikeDraw === 3 ? 3 : 1;
+          settings.heartsTarget = settings.heartsTarget === 100 ? 100 : 50;
+          settings.holdemSB = settings.holdemSB === 10 ? 10 : 5;
           settings.front = settings.front === "simple" ? "simple" : "classic";
           settings.faceTheme = (FACE_THEMES[settings.faceTheme] && isFaceThemeUnlocked(settings.faceTheme)) ? settings.faceTheme : "basic";
           settings.felt = (FELT_THEMES[settings.felt] && isFeltUnlocked(settings.felt)) ? settings.felt : "emerald";
@@ -1206,9 +1220,13 @@
       }
 
       unlock(fromGesture = true) {
+        if (this.unlocked && this.ctx && this.ctx.state === "running" && !this._needsRecovery) {
+          return true;
+        }
         if (!this.ctx || this.ctx.state === "closed") {
           if (!this._createContext()) return false;
         }
+        const wasRunning = this.ctx.state === "running";
         const nowMs = performance.now();
         // Detect frozen or interrupted iOS/Safari audio hardware after backgrounding & rebuild cleanly inside a gesture
         if (fromGesture && this._needsRecovery) {
@@ -1248,7 +1266,7 @@
             if (fromGesture) this._createContext();
           }
         }
-        if (fromGesture) this._kickstart();
+        if (fromGesture && (!wasRunning || this._needsRecovery)) this._kickstart();
         if (!this.unlocked) {
           this.unlocked = true;
           showAudioToast();
@@ -2390,6 +2408,7 @@
         this.trackId = nextId;
         this.stepIdx = 0;
         const ctx = this.sfx.ctx;
+        let didFade = false;
         if (ctx && this.bus && ctx.state === "running") {
           const now = ctx.currentTime;
           this.bus.gain.cancelScheduledValues(now);
@@ -2397,17 +2416,18 @@
           this.bus.gain.linearRampToValueAtTime(0.0001, now + 0.12);
           if (settings.music && !this.pageHidden) {
             this.bus.gain.linearRampToValueAtTime(0.165, now + 0.36);
+            didFade = true;
           }
           this.nextTime = now + 0.16;
         }
-        this.sync();
+        this.sync(didFade);
       }
 
-      sync() {
+      sync(preserveFade = false) {
         const ctx = this.sfx.ctx;
         const wantPlay = settings.music && !this.pageHidden && ctx && ctx.state === "running";
         if (ctx && !this.bus) this._attach(ctx);
-        if (ctx && this.bus) {
+        if (ctx && this.bus && !(preserveFade && wantPlay)) {
           const now = ctx.currentTime;
           const tgt = wantPlay ? 0.165 : 0.0001;
           try {
@@ -7487,6 +7507,33 @@
       }
     }
 
+    // Shared, race-safe auto-deal loop: ignores double-taps on the same queue and self-cancels if New Deal/Match replaces the queue
+    function runAutoDealLoop(game, getQueue, dealOne, delayMs) {
+      const q = getQueue();
+      if (!q || !q.length) return;
+      if (game._autoDealTimer && game._autoDealQueue === q) return;
+      if (game._autoDealTimer) {
+        clearTimeout(game._autoDealTimer);
+        game._autoDealTimer = null;
+      }
+      game._autoDealQueue = q;
+      const step = () => {
+        game._autoDealTimer = null;
+        const cur = getQueue();
+        if (appView !== "game" || activeGame !== game || cur !== q || !cur || !cur.length) {
+          if (game._autoDealQueue === q) game._autoDealQueue = null;
+          return;
+        }
+        dealOne();
+        if (getQueue() === q && q.length) {
+          game._autoDealTimer = setTimeout(step, delayMs);
+        } else if (game._autoDealQueue === q) {
+          game._autoDealQueue = null;
+        }
+      };
+      step();
+    }
+
     // =========================================================================
     // 7. MODE 1 — SANDBOX ("Do anything you can do with a deck of cards")
     // =========================================================================
@@ -8267,13 +8314,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.dealNextCard();
-          if (this.dealQueue.length) setTimeout(step, 38);
-        };
-        step();
+        runAutoDealLoop(this, () => this.dealQueue, () => this.dealNextCard(), 38);
       }
 
       snapshot() {
@@ -9102,13 +9143,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.dealNextCard();
-          if (this.dealQueue.length) setTimeout(step, 24);
-        };
-        step();
+        runAutoDealLoop(this, () => this.dealQueue, () => this.dealNextCard(), 24);
       }
 
       maxMovable(toEmptyCol = false) {
@@ -9946,13 +9981,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.dealNextCard();
-          if (this.dealQueue.length) setTimeout(step, 20);
-        };
-        step();
+        runAutoDealLoop(this, () => this.dealQueue, () => this.dealNextCard(), 20);
       }
 
       isMovableRun(col, row) {
@@ -10863,13 +10892,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.dealNextCard();
-          if (this.dealQueue.length) setTimeout(step, 30);
-        };
-        step();
+        runAutoDealLoop(this, () => this.dealQueue, () => this.dealNextCard(), 30);
       }
 
       snapshot() {
@@ -11574,13 +11597,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.pendingDeal.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.pendingDeal.length) return;
-          this.dealNextCard();
-          if (this.pendingDeal.length) setTimeout(step, 32);
-        };
-        step();
+        runAutoDealLoop(this, () => this.pendingDeal, () => this.dealNextCard(), 32);
       }
 
       sortHands() {
@@ -12986,14 +13003,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        let delay = 0;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.executeNextDeal();
-          if (this.dealQueue.length) setTimeout(step, 90);
-        };
-        setTimeout(step, delay);
+        runAutoDealLoop(this, () => this.dealQueue, () => this.executeNextDeal(), 90);
       }
 
       onDealComplete() {
@@ -14516,13 +14526,8 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealSteps.length || this.eliminated[0]) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealSteps.length) return;
-          this.doNextPlayerDealStep();
-          if (this.dealSteps.length) setTimeout(step, 42);
-        };
-        step();
+        if (this.eliminated[0]) return;
+        runAutoDealLoop(this, () => this.dealSteps, () => this.doNextPlayerDealStep(), 42);
       }
 
       getActions() {
@@ -16052,13 +16057,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.dealNextCard();
-          if (this.dealQueue.length) setTimeout(step, 50);
-        };
-        step();
+        runAutoDealLoop(this, () => this.dealQueue, () => this.dealNextCard(), 50);
       }
 
       startPlayAfterPeek() {
@@ -18598,13 +18597,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.dealNextCard();
-          if (this.dealQueue.length) setTimeout(step, 34);
-        };
-        step();
+        runAutoDealLoop(this, () => this.dealQueue, () => this.dealNextCard(), 34);
       }
 
       sortHand(seat) {
@@ -20988,13 +20981,7 @@
       }
 
       autoFinishDeal() {
-        if (!this.dealQueue.length) return;
-        const step = () => {
-          if (appView !== "game" || activeGame !== this || !this.dealQueue.length) return;
-          this.dealNextRoomCard();
-          if (this.dealQueue.length) setTimeout(step, 55);
-        };
-        step();
+        runAutoDealLoop(this, () => this.dealQueue, () => this.dealNextRoomCard(), 55);
       }
 
       getWeaponLimit() {
@@ -22503,8 +22490,8 @@
           }
         },
         {
-          title: "3 · Work Piles & Draw 3",
-          body: () => "Stack alternating colors (K → A) on your 4 Work piles, or tap Stock to cycle 3 cards whenever you're stuck.",
+          title: "3 · Work Cards & Draw 3",
+          body: () => "Play any of your 4 exposed Work cards into the Center to auto-refill from your Nertz pile, or tap Stock to cycle 3 cards whenever you're stuck.",
           pos: "top",
           getRegion: (g) => {
             if (!g || !g.layoutInfo) return null;
@@ -22793,18 +22780,35 @@
       overlayBanner.classList.remove("hidden");
     }
 
+    let overlayScoresData = null;
+    function renderOverlayScores(scoresArr) {
+      overlayScores.innerHTML = "";
+      if (scoresArr && scoresArr.length) {
+        overlayScoresData = scoresArr;
+        scoresArr.forEach(s => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between px-2 py-1 rounded bg-white/5 border border-white/10";
+          const lbl = document.createElement("span");
+          lbl.textContent = String(s.label ?? "");
+          const val = document.createElement("span");
+          val.className = "font-bold text-amber-200";
+          val.textContent = String(s.val ?? "");
+          row.appendChild(lbl);
+          row.appendChild(val);
+          overlayScores.appendChild(row);
+        });
+        overlayScores.classList.remove("hidden");
+      } else {
+        overlayScoresData = null;
+        overlayScores.classList.add("hidden");
+      }
+    }
+
     function showOverlay(title, body, scoresArr, btnText, onBtn, btn2Text = null, onBtn2 = null) {
       hideCoach(false);
       overlayTitle.textContent = title;
       overlayBody.textContent = body;
-      if (scoresArr && scoresArr.length) {
-        overlayScores.innerHTML = scoresArr.map(s =>
-          `<div class="flex items-center justify-between px-2 py-1 rounded bg-white/5 border border-white/10"><span>${s.label}</span><span class="font-bold text-amber-200">${s.val}</span></div>`
-        ).join("");
-        overlayScores.classList.remove("hidden");
-      } else {
-        overlayScores.classList.add("hidden");
-      }
+      renderOverlayScores(scoresArr);
       overlayBtn.textContent = btnText;
       overlayAction = onBtn;
       if (overlayBtn2) {
@@ -22825,6 +22829,7 @@
     function hideOverlay() {
       overlayBanner.classList.add("hidden");
       overlayMinimized = false;
+      overlayScoresData = null;
       if (overlayRestoreWrap) overlayRestoreWrap.classList.add("hidden");
       overlayAction = null;
       overlayAction2 = null;
@@ -23155,7 +23160,7 @@
           { h: "What You Can Do", items: [
             "Drag any card around the table, or flick it to watch it slide across the felt.",
             "Tap a card to flip it face-up or face-down.",
-            "Use the bottom buttons to Shuffle (with riffle animation), Gather, Fan, or Straighten cards upright.",
+            "Use the bottom buttons to Riffle, Cut, Fan, Straighten, Deal 4, Flip, Explode, or Gather the deck.",
             "Toggle Jokers ON or OFF in Settings."
           ]}
         ]
@@ -23512,53 +23517,88 @@
       return true;
     }
 
-    function makeBackCanvas(spec, cssW = 62, cssH = 86, withStaticGlint = true) {
-      const info = parseBackSpec(spec);
-      const spr = getBackSprite(info.key);
+    // Cached PNG data-URL thumbnails prevent allocating dozens of live GPU <canvas> surfaces in Customization & Store!
+    const thumbUrlCache = new Map();
+    const thumbScratchMap = new Map();
+    function makeCachedThumb(cacheKey, w, h, className, cssW, cssH, drawFn) {
+      let url = thumbUrlCache.get(cacheKey);
+      if (url === undefined) {
+        let sc = thumbScratchMap.get(`${w}x${h}`);
+        if (!sc) {
+          sc = document.createElement("canvas");
+          sc.width = w;
+          sc.height = h;
+          thumbScratchMap.set(`${w}x${h}`, sc);
+        }
+        const g = sc.getContext("2d");
+        if (g) {
+          g.clearRect(0, 0, w, h);
+          g.imageSmoothingEnabled = false;
+          drawFn(g);
+        }
+        if (typeof sc.toDataURL === "function") {
+          try {
+            url = sc.toDataURL("image/png");
+            thumbUrlCache.set(cacheKey, url);
+          } catch (_) {
+            url = null;
+          }
+        } else {
+          url = null;
+        }
+      }
+      if (url) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "";
+        img.draggable = false;
+        img.width = w;
+        img.height = h;
+        img.className = className;
+        if (cssW != null) img.style.width = `${cssW}px`;
+        if (cssH != null) img.style.height = `${cssH}px`;
+        return img;
+      }
+      // Graceful <canvas> fallback (e.g., minimal canvas stubs without toDataURL)
       const c = document.createElement("canvas");
-      c.width = SPRITE_W;
-      c.height = SPRITE_H;
-      c.className = "pixel-art block rounded-sm shadow";
-      c.style.width = `${cssW}px`;
-      c.style.height = `${cssH}px`;
+      c.width = w;
+      c.height = h;
+      c.className = className;
+      if (cssW != null) c.style.width = `${cssW}px`;
+      if (cssH != null) c.style.height = `${cssH}px`;
       const g = c.getContext("2d");
       if (g) {
         g.imageSmoothingEnabled = false;
+        drawFn(g);
+      }
+      return c;
+    }
+
+    function makeBackCanvas(spec, cssW = 62, cssH = 86, withStaticGlint = true) {
+      const info = parseBackSpec(spec);
+      const key = `back|${info.key}|${withStaticGlint && info.sparkle ? 1 : 0}`;
+      return makeCachedThumb(key, SPRITE_W, SPRITE_H, "pixel-art block rounded-sm shadow", cssW, cssH, g => {
+        const spr = getBackSprite(info.key);
         g.drawImage(spr, 0, 0, SPRITE_W, SPRITE_H);
         if (withStaticGlint && info.sparkle) {
           drawBackSparkleOverlay(g, 0, 0, SPRITE_W, SPRITE_H, info.sparkle, 3, 0.85);
         }
-      }
-      return c;
+      });
     }
 
     function makeFaceCanvas(suit, rank, style = "classic", cssW = 54, cssH = 75, themeKey = settings.faceTheme) {
-      const spr = getFaceCardSprite(themeKey || "basic", style, suit, rank, false, 0);
-      const c = document.createElement("canvas");
-      c.width = SPRITE_W;
-      c.height = SPRITE_H;
-      c.className = "pixel-art block rounded-sm shadow";
-      c.style.width = `${cssW}px`;
-      c.style.height = `${cssH}px`;
-      const g = c.getContext("2d");
-      if (g && spr) {
-        g.imageSmoothingEnabled = false;
-        g.drawImage(spr, 0, 0, SPRITE_W, SPRITE_H);
-      }
-      return c;
+      const tk = themeKey || "basic";
+      const key = `face|${tk}|${style}|${suit}|${rank}`;
+      return makeCachedThumb(key, SPRITE_W, SPRITE_H, "pixel-art block rounded-sm shadow", cssW, cssH, g => {
+        const spr = getFaceCardSprite(tk, style, suit, rank, false, 0);
+        if (spr) g.drawImage(spr, 0, 0, SPRITE_W, SPRITE_H);
+      });
     }
 
     function makeFaceFanCanvas(themeKey = "basic", style = settings.front, cssW = 114, cssH = 74) {
       const W = 114, H = 74;
-      const c = document.createElement("canvas");
-      c.width = W;
-      c.height = H;
-      c.className = "pixel-art block mx-auto";
-      c.style.width = `${cssW}px`;
-      c.style.height = `${cssH}px`;
-      const g = c.getContext("2d");
-      if (g) {
-        g.imageSmoothingEnabled = false;
+      const key = `fan|${themeKey}|${style}`;
+      return makeCachedThumb(key, W, H, "pixel-art block mx-auto", cssW, cssH, g => {
         const cards = [
           [0, 1, 2, 6],   // A♠
           [2, 10, 22, 4], // 10♣
@@ -23571,43 +23611,32 @@
           g.fillRect(x + 2, y + 3, SPRITE_W, SPRITE_H);
           g.drawImage(spr, x, y, SPRITE_W, SPRITE_H);
         });
-      }
-      return c;
+      });
     }
 
     function makeFeltCanvas(feltKey, cssW = 148, cssH = 68) {
       const th = FELT_THEMES[feltKey] || FELT_THEMES.emerald;
-      const tile = atlas.feltTiles[feltKey] || buildFeltTile(feltKey);
-      const c = document.createElement("canvas");
-      c.width = 148;
-      c.height = 68;
-      c.className = "pixel-art block w-full rounded-sm";
-      c.style.height = `${cssH}px`;
-      const g = c.getContext("2d");
-      if (g) {
-        g.imageSmoothingEnabled = false;
+      const key = `felt|${feltKey}`;
+      return makeCachedThumb(key, 148, 68, "pixel-art block w-full rounded-sm", null, cssH, g => {
+        const tile = atlas.feltTiles[feltKey] || buildFeltTile(feltKey);
         for (let y = 0; y < 68; y += 48) {
           for (let x = 0; x < 148; x += 48) {
             g.drawImage(tile, x, y);
           }
         }
-        // Subtle vignette edge
         g.fillStyle = "rgba(0,0,0,0.16)";
         g.fillRect(0, 0, 148, 8);
         g.fillRect(0, 60, 148, 8);
-        // Wood rail trim
         g.strokeStyle = th.rail;
         g.lineWidth = 6;
         g.strokeRect(3, 3, 142, 62);
         g.strokeStyle = th.railHi;
         g.lineWidth = 1;
         g.strokeRect(6.5, 6.5, 135, 55);
-        // Miniature card slot accent
         g.strokeStyle = th.slot;
         g.lineWidth = 1.5;
         g.strokeRect(58.5, 17.5, 31, 33);
-      }
-      return c;
+      });
     }
 
     function renderCustomPreview(clock = 0) {
@@ -23728,7 +23757,7 @@
         overlayMinimized,
         overlayTitle: overlayTitle.textContent,
         overlayBody: overlayBody.textContent,
-        overlayScoresHTML: overlayScores.innerHTML,
+        overlayScoresArr: overlayScoresData ? overlayScoresData.map(s => ({ label: s.label, val: s.val })) : null,
         overlayScoresHidden: overlayScores.classList.contains("hidden"),
         overlayBtnText: overlayBtn.textContent,
         overlayAction,
@@ -23744,7 +23773,10 @@
         hideOverlay();
         return;
       }
-      if (ui.status) statusPill.textContent = ui.status;
+      if (ui.status) {
+        lastStatusTxt = ui.status;
+        statusPill.textContent = ui.status;
+      }
       if (ui.stats) {
         statsPill.textContent = settings.showStats ? ui.stats : "";
         statsPill.classList.toggle("hidden", !settings.showStats || !!ui.statsHidden);
@@ -23752,8 +23784,8 @@
       if (ui.overlayVisible && ui.overlayAction) {
         overlayTitle.textContent = ui.overlayTitle;
         overlayBody.textContent = ui.overlayBody;
-        overlayScores.innerHTML = ui.overlayScoresHTML;
-        overlayScores.classList.toggle("hidden", !!ui.overlayScoresHidden);
+        renderOverlayScores(ui.overlayScoresArr);
+        if (ui.overlayScoresHidden) overlayScores.classList.add("hidden");
         overlayBtn.textContent = ui.overlayBtnText;
         overlayAction = ui.overlayAction;
         if (overlayBtn2) {
@@ -23936,7 +23968,7 @@
           badgeClass: storeState.removeAds
             ? "px-1.5 py-0.5 rounded bg-amber-300/25 border border-amber-300/60 text-[10px] font-bold uppercase tracking-wider text-amber-200"
             : "px-1.5 py-0.5 rounded bg-purple-300/20 border border-purple-300/45 text-[10px] font-bold uppercase tracking-wider text-purple-200",
-          subtitle: "Premium Backs, Luxury Felts & Remove Ads",
+          subtitle: "Premium Backs, Card Faces, Felts & Remove Ads",
           detail: storeState.removeAds
             ? `Ad-Free Active · ${ownedPremiumCount} Boutique Items Owned`
             : "Remove Ads + VIP Pack ($3.99) · $0.99 Themes",
@@ -24370,7 +24402,7 @@
             if (owned) {
               equipBack(def.id);
             } else {
-              openStore(returnViewAfterMeta === "game");
+              openStore(returnViewAfterMeta === "game" ? true : "custom");
             }
           });
           card.appendChild(btn);
@@ -24678,7 +24710,7 @@
             if (unlocked) {
               equipFaceTheme(ft.id);
             } else {
-              openStore(returnViewAfterMeta === "game");
+              openStore(returnViewAfterMeta === "game" ? true : "custom");
             }
           });
           hdr.appendChild(btn);
@@ -24775,7 +24807,7 @@
               if (unlocked) {
                 equipFelt(k);
               } else {
-                openStore(returnViewAfterMeta === "game");
+                openStore(returnViewAfterMeta === "game" ? true : "custom");
               }
             });
             card.appendChild(btn);
@@ -24968,6 +25000,8 @@
       if (fromGame && appView === "game" && activeGame) {
         snapshotCurrentGameUI();
         returnViewAfterMeta = "game";
+      } else if (fromGame === "custom") {
+        returnViewAfterMeta = "custom";
       } else if (!fromGame) {
         returnViewAfterMeta = null;
       }
@@ -25564,6 +25598,9 @@
       } else if (appView === "rules") {
         const g = GAME_CATALOG.find(x => x.id === rulesGameId);
         openHome(g ? g.category : null);
+      } else if (appView === "store" && returnViewAfterMeta === "custom") {
+        returnViewAfterMeta = null;
+        openCustomization(customTab || "backs", false);
       } else if ((appView === "custom" || appView === "store") && returnViewAfterMeta === "game" && activeGame) {
         returnViewAfterMeta = null;
         switchMode(activeGame.id);
@@ -26039,6 +26076,16 @@
     canvas.addEventListener("pointerup", endPointer);
     canvas.addEventListener("pointercancel", endPointer);
     window.addEventListener("scroll", syncCanvasRect, { passive: true });
+    window.addEventListener("keydown", ev => {
+      if (ev.key === "Escape") {
+        if (!settingsSheet.classList.contains("hidden")) {
+          settingsSheet.classList.add("hidden");
+        } else if (betBar && !betBar.classList.contains("hidden")) {
+          hideBetBar();
+          sfx.pickup(viewW * 0.5);
+        }
+      }
+    });
 
     // Main RAF Loop
     let lastTs = 0;
@@ -26092,8 +26139,11 @@
         }
         renderTable();
       } else if (appView === "custom") {
-        wigClock += dt;
-        renderCustomPreview(wigClock);
+        const prevBack = (customPreviewOverride && customPreviewOverride.back) || settings.back;
+        if (parseBackSpec(prevBack).sparkle) {
+          wigClock += dt;
+          renderCustomPreview(wigClock);
+        }
       }
       requestAnimationFrame(tick);
     }
