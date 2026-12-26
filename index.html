@@ -152,8 +152,14 @@
       <section id="custom-screen" class="hidden absolute inset-0 z-20 flex flex-col" style="background: radial-gradient(circle at 50% 0%, #234739 0%, #132820 60%, #0d1a15 100%);">
         <div class="shrink-0 px-3 pt-3 pb-2 border-b border-white/12 bg-[#0c1d16]/90">
           <div class="max-w-lg mx-auto space-y-2">
-            <div class="rounded-lg border border-amber-200/30 overflow-hidden bg-[#0a1712] shadow-inner">
+            <div class="relative rounded-lg border border-amber-200/30 overflow-hidden bg-[#0a1712] shadow-inner">
               <canvas id="custom-preview-canvas" width="360" height="104" class="pixel-art block w-full h-[104px]"></canvas>
+              <div id="custom-preview-plaque" class="pixel-chip pointer-events-none absolute top-2.5 bottom-2.5 left-[49%] right-2.5 rounded px-2.5 py-1.5 flex flex-col justify-center gap-0.5 text-left">
+                <div id="custom-preview-kicker" class="text-[9px] font-bold uppercase tracking-wider text-emerald-300 leading-tight truncate">LIVE TABLETOP PREVIEW</div>
+                <div id="custom-preview-title" class="text-xs font-bold text-[#f5eedc] leading-tight truncate"></div>
+                <div id="custom-preview-felt" class="text-[11px] text-[#d6cbb2] leading-tight truncate"></div>
+                <div id="custom-preview-sub" class="text-[10px] text-[#bfb499] leading-tight truncate"></div>
+              </div>
             </div>
             <div id="custom-tabs" class="grid grid-cols-3 gap-1.5">
               <button data-ctab="backs" class="ctab-btn pixel-btn active py-1.5 rounded text-xs font-bold uppercase tracking-wider">Card Backs</button>
@@ -20831,6 +20837,12 @@
     const rulesScroll = document.getElementById("rules-scroll");
     const customScreen = document.getElementById("custom-screen");
     const customPreviewCanvas = document.getElementById("custom-preview-canvas");
+    const customPreviewPlaque = document.getElementById("custom-preview-plaque");
+    const customPreviewKicker = document.getElementById("custom-preview-kicker");
+    const customPreviewTitle = document.getElementById("custom-preview-title");
+    const customPreviewFelt = document.getElementById("custom-preview-felt");
+    const customPreviewSub = document.getElementById("custom-preview-sub");
+    let lastPreviewPlaqueKey = "";
     const customScroll = document.getElementById("custom-scroll");
     const customContent = document.getElementById("custom-content");
     const statsScreen = document.getElementById("stats-screen");
@@ -21113,40 +21125,30 @@
         g.drawImage(kingSpr, kx, ky, cw, ch);
       }
 
-      // Right: Crisp tabletop plaque describing current style (or previewing locked style)
-      const px = 178, py = 14, pw = W - 190, ph = H - 28;
-      g.fillStyle = "rgba(8, 14, 11, 0.78)";
-      g.fillRect(px, py, pw, ph);
-      g.strokeStyle = (customPreviewOverride && customPreviewOverride.locked) ? "rgba(255, 217, 102, 0.75)" : "rgba(255, 240, 200, 0.28)";
-      g.lineWidth = 1;
-      g.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
-
+      // Right: Crisp HTML pixel-chip plaque matching the rest of the UI text boxes
       const plateInfo = PLATING_MAP.get(bInfo.plating);
       const backLabel = bInfo.def.name + (bInfo.plating !== "standard" && plateInfo ? ` · ${plateInfo.label}` : "");
       const isLockedPrev = !!(customPreviewOverride && customPreviewOverride.locked);
-
-      g.textAlign = "left";
-      g.textBaseline = "top";
-      g.fillStyle = isLockedPrev ? "#ffd966" : "#8ee5b8";
-      g.font = "bold 9px ui-monospace, monospace";
-      g.fillText(isLockedPrev ? "LIVE PREVIEW (LOCKED)" : "LIVE TABLETOP PREVIEW", px + 8, py + 7);
-
-      g.fillStyle = "#f5eedc";
-      g.font = "bold 11px ui-monospace, monospace";
-      g.fillText(backLabel.slice(0, 21), px + 8, py + 22);
-
-      g.fillStyle = "#d6cbb2";
-      g.font = "10px ui-monospace, monospace";
-      g.fillText(`Felt: ${th.name.slice(0, 16)}`, px + 8, py + 39);
-
-      if (isLockedPrev && customPreviewOverride.note) {
-        g.fillStyle = "#ffd966";
-        g.font = "bold 9px ui-monospace, monospace";
-        g.fillText(customPreviewOverride.note.slice(0, 25), px + 8, py + 56);
-      } else {
-        g.fillStyle = "#bfb499";
-        g.font = "10px ui-monospace, monospace";
-        g.fillText(`Faces: ${settings.front === "simple" ? "Simple (Bold)" : "Classic"}`, px + 8, py + 55);
+      const feltLine = `Felt: ${th.name}`;
+      const subLine = (isLockedPrev && customPreviewOverride.note)
+        ? customPreviewOverride.note
+        : `Faces: ${settings.front === "simple" ? "Simple (Bold)" : "Classic"}`;
+      const plaqueKey = `${isLockedPrev ? 1 : 0}|${backLabel}|${feltLine}|${subLine}`;
+      if (plaqueKey !== lastPreviewPlaqueKey) {
+        lastPreviewPlaqueKey = plaqueKey;
+        if (customPreviewPlaque) {
+          customPreviewPlaque.style.borderColor = isLockedPrev ? "rgba(255, 217, 102, 0.75)" : "";
+        }
+        if (customPreviewKicker) {
+          customPreviewKicker.textContent = isLockedPrev ? "LIVE PREVIEW (LOCKED)" : "LIVE TABLETOP PREVIEW";
+          customPreviewKicker.className = `text-[9px] font-bold uppercase tracking-wider leading-tight truncate ${isLockedPrev ? "text-amber-300" : "text-emerald-300"}`;
+        }
+        if (customPreviewTitle) customPreviewTitle.textContent = backLabel;
+        if (customPreviewFelt) customPreviewFelt.textContent = feltLine;
+        if (customPreviewSub) {
+          customPreviewSub.textContent = subLine;
+          customPreviewSub.className = `text-[10px] leading-tight truncate ${(isLockedPrev && customPreviewOverride.note) ? "font-bold text-amber-300" : "text-[#bfb499]"}`;
+        }
       }
     }
 
