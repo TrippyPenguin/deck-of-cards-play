@@ -8063,6 +8063,44 @@
     }
 
     // =========================================================================
+    // SHARED UNIFIED SOLITAIRE STACKING METRICS (Klondike · FreeCell · Spider · Pyramid)
+    // Maximizes tableau card size while keeping all stacking Solitaire modes pixel-unified!
+    // =========================================================================
+    function getUnifiedSolitaireMetrics(w, h) {
+      const isLandscape = (w > h && h < 480);
+      const margin = w < 420 ? 4 : Math.max(6, Math.round(w * 0.015));
+      const availW = Math.max(240, w - margin * 2);
+
+      // Maximize unified tableau cardW across:
+      //  - 7 clean columns with crisp gaps (Klondike / Pyramid)
+      //  - 10 shingled columns keeping >=72% exposed (Spider, clearing Classic & Simple 10s)
+      //  - vertical height budget so cascades & top shelf breathe cleanly
+      const minGap7 = w < 420 ? 3 : Math.max(4, Math.min(10, Math.round(w * 0.012)));
+      const maxBy7 = Math.floor((availW - minGap7 * 6) / 7);
+      const maxBySpider = Math.floor(availW / (9 * 0.72 + 1));
+      const maxByH = Math.floor(h * (isLandscape ? 0.18 : 0.172));
+      const cw = Math.max(40, Math.min(76, maxBy7, maxBySpider, maxByH));
+      const ch = Math.round(cw * SPRITE_H / SPRITE_W);
+
+      // Shared un-overlapped top-shelf scale (sized cleanly for FreeCell's 4+4 shelf & short landscape)
+      const topGap = w < 420 ? 2 : Math.max(3, Math.min(8, Math.round(w * 0.01)));
+      const topMidGap = w < 420 ? 8 : Math.max(10, Math.min(18, Math.round(w * 0.024)));
+      const maxTopW = Math.floor((availW - topGap * 6 - topMidGap) / 8);
+      const topScale = Math.max(0.68, Math.min(isLandscape ? 0.72 : 1.0, maxTopW / cw));
+      const topCardW = Math.round(cw * topScale);
+      const topCardH = Math.round(ch * topScale);
+
+      const topPad = settings.showStats
+        ? (isLandscape ? Math.max(36, Math.round(h * 0.092)) : Math.max(35, Math.round(h * 0.056)))
+        : (isLandscape ? 6 : 10);
+      const topY = Math.round(topPad + topCardH * 0.5);
+      const tabGap = isLandscape ? Math.max(8, Math.round(h * 0.022)) : Math.max(11, Math.min(22, Math.round(h * 0.024)));
+      const tabY = Math.round(topY + topCardH * 0.5 + tabGap + ch * 0.5);
+
+      return { isLandscape, margin, availW, cw, ch, topGap, topMidGap, topScale, topCardW, topCardH, topPad, topY, tabGap, tabY };
+    }
+
+    // =========================================================================
     // 8. MODE 2 — KLONDIKE SOLITAIRE (Draw 1/3, Undo, Hint, Auto-Complete!)
     // =========================================================================
     class KlondikeMode {
@@ -8094,25 +8132,36 @@
       }
 
       onResize(w, h) {
-        const margin = Math.max(8, Math.round(w * 0.025));
-        const gap = Math.max(4, Math.min(10, Math.round(w * 0.015)));
-        const maxCardByW = Math.floor((w - margin * 2 - gap * 6) / 7);
-        const maxCardByH = Math.floor(h * 0.175);
-        cardW = Math.max(40, Math.min(78, maxCardByW, maxCardByH));
-        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+        const u = getUnifiedSolitaireMetrics(w, h);
+        cardW = u.cw;
+        cardH = u.ch;
+
+        const { isLandscape, availW, topScale, topCardW, topCardH, topY, tabY } = u;
+        const gap = Math.max(3, Math.min(10, Math.floor((availW - cardW * 7) / 6)));
         const totalW = cardW * 7 + gap * 6;
-        const startX = Math.round((w - totalW) * 0.5) + Math.round(cardW * 0.5);
-        const topY = Math.round((settings.showStats ? Math.max(38, h * 0.065) : 10) + cardH * 0.5);
-        const tabY = Math.round(topY + cardH + Math.max(14, Math.min(26, h * 0.03)));
+        const leftEdge = Math.round((w - totalW) * 0.5);
+        const rightEdge = leftEdge + totalW;
+        const startX = leftEdge + Math.round(cardW * 0.5);
+
+        const fGap = topScale >= 0.99 ? gap : Math.max(3, Math.min(gap, Math.round(topCardW * 0.09)));
+        const stockX = leftEdge + Math.round(topCardW * 0.5);
+        const wasteX = stockX + topCardW + fGap;
 
         this.slots = {
           gap,
           startX,
+          isLandscape,
+          topScale,
+          topCardW,
+          topCardH,
           topY,
           tabY,
-          stock: { x: startX, y: topY },
-          waste: { x: startX + (cardW + gap), y: topY },
-          foundations: [0, 1, 2, 3].map(i => ({ x: startX + (i + 3) * (cardW + gap), y: topY })),
+          stock: { x: stockX, y: topY },
+          waste: { x: wasteX, y: topY },
+          foundations: [0, 1, 2, 3].map(i => ({
+            x: rightEdge - Math.round(topCardW * 0.5) - (3 - i) * (topCardW + fGap),
+            y: topY
+          })),
           tableau: [0, 1, 2, 3, 4, 5, 6].map(i => ({ x: startX + i * (cardW + gap), y: tabY }))
         };
         if (this.cards.length && !this.riffle) this.layout(false);
@@ -8307,26 +8356,31 @@
 
       layout(instant = false) {
         let z = 1;
+        const s = this.slots;
+        const topScale = s.topScale || 1;
+        const tw = s.topCardW || cardW;
         // Stock (+ any undealt pending tableau cards while dealing)
         this.stock.forEach((c, i) => {
-          c.tx = this.slots.stock.x;
-          c.ty = this.slots.stock.y - Math.min(i * 0.25, 5);
+          c.tx = s.stock.x;
+          c.ty = s.stock.y - Math.min(i * 0.25, 5);
           c.trot = 0;
           c.tflip = 0;
-          c.tscale = 1;
+          c.tscale = topScale;
           c.tlift = 0;
+          c.shingleShadow = false;
           c.z = z++;
           c.owner = { zone: "stock" };
-          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; }
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; c.scale = topScale; }
         });
         if (this.pendingTableau) {
           this.pendingTableau.forEach(arr => arr.forEach(c => {
-            c.tx = this.slots.stock.x;
-            c.ty = this.slots.stock.y - 5;
+            c.tx = s.stock.x;
+            c.ty = s.stock.y - 5;
             c.trot = 0;
             c.tflip = 0;
-            c.tscale = 1;
+            c.tscale = topScale;
             c.tlift = 0;
+            c.shingleShadow = false;
             c.z = z++;
             c.owner = { zone: "stock" };
           }));
@@ -8334,50 +8388,52 @@
 
         // Waste (fan up to 3 top cards)
         const wShow = Math.min(3, this.waste.length);
-        const wOff = Math.round(cardW * 0.27);
+        const wOff = Math.round(tw * 0.28);
         this.waste.forEach((c, i) => {
           const idxFromRight = this.waste.length - 1 - i;
           const shift = idxFromRight < wShow ? (wShow - 1 - idxFromRight) * wOff : 0;
-          c.tx = this.slots.waste.x + shift;
-          c.ty = this.slots.waste.y;
+          c.tx = s.waste.x + shift;
+          c.ty = s.waste.y;
           c.trot = 0;
           c.tflip = 1;
-          c.tscale = 1;
+          c.tscale = topScale;
           c.tlift = 0;
+          c.shingleShadow = false;
           c.z = z++;
           c.owner = { zone: "waste" };
-          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; c.scale = topScale; }
         });
 
         // Foundations
         this.foundations.forEach((f, fi) => {
-          const sl = this.slots.foundations[fi];
+          const sl = s.foundations[fi];
           f.forEach((c, i) => {
             c.tx = sl.x;
             c.ty = sl.y - Math.min(i * 0.2, 3);
             c.trot = 0;
             c.tflip = 1;
-            c.tscale = 1;
+            c.tscale = topScale;
             c.tlift = 0;
+            c.shingleShadow = false;
             c.z = z++;
             c.owner = { zone: "foundation", idx: fi };
-            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; c.scale = topScale; }
           });
         });
 
         // Tableau (dynamically compress vertical spacing so tall columns fit!)
-        const maxBottom = viewH - cardH * 0.56 - 20;
+        const maxBottom = viewH - cardH * 0.56 - (s.isLandscape ? 8 : 20);
         this.tableau.forEach((col, ci) => {
-          const sl = this.slots.tableau[ci];
+          const sl = s.tableau[ci];
           const avail = Math.max(80, maxBottom - sl.y);
           const downCount = col.filter(c => !c.faceUp).length;
           const upCount = Math.max(0, col.length - downCount - 1);
-          let downStep = Math.round(cardH * 0.14);
-          let upStep = Math.round(cardH * 0.30);
+          let downStep = Math.round(cardH * (s.isLandscape ? 0.11 : 0.14));
+          let upStep = Math.round(cardH * (s.isLandscape ? 0.26 : 0.30));
           if (downCount * downStep + upCount * upStep > avail) {
             const ratio = avail / (downCount * downStep + upCount * upStep);
-            downStep = Math.max(6, downStep * ratio);
-            upStep = Math.max(14, upStep * ratio);
+            downStep = Math.max(5, downStep * ratio);
+            upStep = Math.max(12, upStep * ratio);
           }
           let curY = sl.y;
           col.forEach((c, ri) => {
@@ -8387,9 +8443,10 @@
             c.tflip = c.faceUp ? 1 : 0;
             c.tscale = 1;
             c.tlift = 0;
+            c.shingleShadow = false;
             c.z = z++;
             c.owner = { zone: "tableau", idx: ci, row: ri };
-            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; }
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; c.scale = 1; }
             curY += c.faceUp ? upStep : downStep;
           });
         });
@@ -8674,10 +8731,32 @@
         return { direct, flick };
       }
 
+      _hitCard(x, y) {
+        const s = this.slots;
+        const tw = (s && s.topCardW) || cardW;
+        const th = (s && s.topCardH) || cardH;
+        let best = null;
+        let bestZ = -Infinity;
+        for (let i = 0; i < this.cards.length; i++) {
+          const c = this.cards[i];
+          if (!c.faceUp || !c.owner) continue;
+          const isTop = (c.owner.zone === "waste" || c.owner.zone === "foundation");
+          const hw = isTop ? tw * 0.50 : cardW * 0.52;
+          const hh = isTop ? th * 0.50 : cardH * 0.52;
+          if (Math.abs(x - c.x) <= hw && Math.abs(y - c.y) <= hh && c.z >= bestZ) {
+            bestZ = c.z;
+            best = c;
+          }
+        }
+        return best || hitTestCard(this.cards, x, y, c => c.faceUp);
+      }
+
       onPointerDown(x, y) {
         if (this.won || this.autoRunning || (this.riffle && this.riffle.active)) return;
+        const tw = (this.slots && this.slots.topCardW) || cardW;
+        const th = (this.slots && this.slots.topCardH) || cardH;
         if (this.dealQueue.length) {
-          if (settings.manualDeal && Math.abs(x - this.slots.stock.x) <= cardW * 0.78 && Math.abs(y - this.slots.stock.y) <= cardH * 0.78) {
+          if (settings.manualDeal && Math.abs(x - this.slots.stock.x) <= tw * 0.78 && Math.abs(y - this.slots.stock.y) <= th * 0.78) {
             this.dealDragging = true;
             deckFlick.reset(x, y);
             sfx.pickup(x);
@@ -8686,11 +8765,11 @@
           return;
         }
         // Check Stock tap first
-        if (Math.abs(x - this.slots.stock.x) <= cardW * 0.58 && Math.abs(y - this.slots.stock.y) <= cardH * 0.58) {
+        if (Math.abs(x - this.slots.stock.x) <= tw * 0.58 && Math.abs(y - this.slots.stock.y) <= th * 0.58) {
           this.drawFromStock();
           return;
         }
-        const hit = hitTestCard(this.cards, x, y, c => c.faceUp);
+        const hit = this._hitCard(x, y);
         if (!hit || !hit.owner) return;
 
         let stack = [];
@@ -8835,32 +8914,34 @@
       drawTableDecor(ctx) {
         const s = this.slots;
         const col = FELT_THEMES[settings.felt].slot;
-        const drawSlot = (x, y, label = "") => {
-          const rx = Math.round(x - cardW * 0.5);
-          const ry = Math.round(y - cardH * 0.5);
+        const drawSlot = (x, y, label = "", sw = cardW, sh = cardH) => {
+          const rx = Math.round(x - sw * 0.5);
+          const ry = Math.round(y - sh * 0.5);
           ctx.fillStyle = "rgba(0,0,0,0.16)";
-          ctx.fillRect(rx + 2, ry + 2, cardW - 4, cardH - 4);
+          ctx.fillRect(rx + 2, ry + 2, sw - 4, sh - 4);
           ctx.strokeStyle = col;
           ctx.lineWidth = 2;
-          ctx.strokeRect(rx + 1, ry + 1, cardW - 2, cardH - 2);
+          ctx.strokeRect(rx + 1, ry + 1, sw - 2, sh - 2);
           if (label) {
             ctx.fillStyle = col;
-            ctx.font = `bold ${Math.max(12, Math.round(cardW * 0.24))}px ui-monospace, monospace`;
+            ctx.font = `bold ${Math.max(11, Math.round(sw * 0.24))}px ui-monospace, monospace`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(label, x, y);
           }
         };
 
-        drawSlot(s.stock.x, s.stock.y, this.stock.length || this.dealQueue.length ? "" : "↺");
-        drawSlot(s.waste.x, s.waste.y, "");
+        const tw = s.topCardW || cardW;
+        const th = s.topCardH || cardH;
+        drawSlot(s.stock.x, s.stock.y, this.stock.length || this.dealQueue.length ? "" : "↺", tw, th);
+        drawSlot(s.waste.x, s.waste.y, "", tw, th);
         const fLabels = ["A", "A", "A", "A"];
-        s.foundations.forEach((f, i) => drawSlot(f.x, f.y, fLabels[i]));
-        s.tableau.forEach(t => drawSlot(t.x, t.y, ""));
+        s.foundations.forEach((f, i) => drawSlot(f.x, f.y, fLabels[i], tw, th));
+        s.tableau.forEach(t => drawSlot(t.x, t.y, "", cardW, cardH));
 
         if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           const tgt = s.tableau[this.dealQueue[0].col];
-          drawDealGuide(ctx, s.stock, tgt, "DEAL", s.stock.y + cardH * 0.5 + 11);
+          drawDealGuide(ctx, s.stock, tgt, "DEAL", s.stock.y + th * 0.5 + 10);
         }
       }
     }
@@ -8897,34 +8978,38 @@
       }
 
       onResize(w, h) {
-        const margin = Math.max(6, Math.round(w * 0.018));
-        const gap = Math.max(3, Math.min(8, Math.round(w * 0.012)));
-        const midGap = Math.max(6, Math.min(14, Math.round(gap * 1.8)));
-        const maxCardByW = Math.floor((w - margin * 2 - gap * 6 - midGap) / 8);
-        const maxCardByH = Math.floor(h * 0.165);
-        cardW = Math.max(36, Math.min(74, maxCardByW, maxCardByH));
-        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+        const u = getUnifiedSolitaireMetrics(w, h);
+        cardW = u.cw;
+        cardH = u.ch;
 
-        const topTotalW = cardW * 8 + gap * 6 + midGap;
-        const topStartX = Math.round((w - topTotalW) * 0.5) + Math.round(cardW * 0.5);
-        const topY = Math.round((settings.showStats ? Math.max(36, h * 0.06) : 10) + cardH * 0.5);
+        const { isLandscape, availW, topGap, topMidGap, topScale, topCardW, topCardH, topY, tabY } = u;
+        const topTotalW = topCardW * 8 + topGap * 6 + topMidGap;
+        const topStartX = Math.round((w - topTotalW) * 0.5) + Math.round(topCardW * 0.5);
 
-        const tabGap = Math.max(3, Math.min(9, Math.round(w * 0.013)));
-        const tabTotalW = cardW * 8 + tabGap * 7;
+        const idealTabGap = Math.max(3, Math.min(9, Math.round(w * 0.013)));
+        const rawStep = (availW - cardW) / 7;
+        const shingled = (rawStep < cardW - 0.5);
+        const colStep = shingled ? rawStep : Math.min(cardW + idealTabGap, rawStep);
+        const tabTotalW = Math.round(colStep * 7 + cardW);
         const tabStartX = Math.round((w - tabTotalW) * 0.5) + Math.round(cardW * 0.5);
-        const tabY = Math.round(topY + cardH + Math.max(14, Math.min(26, h * 0.03)));
 
         this.slots = {
-          gap,
+          gap: topGap,
+          colStep,
+          shingled,
+          isLandscape,
+          topScale,
+          topCardW,
+          topCardH,
           topY,
           tabY,
-          deck: { x: Math.round(w * 0.5), y: Math.round(h - cardH * 0.65 - 14) },
-          freeCells: [0, 1, 2, 3].map(i => ({ x: topStartX + i * (cardW + gap), y: topY })),
+          deck: { x: Math.round(w * 0.5), y: Math.round(h - cardH * 0.60 - 12) },
+          freeCells: [0, 1, 2, 3].map(i => ({ x: topStartX + i * (topCardW + topGap), y: topY })),
           foundations: [0, 1, 2, 3].map(i => ({
-            x: topStartX + 4 * cardW + 3 * gap + midGap + i * (cardW + gap),
+            x: topStartX + 4 * topCardW + 3 * topGap + topMidGap + i * (topCardW + topGap),
             y: topY
           })),
-          tableau: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ x: tabStartX + i * (cardW + tabGap), y: tabY }))
+          tableau: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ x: Math.round(tabStartX + i * colStep), y: tabY }))
         };
         if (this.cards.length && !(this.riffle && this.riffle.active)) this.layout(false);
       }
@@ -8958,6 +9043,7 @@
           c.x = viewW * 0.5; c.y = viewH * 0.44;
           c.highlight = null;
           c.dim = 0; c.tdim = 0;
+          c.shingleShadow = false;
         });
 
         setStatus("Shuffling FreeCell deck...");
@@ -9124,62 +9210,67 @@
 
       layout(instant = false) {
         let z = 1;
+        const s = this.slots;
+        const topScale = s.topScale || 1;
         // Undealt deck during manual/auto deal
         this.dealDeck.forEach((c, i) => {
-          c.tx = this.slots.deck.x;
-          c.ty = this.slots.deck.y - Math.min(i * 0.18, 6);
+          c.tx = s.deck.x;
+          c.ty = s.deck.y - Math.min(i * 0.18, 6);
           c.trot = 0;
           c.tflip = 0;
           c.faceUp = false;
           c.tscale = 0.88;
           c.tlift = 0;
+          c.shingleShadow = false;
           c.z = z++;
           c.owner = { zone: "deck" };
-          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; }
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; c.scale = c.tscale; }
         });
 
         // 4 Free Cells
         this.freeCells.forEach((c, i) => {
           if (!c) return;
-          const sl = this.slots.freeCells[i];
+          const sl = s.freeCells[i];
           c.tx = sl.x;
           c.ty = sl.y;
           c.trot = 0;
           c.tflip = 1;
           c.faceUp = true;
-          c.tscale = 1;
+          c.tscale = topScale;
           c.tlift = 0;
+          c.shingleShadow = false;
           c.z = z++;
           c.owner = { zone: "free", idx: i };
-          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; c.scale = topScale; }
         });
 
         // 4 Foundations
         this.foundations.forEach((f, fi) => {
-          const sl = this.slots.foundations[fi];
+          const sl = s.foundations[fi];
           f.forEach((c, i) => {
             c.tx = sl.x;
             c.ty = sl.y - Math.min(i * 0.2, 3);
             c.trot = 0;
             c.tflip = 1;
             c.faceUp = true;
-            c.tscale = 1;
+            c.tscale = topScale;
             c.tlift = 0;
+            c.shingleShadow = false;
             c.z = z++;
             c.owner = { zone: "foundation", idx: fi };
-            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; c.scale = topScale; }
           });
         });
 
         // 8 Tableau columns (dynamically compressed to always clear bottom status bar!)
-        const maxBottom = viewH - cardH * 0.56 - 16;
+        const maxBottom = viewH - cardH * 0.56 - (s.isLandscape ? 8 : 16);
         this.tableau.forEach((col, ci) => {
-          const sl = this.slots.tableau[ci];
+          const sl = s.tableau[ci];
           const avail = Math.max(80, maxBottom - sl.y);
           const count = Math.max(0, col.length - 1);
-          let step = Math.round(cardH * 0.30);
+          let step = Math.round(cardH * (s.isLandscape ? 0.26 : 0.30));
           if (count * step > avail) {
-            step = Math.max(12, avail / count);
+            step = Math.max(11, avail / count);
           }
           col.forEach((c, ri) => {
             c.tx = sl.x;
@@ -9189,9 +9280,10 @@
             c.faceUp = true;
             c.tscale = 1;
             c.tlift = 0;
+            c.shingleShadow = s.shingled && ci > 0;
             c.z = z++;
             c.owner = { zone: "tableau", idx: ci, row: ri };
-            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; c.scale = 1; }
           });
         });
         topZ = z + 20;
@@ -9453,6 +9545,27 @@
         return { direct, flick };
       }
 
+      _hitCard(x, y) {
+        const s = this.slots;
+        const tw = (s && s.topCardW) || cardW;
+        const th = (s && s.topCardH) || cardH;
+        const filter = c => c.owner && c.owner.zone !== "foundation" && c.owner.zone !== "deck";
+        let best = null;
+        let bestZ = -Infinity;
+        for (let i = 0; i < this.cards.length; i++) {
+          const c = this.cards[i];
+          if (!filter(c)) continue;
+          const isTop = c.owner.zone === "free";
+          const hw = isTop ? tw * 0.50 : (s && s.shingled ? cardW * 0.50 : cardW * 0.52);
+          const hh = isTop ? th * 0.50 : (s && s.shingled ? cardH * 0.50 : cardH * 0.52);
+          if (Math.abs(x - c.x) <= hw && Math.abs(y - c.y) <= hh && c.z >= bestZ) {
+            bestZ = c.z;
+            best = c;
+          }
+        }
+        return best || hitTestCard(this.cards, x, y, filter);
+      }
+
       onPointerDown(x, y) {
         if (this.won || this.autoRunning || (this.riffle && this.riffle.active)) return;
         if (this.dealQueue.length) {
@@ -9464,7 +9577,7 @@
           }
           return;
         }
-        const hit = hitTestCard(this.cards, x, y, c => c.owner && c.owner.zone !== "foundation" && c.owner.zone !== "deck");
+        const hit = this._hitCard(x, y);
         if (!hit || !hit.owner) return;
 
         let stack = [];
@@ -9564,6 +9677,7 @@
           moved,
           directTargets: direct,
           flickTargets: flick,
+          directRadius: this.slots.shingled ? Math.max(cardW * 0.96, this.slots.colStep * 1.12) : cardW * 1.15,
           onTap: () => this.smartMove(stack, from),
           onTarget: (m) => this.executeMove(m.stack, m.from, m.zone, m.idx),
           onMiss: () => {
@@ -9631,26 +9745,28 @@
       drawTableDecor(ctx) {
         const s = this.slots;
         const col = FELT_THEMES[settings.felt].slot;
-        const drawSlot = (x, y, label = "", accent = false) => {
-          const rx = Math.round(x - cardW * 0.5);
-          const ry = Math.round(y - cardH * 0.5);
+        const drawSlot = (x, y, label = "", accent = false, sw = cardW, sh = cardH) => {
+          const rx = Math.round(x - sw * 0.5);
+          const ry = Math.round(y - sh * 0.5);
           ctx.fillStyle = accent ? "rgba(255, 224, 130, 0.08)" : "rgba(0,0,0,0.16)";
-          ctx.fillRect(rx + 2, ry + 2, cardW - 4, cardH - 4);
+          ctx.fillRect(rx + 2, ry + 2, sw - 4, sh - 4);
           ctx.strokeStyle = accent ? "rgba(255, 224, 130, 0.36)" : col;
           ctx.lineWidth = 1.8;
-          ctx.strokeRect(rx + 1, ry + 1, cardW - 2, cardH - 2);
+          ctx.strokeRect(rx + 1, ry + 1, sw - 2, sh - 2);
           if (label) {
             ctx.fillStyle = accent ? "rgba(255, 224, 130, 0.45)" : col;
-            ctx.font = `bold ${Math.max(9, Math.round(cardW * 0.23))}px ui-monospace, monospace`;
+            ctx.font = `bold ${Math.max(8, Math.round(sw * 0.23))}px ui-monospace, monospace`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(label, x, y);
           }
         };
 
-        s.freeCells.forEach(fc => drawSlot(fc.x, fc.y, "FREE", false));
-        s.foundations.forEach(f => drawSlot(f.x, f.y, "A", true));
-        s.tableau.forEach(t => drawSlot(t.x, t.y, "", false));
+        const tw = s.topCardW || cardW;
+        const th = s.topCardH || cardH;
+        s.freeCells.forEach(fc => drawSlot(fc.x, fc.y, "FREE", false, tw, th));
+        s.foundations.forEach(f => drawSlot(f.x, f.y, "A", true, tw, th));
+        s.tableau.forEach(t => drawSlot(t.x, t.y, "", false, cardW, cardH));
 
         if (this.dealQueue.length && settings.manualDeal && !(this.riffle && this.riffle.active)) {
           const tgt = s.tableau[this.dealQueue[0].col];
@@ -9700,45 +9816,20 @@
       }
 
       onResize(w, h) {
-        const isLandscape = (w > h && h < 480);
-        const margin = w < 420 ? 4 : Math.max(5, Math.round(w * 0.012));
+        const u = getUnifiedSolitaireMetrics(w, h);
         const gap = w < 410 ? 2 : Math.max(2, Math.min(7, Math.round(w * 0.01)));
-        const maxCardByW = Math.floor((w - margin * 2 - gap * 9) / 10);
-        const maxCardByH = Math.floor(h * (isLandscape ? 0.18 : 0.16));
-        const topScale = isLandscape ? 0.72 : 0.96;
+        cardW = u.cw;
+        cardH = u.ch;
 
-        let colStep;
-        let shingled = false;
-        const targetPortraitW = 48;
-        if (maxCardByW < targetPortraitW) {
-          // Shingled columns on narrow portrait phones: overlap up to 23% on the right edge (leaving >=77% exposed on the left!)
-          const availW = w - margin * 2;
-          const minStepRatio = 0.77;
-          const maxShingledW = Math.floor(availW / (9 * minStepRatio + 1));
-          cardW = Math.max(32, Math.min(targetPortraitW, maxCardByH, maxShingledW));
-          colStep = (availW - cardW) / 9;
-          shingled = (colStep < cardW - 0.5);
-          if (!shingled) colStep = Math.min(cardW + gap, colStep);
-        } else {
-          cardW = Math.max(28, Math.min(76, maxCardByW, maxCardByH));
-          colStep = cardW + gap;
-          shingled = false;
-        }
-        cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+        const rawStep = (u.availW - cardW) / 9;
+        const shingled = (rawStep < cardW - 0.5);
+        const colStep = shingled ? rawStep : Math.min(cardW + gap, rawStep);
 
         const totalW = Math.round(colStep * 9 + cardW);
         const leftEdge = Math.round((w - totalW) * 0.5);
         const baseStartX = leftEdge + Math.round(cardW * 0.5);
 
-        const topCardW = Math.round(cardW * topScale);
-        const topCardH = Math.round(cardH * topScale);
-        const topPad = settings.showStats
-          ? (isLandscape ? Math.max(36, Math.round(h * 0.092)) : Math.max(34, Math.round(h * 0.055)))
-          : (isLandscape ? 6 : 10);
-        const topY = Math.round(topPad + topCardH * 0.5);
-        const tabGap = isLandscape ? Math.max(8, Math.round(h * 0.022)) : Math.max(11, Math.min(22, Math.round(h * 0.024)));
-        const tabY = Math.round(topY + topCardH * 0.5 + tabGap + cardH * 0.5);
-
+        const { isLandscape, topScale, topCardW, topCardH, topY, tabY } = u;
         const stockStep = Math.max(5, Math.min(14, Math.round(topCardW * 0.25)));
         const stockX = leftEdge + totalW - Math.round(topCardW * 0.5);
         const compStartX = leftEdge + Math.round(topCardW * 0.5);
@@ -10059,7 +10150,7 @@
             c.shingleShadow = false;
             c.z = z++;
             c.owner = { zone: "completed", idx: ci };
-            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; }
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 1; c.scale = c.tscale; }
           }
         });
 
@@ -10079,7 +10170,7 @@
           c.shingleShadow = false;
           c.z = z++;
           c.owner = { zone: "stock" };
-          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; }
+          if (instant) { c.x = c.tx; c.y = c.ty; c.flip = 0; c.scale = c.tscale; }
         });
 
         // 10 Tableau columns layered left->right so every column's top-left rank & suit stay completely uncovered
@@ -10116,7 +10207,7 @@
             c.shingleShadow = s.shingled && ci > 0;
             c.z = z++;
             c.owner = { zone: "tableau", idx: ci, row: ri };
-            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; }
+            if (instant) { c.x = c.tx; c.y = c.ty; c.flip = c.tflip; c.scale = 1; }
             cy += c.faceUp ? stepUp : stepDown;
           });
         });
@@ -10576,15 +10667,14 @@
       }
 
       onResize(w, h) {
-        const margin = Math.max(8, Math.round(w * 0.025));
-        const gapX = Math.max(4, Math.min(12, Math.round(w * 0.016)));
-        const topPad = settings.showStats ? Math.max(36, Math.round(h * 0.058)) : 10;
+        const u = getUnifiedSolitaireMetrics(w, h);
+        const topPad = u.topPad;
         const botPad = Math.max(12, Math.round(h * 0.024));
 
-        const maxCardByW = Math.floor((w - margin * 2 - gapX * 6) / 7);
         const maxCardByH = Math.floor(((h - topPad - botPad) / 4.95) * (SPRITE_W / SPRITE_H));
-        cardW = Math.max(36, Math.min(74, maxCardByW, maxCardByH));
+        cardW = Math.max(36, Math.min(u.cw, maxCardByH));
         cardH = Math.round(cardW * SPRITE_H / SPRITE_W);
+        const gapX = Math.max(3, Math.min(12, Math.floor((u.availW - cardW * 7) / 6)));
 
         // Adapt vertical row overlap slightly to take advantage of taller screens cleanly
         const availForPyr = h - topPad - botPad - cardH - Math.max(14, Math.round(cardH * 0.28));
