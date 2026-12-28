@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>A Deck of Cards</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='24' height='28' rx='3' fill='%23184a36' stroke='%23ffd866' stroke-width='2'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23ffd866'%3E%E2%99%A0%3C/text%3E%3C/svg%3E" />
+  <style id="tw-preflight">*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:rgba(255,255,255,0.16)}html{-webkit-text-size-adjust:100%;line-height:1.5;tab-size:4}body{margin:0;line-height:inherit}h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0}h1,h2,h3,h4{font-size:inherit;font-weight:inherit}ul,ol{list-style:none;padding:0}button,input,select,textarea{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,[type="button"]{appearance:button;-webkit-appearance:button;background-color:transparent;background-image:none}button:not(:disabled){cursor:pointer}img,svg,canvas{display:block;vertical-align:middle}img{max-width:100%;height:auto}[hidden]{display:none}</style>
   <style>
     :root {
       color-scheme: dark;
@@ -104,6 +105,7 @@
       animation: unlockSlideIn 220ms ease-out forwards;
     }
   </style>
+  <style id="tw-utilities">.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:0.25rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pl-4{padding-left:1rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-1\.5{padding-top:0.375rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.pt-3{padding-top:0.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.border-2{border-width:2px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[var\(--border\)\]{border-color:var(--border,rgba(255,255,255,0.16))}.border-amber-100\/20{border-color:rgba(254,243,199,0.2)}.border-amber-100\/25{border-color:rgba(254,243,199,0.25)}.border-amber-100\/30{border-color:rgba(254,243,199,0.3)}.border-amber-100\/35{border-color:rgba(254,243,199,0.35)}.border-amber-100\/40{border-color:rgba(254,243,199,0.4)}.border-amber-200\/15{border-color:rgba(253,230,138,0.15)}.border-amber-200\/20{border-color:rgba(253,230,138,0.2)}.border-amber-200\/25{border-color:rgba(253,230,138,0.25)}.border-amber-200\/30{border-color:rgba(253,230,138,0.3)}.border-amber-200\/40{border-color:rgba(253,230,138,0.4)}.border-amber-300{border-color:rgb(252 211 77)}.border-amber-300\/25{border-color:rgba(252,211,77,0.25)}.border-amber-300\/35{border-color:rgba(252,211,77,0.35)}.border-amber-300\/40{border-color:rgba(252,211,77,0.4)}.border-amber-300\/45{border-color:rgba(252,211,77,0.45)}.border-amber-300\/50{border-color:rgba(252,211,77,0.5)}.border-amber-300\/55{border-color:rgba(252,211,77,0.55)}.border-amber-300\/60{border-color:rgba(252,211,77,0.6)}.border-amber-300\/75{border-color:rgba(252,211,77,0.75)}.border-amber-300\/85{border-color:rgba(252,211,77,0.85)}.border-emerald-300\/35{border-color:rgba(110,231,183,0.35)}.border-emerald-300\/40{border-color:rgba(110,231,183,0.4)}.border-emerald-300\/60{border-color:rgba(110,231,183,0.6)}.border-purple-300\/35{border-color:rgba(216,180,254,0.35)}.border-purple-300\/40{border-color:rgba(216,180,254,0.4)}.border-purple-300\/45{border-color:rgba(216,180,254,0.45)}.border-rose-300\/30{border-color:rgba(253,164,175,0.3)}.border-white\/10{border-color:rgba(255,255,255,0.1)}.border-white\/12{border-color:rgba(255,255,255,0.12)}.border-white\/15{border-color:rgba(255,255,255,0.15)}.border-white\/20{border-color:rgba(255,255,255,0.2)}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-right-1{right:-0.25rem}.-right-2{right:-0.5rem}.-top-1{top:-0.25rem}.-top-1\.5{top:-0.375rem}.bottom-1{bottom:0.25rem}.bottom-2{bottom:0.5rem}.bottom-2\.5{bottom:0.625rem}.bottom-3{bottom:0.75rem}.left-\[49\%\]{left:49%}.left-1\/2{left:50%}.right-1{right:0.25rem}.right-2{right:0.5rem}.right-2\.5{right:0.625rem}.top-1{top:0.25rem}.top-2{top:0.5rem}.top-2\.5{top:0.625rem}.-translate-x-1\/2{transform:translateX(-50%)}.absolute{position:absolute}.accent-amber-400{accent-color:#fbbf24}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.bg-\[\#0a120f\]{background-color:#0a120f}.bg-\[\#0a1712\]{background-color:#0a1712}.bg-\[\#0c1a15\]\/85{background-color:rgba(12,26,21,0.85)}.bg-\[\#0c1c16\]\/85{background-color:rgba(12,28,22,0.85)}.bg-\[\#0c1d16\]\/90{background-color:rgba(12,29,22,0.9)}.bg-\[\#0c1d16\]\/92{background-color:rgba(12,29,22,0.92)}.bg-\[\#0d1f18\]\/80{background-color:rgba(13,31,24,0.8)}.bg-\[\#0d1f18\]\/85{background-color:rgba(13,31,24,0.85)}.bg-\[\#0d1f18\]\/88{background-color:rgba(13,31,24,0.88)}.bg-\[\#0d1f18\]\/90{background-color:rgba(13,31,24,0.9)}.bg-\[\#0e1d17\]\/90{background-color:rgba(14,29,23,0.9)}.bg-\[\#0e221a\]\/88{background-color:rgba(14,34,26,0.88)}.bg-\[\#0e221a\]\/92{background-color:rgba(14,34,26,0.92)}.bg-\[\#0f1f19\]\/95{background-color:rgba(15,31,25,0.95)}.bg-\[\#121c22\]\/88{background-color:rgba(18,28,34,0.88)}.bg-\[\#121e18\]\/95{background-color:rgba(18,30,24,0.95)}.bg-\[\#121f1c\]\/90{background-color:rgba(18,31,28,0.9)}.bg-\[\#122620\]\/92{background-color:rgba(18,38,32,0.92)}.bg-\[\#122a20\]\/90{background-color:rgba(18,42,32,0.9)}.bg-\[\#140e0a\]{background-color:#140e0a}.bg-\[\#16221c\]{background-color:#16221c}.bg-\[\#1a140d\]{background-color:#1a140d}.bg-\[\#1a3f2f\]\/95{background-color:rgba(26,63,47,0.95)}.bg-\[\#1c2b24\]{background-color:#1c2b24}.bg-\[\#f5eedc\]{background-color:#f5eedc}.bg-\[var\(--background\)\]{background-color:var(--background,#141716)}.bg-\[var\(--background\)\]\/95{background-color:rgba(20,23,22,0.95);background-color:color-mix(in srgb,var(--background,#141716) 95%,transparent)}.bg-\[var\(--card\)\]{background-color:var(--card,rgba(255,255,255,0.06))}.bg-amber-300{background-color:rgb(252 211 77)}.bg-amber-300\/20{background-color:rgba(252,211,77,0.2)}.bg-amber-300\/25{background-color:rgba(252,211,77,0.25)}.bg-amber-300\/80{background-color:rgba(252,211,77,0.8)}.bg-amber-400{background-color:rgb(251 191 36)}.bg-black\/20{background-color:rgba(0,0,0,0.2)}.bg-black\/25{background-color:rgba(0,0,0,0.25)}.bg-black\/30{background-color:rgba(0,0,0,0.3)}.bg-black\/35{background-color:rgba(0,0,0,0.35)}.bg-black\/45{background-color:rgba(0,0,0,0.45)}.bg-black\/50{background-color:rgba(0,0,0,0.5)}.bg-black\/80{background-color:rgba(0,0,0,0.8)}.bg-emerald-300\/15{background-color:rgba(110,231,183,0.15)}.bg-emerald-400{background-color:rgb(52 211 153)}.bg-emerald-400\/20{background-color:rgba(52,211,153,0.2)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-from),var(--tw-gradient-to,transparent))}.bg-purple-300\/20{background-color:rgba(216,180,254,0.2)}.bg-sky-300\/80{background-color:rgba(125,211,252,0.8)}.bg-white\/10{background-color:rgba(255,255,255,0.1)}.bg-white\/25{background-color:rgba(255,255,255,0.25)}.bg-white\/5{background-color:rgba(255,255,255,0.05)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.fixed{position:fixed}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.from-\[\#233322\]\/95{--tw-gradient-from:rgba(35,51,34,0.95)}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.h-\[104px\]{height:104px}.h-\[50px\]{height:50px}.h-1\.5{height:0.375rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-full{height:100%}.italic{font-style:italic}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-around{justify-content:space-around}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.list-disc{list-style-type:disc}.max-h-\[calc\(100\%-16px\)\]{max-height:calc(100% - 16px)}.max-w-\[320px\]{max-width:320px}.max-w-\[calc\(100\%-16px\)\]{max-width:calc(100% - 16px)}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.min-h-\[24px\]{min-height:24px}.min-h-\[26px\]{min-height:26px}.min-h-\[38px\]{min-height:38px}.min-h-\[46px\]{min-height:46px}.min-w-0{min-width:0px}.opacity-60{opacity:0.6}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.relative{position:relative}.ring-1{box-shadow:0 0 0 1px var(--tw-ring-color,#fcd34d)}.ring-amber-300{--tw-ring-color:#fcd34d}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded{border-radius:0.25rem}.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,0.25)}.shadow-inner{box-shadow:inset 0 2px 4px 0 rgba(0,0,0,0.05)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)}.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1)}.shrink-0{flex-shrink:0}.tabular-nums{font-variant-numeric:tabular-nums}.text-\[\#1b160d\]{color:#1b160d}.text-\[\#968c77\]{color:#968c77}.text-\[\#9b917c\]{color:#9b917c}.text-\[\#a89d85\]{color:#a89d85}.text-\[\#b7ac93\]{color:#b7ac93}.text-\[\#b9ae95\]{color:#b9ae95}.text-\[\#bdb196\]{color:#bdb196}.text-\[\#bfb499\]{color:#bfb499}.text-\[\#c7bca1\]{color:#c7bca1}.text-\[\#c7bda4\]{color:#c7bda4}.text-\[\#d6cbb2\]{color:#d6cbb2}.text-\[\#e8d9a8\]{color:#e8d9a8}.text-\[\#e8dfcb\]{color:#e8dfcb}.text-\[\#e8e0cc\]{color:#e8e0cc}.text-\[\#ece4d0\]{color:#ece4d0}.text-\[\#f2ead7\]{color:#f2ead7}.text-\[\#f4ead5\]{color:#f4ead5}.text-\[\#f5eedc\]{color:#f5eedc}.text-\[\#fff6db\]{color:#fff6db}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-\[var\(--foreground\)\]{color:var(--foreground,#f2ede2)}.text-2xl{font-size:1.5rem;line-height:2rem}.text-amber-100{color:rgb(254 243 199)}.text-amber-200{color:rgb(253 230 138)}.text-amber-200\/80{color:rgba(253,230,138,0.8)}.text-amber-200\/85{color:rgba(253,230,138,0.85)}.text-amber-300{color:rgb(252 211 77)}.text-amber-300\/80{color:rgba(252,211,77,0.8)}.text-amber-300\/90{color:rgba(252,211,77,0.9)}.text-base{font-size:1rem;line-height:1.5rem}.text-center{text-align:center}.text-emerald-200{color:rgb(167 243 208)}.text-emerald-200\/80{color:rgba(167,243,208,0.8)}.text-emerald-300{color:rgb(110 231 183)}.text-left{text-align:left}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-purple-200{color:rgb(233 213 255)}.text-right{text-align:right}.text-rose-200{color:rgb(254 205 211)}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.to-\[\#101c16\]\/95{--tw-gradient-to:rgba(16,28,22,0.95)}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uppercase{text-transform:uppercase}.w-\[74px\]{width:74px}.w-\[82px\]{width:82px}.w-\[calc\(100\%-16px\)\]{width:calc(100% - 16px)}.w-\[calc\(100\%-28px\)\]{width:calc(100% - 28px)}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-72{width:18rem}.w-9{width:2.25rem}.w-full{width:100%}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.space-y-0\.5>:not([hidden])~:not([hidden]){margin-top:0.125rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}.space-y-3\.5>:not([hidden])~:not([hidden]){margin-top:0.875rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}.hidden{display:none}.first\:ml-auto:first-child{margin-left:auto}.focus\:border-amber-300:focus{border-color:rgb(252 211 77)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.hover\:bg-\[\#17382a\]\/95:hover{background-color:rgba(23,56,42,0.95)}.hover\:bg-white\/5:hover{background-color:rgba(255,255,255,0.05)}.hover\:border-amber-200:hover{border-color:rgb(253 230 138)}.hover\:border-amber-200\/35:hover{border-color:rgba(253,230,138,0.35)}.hover\:border-amber-200\/40:hover{border-color:rgba(253,230,138,0.4)}.hover\:border-amber-200\/45:hover{border-color:rgba(253,230,138,0.45)}.hover\:border-amber-200\/50:hover{border-color:rgba(253,230,138,0.5)}.hover\:border-amber-200\/60:hover{border-color:rgba(253,230,138,0.6)}.hover\:border-amber-300:hover{border-color:rgb(252 211 77)}.hover\:border-purple-300\/50:hover{border-color:rgba(216,180,254,0.5)}.hover\:border-white\/25:hover{border-color:rgba(255,255,255,0.25)}.hover\:text-amber-200:hover{color:rgb(253 230 138)}.last\:mr-auto:last-child{margin-right:auto}@media (min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
   <div id="app">
@@ -138,7 +140,7 @@
           </div>
           <div id="home-game-list" class="space-y-2.5"></div>
           <p class="text-center text-[11px] text-[#b9ae95] pt-1">
-            Paused games stay saved while you switch. Reloading resets all tables.
+            Tables auto-save automatically — close anytime and pick up right where you left off.
           </p>
         </div>
       </section>
@@ -259,6 +261,14 @@
             <div id="settings-style-summary" class="text-[10px] text-amber-200/80 truncate">Emerald · Classic · Red</div>
           </div>
           <button id="btn-open-custom" class="pixel-btn active shrink-0 px-2.5 py-1.5 rounded text-xs font-bold whitespace-nowrap">Customize →</button>
+        </div>
+
+        <div id="settings-rules-wrap" class="hidden flex items-center justify-between gap-2 pt-2 pb-1 border-t border-white/10">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#f5eedc]">Game Rules</div>
+            <div id="settings-rules-sub" class="text-[10px] text-[#c7bca1] truncate">How to play this game</div>
+          </div>
+          <button id="btn-open-rules" class="pixel-btn shrink-0 px-2.5 py-1.5 rounded text-xs font-bold whitespace-nowrap">Rules →</button>
         </div>
 
         <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
@@ -512,6 +522,8 @@
     const STARTER_BACK_IDS = ["red", "navy", "pine", "gold"];
 
     const PLAY_MILESTONES = [50, 100, 250];
+    const ALL_GAMES_PLAY_MILESTONES = [5, 10, 25];
+    const ALL_GAMES_WIN_MILESTONES = { standard: 0, bronze: 5, silver: 10, gold: 25 };
     const WIN_MILESTONES = [
       { id: "standard", label: "Standard", wins: 0,   short: "Std",    badge: "" },
       { id: "bronze",   label: "Bronze",   wins: 50,  short: "Bronze", badge: "🥉", trim: "#d4905a", rim: "#85491f", hi: "#ffd7b3", sparkle: "#f0a465", glint: "rgba(255, 198, 145, 0.24)" },
@@ -521,8 +533,12 @@
 
     const STAT_GAME_IDS = ["klondike", "freecell", "spider", "pyramid", "scoundrel", "hearts", "holdem", "nertz", "flippy", "palace"];
 
-    // 30 Bespoke Full-Canvas Game-Themed Unlockable Card Backs (50 -> 100 -> 250 Played + Bronze/Silver/Gold at 50/100/250 Wins!)
+    // 36 Bespoke Full-Canvas Unlockable Card Backs (3 All-Games 5/10/25 + 30 Per-Game 50/100/250 + 3 Sandbox Secrets!)
     const UNLOCK_BACK_DEFS = [
+      // All Games (Early Career Milestones: 5 -> 10 -> 25 Any Games Played + Bronze/Silver/Gold at 5/10/25 Any Wins!)
+      { id: "all_1", game: "all", tier: 1, reqPlayed: 5,  name: "Four Suits",     bg: "#164a47", dark: "#0a2625", accent: "#e8c474", hi: "#fff4d1", trim: "#f5efe0" },
+      { id: "all_2", game: "all", tier: 2, reqPlayed: 10, name: "Tabletop Fan",   bg: "#591d34", dark: "#2b0c18", accent: "#f0c259", hi: "#fcf8eb", trim: "#f5efe0" },
+      { id: "all_3", game: "all", tier: 3, reqPlayed: 25, name: "Dealer's Crest", bg: "#1c2640", dark: "#0c1221", accent: "#f2c652", hi: "#fff6cc", trim: "#f5efe0" },
       // Klondike
       { id: "klondike_1", game: "klondike", tier: 1, reqPlayed: 50,  name: "Timber Trail",   bg: "#1f4d36", dark: "#0f291c", accent: "#9ed490", hi: "#f5c97a", trim: "#f5efe0" },
       { id: "klondike_2", game: "klondike", tier: 2, reqPlayed: 100, name: "Gold Rush",      bg: "#6b3e12", dark: "#361d06", accent: "#f5c642", hi: "#fff3b8", trim: "#f5efe0" },
@@ -798,11 +814,27 @@
       return (sandboxSecrets[def.secretKey] || 0) >= (def.reqCount || 50);
     }
 
+    function getAllGamesTotals() {
+      let played = 0, won = 0;
+      for (const gid of STAT_GAME_IDS) {
+        const s = playerStats[gid];
+        if (s) { played += s.played; won += s.won; }
+      }
+      return { played, won };
+    }
+
+    function getPlatingWinReq(gameId, platingId) {
+      if (platingId === "standard") return 0;
+      if (gameId === "all") return ALL_GAMES_WIN_MILESTONES[platingId] || 5;
+      return PLATING_MAP.get(platingId)?.wins || 50;
+    }
+
     function isPlatingUnlocked(gameId, platingId) {
       if (platingId === "standard") return true;
       const p = PLATING_MAP.get(platingId);
       if (!p) return false;
       if (gameId === "sandbox") return !!sandboxSecrets[platingId];
+      if (gameId === "all") return getAllGamesTotals().won >= getPlatingWinReq("all", platingId);
       const st = playerStats[gameId];
       return !!(st && st.won >= p.wins);
     }
@@ -816,6 +848,10 @@
           if (!isSandboxBackUnlocked(info.def)) return false;
           return isPlatingUnlocked("sandbox", info.plating);
         }
+        if (info.def.game === "all") {
+          if (getAllGamesTotals().played < info.def.reqPlayed) return false;
+          return isPlatingUnlocked("all", info.plating);
+        }
         const st = playerStats[info.def.game];
         if (!st || st.played < info.def.reqPlayed) return false;
         return isPlatingUnlocked(info.def.game, info.plating);
@@ -825,13 +861,19 @@
 
     function getMasteryUnlockCounts() {
       let backs = 0, platings = 0;
+      const allTotals = getAllGamesTotals();
       for (const d of UNLOCK_BACK_DEFS) {
         if (d.game === "sandbox") {
           if (isSandboxBackUnlocked(d)) backs++;
+        } else if (d.game === "all") {
+          if (allTotals.played >= d.reqPlayed) backs++;
         } else if ((playerStats[d.game]?.played || 0) >= d.reqPlayed) {
           backs++;
         }
       }
+      if (allTotals.won >= ALL_GAMES_WIN_MILESTONES.bronze) platings++;
+      if (allTotals.won >= ALL_GAMES_WIN_MILESTONES.silver) platings++;
+      if (allTotals.won >= ALL_GAMES_WIN_MILESTONES.gold) platings++;
       for (const gid of STAT_GAME_IDS) {
         const w = playerStats[gid]?.won || 0;
         if (w >= 50) platings++;
@@ -841,7 +883,7 @@
       if (sandboxSecrets.bronze) platings++;
       if (sandboxSecrets.silver) platings++;
       if (sandboxSecrets.gold) platings++;
-      return { backs, totalBacks: UNLOCK_BACK_DEFS.length, platings, totalPlatings: (STAT_GAME_IDS.length + 1) * 3 };
+      return { backs, totalBacks: UNLOCK_BACK_DEFS.length, platings, totalPlatings: (STAT_GAME_IDS.length + 2) * 3 };
     }
 
     // Store Adapter Shell (runs in interactive Preview Mode on web; swap for Capacitor StoreKit / Google Play Billing on mobile!)
@@ -987,7 +1029,7 @@
       if (typeof showUnlockToast === "function") showUnlockToast(title, sub);
     }
 
-    function checkMilestonesAfterStat(gameId, prevPlayed, prevWon) {
+    function checkMilestonesAfterStat(gameId, prevPlayed, prevWon, prevTotalPlayed = null, prevTotalWon = null) {
       const st = playerStats[gameId];
       if (!st) return;
       const meta = (typeof GAME_CATALOG !== "undefined") ? GAME_CATALOG.find(g => g.id === gameId) : null;
@@ -1006,14 +1048,35 @@
           queueUnlockToast(`${pl.badge} ${pl.label.toUpperCase()} PLATING UNLOCKED!`, `${gName} (${pl.wins} Wins) · Sparkling ${pl.label} Backs!`);
         }
       }
+
+      // Early All-Games Milestones (5 / 10 / 25 Played & 5 / 10 / 25 Won across ANY games!)
+      if (prevTotalPlayed !== null && prevTotalWon !== null) {
+        const curTotals = getAllGamesTotals();
+        for (const def of UNLOCK_BACK_DEFS) {
+          if (def.game === "all" && prevTotalPlayed < def.reqPlayed && curTotals.played >= def.reqPlayed) {
+            if (!storeState.newUnlocks.includes(def.id)) storeState.newUnlocks.push(def.id);
+            queueUnlockToast(`✦ CARD BACK UNLOCKED!`, `All Games (${def.reqPlayed} Played) · ${def.name}`);
+          }
+        }
+        for (const pl of WIN_MILESTONES) {
+          if (pl.id === "standard") continue;
+          const reqW = getPlatingWinReq("all", pl.id);
+          if (prevTotalWon < reqW && curTotals.won >= reqW) {
+            const tag = `all:${pl.id}`;
+            if (!storeState.newUnlocks.includes(tag)) storeState.newUnlocks.push(tag);
+            queueUnlockToast(`${pl.badge} ${pl.label.toUpperCase()} PLATING UNLOCKED!`, `All Games (${reqW} Wins) · Sparkling ${pl.label} Career Backs!`);
+          }
+        }
+      }
     }
 
     function recordGameStart(gameId) {
       const st = playerStats[gameId];
       if (!st) return;
       const prevPlayed = st.played;
+      const prevTotals = getAllGamesTotals();
       st.played++;
-      checkMilestonesAfterStat(gameId, prevPlayed, st.won);
+      checkMilestonesAfterStat(gameId, prevPlayed, st.won, prevTotals.played, prevTotals.won);
       savePrefs();
     }
 
@@ -1022,6 +1085,7 @@
       if (!st) return;
       const prevPlayed = st.played;
       const prevWon = st.won;
+      const prevTotals = getAllGamesTotals();
       if (!extras.alreadyStarted) st.played++;
       if (didWin) {
         st.won++;
@@ -1043,7 +1107,7 @@
           st.bestScore = Math.round(extras.score);
         }
       }
-      checkMilestonesAfterStat(gameId, prevPlayed, prevWon);
+      checkMilestonesAfterStat(gameId, prevPlayed, prevWon, prevTotals.played, prevTotals.won);
       savePrefs();
     }
 
@@ -6607,6 +6671,207 @@
         p.px(9, 10, "#ffd866"); p.px(8, 10, "#fff4c2"); p.px(10, 10, "#fff4c2"); p.px(9, 9, "#fff4c2"); p.px(9, 11, "#fff4c2");
         p.px(36, 53, "#5cf2e6"); p.px(35, 53, "#d4fffc"); p.px(37, 53, "#d4fffc"); p.px(36, 52, "#d4fffc"); p.px(36, 54, "#d4fffc");
         p.ornateFrame("#e6c770", "#78f5ff", "scroll");
+      },
+
+      // =====================================================================
+      // ALL-GAMES EARLY MILESTONES (3) — Inviting Parlor Trilogy (5 / 10 / 25)
+      // Clean, genuinely rewarding progression that leaves 50/100/250 & VIP as crown jewels!
+      // =====================================================================
+      all_1(p) {
+        // Four Suits (5 Games): Crisp verdigris-teal parlor baize, stitched ivory frame & 4-suit compass medallion
+        p.gradV(["#113b39", "#185450", "#1e6660", "#164d49", "#0c2b2a"]);
+        // Subtle woven diamond trellis background
+        for (let y = 6; y <= 57; y++) {
+          for (let x = 6; x <= 39; x++) {
+            const m1 = (x + y) % 8 === 0;
+            const m2 = (x - y + 64) % 8 === 0;
+            if (m1 || m2) p.px(x, y, "rgba(255,244,209,0.065)");
+          }
+        }
+        // Clean double parlor border with stitched gold-ivory corner studs
+        for (let x = 5; x <= 40; x++) {
+          p.px2Y(x, 5, "#d4b062");
+          if (x >= 7 && x <= 38 && x % 2 === 1) p.px2Y(x, 7, "#f5efe0");
+        }
+        for (let y = 5; y <= 58; y++) {
+          p.px2X(5, y, "#d4b062");
+          if (y >= 7 && y <= 56 && y % 2 === 1) p.px2X(7, y, "#f5efe0");
+        }
+        p.px4(6, 6, "#fff4d1"); p.px4(8, 8, "#d4b062");
+        p.px4(9, 8, "#e8c474"); p.px4(8, 9, "#e8c474");
+        // Subtle vertical & horizontal compass hairlines
+        for (let y = 11; y <= 52; y += 2) p.px(22.5, y, "rgba(232,196,116,0.28)");
+        for (let x = 9; x <= 36; x += 2) p.px(x, 31.5, "rgba(232,196,116,0.28)");
+        // Central layered parlor diamond plaque (generous interior breathing room for all 4 suits!)
+        p.diamond(22.5, 31.5, 15.2, 17.8, "#0a2120");
+        p.diamond(22.5, 31.5, 14.3, 16.8, "#e0ba68");
+        p.diamond(22.5, 31.5, 12.8, 15.2, "#123b38");
+        p.diamond(22.5, 31.5, 11.4, 13.6, "#f5efe0");
+        p.diamond(22.5, 31.5, 10.4, 12.5, "#113836");
+        // Subtle dotted diagonal dividers between quadrants
+        for (let d = 3; d <= 6; d += 2) {
+          p.px(22 - d, 31 - d, "rgba(232,196,116,0.45)");
+          p.px(23 + d, 31 - d, "rgba(232,196,116,0.45)");
+          p.px(22 - d, 32 + d, "rgba(232,196,116,0.45)");
+          p.px(23 + d, 32 + d, "rgba(232,196,116,0.45)");
+        }
+        // Four crisp, breathing pixel suits in the 4 compass points: Top ♠, Bottom ♣, Left ♦, Right ♥
+        // Top: Ivory Spade (x=20..24, y=21..26)
+        p.sprite(["..A..", ".AAA.", "AAAAA", "AA.AA", "..A..", ".AAA."], 20, 21, { A: "#f5efe0" });
+        // Bottom: Ivory Club (x=20..24, y=36..41)
+        p.sprite(["..A..", ".AAA.", "AA.AA", "AAAAA", "..A..", ".AAA."], 20, 36, { A: "#f5efe0" });
+        // Left: Crimson Diamond (x=13..17, y=29..33)
+        p.sprite(["..R..", ".RRR.", "RRRRR", ".RRR.", "..R.."], 13, 29, { R: "#eb4452" });
+        // Right: Crimson Heart (x=28..32, y=29..33)
+        p.sprite([".R.R.", "RRRRR", "RRRRR", ".RRR.", "..R.."], 28, 29, { R: "#eb4452" });
+        // Center golden pin
+        p.diamond(22.5, 31.5, 2.0, 2.0, "#ffd866");
+        p.px(22.5, 31.5, "#ffffff");
+        // Top & bottom parlor accent diamonds
+        p.diamond(22.5, 11.5, 2.2, 2.4, "#e8c474"); p.px(22.5, 11.5, "#fff4d1");
+        p.diamond(22.5, 51.5, 2.2, 2.4, "#e8c474"); p.px(22.5, 51.5, "#fff4d1");
+      },
+
+      all_2(p) {
+        // Tabletop Fan (10 Games): Warm wine-plum & brass card-parlor fan of 5 illustrated playing cards!
+        p.gradR(22.5, 30, 34, ["#7d2948", "#5e1e36", "#421326", "#2b0c18"]);
+        // Subtle vertical brocade stripes
+        for (let x = 6; x <= 39; x += 3) {
+          for (let y = 6; y <= 57; y += 2) p.px(x, y, "rgba(240,194,89,0.055)");
+        }
+        // Soft golden sunburst rays behind the card fan
+        for (let i = -3; i <= 3; i++) {
+          const ang = -Math.PI * 0.5 + i * 0.34;
+          p.line(22.5, 40, 22.5 + Math.cos(ang) * 19, 40 + Math.sin(ang) * 21, "rgba(245,205,112,0.22)");
+        }
+        // 5 Fanned Pixel Playing Cards arcing smoothly left -> right with crisp individual separation!
+        const fanCards = [
+          { x: 8,  y: 23, col: "#d93644", suit: "d" },
+          { x: 13, y: 18, col: "#1f2433", suit: "c" },
+          { x: 18, y: 15, col: "#d93644", suit: "h" },
+          { x: 23, y: 18, col: "#1f2433", suit: "s" },
+          { x: 28, y: 23, col: "#d93644", suit: "d" }
+        ];
+        // Draw outer cards first, center Ace of Hearts card last on top!
+        [0, 4, 1, 3, 2].forEach(idx => {
+          const fc = fanCards[idx];
+          const cw = 10, ch = 19;
+          // Crisp dark card separator outline + soft drop shadow
+          p.rect(fc.x - 1, fc.y - 1, cw + 2, ch + 2, "#2b0c18");
+          p.rect(fc.x + 1, fc.y + 1, cw, ch, "rgba(18,5,10,0.55)");
+          p.rect(fc.x, fc.y, cw, ch, "#fcf8eb"); // ivory edge
+          p.rect(fc.x + 1, fc.y + 1, cw - 2, ch - 2, "#f3ead4"); // warm paper face
+          if (idx === 0) {
+            // Leftmost card: visible left index + ruby diamond sliver
+            p.rect(fc.x + 2, fc.y + 2, 2, 2, fc.col);
+            p.sprite([".R.", "RRR", ".R."], fc.x + 1, fc.y + 6, { R: fc.col });
+          } else if (idx === 4) {
+            // Rightmost card: visible right index + ruby diamond sliver
+            p.rect(fc.x + 6, fc.y + 2, 2, 2, fc.col);
+            p.sprite([".R.", "RRR", ".R."], fc.x + 6, fc.y + 6, { R: fc.col });
+          } else if (idx === 1) {
+            // Mid-left card: black club corner index
+            p.rect(fc.x + 2, fc.y + 2, 2, 2, fc.col);
+            p.sprite([".K.", "KKK", ".K."], fc.x + 1, fc.y + 6, { K: fc.col });
+          } else if (idx === 3) {
+            // Mid-right card: black spade corner index
+            p.rect(fc.x + 6, fc.y + 2, 2, 2, fc.col);
+            p.sprite([".K.", "KKK", ".K."], fc.x + 6, fc.y + 6, { K: fc.col });
+          } else {
+            // Center Ace of Hearts hero card: gleaming gold trim + crisp pixel heart!
+            p.rect(fc.x + 1, fc.y + 1, cw - 2, 1, "#e0b44c");
+            p.rect(fc.x + 1, fc.y + ch - 2, cw - 2, 1, "#e0b44c");
+            p.rect(fc.x + 2, fc.y + 3, 2, 2, "#d93644");
+            p.rect(fc.x + 6, fc.y + ch - 5, 2, 2, "#d93644");
+            p.sprite([".R.R.", "RRRRR", "RRRRR", ".RRR.", "..R.."], fc.x + 2, fc.y + 7, { R: "#d93644" });
+            p.px(fc.x + 3, fc.y + 8, "#ff99a2");
+          }
+        });
+        // Brass ribbon clasp gathering the bottom of the fan
+        p.rect(11, 41, 24, 6, "#210912");
+        p.rect(11, 40, 24, 5, "#d4a442");
+        p.rect(12, 41, 22, 3, "#f0c869");
+        p.rect(13, 41, 20, 1, "#fff3c4");
+        // Ribbon tails tucked left & right
+        p.tri(11, 41, 7, 45, 11, 46, "#a67926");
+        p.tri(35, 41, 39, 45, 35, 46, "#a67926");
+        // Center jewel on clasp
+        p.diamond(22.5, 42.5, 2.8, 2.8, "#7d1d3a");
+        p.diamond(22.5, 42.5, 1.5, 1.5, "#fff4cc");
+        // Bottom mirrored brass flourish & top starlet
+        p.diamond(22.5, 52, 4.2, 2.2, "#d4a442");
+        p.diamond(22.5, 52, 2.1, 1.0, "#421326");
+        p.px(22.5, 52, "#fff2bd");
+        p.star4(22.5, 9, 2, "#f0c259", "#fff7d6");
+        p.ornateFrame("#d4a442", "#fff0ba", "deco");
+      },
+
+      all_3(p) {
+        // Dealer's Crest (25 Games): Midnight-slate & burnished gold laurel-wreathed Ace-of-Spades emblem!
+        p.gradR(22.5, 31, 35, ["#293961", "#1d2845", "#131b30", "#0b101f"]);
+        // Crisp diagonal checkerboard parlor inlay
+        for (let y = 6; y <= 57; y++) {
+          for (let x = 6; x <= 39; x++) {
+            const tile = (((x - 6) >> 2) + ((y - 6) >> 2)) & 1;
+            if (tile === 0 && ((x + y) & 1) === 0) p.px(x, y, "rgba(242,198,82,0.045)");
+          }
+        }
+        // Subtle golden halo behind the crest
+        p.circle(22.5, 29, 13.5, "rgba(242,198,82,0.10)");
+        // Twin symmetrical golden laurel wreath sprigs curving up both sides of the medallion!
+        const laurelPts = [
+          [14, 42], [11, 38], [9, 33], [9, 28], [10, 23], [12, 18], [16, 14]
+        ];
+        for (let i = 0; i < laurelPts.length; i++) {
+          const [lx, ly] = laurelPts[i];
+          if (i < laurelPts.length - 1) {
+            const [nx, ny] = laurelPts[i + 1];
+            p.line(lx, ly, nx, ny, "#b88a2c");
+            p.line(45 - lx, ly, 45 - nx, ny, "#b88a2c");
+          }
+          p.px2X(lx - 1, ly - 1, "#ffd866");
+          p.px2X(lx - 2, ly - 1, "#f2c652");
+          p.px2X(lx + 1, ly + 1, "#e0b143");
+          p.px2X(lx, ly - 1, "#fff3bf");
+        }
+        // Top 3-point crown-star joining the laurels
+        p.star4(22.5, 11, 2, "#ffd866", "#ffffff");
+        p.px2X(19, 12, "#e8bd54");
+        // Central burnished-gold & crimson heraldic shield medallion (centered cleanly on x=22.5!)
+        p.circle(22.5, 29, 10.2, "#090d1a");
+        p.circle(22.5, 29, 9.4, "#e8bd54");
+        p.circle(22.5, 29, 8.2, "#8f1d2e");
+        p.circle(22.5, 29, 7.1, "#131b30");
+        p.circle(22.5, 29, 8.2, "#fff0ba", false);
+        // Even 10px-wide gleaming ivory & gold Ace-of-Spades centered symmetrically on x=22.5 (18..27)!
+        p.sprite([
+          "....GG....",
+          "...GGGG...",
+          "..GGGGGG..",
+          ".GGGIIGGG.",
+          "GGGIIGGGGG",
+          "GGGGGGGGGG",
+          ".GGG..GGG.",
+          "....GG....",
+          "...GGGG...",
+          "..GGGGGG.."
+        ], 18, 24, { G: "#f5cc5c", I: "#fff9db" });
+        // Crimson & gold Dealer's Scroll Banner across lower third
+        p.rect(8, 44, 30, 8, "#080c17");
+        p.rect(9, 43, 28, 7, "#b82538");
+        p.rect(9, 43, 28, 1, "#f2c652");
+        p.rect(9, 49, 28, 1, "#f2c652");
+        p.rect(10, 44, 26, 1, "#df3b4f");
+        // Crisp 4-pip micro emblem along the crimson banner
+        p.px(14, 46, "#fff4cc"); p.px(19, 46, "#ffd866"); p.px(26, 46, "#ffd866"); p.px(31, 46, "#fff4cc");
+        p.diamond(22.5, 46.5, 2.0, 2.0, "#fff4cc");
+        // Swallowtail banner ends
+        p.tri(9, 44, 6, 46, 9, 49, "#7d1624");
+        p.tri(36, 44, 39, 46, 36, 49, "#7d1624");
+        // Lower gold crest finial
+        p.diamond(22.5, 54, 2.4, 2.0, "#f2c652");
+        p.px(22.5, 54, "#ffffff");
+        p.ornateFrame("#d9ad45", "#fff2bd", "scroll");
       }
     };
 
@@ -7538,7 +7803,7 @@
     // 7. MODE 1 — SANDBOX ("Do anything you can do with a deck of cards")
     // =========================================================================
     class SandboxMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "sandbox";
         this.cards = [];
         this.dragCard = null;
@@ -7556,7 +7821,7 @@
         this.silverSeq = 0;
         this.goldSeq = 0;
         this.onResize(viewW, viewH);
-        this.resetDeck();
+        if (!skipInit) this.resetDeck();
       }
 
       onResize(w, h) {
@@ -8151,7 +8416,7 @@
     // 8. MODE 2 — KLONDIKE SOLITAIRE (Draw 1/3, Undo, Hint, Auto-Complete!)
     // =========================================================================
     class KlondikeMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "klondike";
         this.cards = [];
         this.stock = [];
@@ -8175,7 +8440,7 @@
         this.dealTimer = 0;
         this.pendingTableau = null;
         this.onResize(viewW, viewH);
-        this.newGame();
+        if (!skipInit) this.newGame();
       }
 
       onResize(w, h) {
@@ -8991,7 +9256,7 @@
     // 8B. MODE 2B — FREECELL (Classic 8-Column Strategy Solitaire!)
     // =========================================================================
     class FreeCellMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "freecell";
         this.cards = [];
         this.freeCells = [null, null, null, null];
@@ -9015,7 +9280,7 @@
         this.dealDeck = [];
         this.dealTimer = 0;
         this.onResize(viewW, viewH);
-        this.newGame();
+        if (!skipInit) this.newGame();
       }
 
       onResize(w, h) {
@@ -9824,7 +10089,7 @@
     }
 
     class SpiderMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "spider";
         this.cards = [];
         this.stock = [];
@@ -9847,7 +10112,7 @@
         this.dealQueue = [];
         this.dealTimer = 0;
         this.onResize(viewW, viewH);
-        this.newGame();
+        if (!skipInit) this.newGame();
       }
 
       onResize(w, h) {
@@ -10667,7 +10932,7 @@
     }
 
     class PyramidMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "pyramid";
         this.cards = [];
         this.pyramid = Array(28).fill(null);
@@ -10692,7 +10957,7 @@
         this.dealQueue = [];
         this.dealTimer = 0;
         this.onResize(viewW, viewH);
-        this.newGame();
+        if (!skipInit) this.newGame();
       }
 
       onResize(w, h) {
@@ -11458,7 +11723,7 @@
     // 9. MODE 3 — HEARTS (4-Player Trick-Taking vs Smart AI!)
     // =========================================================================
     class HeartsMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "hearts";
         this.cards = [];
         this.hands = [[], [], [], []];
@@ -11481,7 +11746,7 @@
         this.pendingDeal = [];
         this.dealTimer = 0;
         this.onResize(viewW, viewH);
-        this.newMatch();
+        if (!skipInit) this.newMatch();
       }
 
       onResize(w, h) {
@@ -12508,7 +12773,7 @@
     }
 
     class HoldemMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "holdem";
         this.cards = [];
         this.deck = [];
@@ -12560,7 +12825,7 @@
         // Rotating D / SB / BB animated token positions
         this.tokenPos = { D: null, SB: null, BB: null };
         this.onResize(viewW, viewH);
-        this.newMatch();
+        if (!skipInit) this.newMatch();
       }
 
       get sb() { return settings.holdemSB; }
@@ -14101,7 +14366,7 @@
     const NERTZ_DIFF_BASE_MS = [2.95, 1.85, 1.15, 0.72]; // Easy, Norm, Hard, Blitz (shifted down 1 tier)
 
     class NertzMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "nertz";
         this.cards = [];
         this.players = []; // 4 player objects
@@ -14126,7 +14391,7 @@
         this.deadlockBannerTimer = 0;
         this.countdownTimer = 0;
         this.onResize(viewW, viewH);
-        this.newMatch();
+        if (!skipInit) this.newMatch();
       }
 
       onResize(w, h) {
@@ -15476,7 +15741,7 @@
     const FLIPPY_PEEK_SLOTS = [[2, 3], [0, 2], [0, 1], [1, 3]];
 
     class FlippyCardMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "flippy";
         this.cards = [];
         this.drawPile = [];
@@ -15524,7 +15789,7 @@
         this.riffle = null;
         this.layoutInfo = {};
         this.onResize(viewW, viewH);
-        this.newMatch();
+        if (!skipInit) this.newMatch();
       }
 
       getAISpeedPreset() {
@@ -18335,7 +18600,7 @@
     };
 
     class PalaceMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "palace";
         this.cards = [];
         this.drawPile = [];
@@ -18367,7 +18632,7 @@
         this.riffle = null;
         this.layoutInfo = {};
         this.onResize(viewW, viewH);
-        this.newMatch();
+        if (!skipInit) this.newMatch();
       }
 
       onResize(w, h) {
@@ -20735,7 +21000,7 @@
     }
 
     class ScoundrelMode {
-      constructor() {
+      constructor(skipInit = false) {
         this.id = "scoundrel";
         this.cards = [];
         this.dungeon = []; // [bottom ... top], pop() draws from top, unshift() tucks to bottom
@@ -20768,7 +21033,7 @@
         this.dragOffY = 0;
         this.layoutInfo = {};
         this.onResize(viewW, viewH);
-        this.newGame();
+        if (!skipInit) this.newGame();
       }
 
       newMatch() {
@@ -22872,6 +23137,7 @@
         b.addEventListener("click", () => {
           sfx.unlock();
           a.fn();
+          if (appView === "game" && activeGame) scheduleTableSave();
         });
         actionBar.appendChild(b);
       });
@@ -23887,7 +24153,7 @@
 
         HOME_CATEGORIES.forEach(cat => {
           const games = GAME_CATALOG.filter(g => g.category === cat.id);
-          const pausedCount = games.filter(g => !!savedGames[g.id]).length;
+          const pausedCount = games.filter(g => hasSavedTable(g.id)).length;
           homeGameList.appendChild(makeHomeMenuCard({
             dataAttr: { k: "category", v: cat.id },
             icon: cat.suit,
@@ -23946,7 +24212,7 @@
           darkIcon: true,
           title: "Stats",
           badge: mastery.platings > 0 ? `${mastery.platings} Medals` : null,
-          subtitle: "Career Records & 50 / 100 / 250 Milestones",
+          subtitle: "Career Records & Unlock Milestones",
           detail: `${totalPlayed} Played · ${totalWon} Wins · ${winPct}`,
           onClick: () => {
             sfx.unlock();
@@ -23993,7 +24259,7 @@
 
       games.forEach(g => {
         const isSel = selectedHomeGame === g.id;
-        const hasSave = !!savedGames[g.id];
+        const hasSave = hasSavedTable(g.id);
         const st = playerStats[g.id];
 
         const card = document.createElement("div");
@@ -24177,6 +24443,7 @@
     function openHome(category = null) {
       if (appView === "game" && activeGame) {
         snapshotCurrentGameUI();
+        saveAllTableStates();
       }
       settingsSheet.classList.add("hidden");
       hideCoach(false);
@@ -24208,13 +24475,22 @@
       music.setTrack("home");
     }
 
-    function openRules(mode) {
+    function openRules(mode, fromGame = false) {
+      if (fromGame && appView === "game" && activeGame) {
+        snapshotCurrentGameUI();
+        saveAllTableStates();
+        returnViewAfterMeta = "game";
+      } else {
+        returnViewAfterMeta = null;
+      }
       const g = GAME_CATALOG.find(x => x.id === mode) || GAME_CATALOG[0];
       rulesGameId = g.id;
       homeCategory = g.category;
-      returnViewAfterMeta = null;
       appView = "rules";
       settingsSheet.classList.add("hidden");
+      hideCoach(false);
+      hideBetBar();
+      hideOverlay();
       hideAllMetaScreens();
       rulesScreen.classList.remove("hidden");
       hudTop.classList.add("hidden");
@@ -24225,8 +24501,10 @@
       brandMark.classList.add("hidden");
       headerTitle.textContent = `${g.title} Rules`;
 
+      const rulesBackBtn = document.getElementById("rules-back-btn");
+      if (rulesBackBtn) rulesBackBtn.textContent = fromGame ? "← Back to Game" : "← Games";
       const rulesPlayBtn = document.getElementById("rules-play-btn");
-      rulesPlayBtn.textContent = savedGames[g.id] ? `Resume ${g.title}` : `Play ${g.title}`;
+      rulesPlayBtn.textContent = (fromGame || hasSavedTable(g.id)) ? `Resume ${g.title}` : `Play ${g.title}`;
 
       rulesContent.innerHTML = "";
       const hero = document.createElement("div");
@@ -24262,7 +24540,7 @@
       rulesScroll.scrollTop = 0;
       syncSettingsUI();
       syncAdBannerUI();
-      music.setTrack("home");
+      if (!fromGame) music.setTrack("home");
     }
 
     function openCustomization(tab = "backs", fromGame = false) {
@@ -24423,17 +24701,19 @@
         secPrem.appendChild(gridP);
         customContent.appendChild(secPrem);
 
-        // 3. Mastery Unlocks (50 / 100 / 250 Played + Bronze / Silver / Gold Win Plating + Sandbox Secret Unlocks!)
+        // 3. Mastery & Early Unlocks (All Games 5 / 10 / 25 + Per-Game 50 / 100 / 250 + Sandbox Secrets!)
         const secMast = document.createElement("div");
         secMast.className = "space-y-2.5 pt-1";
         const counts = getMasteryUnlockCounts();
-        secMast.innerHTML = `<div class="space-y-0.5"><div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Mastery Unlocks (50 · 100 · 250)</h2><span class="text-[10px] text-amber-200 font-bold">${counts.backs}/${counts.totalBacks} Backs</span></div><p class="text-[11px] text-[#c7bca1]">Play 50, 100, and 250 games to unlock game-themed backs. Win 50, 100, and 250 to unlock sparkling Bronze, Silver, and Gold plating! Tap any card or plating to preview live.</p></div>`;
+        secMast.innerHTML = `<div class="space-y-0.5"><div class="flex items-center justify-between"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Unlockable Backs</h2><span class="text-[10px] text-amber-200 font-bold">${counts.backs}/${counts.totalBacks} Backs</span></div><p class="text-[11px] text-[#c7bca1]">Unlock starter milestones at 5, 10, and 25 games in any mode — plus 50, 100, and 250 per-game mastery tracks! Win matching milestones for sparkling Bronze, Silver, and Gold plating. Tap any card or plating to preview live.</p></div>`;
 
-        const masteryGameIds = [...STAT_GAME_IDS, "sandbox"];
+        const allTotals = getAllGamesTotals();
+        const masteryGameIds = ["all", ...STAT_GAME_IDS, "sandbox"];
         masteryGameIds.forEach(gid => {
+          const isAllGames = gid === "all";
           const isSecretGame = gid === "sandbox";
-          const meta = GAME_CATALOG.find(g => g.id === gid);
-          const st = playerStats[gid] || { played: 0, won: 0 };
+          const meta = isAllGames ? null : GAME_CATALOG.find(g => g.id === gid);
+          const st = isAllGames ? allTotals : (playerStats[gid] || { played: 0, won: 0 });
           const defs = UNLOCK_BACK_DEFS.filter(d => d.game === gid);
 
           if (!customPlatingByGame[gid]) {
@@ -24447,7 +24727,9 @@
 
           const group = document.createElement("div");
           group.className = "rounded-lg border p-3 space-y-2.5 " + (
-            isSecretGame ? "border-amber-300/25 bg-[#121c22]/88" : "border-white/15 bg-[#0d1f18]/85"
+            isAllGames
+              ? "border-amber-300/40 bg-[#122620]/92 shadow"
+              : (isSecretGame ? "border-amber-300/25 bg-[#121c22]/88" : "border-white/15 bg-[#0d1f18]/85")
           );
 
           // Game Header Row
@@ -24456,13 +24738,20 @@
           const hLeft = document.createElement("div");
           hLeft.className = "flex items-center gap-2 min-w-0";
           const gBadge = document.createElement("span");
-          gBadge.className = "w-6 h-7 rounded border border-amber-100/30 bg-[#f5eedc] flex items-center justify-center text-sm font-bold shrink-0";
-          gBadge.style.color = meta && meta.suitColor === "#e8e0cc" ? "#1b1d28" : (meta && meta.suitColor === "#ffd966" ? "#a66c00" : "#bf2633");
-          gBadge.textContent = meta ? meta.suit : "♠";
+          if (isAllGames) {
+            gBadge.className = "w-6 h-7 rounded border border-amber-300/60 bg-[#1c2b24] flex items-center justify-center text-sm font-bold shrink-0 text-amber-300";
+            gBadge.textContent = "✦";
+          } else {
+            gBadge.className = "w-6 h-7 rounded border border-amber-100/30 bg-[#f5eedc] flex items-center justify-center text-sm font-bold shrink-0";
+            gBadge.style.color = meta && meta.suitColor === "#e8e0cc" ? "#1b1d28" : (meta && meta.suitColor === "#ffd966" ? "#a66c00" : "#bf2633");
+            gBadge.textContent = meta ? meta.suit : "♠";
+          }
           hLeft.appendChild(gBadge);
           const gTitle = document.createElement("div");
           gTitle.className = "min-w-0";
-          if (isSecretGame) {
+          if (isAllGames) {
+            gTitle.innerHTML = `<div class="text-xs font-bold text-amber-200 truncate">All Games (5 · 10 · 25)</div><div class="text-[10px] text-[#c7bca1] tabular-nums">Any Game Played: <span class="text-[#f5eedc] font-bold">${st.played}</span> · Won: <span class="text-amber-200 font-bold">${st.won}</span></div>`;
+          } else if (isSecretGame) {
             gTitle.innerHTML = `<div class="text-xs font-bold text-[#f5eedc] truncate">${meta ? meta.title : "Sandbox"}</div><div class="text-[10px] text-amber-200/80 font-bold tracking-wider">Secret Unlocks · ???</div>`;
           } else {
             gTitle.innerHTML = `<div class="text-xs font-bold text-[#f5eedc] truncate">${meta ? meta.title : gid}</div><div class="text-[10px] text-[#bfb499] tabular-nums">Played: <span class="text-[#f5eedc] font-bold">${st.played}</span> · Won: <span class="text-amber-200 font-bold">${st.won}</span></div>`;
@@ -24476,6 +24765,7 @@
           plateRow.className = "grid grid-cols-4 gap-1";
           WIN_MILESTONES.forEach(pl => {
             const pUnl = isPlatingUnlocked(gid, pl.id);
+            const pReqW = getPlatingWinReq(gid, pl.id);
             const isSelP = selPlate === pl.id;
             const isNewP = freshNewUnlocks.has(`${gid}:${pl.id}`);
             const pBtn = document.createElement("button");
@@ -24487,11 +24777,11 @@
             );
             const prefix = pl.badge ? `${pl.badge} ` : "";
             const suffix = pl.id !== "standard"
-              ? (pUnl ? (isNewP ? " ★" : "") : (isSecretGame ? " ???" : ` ${pl.wins}W`))
+              ? (pUnl ? (isNewP ? " ★" : "") : (isSecretGame ? " ???" : ` ${pReqW}W`))
               : "";
             pBtn.textContent = `${prefix}${pl.label}${suffix}`;
             pBtn.title = pl.id !== "standard"
-              ? (pUnl ? `${pl.label} Plating Unlocked!` : (isSecretGame ? "???" : `Win ${pl.wins} games of ${meta ? meta.title : gid} to unlock ${pl.label} plating`))
+              ? (pUnl ? `${pl.label} Plating Unlocked!` : (isSecretGame ? "???" : `Win ${pReqW} ${isAllGames ? "games (any mode)" : `games of ${meta ? meta.title : gid}`} to unlock ${pl.label} plating`))
               : "Standard finish";
             pBtn.addEventListener("click", () => {
               sfx.unlock();
@@ -24515,7 +24805,7 @@
                 } else {
                   const note = isSecretGame
                     ? "How to unlock: ???"
-                    : (!cardOk ? `Play ${chosenDef.reqPlayed - st.played} more to unlock` : `Win ${pl.wins - st.won} more for ${pl.label}`);
+                    : (!cardOk ? `Play ${chosenDef.reqPlayed - st.played} more to unlock` : `Win ${pReqW - st.won} more for ${pl.label}`);
                   customPreviewOverride = { back: newSpec, locked: true, note };
                 }
               }
@@ -24531,6 +24821,7 @@
           // 3 Cards per Game
           const rowCards = document.createElement("div");
           rowCards.className = "grid grid-cols-3 gap-2";
+          const selReqW = getPlatingWinReq(gid, selPlate);
           defs.forEach(def => {
             const spec = selPlate === "standard" ? def.id : `${def.id}:${selPlate}`;
             const playedOk = isSecretGame ? isSandboxBackUnlocked(def) : (st.played >= def.reqPlayed);
@@ -24555,7 +24846,7 @@
             if (!unlocked) {
               const lk = document.createElement("span");
               lk.className = "absolute bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-black/80 border border-white/20 text-[8px] font-bold uppercase tracking-wider text-amber-200 whitespace-nowrap";
-              lk.textContent = isSecretGame ? "🔒 ???" : (!playedOk ? `🔒 ${def.reqPlayed}P` : `🔒 ${PLATING_MAP.get(selPlate)?.wins || 50}W`);
+              lk.textContent = isSecretGame ? "🔒 ???" : (!playedOk ? `🔒 ${def.reqPlayed}P` : `🔒 ${selReqW}W`);
               cWrap.appendChild(lk);
             } else if (isNew) {
               const nw = document.createElement("span");
@@ -24592,13 +24883,12 @@
               barBg.className = "w-full h-1.5 rounded-full bg-black/50 overflow-hidden";
               const barFill = document.createElement("div");
               barFill.className = "h-full rounded-full " + (!playedOk ? "bg-amber-300/80" : "bg-sky-300/80");
-              const reqW = PLATING_MAP.get(selPlate)?.wins || 50;
-              barFill.style.width = (!playedOk ? pct : Math.min(100, Math.round((st.won / reqW) * 100))) + "%";
+              barFill.style.width = (!playedOk ? pct : Math.min(100, Math.round((st.won / selReqW) * 100))) + "%";
               barBg.appendChild(barFill);
               barWrap.appendChild(barBg);
               const prog = document.createElement("div");
               prog.className = "text-[9px] text-[#b7ac93] tabular-nums";
-              prog.textContent = !playedOk ? `${st.played}/${def.reqPlayed} P` : `${st.won}/${reqW} W`;
+              prog.textContent = !playedOk ? `${st.played}/${def.reqPlayed} P` : `${st.won}/${selReqW} W`;
               barWrap.appendChild(prog);
               tile.appendChild(barWrap);
             }
@@ -24608,12 +24898,11 @@
               if (unlocked) {
                 equipBack(spec);
               } else {
-                const reqW = PLATING_MAP.get(selPlate)?.wins || 50;
                 const note = isSecretGame
                   ? "How to unlock: ???"
                   : (!playedOk
                     ? `Play ${def.reqPlayed - st.played} more to unlock`
-                    : `Win ${reqW - st.won} more for ${PLATING_MAP.get(selPlate)?.label}`);
+                    : `Win ${selReqW - st.won} more for ${PLATING_MAP.get(selPlate)?.label}`);
                 customPreviewOverride = { back: spec, locked: true, note };
                 sfx.hoverTick(viewW * 0.5, 3);
                 haptic(4);
@@ -24877,13 +25166,19 @@
       const winRate = totalPlayed > 0 ? `${Math.round((totalWon / totalPlayed) * 100)}%` : "—";
       const mastery = getMasteryUnlockCounts();
 
-      // Career Summary Banner
+      // Career Summary Banner (includes All-Games 5 / 10 / 25 Early Milestones!)
+      const nextAllPlay = ALL_GAMES_PLAY_MILESTONES.find(m => totalPlayed < m) || 25;
+      const nextAllWinId = totalWon < 5 ? "bronze" : (totalWon < 10 ? "silver" : "gold");
+      const nextAllWinReq = ALL_GAMES_WIN_MILESTONES[nextAllWinId];
+      const nextAllWinLabel = PLATING_MAP.get(nextAllWinId)?.label || "Gold";
+      const allPlayPct = Math.min(100, Math.round((totalPlayed / nextAllPlay) * 100));
+      const allWinPct = Math.min(100, Math.round((totalWon / nextAllWinReq) * 100));
       const hero = document.createElement("div");
       hero.className = "rounded-lg border border-amber-300/35 bg-[#0c1d16]/92 p-3.5 space-y-2.5 shadow-lg";
       hero.innerHTML = `
         <div class="flex items-center justify-between">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Career Overview</div>
-          <span class="text-[10px] font-bold text-emerald-200">50 · 100 · 250 Milestones</span>
+          <span class="text-[10px] font-bold text-emerald-200">All-Games &amp; Mastery</span>
         </div>
         <div class="grid grid-cols-4 gap-1.5 text-center">
           <div class="rounded bg-black/30 border border-white/10 py-2 px-1">
@@ -24906,6 +25201,26 @@
         <div class="flex items-center justify-between text-[11px] text-[#c7bca1] pt-0.5">
           <span>Best Win Streak: <strong class="text-[#f5eedc]">${bestAnyStreak}</strong></span>
           <span>Metallic Platings: <strong class="text-amber-200">${mastery.platings}/${mastery.totalPlatings}</strong></span>
+        </div>
+        <div class="space-y-1.5 pt-1.5 border-t border-white/10">
+          <div>
+            <div class="flex justify-between text-[10px] text-[#c7bca1] mb-0.5">
+              <span>All-Games Backs (5 · 10 · 25 Any Game)</span>
+              <span class="tabular-nums font-bold text-[#f5eedc]">${totalPlayed >= 25 ? "ALL 3 UNLOCKED ✓" : `${totalPlayed} / ${nextAllPlay}`}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-black/50 overflow-hidden">
+              <div class="h-full rounded-full bg-amber-300" style="width:${totalPlayed >= 25 ? 100 : allPlayPct}%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] text-[#c7bca1] mb-0.5">
+              <span>All-Games Plating (🥉5 · 🥈10 · 🥇25 Wins)</span>
+              <span class="tabular-nums font-bold text-emerald-200">${totalWon >= 25 ? "GOLD PLATED ✓" : `${totalWon} / ${nextAllWinReq} (${nextAllWinLabel})`}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-black/50 overflow-hidden">
+              <div class="h-full rounded-full bg-emerald-400" style="width:${totalWon >= 25 ? 100 : allWinPct}%"></div>
+            </div>
+          </div>
         </div>
       `;
       statsContent.appendChild(hero);
@@ -25332,9 +25647,721 @@
       storeContent.appendChild(secF);
     }
 
+    // =========================================================================
+    // TABLE STATE PERSISTENCE (Auto-Save Across App Restarts — All 11 Modes!)
+    // =========================================================================
+    const TABLE_SAVE_KEY = "a_deck_of_cards_tables_v1";
+    let persistedTables = {};
+    let _tableSaveTimer = null;
+
+    function hasSavedTable(mode) {
+      return !!(savedGames[mode] || persistedTables[mode]);
+    }
+
+    function createModeInstance(mode, skipInit = false) {
+      if (mode === "sandbox") return new SandboxMode(skipInit);
+      if (mode === "klondike") return new KlondikeMode(skipInit);
+      if (mode === "freecell") return new FreeCellMode(skipInit);
+      if (mode === "spider") return new SpiderMode(skipInit);
+      if (mode === "pyramid") return new PyramidMode(skipInit);
+      if (mode === "hearts") return new HeartsMode(skipInit);
+      if (mode === "holdem") return new HoldemMode(skipInit);
+      if (mode === "nertz") return new NertzMode(skipInit);
+      if (mode === "flippy") return new FlippyCardMode(skipInit);
+      if (mode === "palace") return new PalaceMode(skipInit);
+      if (mode === "scoundrel") return new ScoundrelMode(skipInit);
+      return null;
+    }
+
+    const _serCard = c => {
+      const o = { u: c.uid, s: c.suit, r: c.rank, f: c.faceUp ? 1 : 0 };
+      if (c.isJoker) { o.j = 1; o.jc = c.jokerColor || 0; }
+      return o;
+    };
+    const _ids = arr => Array.isArray(arr) ? arr.map(c => c.uid) : [];
+    const _nullIds = arr => Array.isArray(arr) ? arr.map(c => c ? c.uid : null) : [];
+    function _deserPool(rawCards) {
+      if (!Array.isArray(rawCards) || !rawCards.length) return null;
+      const cards = [];
+      const byUid = new Map();
+      let maxUid = nextCardUid;
+      for (const rc of rawCards) {
+        if (!rc || typeof rc.u !== "number" || typeof rc.s !== "number" || typeof rc.r !== "number") return null;
+        const c = makeCard(rc.s, rc.r, !!rc.j, rc.jc || 0);
+        c.uid = rc.u;
+        if (rc.u >= maxUid) maxUid = rc.u + 1;
+        c.faceUp = !!rc.f;
+        c.flip = c.tflip = c.faceUp ? 1 : 0;
+        if (byUid.has(c.uid)) return null;
+        byUid.set(c.uid, c);
+        cards.push(c);
+      }
+      nextCardUid = Math.max(nextCardUid, maxUid);
+      return { cards, byUid };
+    }
+    function _pick(uids, byUid) {
+      if (!Array.isArray(uids)) return null;
+      const out = [];
+      for (const id of uids) {
+        const c = byUid.get(id);
+        if (!c) return null;
+        out.push(c);
+      }
+      return out;
+    }
+    function _pickNull(uids, byUid) {
+      if (!Array.isArray(uids)) return null;
+      const out = [];
+      for (const id of uids) {
+        if (id == null) out.push(null);
+        else {
+          const c = byUid.get(id);
+          if (!c) return null;
+          out.push(c);
+        }
+      }
+      return out;
+    }
+
+    const TABLE_SERIALIZERS = {
+      sandbox: {
+        save(g) {
+          if (!g.cards || !g.cards.length || g.shuffling) return null;
+          const vw = Math.max(1, viewW), vh = Math.max(1, viewH);
+          return {
+            cards: g.cards.map(c => ({
+              s: c.suit, r: c.rank, f: c.faceUp ? 1 : 0,
+              j: c.isJoker ? 1 : 0, jc: c.jokerColor || 0,
+              nx: +((c.tx || c.x) / vw).toFixed(4),
+              ny: +((c.ty || c.y) / vh).toFixed(4),
+              rot: +(c.trot || c.rot || 0).toFixed(3),
+              z: c.z || 0
+            })),
+            fanned: !!g.fanned,
+            silverSeq: g.silverSeq || 0,
+            goldSeq: g.goldSeq || 0
+          };
+        },
+        load(g, d) {
+          if (!Array.isArray(d.cards) || d.cards.length < 52 || d.cards.length > 54) return false;
+          g.shuffling = false; g.shuffleQueue = []; g.explodeFlips = [];
+          g.fanned = !!d.fanned;
+          g.silverSeq = Math.max(0, Math.floor(Number(d.silverSeq) || 0));
+          g.goldSeq = Math.max(0, Math.floor(Number(d.goldSeq) || 0));
+          const minX = cardW * 0.5 + 4, maxX = Math.max(minX + 1, viewW - cardW * 0.5 - 4);
+          const minY = cardH * 0.5 + 4, maxY = Math.max(minY + 1, viewH - cardH * 0.5 - 4);
+          g.cards = d.cards.map((rc, i) => {
+            const c = makeCard(rc.s, rc.r, !!rc.j, rc.jc || 0);
+            c.faceUp = !!rc.f; c.flip = c.tflip = c.faceUp ? 1 : 0;
+            const x = Math.max(minX, Math.min(maxX, (Number(rc.nx) || 0.5) * viewW));
+            const y = Math.max(minY, Math.min(maxY, (Number(rc.ny) || 0.5) * viewH));
+            c.x = c.tx = x; c.y = c.ty = y;
+            c.rot = c.trot = Number(rc.rot) || 0;
+            c.z = Number(rc.z) || i;
+            return c;
+          });
+          topZ = Math.max(topZ, g.cards.reduce((m, c) => Math.max(m, c.z), 0) + 1);
+          return true;
+        }
+      },
+
+      klondike: {
+        save(g) {
+          if (g.won || g.riffle || (g.dealQueue && g.dealQueue.length) || !g.cards.length) return null;
+          return {
+            cards: g.cards.map(_serCard),
+            stock: _ids(g.stock), waste: _ids(g.waste),
+            foundations: g.foundations.map(_ids),
+            tableau: g.tableau.map(_ids),
+            moves: g.moves, elapsed: Math.round(g.elapsed), streak: g.streak,
+            statStarted: !!g.statStarted, statEnded: !!g.statEnded,
+            history: (g.history || []).slice(-40)
+          };
+        },
+        load(g, d) {
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 52) return false;
+          const stock = _pick(d.stock, pool.byUid);
+          const waste = _pick(d.waste, pool.byUid);
+          if (!stock || !waste || !Array.isArray(d.foundations) || d.foundations.length !== 4 || !Array.isArray(d.tableau) || d.tableau.length !== 7) return false;
+          const foundations = d.foundations.map(f => _pick(f, pool.byUid));
+          const tableau = d.tableau.map(t => _pick(t, pool.byUid));
+          if (foundations.some(x => !x) || tableau.some(x => !x)) return false;
+          const total = stock.length + waste.length + foundations.reduce((s, a) => s + a.length, 0) + tableau.reduce((s, a) => s + a.length, 0);
+          if (total !== 52) return false;
+          g.cards = pool.cards; g.stock = stock; g.waste = waste; g.foundations = foundations; g.tableau = tableau;
+          g.moves = Math.max(0, Number(d.moves) || 0);
+          g.elapsed = Math.max(0, Number(d.elapsed) || 0);
+          g.streak = Math.max(0, Number(d.streak) || 0);
+          g.statStarted = !!d.statStarted; g.statEnded = !!d.statEnded;
+          g.history = Array.isArray(d.history) ? d.history.slice(-40) : [];
+          g.won = false; g.autoRunning = false; g.riffle = null; g.dealQueue = []; g.pendingTableau = null;
+          g.layout(true);
+          return true;
+        }
+      },
+
+      freecell: {
+        save(g) {
+          if (g.won || g.riffle || (g.dealQueue && g.dealQueue.length) || !g.cards.length) return null;
+          return {
+            cards: g.cards.map(_serCard),
+            freeCells: _nullIds(g.freeCells),
+            foundations: g.foundations.map(_ids),
+            tableau: g.tableau.map(_ids),
+            moves: g.moves, elapsed: Math.round(g.elapsed), streak: g.streak,
+            statStarted: !!g.statStarted, statEnded: !!g.statEnded,
+            history: (g.history || []).slice(-40)
+          };
+        },
+        load(g, d) {
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 52) return false;
+          const freeCells = _pickNull(d.freeCells, pool.byUid);
+          if (!freeCells || freeCells.length !== 4 || !Array.isArray(d.foundations) || d.foundations.length !== 4 || !Array.isArray(d.tableau) || d.tableau.length !== 8) return false;
+          const foundations = d.foundations.map(f => _pick(f, pool.byUid));
+          const tableau = d.tableau.map(t => _pick(t, pool.byUid));
+          if (foundations.some(x => !x) || tableau.some(x => !x)) return false;
+          const total = freeCells.filter(Boolean).length + foundations.reduce((s, a) => s + a.length, 0) + tableau.reduce((s, a) => s + a.length, 0);
+          if (total !== 52) return false;
+          g.cards = pool.cards; g.freeCells = freeCells; g.foundations = foundations; g.tableau = tableau;
+          g.moves = Math.max(0, Number(d.moves) || 0);
+          g.elapsed = Math.max(0, Number(d.elapsed) || 0);
+          g.streak = Math.max(0, Number(d.streak) || 0);
+          g.statStarted = !!d.statStarted; g.statEnded = !!d.statEnded;
+          g.history = Array.isArray(d.history) ? d.history.slice(-40) : [];
+          g.won = false; g.autoRunning = false; g.riffle = null; g.dealQueue = []; g.dealDeck = [];
+          g.layout(true);
+          return true;
+        }
+      },
+
+      spider: {
+        save(g) {
+          if (g.won || g.riffle || (g.dealQueue && g.dealQueue.length) || !g.cards.length) return null;
+          return {
+            suitMode: g.suitMode || 1,
+            cards: g.cards.map(_serCard),
+            stock: _ids(g.stock),
+            completed: g.completed.map(_ids),
+            tableau: g.tableau.map(_ids),
+            moves: g.moves, score: g.score, elapsed: Math.round(g.elapsed),
+            statStarted: !!g.statStarted, statEnded: !!g.statEnded,
+            history: (g.history || []).slice(-30)
+          };
+        },
+        load(g, d) {
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 104) return false;
+          const stock = _pick(d.stock, pool.byUid);
+          if (!stock || !Array.isArray(d.completed) || !Array.isArray(d.tableau) || d.tableau.length !== 10) return false;
+          const completed = d.completed.map(r => _pick(r, pool.byUid));
+          const tableau = d.tableau.map(t => _pick(t, pool.byUid));
+          if (completed.some(x => !x) || tableau.some(x => !x)) return false;
+          const total = stock.length + completed.reduce((s, a) => s + a.length, 0) + tableau.reduce((s, a) => s + a.length, 0);
+          if (total !== 104) return false;
+          g.suitMode = (d.suitMode === 2 || d.suitMode === 4) ? d.suitMode : 1;
+          g.cards = pool.cards; g.stock = stock; g.completed = completed; g.tableau = tableau;
+          g.moves = Math.max(0, Number(d.moves) || 0);
+          g.score = Number.isFinite(Number(d.score)) ? Number(d.score) : 500;
+          g.elapsed = Math.max(0, Number(d.elapsed) || 0);
+          g.statStarted = !!d.statStarted; g.statEnded = !!d.statEnded;
+          g.history = Array.isArray(d.history) ? d.history.slice(-30) : [];
+          g.won = false; g.riffle = null; g.dealQueue = [];
+          g.layout(true);
+          return true;
+        }
+      },
+
+      pyramid: {
+        save(g) {
+          if (g.won || g.riffle || (g.dealQueue && g.dealQueue.length) || !g.cards.length) return null;
+          return {
+            cards: g.cards.map(_serCard),
+            pyramid: _nullIds(g.pyramid),
+            stock: _ids(g.stock), waste: _ids(g.waste), cleared: _ids(g.cleared),
+            rowCleared: Array.isArray(g.rowCleared) ? g.rowCleared.map(Boolean) : Array(7).fill(false),
+            passNum: g.passNum, moves: g.moves, score: g.score, streak: g.streak, elapsed: Math.round(g.elapsed),
+            statStarted: !!g.statStarted, statEnded: !!g.statEnded,
+            history: (g.history || []).slice(-40)
+          };
+        },
+        load(g, d) {
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 52) return false;
+          const pyramid = _pickNull(d.pyramid, pool.byUid);
+          const stock = _pick(d.stock, pool.byUid);
+          const waste = _pick(d.waste, pool.byUid);
+          const cleared = _pick(d.cleared, pool.byUid);
+          if (!pyramid || pyramid.length !== 28 || !stock || !waste || !cleared) return false;
+          const total = pyramid.filter(Boolean).length + stock.length + waste.length + cleared.length;
+          if (total !== 52) return false;
+          g.cards = pool.cards; g.pyramid = pyramid; g.stock = stock; g.waste = waste; g.cleared = cleared;
+          g.rowCleared = Array.isArray(d.rowCleared) && d.rowCleared.length === 7 ? d.rowCleared.map(Boolean) : Array(7).fill(false);
+          g.passNum = Math.max(1, Number(d.passNum) || 1);
+          g.moves = Math.max(0, Number(d.moves) || 0);
+          g.score = Math.max(0, Number(d.score) || 0);
+          g.streak = Math.max(0, Number(d.streak) || 0);
+          g.elapsed = Math.max(0, Number(d.elapsed) || 0);
+          g.statStarted = !!d.statStarted; g.statEnded = !!d.statEnded;
+          g.history = Array.isArray(d.history) ? d.history.slice(-40) : [];
+          g.selectedCard = null; g.won = false; g.riffle = null; g.dealQueue = [];
+          g.layout(true);
+          return true;
+        }
+      },
+
+      scoundrel: {
+        save(g) {
+          if (g.phase !== "play" || g.riffle || (g.dealQueue && g.dealQueue.length) || !g.cards.length) return null;
+          return {
+            cards: g.cards.map(_serCard),
+            dungeon: _ids(g.dungeon),
+            room: _nullIds(g.room),
+            discard: _ids(g.discard),
+            weapon: g.weapon ? g.weapon.uid : null,
+            slain: _ids(g.slain),
+            hp: g.hp, maxHp: g.maxHp, roomNum: g.roomNum, roomResolved: g.roomResolved,
+            potionUsedThisRoom: !!g.potionUsedThisRoom, fledLastRoom: !!g.fledLastRoom,
+            fleeCount: g.fleeCount, monstersSlain: g.monstersSlain, finalPotionBonus: g.finalPotionBonus,
+            statStarted: !!g.statStarted, statEnded: !!g.statEnded
+          };
+        },
+        load(g, d) {
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 44 || !(Number(d.hp) > 0)) return false;
+          const dungeon = _pick(d.dungeon, pool.byUid);
+          const room = _pickNull(d.room, pool.byUid);
+          const discard = _pick(d.discard, pool.byUid);
+          const slain = _pick(d.slain, pool.byUid);
+          const weapon = d.weapon != null ? pool.byUid.get(d.weapon) : null;
+          if (!dungeon || !room || room.length !== 4 || !discard || !slain || (d.weapon != null && !weapon)) return false;
+          const total = dungeon.length + room.filter(Boolean).length + discard.length + slain.length + (weapon ? 1 : 0);
+          if (total !== 44) return false;
+          g.cards = pool.cards; g.dungeon = dungeon; g.room = room; g.discard = discard; g.weapon = weapon; g.slain = slain;
+          g.hp = Math.max(1, Math.min(20, Number(d.hp)));
+          g.maxHp = 20; g.displayHp = g.hp;
+          g.roomNum = Math.max(1, Number(d.roomNum) || 1);
+          g.roomResolved = Math.max(0, Math.min(3, Number(d.roomResolved) || 0));
+          g.potionUsedThisRoom = !!d.potionUsedThisRoom;
+          g.fledLastRoom = !!d.fledLastRoom;
+          g.fleeCount = Math.max(0, Number(d.fleeCount) || 0);
+          g.monstersSlain = Math.max(0, Number(d.monstersSlain) || 0);
+          g.finalPotionBonus = Math.max(0, Number(d.finalPotionBonus) || 0);
+          g.statStarted = !!d.statStarted; g.statEnded = !!d.statEnded;
+          g.selectedSlot = -1; g.phase = "play"; g.riffle = null; g.dealQueue = [];
+          g.layout(true);
+          return true;
+        }
+      },
+
+      hearts: {
+        save(g) {
+          if (g.phase === "gameOver") return null;
+          if ((g.phase === "pass" || g.phase === "play" || g.phase === "resolve") && !g.riffle && (!g.pendingDeal || !g.pendingDeal.length) && g.cards.length === 52) {
+            return {
+              full: 1,
+              cards: g.cards.map(_serCard),
+              hands: g.hands.map(_ids),
+              trick: g.trick.map(t => ({ seat: t.seat, uid: t.card.uid })),
+              scores: [...g.scores], roundPts: [...g.roundPts],
+              handNum: g.handNum, passDir: g.passDir, phase: g.phase,
+              selectedPass: _ids(g.selectedPass),
+              turn: g.turn, leadSeat: g.leadSeat, trickNum: g.trickNum,
+              heartsBroken: !!g.heartsBroken, winnerSeat: g.winnerSeat,
+              statRecorded: !!g.statRecorded
+            };
+          }
+          if (g.handNum > 1 || g.scores.some(s => s > 0)) {
+            return { full: 0, scores: [...g.scores], handNum: Math.max(1, g.handNum), statRecorded: !!g.statRecorded };
+          }
+          return null;
+        },
+        load(g, d) {
+          if (!Array.isArray(d.scores) || d.scores.length !== 4) return false;
+          g.scores = d.scores.map(x => Math.max(0, Number(x) || 0));
+          g.statRecorded = !!d.statRecorded;
+          if (!d.full) {
+            g.handNum = Math.max(1, Number(d.handNum) || 1);
+            g.startHand();
+            return true;
+          }
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 52 || !Array.isArray(d.hands) || d.hands.length !== 4 || !Array.isArray(d.trick)) return false;
+          const hands = d.hands.map(h => _pick(h, pool.byUid));
+          if (hands.some(x => !x)) return false;
+          const trick = [];
+          for (const t of d.trick) {
+            const c = pool.byUid.get(t.uid);
+            if (!c) return false;
+            trick.push({ seat: t.seat, card: c });
+          }
+          const inPlay = new Set([...hands.flat().map(c => c.uid), ...trick.map(t => t.card.uid)]);
+          for (const c of pool.cards) {
+            if (!inPlay.has(c.uid)) {
+              c.owner = { zone: "won" };
+              c.x = c.tx = -200; c.y = c.ty = -200;
+              c.scale = c.tscale = 0.01;
+            }
+          }
+          g.cards = pool.cards; g.hands = hands; g.trick = trick;
+          g.roundPts = Array.isArray(d.roundPts) && d.roundPts.length === 4 ? d.roundPts.map(x => Math.max(0, Number(x) || 0)) : [0, 0, 0, 0];
+          g.handNum = Math.max(1, Number(d.handNum) || 1);
+          g.passDir = Number(d.passDir) || 0;
+          g.phase = (d.phase === "pass" || d.phase === "resolve") ? d.phase : "play";
+          g.selectedPass = _pick(d.selectedPass || [], pool.byUid) || [];
+          g.turn = Math.max(0, Math.min(3, Number(d.turn) || 0));
+          g.leadSeat = Math.max(0, Math.min(3, Number(d.leadSeat) || 0));
+          g.trickNum = Math.max(0, Number(d.trickNum) || 0);
+          g.heartsBroken = !!d.heartsBroken;
+          g.winnerSeat = Math.max(0, Math.min(3, Number(d.winnerSeat) || 0));
+          g.riffle = null; g.pendingDeal = [];
+          g.aiTimer = (g.phase === "play" && g.turn !== 0) ? 0.55 : 0;
+          g.resolveTimer = g.phase === "resolve" ? 0.45 : 0;
+          g.layout();
+          g.cards.forEach(c => { c.x = c.tx; c.y = c.ty; c.scale = c.tscale; c.rot = c.trot; c.flip = c.tflip; });
+          return true;
+        }
+      },
+
+      holdem: {
+        save(g) {
+          if (g.phase === "gameOver") return null;
+          if (g.phase === "bet" && !g.riffle && (!g.dealQueue || !g.dealQueue.length) && g.cards.length === 52) {
+            return {
+              full: 1,
+              cards: g.cards.map(_serCard),
+              deck: _ids(g.deck), burn: _ids(g.burn), board: _ids(g.board),
+              hands: g.hands.map(_ids),
+              stacks: [...g.stacks], busted: [...g.busted], folded: [...g.folded],
+              allIn: [...g.allIn], streetBet: [...g.streetBet], totalCommitted: [...g.totalCommitted],
+              acted: [...g.acted], lastActionTxt: [...g.lastActionTxt], lastActionKind: [...g.lastActionKind],
+              dealer: g.dealer, sbSeat: g.sbSeat, bbSeat: g.bbSeat, street: g.street,
+              currentBet: g.currentBet, minRaise: g.minRaise, turn: g.turn,
+              handNum: g.handNum, playerAggro: g.playerAggro, playerBluffSuspect: !!g.playerBluffSuspect,
+              statRecorded: !!g.statRecorded
+            };
+          }
+          if (g.handNum >= 1 && (g.handNum > 1 || g.stacks.some(s => s !== 500) || g.busted.some(Boolean))) {
+            return {
+              full: 0, stacks: [...g.stacks], busted: [...g.busted],
+              dealer: g.dealer, handNum: g.handNum, playerAggro: g.playerAggro,
+              statRecorded: !!g.statRecorded
+            };
+          }
+          return null;
+        },
+        load(g, d) {
+          if (!Array.isArray(d.stacks) || d.stacks.length !== 4 || !Array.isArray(d.busted) || d.busted.length !== 4) return false;
+          g.stacks = d.stacks.map(x => Math.max(0, Number(x) || 0));
+          g.busted = d.busted.map(Boolean);
+          g.dealer = Math.max(0, Math.min(3, Number(d.dealer) || 0));
+          g.handNum = Math.max(0, Number(d.handNum) || 0);
+          g.playerAggro = Number.isFinite(Number(d.playerAggro)) ? Number(d.playerAggro) : 0.25;
+          g.statRecorded = !!d.statRecorded;
+          if (!d.full) {
+            g.startHand(false);
+            return true;
+          }
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 52) return false;
+          const deck = _pick(d.deck, pool.byUid);
+          const burn = _pick(d.burn, pool.byUid);
+          const board = _pick(d.board, pool.byUid);
+          if (!deck || !burn || !board || !Array.isArray(d.hands) || d.hands.length !== 4) return false;
+          const hands = d.hands.map(h => _pick(h, pool.byUid));
+          if (hands.some(x => !x)) return false;
+          if (deck.length + burn.length + board.length + hands.reduce((s, h) => s + h.length, 0) !== 52) return false;
+          g.cards = pool.cards; g.deck = deck; g.burn = burn; g.board = board; g.hands = hands;
+          g.folded = d.folded.map(Boolean); g.allIn = d.allIn.map(Boolean);
+          g.streetBet = d.streetBet.map(x => Math.max(0, Number(x) || 0));
+          g.totalCommitted = d.totalCommitted.map(x => Math.max(0, Number(x) || 0));
+          g.acted = d.acted.map(Boolean);
+          g.lastActionTxt = Array.isArray(d.lastActionTxt) ? d.lastActionTxt.map(String) : ["", "", "", ""];
+          g.lastActionKind = Array.isArray(d.lastActionKind) ? d.lastActionKind.map(String) : ["", "", "", ""];
+          g.sbSeat = Math.max(0, Math.min(3, Number(d.sbSeat) || 0));
+          g.bbSeat = Math.max(0, Math.min(3, Number(d.bbSeat) || 0));
+          g.street = Math.max(0, Math.min(3, Number(d.street) || 0));
+          g.currentBet = Math.max(0, Number(d.currentBet) || 0);
+          g.minRaise = Math.max(10, Number(d.minRaise) || 10);
+          g.turn = Math.max(0, Math.min(3, Number(d.turn) || 0));
+          g.playerBluffSuspect = !!d.playerBluffSuspect;
+          g.phase = "bet"; g.riffle = null; g.dealQueue = []; g.pendingNext = null;
+          g.aiTimer = (g.turn !== 0 && !g.folded[g.turn] && !g.allIn[g.turn]) ? 0.65 : 0;
+          g.layoutCards(true);
+          g.syncTokenTargets(true);
+          return true;
+        }
+      },
+
+      nertz: {
+        save(g) {
+          if (g.phase === "gameOver") return null;
+          if ((g.phase === "play" || g.phase === "ready") && !g.riffle && (!g.dealSteps || !g.dealSteps.length) && g.players && g.players.length === 4) {
+            return {
+              full: 1,
+              phase: g.phase,
+              cards: g.cards.map(c => ({ u: c.uid, s: c.suit, r: c.rank, f: c.faceUp ? 1 : 0, os: c.ownerSeat || 0 })),
+              players: g.players.map(p => ({
+                seat: p.seat, eliminated: !!p.eliminated,
+                nertz: _ids(p.nertz), work: p.work.map(_ids), stock: _ids(p.stock), waste: _ids(p.waste)
+              })),
+              center: g.center.map(sl => ({ cards: _ids(sl.cards), locked: !!sl.locked, owner: sl.owner })),
+              scores: [...g.scores], eliminated: [...g.eliminated], roundNum: g.roundNum,
+              watchingAI: !!g.watchingAI, spectateFast: !!g.spectateFast,
+              cyclesCompleted: [...g.cyclesCompleted], roundCenterPts: [...g.roundCenterPts],
+              canPlayerReshuffle: !!g.canPlayerReshuffle, statRecorded: !!g.statRecorded
+            };
+          }
+          if (g.roundNum > 1 || g.scores.some(s => s !== 0) || g.eliminated.some(Boolean)) {
+            return {
+              full: 0, scores: [...g.scores], eliminated: [...g.eliminated],
+              roundNum: Math.max(0, g.roundNum - 1), watchingAI: !!g.watchingAI,
+              statRecorded: !!g.statRecorded
+            };
+          }
+          return null;
+        },
+        load(g, d) {
+          if (!Array.isArray(d.scores) || d.scores.length !== 4 || !Array.isArray(d.eliminated) || d.eliminated.length !== 4) return false;
+          g.scores = d.scores.map(x => Number(x) || 0);
+          g.eliminated = d.eliminated.map(Boolean);
+          g.watchingAI = !!d.watchingAI;
+          g.spectateFast = !!d.spectateFast;
+          g.statRecorded = !!d.statRecorded;
+          if (!d.full) {
+            g.roundNum = Math.max(0, Number(d.roundNum) || 0);
+            g.startRound();
+            return true;
+          }
+          const pool = _deserPool(d.cards);
+          if (!pool || !Array.isArray(d.players) || d.players.length !== 4 || !Array.isArray(d.center) || d.center.length !== 16) return false;
+          for (let i = 0; i < d.cards.length; i++) {
+            const os = Math.max(0, Math.min(3, Number(d.cards[i].os) || 0));
+            pool.cards[i].ownerSeat = os;
+            pool.cards[i].backIdx = getNertzSeatBack(os);
+          }
+          const players = [];
+          for (const rp of d.players) {
+            const nertz = _pick(rp.nertz, pool.byUid);
+            const stock = _pick(rp.stock, pool.byUid);
+            const waste = _pick(rp.waste, pool.byUid);
+            if (!nertz || !stock || !waste || !Array.isArray(rp.work) || rp.work.length !== 4) return false;
+            const work = rp.work.map(w => _pick(w, pool.byUid));
+            if (work.some(x => !x)) return false;
+            players.push({ seat: rp.seat, backIdx: getNertzSeatBack(rp.seat), eliminated: !!rp.eliminated, nertz, work, stock, waste });
+          }
+          const center = [];
+          for (const sl of d.center) {
+            const cs = _pick(sl.cards, pool.byUid);
+            if (!cs) return false;
+            center.push({ cards: cs, locked: !!sl.locked, owner: Number(sl.owner ?? -1) });
+          }
+          g.cards = pool.cards; g.players = players; g.center = center;
+          g.roundNum = Math.max(1, Number(d.roundNum) || 1);
+          g.cyclesCompleted = Array.isArray(d.cyclesCompleted) && d.cyclesCompleted.length === 4 ? d.cyclesCompleted.map(Boolean) : [false, false, false, false];
+          g.roundCenterPts = Array.isArray(d.roundCenterPts) && d.roundCenterPts.length === 4 ? d.roundCenterPts.map(x => Number(x) || 0) : [0, 0, 0, 0];
+          g.canPlayerReshuffle = !!d.canPlayerReshuffle;
+          g.aiReshuffledNames = [];
+          g.aiPendingPlays = []; g.aiNertzReadyTimer = [0, -1, -1, -1];
+          g.aiTimers = [0, 0.9, 1.1, 1.3];
+          g.phase = d.phase === "ready" ? "ready" : "play";
+          g.riffle = null; g.dealSteps = [];
+          g.layout();
+          g.cards.forEach(c => { c.x = c.tx; c.y = c.ty; c.scale = c.tscale; c.rot = c.trot; c.flip = c.tflip; });
+          return true;
+        }
+      },
+
+      flippy: {
+        save(g) {
+          if (g.phase === "gameOver") return null;
+          const cleanTurn = g.phase === "turn" && (g.turnSub === "choose" || g.turnSub === "drawn" || g.turnSub === "aiPause");
+          if ((g.phase === "peek" || cleanTurn) && !g.riffle && (!g.dealQueue || !g.dealQueue.length) && g.cards.length === 52 && !g.pendingGift && !g.aiPendingFlip) {
+            return {
+              full: 1,
+              cards: g.cards.map(_serCard),
+              drawPile: _ids(g.drawPile), discard: _ids(g.discard),
+              grids: g.grids.map(_nullIds),
+              totalScores: [...g.totalScores], roundNum: g.roundNum, startSeat: g.startSeat,
+              phase: g.phase, turn: g.turn,
+              turnSub: g.turnSub === "aiPause" ? "choose" : g.turnSub,
+              drawnCard: g.drawnCard ? g.drawnCard.uid : null,
+              knocker: g.knocker, frozen: [...g.frozen],
+              finalTurnsLeft: g.finalTurnsLeft, turnsPlayed: g.turnsPlayed, flippedThisTurn: !!g.flippedThisTurn,
+              aiMem: g.aiMem.map(s => [...s]),
+              aiForgotThisRound: [...g.aiForgotThisRound],
+              aiMatchGambles: [...g.aiMatchGambles],
+              aiRoundGambled: [...g.aiRoundGambled],
+              statRecorded: !!g.statRecorded
+            };
+          }
+          if (g.roundNum > 1 || g.totalScores.some(s => s > 0)) {
+            return {
+              full: 0, totalScores: [...g.totalScores],
+              roundNum: Math.max(0, g.roundNum - 1), startSeat: g.startSeat,
+              aiMatchGambles: [...g.aiMatchGambles], statRecorded: !!g.statRecorded
+            };
+          }
+          return null;
+        },
+        load(g, d) {
+          if (!Array.isArray(d.totalScores) || d.totalScores.length !== 4) return false;
+          g.totalScores = d.totalScores.map(x => Number(x) || 0);
+          g.startSeat = Math.max(0, Math.min(3, Number(d.startSeat) || 0));
+          g.aiMatchGambles = Array.isArray(d.aiMatchGambles) && d.aiMatchGambles.length === 4 ? d.aiMatchGambles.map(x => Number(x) || 0) : [0, 0, 0, 0];
+          g.statRecorded = !!d.statRecorded;
+          if (!d.full) {
+            g.roundNum = Math.max(0, Number(d.roundNum) || 0);
+            g.startRound();
+            return true;
+          }
+          const pool = _deserPool(d.cards);
+          if (!pool || pool.cards.length !== 52) return false;
+          const drawPile = _pick(d.drawPile, pool.byUid);
+          const discard = _pick(d.discard, pool.byUid);
+          if (!drawPile || !discard || !Array.isArray(d.grids) || d.grids.length !== 4) return false;
+          const grids = d.grids.map(gr => _pickNull(gr, pool.byUid));
+          if (grids.some(x => !x)) return false;
+          const drawnCard = d.drawnCard != null ? pool.byUid.get(d.drawnCard) : null;
+          if (d.drawnCard != null && !drawnCard) return false;
+          const total = drawPile.length + discard.length + grids.reduce((s, gr) => s + gr.filter(Boolean).length, 0) + (drawnCard ? 1 : 0);
+          if (total !== 52) return false;
+          g.cards = pool.cards; g.drawPile = drawPile; g.discard = discard; g.grids = grids; g.drawnCard = drawnCard;
+          g.roundNum = Math.max(1, Number(d.roundNum) || 1);
+          g.phase = d.phase === "peek" ? "peek" : "turn";
+          g.turn = Math.max(0, Math.min(3, Number(d.turn) || 0));
+          g.turnSub = (d.turnSub === "drawn" && drawnCard) ? "drawn" : "choose";
+          g.knocker = typeof d.knocker === "number" ? d.knocker : -1;
+          g.frozen = Array.isArray(d.frozen) && d.frozen.length === 4 ? d.frozen.map(Boolean) : [false, false, false, false];
+          g.finalTurnsLeft = Math.max(0, Number(d.finalTurnsLeft) || 0);
+          g.turnsPlayed = Math.max(0, Number(d.turnsPlayed) || 0);
+          g.flippedThisTurn = !!d.flippedThisTurn;
+          g.aiMem = Array.isArray(d.aiMem) && d.aiMem.length === 4
+            ? d.aiMem.map(arr => new Set((arr || []).filter(id => pool.byUid.has(id))))
+            : [new Set(), new Set(), new Set(), new Set()];
+          g.aiForgotThisRound = Array.isArray(d.aiForgotThisRound) && d.aiForgotThisRound.length === 4 ? d.aiForgotThisRound.map(Boolean) : [false, false, false, false];
+          g.aiRoundGambled = Array.isArray(d.aiRoundGambled) && d.aiRoundGambled.length === 4 ? d.aiRoundGambled.map(Boolean) : [false, false, false, false];
+          g.peekedList = [];
+          if (g.phase === "peek") {
+            FLIPPY_PEEK_SLOTS[0].forEach(slot => {
+              const c = g.grids[0][slot];
+              if (c) { c.faceUp = true; c.flip = c.tflip = 1; g.peekedList.push({ seat: 0, slot, card: c }); }
+            });
+          }
+          g.riffle = null; g.dealQueue = []; g.pendingGift = null; g.aiPendingFlip = null; g.pendingNext = null;
+          g.aiTimer = (g.phase === "turn" && g.turn !== 0) ? 0.7 : 0;
+          g.layout(true);
+          return true;
+        }
+      },
+
+      palace: {
+        save(g) {
+          if (g.phase === "gameOver") return null;
+          const cleanTurn = g.phase === "turn" && (g.turnSub === "choose" || g.turnSub === "pickupFaceUp" || g.turnSub === "jokerPick" || g.turnSub === "jokerDir" || g.turnSub === "aiPause");
+          if ((g.phase === "swap" || cleanTurn) && !g.riffle && (!g.dealQueue || !g.dealQueue.length) && g.cards.length >= 52 && !g.pendingReveal) {
+            return {
+              cards: g.cards.map(_serCard),
+              drawPile: _ids(g.drawPile), discard: _ids(g.discard), burned: _ids(g.burned),
+              hands: g.hands.map(_ids),
+              faceUp: g.faceUp.map(_nullIds),
+              faceDown: g.faceDown.map(_nullIds),
+              finished: [...g.finished], finishOrder: [...g.finishOrder],
+              dealer: g.dealer, turn: g.turn, phase: g.phase,
+              turnSub: g.turnSub === "aiPause" ? "choose" : g.turnSub,
+              statRecorded: !!g.statRecorded
+            };
+          }
+          return null;
+        },
+        load(g, d) {
+          const pool = _deserPool(d.cards);
+          if (!pool || (pool.cards.length !== 52 && pool.cards.length !== 54)) return false;
+          const drawPile = _pick(d.drawPile, pool.byUid);
+          const discard = _pick(d.discard, pool.byUid);
+          const burned = _pick(d.burned, pool.byUid);
+          if (!drawPile || !discard || !burned || !Array.isArray(d.hands) || d.hands.length !== 4 || !Array.isArray(d.faceUp) || d.faceUp.length !== 4 || !Array.isArray(d.faceDown) || d.faceDown.length !== 4) return false;
+          const hands = d.hands.map(h => _pick(h, pool.byUid));
+          const faceUp = d.faceUp.map(f => _pickNull(f, pool.byUid));
+          const faceDown = d.faceDown.map(f => _pickNull(f, pool.byUid));
+          if (hands.some(x => !x) || faceUp.some(x => !x || x.length !== 3) || faceDown.some(x => !x || x.length !== 3)) return false;
+          const total = drawPile.length + discard.length + burned.length
+            + hands.reduce((s, h) => s + h.length, 0)
+            + faceUp.reduce((s, f) => s + f.filter(Boolean).length, 0)
+            + faceDown.reduce((s, f) => s + f.filter(Boolean).length, 0);
+          if (total !== pool.cards.length) return false;
+          g.cards = pool.cards; g.drawPile = drawPile; g.discard = discard; g.burned = burned;
+          g.hands = hands; g.faceUp = faceUp; g.faceDown = faceDown;
+          g.finished = Array.isArray(d.finished) && d.finished.length === 4 ? d.finished.map(Boolean) : [false, false, false, false];
+          g.finishOrder = Array.isArray(d.finishOrder) ? d.finishOrder.filter(x => typeof x === "number") : [];
+          g.dealer = Math.max(0, Math.min(3, Number(d.dealer) || 0));
+          g.turn = Math.max(0, Math.min(3, Number(d.turn) || 0));
+          g.phase = d.phase === "swap" ? "swap" : "turn";
+          g.turnSub = (d.turnSub === "pickupFaceUp" || d.turnSub === "jokerPick" || d.turnSub === "jokerDir") ? d.turnSub : "choose";
+          g.statRecorded = !!d.statRecorded;
+          g.selectedIds.clear(); g.swapPick = null; g.pendingReveal = null; g.palaceFX = null;
+          g.riffle = null; g.dealQueue = []; g.pendingNext = null;
+          g.aiTimer = (g.phase === "turn" && g.turn !== 0) ? 0.65 : 0;
+          g.layout(true);
+          return true;
+        }
+      }
+    };
+
+    function loadPersistedTables() {
+      persistedTables = {};
+      try {
+        const raw = localStorage.getItem(TABLE_SAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.v === 1 && parsed.tables && typeof parsed.tables === "object") {
+          for (const [k, v] of Object.entries(parsed.tables)) {
+            if (TABLE_SERIALIZERS[k] && v && typeof v === "object") persistedTables[k] = v;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveAllTableStates() {
+      if (_tableSaveTimer) {
+        clearTimeout(_tableSaveTimer);
+        _tableSaveTimer = null;
+      }
+      try {
+        const out = {};
+        for (const [k, v] of Object.entries(persistedTables)) {
+          if (TABLE_SERIALIZERS[k] && v) out[k] = v;
+        }
+        for (const [mode, game] of Object.entries(savedGames)) {
+          const ser = TABLE_SERIALIZERS[mode];
+          if (!ser || !game) continue;
+          try {
+            const data = ser.save(game);
+            if (data) out[mode] = data;
+            else delete out[mode];
+          } catch (_) {}
+        }
+        if (Object.keys(out).length > 0) {
+          localStorage.setItem(TABLE_SAVE_KEY, JSON.stringify({ v: 1, tables: out }));
+        } else {
+          localStorage.removeItem(TABLE_SAVE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function scheduleTableSave() {
+      if (_tableSaveTimer) clearTimeout(_tableSaveTimer);
+      _tableSaveTimer = setTimeout(() => {
+        _tableSaveTimer = null;
+        saveAllTableStates();
+      }, 1200);
+    }
+
     function switchMode(mode) {
       if (appView === "game" && activeGame && activeGame.id !== mode) {
         snapshotCurrentGameUI();
+        saveAllTableStates();
       }
       settingsSheet.classList.add("hidden");
       hideCoach(false);
@@ -25367,19 +26394,30 @@
         if (activeGame.updateStatus && overlayBanner.classList.contains("hidden")) {
           activeGame.updateStatus();
         }
+      } else if (persistedTables[mode] && TABLE_SERIALIZERS[mode]) {
+        hideOverlay();
+        const savedData = persistedTables[mode];
+        delete persistedTables[mode];
+        let restored = false;
+        try {
+          const g = createModeInstance(mode, true);
+          if (g && TABLE_SERIALIZERS[mode].load(g, savedData)) {
+            activeGame = g;
+            savedGames[mode] = g;
+            restored = true;
+            if (activeGame.onResize) activeGame.onResize(viewW, viewH);
+            if (activeGame.updateStatus) activeGame.updateStatus();
+          }
+        } catch (_) {
+          restored = false;
+        }
+        if (!restored) {
+          activeGame = createModeInstance(mode, false);
+          savedGames[mode] = activeGame;
+        }
       } else {
         hideOverlay();
-        if (mode === "sandbox") activeGame = new SandboxMode();
-        else if (mode === "klondike") activeGame = new KlondikeMode();
-        else if (mode === "freecell") activeGame = new FreeCellMode();
-        else if (mode === "spider") activeGame = new SpiderMode();
-        else if (mode === "pyramid") activeGame = new PyramidMode();
-        else if (mode === "hearts") activeGame = new HeartsMode();
-        else if (mode === "holdem") activeGame = new HoldemMode();
-        else if (mode === "nertz") activeGame = new NertzMode();
-        else if (mode === "flippy") activeGame = new FlippyCardMode();
-        else if (mode === "palace") activeGame = new PalaceMode();
-        else if (mode === "scoundrel") activeGame = new ScoundrelMode();
+        activeGame = createModeInstance(mode, false);
         savedGames[mode] = activeGame;
       }
 
@@ -25475,6 +26513,15 @@
       });
       if (settingsResetWrap) {
         settingsResetWrap.classList.toggle("hidden", appView !== "game");
+      }
+      const settingsRulesWrap = document.getElementById("settings-rules-wrap");
+      if (settingsRulesWrap) {
+        settingsRulesWrap.classList.toggle("hidden", appView !== "game");
+        const rulesSub = document.getElementById("settings-rules-sub");
+        if (rulesSub && appView === "game" && activeGame) {
+          const gm = GAME_CATALOG.find(g => g.id === activeGame.id);
+          rulesSub.textContent = gm ? `${gm.title} rules & scoring` : "How to play this game";
+        }
       }
       const tipEl = document.getElementById("settings-tip");
       if (tipEl) tipEl.textContent = MODE_TIPS[curMode] || MODE_TIPS.home;
@@ -25595,6 +26642,9 @@
       sfx.pickup(viewW * 0.2);
       if (appView === "home" && homeCategory) {
         openHome(null);
+      } else if (appView === "rules" && returnViewAfterMeta === "game" && activeGame) {
+        returnViewAfterMeta = null;
+        switchMode(activeGame.id);
       } else if (appView === "rules") {
         const g = GAME_CATALOG.find(x => x.id === rulesGameId);
         openHome(g ? g.category : null);
@@ -25619,6 +26669,11 @@
       sfx.unlock();
       haptic(5);
       sfx.pickup(viewW * 0.2);
+      if (returnViewAfterMeta === "game" && activeGame) {
+        returnViewAfterMeta = null;
+        switchMode(activeGame.id);
+        return;
+      }
       const g = GAME_CATALOG.find(x => x.id === rulesGameId);
       openHome(g ? g.category : null);
     });
@@ -25627,6 +26682,7 @@
       sfx.unlock();
       haptic(6);
       sfx.snap(viewW * 0.5, 4);
+      returnViewAfterMeta = null;
       switchMode(rulesGameId);
     });
 
@@ -25666,6 +26722,18 @@
         const fromGame = appView === "game";
         settingsSheet.classList.add("hidden");
         openCustomization(customTab || "backs", fromGame);
+      });
+    }
+
+    const openRulesBtn = document.getElementById("btn-open-rules");
+    if (openRulesBtn) {
+      openRulesBtn.addEventListener("click", () => {
+        if (!activeGame) return;
+        sfx.unlock();
+        haptic(5);
+        sfx.pickup(viewW * 0.5);
+        settingsSheet.classList.add("hidden");
+        openRules(activeGame.id, true);
       });
     }
 
@@ -26004,23 +27072,27 @@
       else if (activeGame.newMatch) activeGame.newMatch();
       refreshActionBar();
       updateCTA();
+      scheduleTableSave();
     });
 
     overlayBtn.addEventListener("click", () => {
       sfx.unlock();
       if (overlayAction) overlayAction();
+      scheduleTableSave();
     });
 
     if (overlayBtn2) {
       overlayBtn2.addEventListener("click", () => {
         sfx.unlock();
         if (overlayAction2) overlayAction2();
+        scheduleTableSave();
       });
     }
 
     ctaBtn.addEventListener("click", () => {
       sfx.unlock();
       if (ctaAction) ctaAction();
+      scheduleTableSave();
     });
 
     // Pointer input (unified Mouse + Touch)
@@ -26072,6 +27144,7 @@
       canvas.classList.remove("dragging");
       if (activeGame && activeGame.onPointerUp) activeGame.onPointerUp(x, y, pointerMoved);
       statsDirty = true;
+      if (appView === "game" && activeGame) scheduleTableSave();
     }
     canvas.addEventListener("pointerup", endPointer);
     canvas.addEventListener("pointercancel", endPointer);
@@ -26086,6 +27159,11 @@
         }
       }
     });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveAllTableStates();
+    });
+    window.addEventListener("pagehide", () => saveAllTableStates());
+    window.addEventListener("beforeunload", () => saveAllTableStates());
 
     // Main RAF Loop
     let lastTs = 0;
@@ -26151,6 +27229,7 @@
     // Boot!
     initAtlas();
     resize();
+    loadPersistedTables();
     openHome();
     window.addEventListener("resize", resize);
     if (typeof ResizeObserver !== "undefined") {
