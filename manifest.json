@@ -1,7 +1,7 @@
 {
   "name": "A Deck of Cards",
   "short_name": "Deck of Cards",
-  "description": "11 cozy pixel-art solitaire & 4-player AI tabletop card games — 100% offline with tactile flick physics, 16-bit chiptunes, and 50+ unlockable decks.",
+  "description": "Cozy pixel-art solitaire & 4-player AI tabletop card games — offline-ready with tactile flick physics, 16-bit chiptunes, and unlockable decks.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
