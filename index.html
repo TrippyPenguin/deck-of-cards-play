@@ -139,6 +139,17 @@
       border-top-color: rgba(255, 224, 118, 0.9);
       animation: coachDomPulse 1.05s ease-in-out infinite;
     }
+    #btn-settings.coach-btn-highlight {
+      position: relative;
+      z-index: 35;
+      border-color: rgba(255, 224, 118, 0.98) !important;
+      color: #fff6cf !important;
+      animation: coachDomPulse 1.05s ease-in-out infinite;
+    }
+    #stats-pill.coach-pill-highlight {
+      border-color: rgba(255, 224, 118, 0.96) !important;
+      animation: coachDomPulse 1.05s ease-in-out infinite;
+    }
     /* Compact mobile-landscape chrome (+40px playable felt height!) */
     @media (max-height: 480px) and (orientation: landscape) {
       #app > header {
@@ -293,13 +304,16 @@
     }
     @keyframes menuDealFromDeck {
       0% {
-        transform: translate3d(var(--deal-dx, 0px), var(--deal-dy, 0px), 0) scale(var(--deal-scale, 0.42)) rotateZ(var(--deal-rot, -18deg)) rotateY(180deg);
+        transform: translate3d(var(--deal-dx, 0px), var(--deal-dy, 0px), 0) scale(var(--deal-scale, 0.42)) rotateZ(var(--deal-spin, -720deg)) rotateY(180deg);
       }
-      42% {
-        transform: translate3d(calc(var(--deal-dx, 0px) * 0.36), calc(var(--deal-dy, 0px) * 0.36 - 22px), 0) scale(0.84) rotateZ(calc(var(--deal-rot, -18deg) * 0.45)) rotateY(125deg);
+      38% {
+        transform: translate3d(calc(var(--deal-dx, 0px) * 0.42), calc(var(--deal-dy, 0px) * 0.42 - 24px), 0) scale(0.82) rotateZ(calc(var(--deal-spin, -720deg) * 0.34)) rotateY(130deg);
       }
-      78% {
-        transform: translate3d(calc(var(--deal-dx, 0px) * -0.03), -5px, 0) scale(1.035) rotateZ(calc(var(--deal-rot, -18deg) * -0.1)) rotateY(-8deg);
+      72% {
+        transform: translate3d(calc(var(--deal-dx, 0px) * 0.04), -6px, 0) scale(1.03) rotateZ(calc(var(--deal-spin, -720deg) * 0.04)) rotateY(10deg);
+      }
+      86% {
+        transform: translate3d(calc(var(--deal-dx, 0px) * -0.015), -2px, 0) scale(1.015) rotateZ(0deg) rotateY(-4deg);
       }
       100% {
         transform: translate3d(0, 0, 0) scale(1) rotateZ(0deg) rotateY(0deg);
@@ -309,11 +323,11 @@
       z-index: 25;
       pointer-events: auto;
       visibility: hidden;
-      animation: menuDealReveal 430ms linear var(--deal-delay, 0ms) forwards;
+      animation: menuDealReveal 460ms linear var(--deal-delay, 0ms) forwards;
     }
     .menu-card-dealing .menu-card-inner {
       will-change: transform;
-      animation: menuDealFromDeck 430ms cubic-bezier(0.2, 0.88, 0.28, 1) var(--deal-delay, 0ms) both;
+      animation: menuDealFromDeck 460ms cubic-bezier(0.18, 0.88, 0.26, 1) var(--deal-delay, 0ms) both;
     }
     @keyframes menuCardFloat {
       0%, 100% {
@@ -330,7 +344,7 @@
       animation: none;
       transform: translateY(-4px) scale(1.018);
     }
-    /* Physical Center Deck Stage (Riffle Shuffle -> Stay Visible While Dealing Cards!) */
+    /* Physical Center Deck Stage (Riffle Shuffle -> Glide to Bottom-Center -> Deal Cards Upward!) */
     #home-riffle-stage {
       position: fixed;
       inset: 0;
@@ -375,10 +389,10 @@
       box-shadow: 0 5px 12px rgba(0,0,0,0.52);
     }
     .riffle-slice.left {
-      animation: riffleLeft 380ms cubic-bezier(0.24, 0.85, 0.3, 1) var(--rd, 0ms) forwards;
+      animation: riffleLeft 360ms cubic-bezier(0.24, 0.85, 0.3, 1) var(--rd, 0ms) forwards;
     }
     .riffle-slice.right {
-      animation: riffleRight 380ms cubic-bezier(0.24, 0.85, 0.3, 1) var(--rd, 0ms) forwards;
+      animation: riffleRight 360ms cubic-bezier(0.24, 0.85, 0.3, 1) var(--rd, 0ms) forwards;
     }
     .riffle-slice img,
     .riffle-slice canvas,
@@ -396,7 +410,8 @@
       height: 87px;
       margin-left: -31px;
       margin-top: -43.5px;
-      transition: opacity 150ms ease, transform 150ms ease;
+      transition: opacity 120ms ease, transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
     }
     .deal-deck-card {
       position: absolute;
@@ -873,7 +888,6 @@
     ];
     const STARTER_BACK_IDS = ["red", "navy", "pine", "gold"];
 
-    const PLAY_MILESTONES = [50, 100, 250];
     const ALL_GAMES_PLAY_MILESTONES = [5, 10, 25, 50, 100, 250, 500, 1000, 2500];
     const ALL_GAMES_WIN_MILESTONES = { standard: 0, bronze: 50, silver: 100, gold: 250 };
     const WIN_MILESTONES = [
@@ -1499,7 +1513,8 @@
         kicker: `🏆 ${ch.diff.toUpperCase()} CHALLENGE COMPLETE!`,
         title: `${gName}: ${ch.title}`,
         sub: def ? `Unlocked "${def.name}" Card Back!` : ch.desc,
-        backId: def ? def.id : null
+        backId: def ? def.id : null,
+        ts: (typeof performance !== "undefined" ? performance.now() : Date.now())
       });
       if (typeof renderOverlayUnlocks === "function") renderOverlayUnlocks();
       queueUnlockToast(
@@ -1599,7 +1614,7 @@
       for (const def of UNLOCK_BACK_DEFS) {
         if (def.game === "sandbox" && def.secretKey === actionKey && prev < def.reqCount && sandboxSecrets[actionKey] >= def.reqCount) {
           if (!storeState.newUnlocks.includes(def.id)) storeState.newUnlocks.push(def.id);
-          queueUnlockToast("✦ SECRET BACK UNLOCKED!", `Sandbox Secret · ${def.name}`);
+          queueUnlockToast(def.name, "Secret Sandbox Card Back Unlocked!", { kicker: "✦ SECRET BACK UNLOCKED!", backId: def.id, kind: "challenge", duration: 5400 });
         }
       }
       savePrefs();
@@ -1612,7 +1627,7 @@
       const pl = PLATING_MAP.get(platingId);
       const tag = `sandbox:${platingId}`;
       if (!storeState.newUnlocks.includes(tag)) storeState.newUnlocks.push(tag);
-      queueUnlockToast(`${pl ? pl.badge : "★"} SECRET ${(pl ? pl.label : platingId).toUpperCase()} UNLOCKED!`, `Sandbox Secret · Sparkling ${pl ? pl.label : platingId} Plating!`);
+      queueUnlockToast(`Sandbox ${pl ? pl.label : platingId} Plating`, `Sparkling ${pl ? pl.label : platingId} Card Back Rim Unlocked!`, { kicker: `${pl ? pl.badge : "★"} SECRET ${(pl ? pl.label : platingId).toUpperCase()} UNLOCKED!`, kind: "challenge", duration: 5400 });
       savePrefs();
       return true;
     }
@@ -3884,16 +3899,6 @@
       ["000111000","001101100","001111100","011010110","111111111","011010110","000010000","000110000","001110000"],
       // Painted Ming Lantern Diamond (rich crimson rim + bright porcelain sparkle center)
       ["000010000","000111000","001111100","011101110","111010111","011101110","001111100","000111000","000010000"]
-    ];
-    const SUIT_MD_RETRO = [
-      // 8-Bit Pixel Spade (chunky sprite with crisp outline!)
-      ["000010000","000111000","001111100","011111110","111111111","111111111","011010110","000111000","001111100"],
-      // 8-Bit Zelda Heart Container
-      ["011101110","111111111","111111111","111111111","011111110","001111100","000111000","000010000","000000000"],
-      // 8-Bit Chunky Clover
-      ["001111100","001111100","000111000","111010111","111111111","111010111","000010000","001111100","001111100"],
-      // 8-Bit Rupee Gem (tall hexagonal pixel gem!)
-      ["000010000","000111000","001111100","001111100","001111100","001111100","001111100","000111000","000010000"]
     ];
 
     // Custom 7x7 small corner shapes matching theme silhouettes
@@ -8577,6 +8582,30 @@
       card.throwSpin = { t: 0, dur, amp: sign * Math.PI * 2 * fullSpins };
     }
 
+    function launchCardFlight(card, x0, y0, opts = {}) {
+      if (!card) return;
+      card.x = x0;
+      card.y = y0;
+      card.throwSpin = null;
+      card.springFlick = null;
+      const autoSign = (card.uid & 1) ? 1 : -1;
+      const defSpin = (opts.spin != null) ? opts.spin : (autoSign * 0.44);
+      card.flight = {
+        x0,
+        y0,
+        rot0: card.rot || 0,
+        t: -(opts.delay || 0),
+        dur: opts.dur || 0.42,
+        arcX: opts.arcX || 0,
+        arcY: opts.arcY || 0,
+        lift: opts.lift ?? 1.2,
+        spin: defSpin,
+        throwTurns: opts.throwTurns || 0,
+        flipSlow: !!opts.flipSlow,
+        z: opts.z ?? (topZ + 40)
+      };
+    }
+
     // Reusable riffle-shuffle visual animation shared across Hold'em, Hearts, Klondike & Nertz
     class DeckRiffleAnim {
       constructor(cards, cx, cy, onDone, stepSec = 0.011, splitPause = 0.14) {
@@ -10241,7 +10270,7 @@
           haptic([20, 30, 20, 30, 40], 4);
           for (let i = 0; i < 4; i++) {
             const sl = this.slots.foundations[i];
-            setTimeout(() => spawnSpark(sl.x, sl.y, 18, "#ffd966"), i * 110);
+            setTimeout(() => { if (activeGame === this && appView === "game") spawnSpark(sl.x, sl.y, 18, "#ffd966"); }, i * 110);
           }
           const m = Math.floor(this.elapsed / 60);
           const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
@@ -11053,7 +11082,7 @@
           haptic([20, 30, 20, 30, 40], 4);
           for (let i = 0; i < 4; i++) {
             const sl = this.slots.foundations[i];
-            setTimeout(() => spawnSpark(sl.x, sl.y, 18, "#ffd966"), i * 110);
+            setTimeout(() => { if (activeGame === this && appView === "game") spawnSpark(sl.x, sl.y, 18, "#ffd966"); }, i * 110);
           }
           const m = Math.floor(this.elapsed / 60);
           const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
@@ -11697,7 +11726,7 @@
           haptic([20, 30, 20, 30, 40], 4);
           for (let i = 0; i < 8; i++) {
             const sl = this.slots.completed[i];
-            setTimeout(() => spawnSpark(sl.x, sl.y, 14, "#ffd966"), i * 75);
+            setTimeout(() => { if (activeGame === this && appView === "game") spawnSpark(sl.x, sl.y, 14, "#ffd966"); }, i * 75);
           }
           const m = Math.floor(this.elapsed / 60);
           const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
@@ -12724,7 +12753,7 @@
           sfx.win();
           haptic([20, 30, 20, 30, 40], 4);
           for (let i = 0; i < 4; i++) {
-            setTimeout(() => spawnSpark(viewW * (0.2 + i * 0.2), viewH * 0.32, 18, "#ffd966"), i * 110);
+            setTimeout(() => { if (activeGame === this && appView === "game") spawnSpark(viewW * (0.2 + i * 0.2), viewH * 0.32, 18, "#ffd966"); }, i * 110);
           }
           const m = Math.floor(this.elapsed / 60);
           const s = String(Math.floor(this.elapsed % 60)).padStart(2, "0");
@@ -14135,6 +14164,25 @@
       return eval5Cards([cards[ba], cards[bb], cards[bc], cards[bd], cards[be]]);
     }
 
+    function getPokerCoreCardUids(evalObj) {
+      const out = new Set();
+      if (!evalObj || !evalObj.best5) return out;
+      if (evalObj.cat === 8 || evalObj.cat === 6 || evalObj.cat === 5 || evalObj.cat === 4) {
+        evalObj.best5.forEach(c => out.add(c.uid));
+      } else if (evalObj.cat === 7 || evalObj.cat === 3 || evalObj.cat === 1) {
+        evalObj.best5.forEach(c => { if (pkRank(c) === evalObj.ranks[0]) out.add(c.uid); });
+      } else if (evalObj.cat === 2) {
+        evalObj.best5.forEach(c => {
+          const r = pkRank(c);
+          if (r === evalObj.ranks[0] || r === evalObj.ranks[1]) out.add(c.uid);
+        });
+      } else {
+        const hi = evalObj.best5.find(c => pkRank(c) === evalObj.ranks[0]);
+        if (hi) out.add(hi.uid);
+      }
+      return out;
+    }
+
     function preflopStrength(hole) {
       const a = pkRank(hole[0]), b = pkRank(hole[1]);
       const hi = Math.max(a, b), lo = Math.min(a, b);
@@ -14230,6 +14278,7 @@
         this.playerBluffSuspect = false;
         this.showdownNote = "";
         this.winUids = new Set();
+        this.winCoreUids = new Set();
         // Dramatic winner celebration state
         this.winnerSeats = [];
         this.winAmount = 0;
@@ -14544,6 +14593,7 @@
         this.handNum++;
         this.flyingChips = [];
         this.winUids = new Set();
+        this.winCoreUids = new Set();
         this.showdownNote = "";
         this.winnerSeats = [];
         this.winAmount = 0;
@@ -14809,6 +14859,7 @@
           this.winDetail = "";
           this.showdownAnim = 0;
           this.winUids = new Set(this.hands[w].map(c => c.uid));
+          this.winCoreUids = new Set(this.winUids);
           this.phase = "showdown";
           this.awardPotTo(w, winAmt, true);
           // Hard Challenge (Quad Aces or Royal Flush winning any pot!)
@@ -14906,6 +14957,7 @@
 
         const winnings = [0, 0, 0, 0];
         this.winUids = new Set();
+        this.winCoreUids = new Set();
         const contestedPots = [];
         let uncalledInfo = null;
 
@@ -14926,6 +14978,7 @@
             if (rem > 0) rem--;
             winnings[w] += got;
             evals[w].best5.forEach(c => this.winUids.add(c.uid));
+            getPokerCoreCardUids(evals[w]).forEach(uid => this.winCoreUids.add(uid));
           });
           const leadEval = evals[winners[0]];
           const isBoardPlay = winners.every(w => evals[w].best5.every(c => boardUids.has(c.uid)));
@@ -15348,21 +15401,7 @@
           return out;
         }
         const res = evaluateBestHand([...h0, ...this.board]);
-        if (!res || !res.best5) return out;
-        if (res.cat === 8 || res.cat === 6 || res.cat === 5 || res.cat === 4) {
-          res.best5.forEach(c => out.add(c.uid));
-        } else if (res.cat === 7 || res.cat === 3 || res.cat === 1) {
-          res.best5.forEach(c => { if (pkRank(c) === res.ranks[0]) out.add(c.uid); });
-        } else if (res.cat === 2) {
-          res.best5.forEach(c => {
-            const r = pkRank(c);
-            if (r === res.ranks[0] || r === res.ranks[1]) out.add(c.uid);
-          });
-        } else {
-          const hi = res.best5.find(c => pkRank(c) === res.ranks[0]);
-          if (hi) out.add(hi.uid);
-        }
-        return out;
+        return getPokerCoreCardUids(res);
       }
 
       layoutCards() {
@@ -15370,7 +15409,6 @@
         const L = this.layoutInfo;
         const dPos = this.getDeckAnchor();
         const isShowdown = this.phase === "showdown";
-        const winSet = new Set(this.winnerSeats);
         const heroHi = this.getHeroHighlightUids();
 
         this.deck.forEach((c, i) => {
@@ -15402,16 +15440,18 @@
         this.board.forEach((c, i) => {
           const sl = L.boardSlots[i];
           const isWinCard = this.winUids.has(c.uid);
+          const isCoreWin = isShowdown && this.winCoreUids.has(c.uid);
+          const isKickerWin = isShowdown && isWinCard && !isCoreWin;
           const isHi = heroHi.has(c.uid);
           c.tx = sl.x;
           c.ty = sl.y;
           c.trot = 0;
           c.tflip = 1;
-          c.tscale = isShowdown && isWinCard ? L.boardScale * 1.07 : L.boardScale;
-          c.tlift = isShowdown && isWinCard ? 0.35 : (isHi ? 0.22 : 0);
-          c.pulse = isWinCard ? 1 : 0;
-          c.highlight = isHi ? "gold" : null;
-          c.tdim = (isShowdown && this.winUids.size > 0 && !isWinCard) ? 0.55 : 0;
+          c.tscale = isCoreWin ? L.boardScale * 1.09 : (isKickerWin ? L.boardScale * 1.02 : L.boardScale);
+          c.tlift = isCoreWin ? 0.38 : (isKickerWin ? 0.14 : (isHi ? 0.22 : 0));
+          c.pulse = isCoreWin ? 1 : 0;
+          c.highlight = (isHi || isCoreWin) ? "gold" : null;
+          c.tdim = (isShowdown && this.winUids.size > 0) ? (isCoreWin ? 0 : (isKickerWin ? 0.22 : 0.62)) : 0;
           c.z = z++;
           c.owner = { zone: "board" };
         });
@@ -15420,21 +15460,22 @@
           const h = this.hands[s];
           const sa = L.seats[s];
           const fold = this.folded[s];
-          const isWinner = winSet.has(s);
           const scBase = s === 0 ? L.heroScale : L.botScale;
           h.forEach((c, i) => {
             const off = (i - 0.5) * (s === 0 ? cardW * L.heroScale * 1.06 : cardW * L.botScale * 0.92);
             const isWinCard = this.winUids.has(c.uid);
+            const isCoreWin = isShowdown && isWinCard && this.winCoreUids.has(c.uid);
+            const isKickerWin = isShowdown && isWinCard && !isCoreWin;
             const isHi = (s === 0 && heroHi.has(c.uid));
             c.tx = sa.x + off;
             c.ty = sa.y;
             c.trot = (i - 0.5) * (s === 0 ? 0.05 : 0.10);
-            c.tscale = fold ? scBase * 0.70 : (isShowdown && isWinner ? scBase * 1.12 : scBase);
+            c.tscale = fold ? scBase * 0.70 : (isCoreWin ? scBase * 1.12 : (isKickerWin ? scBase * 1.03 : scBase));
             c.tflip = (!fold && (s === 0 || isShowdown)) ? 1 : 0;
-            c.tlift = (isShowdown && isWinner) ? 0.45 : (isHi ? 0.22 : 0);
-            c.pulse = (isWinCard || (isShowdown && isWinner)) ? 1 : 0;
-            c.highlight = isHi ? "gold" : null;
-            c.tdim = (fold || (isShowdown && !isWinner)) ? 0.62 : 0;
+            c.tlift = isCoreWin ? 0.45 : (isKickerWin ? 0.18 : (isHi ? 0.22 : 0));
+            c.pulse = isCoreWin ? 1 : 0;
+            c.highlight = (isHi || isCoreWin) ? "gold" : null;
+            c.tdim = fold ? 0.62 : (isShowdown ? (isCoreWin ? 0 : (isKickerWin ? 0.22 : 0.62)) : 0);
             c.z = z++;
             c.owner = { zone: "hand", seat: s };
           });
@@ -17742,24 +17783,7 @@
       }
 
       launchCardFlight(card, x0, y0, opts = {}) {
-        if (!card) return;
-        card.x = x0;
-        card.y = y0;
-        const autoSign = (card.uid & 1) ? 1 : -1;
-        const defSpin = (opts.spin != null) ? opts.spin : (autoSign * 0.44);
-        card.flight = {
-          x0,
-          y0,
-          rot0: card.rot || 0,
-          t: -(opts.delay || 0),
-          dur: opts.dur || 0.65,
-          arcX: opts.arcX || 0,
-          arcY: opts.arcY || 0,
-          lift: opts.lift ?? 1.2,
-          spin: defSpin,
-          flipSlow: !!opts.flipSlow,
-          z: opts.z ?? (topZ + 45)
-        };
+        launchCardFlight(card, x0, y0, { dur: 0.65, z: topZ + 45, ...opts });
       }
 
       getSlotPos(seat, slot) {
@@ -20569,25 +20593,8 @@
       }
 
       launchCardFlight(card, x0, y0, opts = {}) {
-        if (!card) return;
-        card.x = x0;
-        card.y = y0;
-        const autoSign = (card.uid & 1) ? 1 : -1;
-        const defSpin = (opts.spin != null) ? opts.spin : (autoSign * 0.46);
-        card.flight = {
-          x0,
-          y0,
-          rot0: card.rot || 0,
-          t: -(opts.delay || 0),
-          dur: opts.dur || 0.42,
-          arcX: opts.arcX || 0,
-          arcY: opts.arcY || 0,
-          lift: opts.lift ?? 1.15,
-          spin: defSpin,
-          throwTurns: opts.throwTurns || 0,
-          flipSlow: !!opts.flipSlow,
-          z: opts.z ?? (topZ + 40)
-        };
+        const autoSign = (card && (card.uid & 1)) ? 1 : -1;
+        launchCardFlight(card, x0, y0, { spin: autoSign * 0.46, lift: 1.15, ...opts });
       }
 
       newMatch() {
@@ -23076,25 +23083,7 @@
       }
 
       launchCardFlight(card, x0, y0, opts = {}) {
-        if (!card) return;
-        card.x = x0;
-        card.y = y0;
-        const autoSign = (card.uid & 1) ? 1 : -1;
-        const defSpin = (opts.spin != null) ? opts.spin : (autoSign * 0.44);
-        card.flight = {
-          x0,
-          y0,
-          rot0: card.rot || 0,
-          t: -(opts.delay || 0),
-          dur: opts.dur || 0.38,
-          arcX: opts.arcX || 0,
-          arcY: opts.arcY || 0,
-          lift: opts.lift ?? 1.2,
-          spin: defSpin,
-          throwTurns: opts.throwTurns || 0,
-          flipSlow: !!opts.flipSlow,
-          z: opts.z ?? (topZ + 40)
-        };
+        launchCardFlight(card, x0, y0, { dur: 0.38, ...opts });
       }
 
       newGame() {
@@ -25346,7 +25335,7 @@
           title: "5 · Settings, Jokers & Rules",
           body: () => "Toggle Sandbox Jokers, Card Motion, or switch Felt/Faces/Backs anytime in the Settings button at the top right — where you can also read Rules or replay this Walkthrough!",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 110), y: 4, w: 102, h: 28 }] })
+          highlightSettings: true
         }
       ],
       klondike: [
@@ -25402,7 +25391,8 @@
           title: "6 · Status Pill, Rules & Walkthrough",
           body: () => "Track your Moves and Timer in the top-right Status Box (toggleable in Settings). Open Settings anytime to switch Draw 1/3, read full Rules, or replay this Walkthrough!",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true,
+          highlightStatsPill: true
         }
       ],
       freecell: [
@@ -25458,7 +25448,8 @@
           title: "6 · Rules & Walkthrough Anytime",
           body: () => "Watch your Moves & Timer in the top-right box (great for FreeCell challenges!). You can view the full Rules or replay this Walkthrough anytime inside Settings (top right).",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true,
+          highlightStatsPill: true
         }
       ],
       spider: [
@@ -25514,7 +25505,7 @@
           title: "6 · Suit Difficulty, Rules & Guide",
           body: () => "Play 1 Suit (relaxed), 2 Suits (tactical), or 4 Suits (classic challenge) in Settings! You can always read the full Rules or replay this Walkthrough from the Settings menu anytime.",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true
         }
       ],
       pyramid: [
@@ -25570,10 +25561,11 @@
         },
         {
           title: "6 · Stock Passes, Hints & Rules",
-          body: () => "Watch your Pass count (`P1/3`) and Timer in the top-right pill, and use Undo or visual Hints below. Open Settings anytime to pick 1 / 3 / ∞ Stock Passes, read Rules, or replay this Walkthrough!",
+          body: () => "Watch your Pass count (P1/3) and Timer in the top-right pill, and use Undo or visual Hints below. Open Settings anytime to pick 1 / 3 / ∞ Stock Passes, read Rules, or replay this Walkthrough!",
           pos: "bottom",
           highlightActionBar: true,
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true,
+          highlightStatsPill: true
         }
       ],
       scoundrel: [
@@ -25641,7 +25633,7 @@
           title: "7 · Weapon Variant, Rules & Guide",
           body: () => "Prefer the harder strictly-less (<) Weapon Degradation rule? Switch it anytime in Settings (top right) — where you can also view the full Scoundrel Rules or replay this Walkthrough!",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true
         }
       ],
       hearts: [
@@ -25698,7 +25690,7 @@
           title: "6 · Controls, Target Score & Rules",
           body: () => "Tap or flick any playable card upward to play it (illegal cards dim automatically). Open Settings (top right) anytime to switch 50/100 target score, read full Rules, or replay this Walkthrough!",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true
         }
       ],
       holdem: [
@@ -25759,7 +25751,7 @@
           title: "6 · Blinds, Hand Highlight & Rules",
           body: () => "Open Settings (top right) anytime to adjust Blinds (5/10 or 10/20), toggle Highlight Best Hand, read the full Poker Hand Rankings & Rules, or replay this Walkthrough!",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true
         }
       ],
       nertz: [
@@ -25810,7 +25802,7 @@
           title: "6 · Scoring, AI Speed & Rules",
           body: () => "Each card you place in Center scores +1 pt, while leftover Nertz cards cost −2 pts each! Open Settings (top right) to set AI Speed, Pile Size (10/13), read full Rules, or replay this Walkthrough anytime.",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true
         }
       ],
       flippy: [
@@ -25882,7 +25874,7 @@
           title: "7 · AI Speed, AI Memory & Rules",
           body: () => "Customize AI Speed & AI Memory inside Settings (top right) — Strategists remember extra cards while Wildcards occasionally gamble on blind flip-outs! Open Settings anytime for full Rules or to replay this Walkthrough.",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true
         }
       ],
       palace: [
@@ -25955,7 +25947,7 @@
           title: "7 · House Rules, Jokers & Guide",
           body: () => "Customize Palace Jokers, 7s Play Lower, Deck Blind Flip, and 1st-Out vs Last-Loser inside Settings (top right) — where you can also open the full Rules or replay this Walkthrough anytime!",
           pos: "bottom",
-          getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
+          highlightSettings: true
         }
       ]
     };
@@ -26002,17 +25994,24 @@
       showLearnPrompt(modeId);
     }
 
+    const btnSettings = document.getElementById("btn-settings");
+    function clearCoachDomHighlights() {
+      if (actionBar) actionBar.classList.remove("coach-action-highlight");
+      if (btnSettings) btnSettings.classList.remove("coach-btn-highlight");
+      if (statsPill) statsPill.classList.remove("coach-pill-highlight");
+    }
+
     function renderCoachCard() {
       if (!coachWrap) return;
       if (!coachState || appView !== "game" || !activeGame || activeGame.id !== coachState.mode) {
         coachWrap.classList.add("hidden");
-        if (actionBar) actionBar.classList.remove("coach-action-highlight");
+        clearCoachDomHighlights();
         return;
       }
       const steps = COACH_TIPS[coachState.mode];
       if (!steps || !steps[coachState.step]) {
         coachWrap.classList.add("hidden");
-        if (actionBar) actionBar.classList.remove("coach-action-highlight");
+        clearCoachDomHighlights();
         return;
       }
       const st = steps[coachState.step];
@@ -26025,9 +26024,15 @@
         coachPrevBtn.classList.toggle("hidden", coachState.step <= 0);
       }
 
-      // Highlight real bottom #action-bar BELOW #status-bar whenever step explains bottom buttons!
+      // Highlight real DOM chrome elements (#action-bar, #btn-settings, #stats-pill) instead of fake canvas rects!
       if (actionBar) {
         actionBar.classList.toggle("coach-action-highlight", !!st.highlightActionBar);
+      }
+      if (btnSettings) {
+        btnSettings.classList.toggle("coach-btn-highlight", !!st.highlightSettings);
+      }
+      if (statsPill) {
+        statsPill.classList.toggle("coach-pill-highlight", !!(st.highlightStatsPill && settings.showStats && !statsPill.classList.contains("hidden")));
       }
 
       // Step indicator dots
@@ -26075,7 +26080,7 @@
       }
       coachState = null;
       if (coachWrap) coachWrap.classList.add("hidden");
-      if (actionBar) actionBar.classList.remove("coach-action-highlight");
+      clearCoachDomHighlights();
     }
 
     function stepCoachBack() {
@@ -26211,7 +26216,9 @@
     function renderOverlayUnlocks() {
       if (!overlayUnlocks) return;
       overlayUnlocks.innerHTML = "";
-      if (!pendingOverlayUnlocks || !pendingOverlayUnlocks.length) {
+      const nowTs = (typeof performance !== "undefined" ? performance.now() : Date.now());
+      pendingOverlayUnlocks = (pendingOverlayUnlocks || []).filter(u => !u.ts || (nowTs - u.ts) <= 4000);
+      if (!pendingOverlayUnlocks.length) {
         overlayUnlocks.classList.add("hidden");
         return;
       }
@@ -28224,36 +28231,62 @@
       }
 
       const backUrl = getHomeBackThumbUrl();
-      const riffleDur = 370;
-      const dealGap = 86;
-      const flyDur = 430;
+      const riffleDur = 360;
+      const glideDur = 190;
+      const dealStart = riffleDur + glideDur;
+      const dealGap = 82;
+      const flyDur = 460;
       const N = cardEls.length;
+      const deckW = 62;
+      const deckH = 87;
+      const winW = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 390;
+      const winH = (typeof window !== "undefined" && window.innerHeight) ? window.innerHeight : 700;
       const stackCards = [];
       let stackEl = null;
 
-      // 1) Build visible physical Center Deck (riffles -> stays visibly on felt while dealing out each card!)
+      let centerX = winW * 0.5;
+      let centerY = winH * 0.5;
+      if (homeRiffleStage && typeof homeRiffleStage.getBoundingClientRect === "function") {
+        const sr = homeRiffleStage.getBoundingClientRect();
+        if (sr && sr.width > 0 && sr.height > 0) {
+          centerX = sr.left + sr.width * 0.5;
+          centerY = sr.top + sr.height * 0.5;
+        }
+      }
+      const deckCx = Math.round(centerX);
+      const deckCy = Math.round(winH - 26 - deckH * 0.5);
+      const dropY = Math.round(deckCy - centerY);
+
+      // 1) Build visible physical deck: center riffle -> glide smoothly to bottom-center -> deal upward!
       if (homeRiffleStage && backUrl) {
         homeRiffleStage.innerHTML = "";
         const box = document.createElement("div");
         box.className = "riffle-deck-box";
 
-        // Riffle halves bridging cleanly together into center stack
-        for (let i = 0; i < 8; i++) {
+        // 10 crisp riffle slices with staggered tick SFX
+        for (let i = 0; i < 10; i++) {
           const sl = document.createElement("div");
           sl.className = "riffle-slice " + (i % 2 === 0 ? "left" : "right");
-          setCssVar(sl, "--rd", `${i * 20}ms`);
-          setCssVar(sl, "--stack-y", `${-Math.min(i, 5)}px`);
+          const rd = i * 18;
+          setCssVar(sl, "--rd", `${rd}ms`);
+          setCssVar(sl, "--stack-y", `${-Math.min(i, 6)}px`);
           sl.style.zIndex = String(i + 1);
           const img = document.createElement("img");
           img.src = backUrl; img.alt = "";
           sl.appendChild(img);
           box.appendChild(sl);
+          if (i % 2 === 0) {
+            _homeRiffleTimers.push(setTimeout(() => {
+              if (sfx.ctx && sfx.ctx.state === "running") sfx.riffleTick(i / 10, i % 2 === 0 ? -1 : 1);
+            }, rd + 85));
+          }
         }
 
-        // Physical stacked deck that stays visible right after riffle and loses 1 top card per dealt menu card!
+        // Physical stacked deck that stays visible right after riffle, glides to bottom-center, and loses 1 top card per dealt menu card
         stackEl = document.createElement("div");
         stackEl.className = "deal-deck-stack";
         stackEl.style.opacity = "0";
+        stackEl.style.transform = "translate3d(0, 0, 0)";
         stackEl.style.zIndex = "20";
         for (let i = 0; i < N; i++) {
           const dc = document.createElement("div");
@@ -28270,30 +28303,24 @@
         homeRiffleStage.appendChild(box);
         homeRiffleStage.classList.remove("hidden");
 
-        if (sfx.ctx && sfx.ctx.state === "running") sfx.shuffleBridge();
+        _homeRiffleTimers.push(setTimeout(() => {
+          if (sfx.ctx && sfx.ctx.state === "running") sfx.shuffleBridge();
+        }, Math.max(0, riffleDur - 80)));
 
-        // Reveal the squared physical deck right as riffle completes!
+        // Reveal squared deck at center, then glide it cleanly down to the bottom-center dealer spot
         _homeRiffleTimers.push(setTimeout(() => {
           if (stackEl) stackEl.style.opacity = "1";
-        }, riffleDur - 60));
+        }, Math.max(0, riffleDur - 55)));
+        _homeRiffleTimers.push(setTimeout(() => {
+          if (stackEl) stackEl.style.transform = `translate3d(0, ${dropY}px, 0)`;
+        }, Math.max(0, riffleDur - 15)));
       }
 
-      // 2) Measure exact screen center of the physical deck vs EVERY menu card's true DOM slot!
-      const stageRect = (stackEl && typeof stackEl.getBoundingClientRect === "function")
-        ? stackEl.getBoundingClientRect()
-        : null;
-      const deckCx = (stageRect && stageRect.width > 0)
-        ? (stageRect.left + stageRect.width * 0.5)
-        : (typeof window !== "undefined" ? (window.innerWidth || 390) * 0.5 : 195);
-      const deckCy = (stageRect && stageRect.height > 0)
-        ? (stageRect.top + stageRect.height * 0.5)
-        : (typeof window !== "undefined" ? (window.innerHeight || 700) * 0.5 : 350);
-      const deckW = (stageRect && stageRect.width > 0) ? stageRect.width : 62;
-
+      // 2) Compute bottom-center dealer vector + full playing-card throw spin for each menu card
       cardEls.forEach((el, idx) => {
         const r = (typeof el.getBoundingClientRect === "function") ? el.getBoundingClientRect() : null;
         let dx = (idx % 2 === 0 ? 1 : -1) * 95;
-        let dy = (idx < 2 ? 180 : (idx < 4 ? 10 : -170));
+        let dy = Math.max(120, Math.round(winH * 0.56 - idx * 55));
         let startScale = 0.40;
         let cardCx = deckCx;
         if (r && r.width > 0 && r.height > 0) {
@@ -28301,28 +28328,32 @@
           const cardCy = r.top + r.height * 0.5;
           dx = Math.round(deckCx - cardCx);
           dy = Math.round(deckCy - cardCy);
-          startScale = Math.max(0.28, Math.min(0.55, deckW / r.width));
+          startScale = Math.max(0.28, Math.min(0.55, Math.min(deckH / r.height, deckW / r.width)));
         }
+        const travelDist = Math.hypot(dx, dy);
         const spinDir = dx >= 0 ? -1 : 1;
+        const spins = travelDist >= 220 ? 2 : 1;
+        const spinDeg = spinDir * 360 * spins;
         const rotDeg = spinDir * (14 + (idx % 3) * 5);
-        const delay = riffleDur + idx * dealGap;
+        const delay = dealStart + idx * dealGap;
 
         setCssVar(el, "--deal-delay", `${delay}ms`);
         setCssVar(el, "--deal-dx", `${dx}px`);
         setCssVar(el, "--deal-dy", `${dy}px`);
         setCssVar(el, "--deal-scale", startScale.toFixed(3));
+        setCssVar(el, "--deal-spin", `${spinDeg}deg`);
         setCssVar(el, "--deal-rot", `${rotDeg}deg`);
         setCssVar(el, "--float-delay", `${(idx * 370) % 2400}ms`);
         setCssVar(el, "--float-a", idx % 2 === 0 ? "-0.45deg" : "0.45deg");
         setCssVar(el, "--float-b", idx % 2 === 0 ? "0.45deg" : "-0.45deg");
         el.classList.add("menu-card-dealing");
 
-        // At exact deal moment: pop top card off the physical center deck & fire tactile deal SFX!
+        // At exact deal moment: pop top card upward off the bottom-center deck & fire tactile deal SFX!
         _homeRiffleTimers.push(setTimeout(() => {
           const topIdx = N - 1 - idx;
           if (stackCards[topIdx]) {
             stackCards[topIdx].style.opacity = "0";
-            stackCards[topIdx].style.transform = `translateY(${-topIdx * 1.6 - 8}px) scale(0.95)`;
+            stackCards[topIdx].style.transform = `translateY(${-topIdx * 1.6 - 14}px) scale(0.94)`;
           }
           if (sfx.ctx && sfx.ctx.state === "running") sfx.deal(cardCx, idx);
         }, delay));
@@ -28334,16 +28365,16 @@
         }, delay + flyDur + 30));
       });
 
-      // Cleanly hide deck stage right after the final card launches off the stack
+      // Cleanly hide deck stage right after the final card launches off the bottom-center stack
       _homeRiffleTimers.push(setTimeout(() => {
         if (stackEl) stackEl.style.opacity = "0";
-      }, riffleDur + (N - 1) * dealGap + 40));
+      }, dealStart + (N - 1) * dealGap + 90));
       _homeRiffleTimers.push(setTimeout(() => {
         if (homeRiffleStage) {
           homeRiffleStage.classList.add("hidden");
           homeRiffleStage.innerHTML = "";
         }
-      }, riffleDur + (N - 1) * dealGap + 220));
+      }, dealStart + (N - 1) * dealGap + flyDur + 80));
     }
 
     function makePlayingCardMenuTile(opts) {
@@ -28689,7 +28720,6 @@
     }
 
     function openAIPersonalize() {
-      cancelHomeRiffle();
       settingsSheet.classList.add("hidden");
       hideCoach(false);
       hideLearnPrompt(false);
@@ -28840,6 +28870,8 @@
     }
 
     function openHome(category = null) {
+      resetPointerState();
+      pendingOverlayUnlocks = [];
       if (appView === "game" && activeGame) {
         snapshotCurrentGameUI();
         saveAllTableStates();
@@ -31103,6 +31135,8 @@
     }
 
     function switchMode(mode) {
+      resetPointerState();
+      pendingOverlayUnlocks = [];
       if (appView === "game" && activeGame && activeGame.id !== mode) {
         snapshotCurrentGameUI();
         saveAllTableStates();
@@ -31426,7 +31460,11 @@
         sfx.unlock();
         haptic(5);
         sfx.flip(viewW * 0.5);
-        const fromGame = appView === "game";
+        if (appView === "custom") {
+          settingsSheet.classList.add("hidden");
+          return;
+        }
+        const fromGame = appView === "game" || returnViewAfterMeta === "game";
         settingsSheet.classList.add("hidden");
         openCustomization(customTab || "backs", fromGame);
       });
@@ -31555,6 +31593,9 @@
     });
     document.getElementById("draw-3").addEventListener("click", () => {
       settings.klondikeDraw = 3;
+      if (activeGame && activeGame.id === "klondike" && activeGame.moves === 0 && (activeGame.stockPasses || 1) <= 1 && (!activeGame.waste || activeGame.waste.length === 0)) {
+        activeGame.draw3Only = true;
+      }
       savePrefs();
       syncSettingsUI();
       if (activeGame && activeGame.id === "klondike") refreshActionBar();
@@ -31885,6 +31926,12 @@
     let pointerStartY = 0;
     let pointerMoved = false;
     let activePointerId = null;
+    function resetPointerState() {
+      pointerDown = false;
+      activePointerId = null;
+      pointerMoved = false;
+      if (canvas) canvas.classList.remove("dragging");
+    }
 
     let canvasRect = null;
     function syncCanvasRect() {
@@ -31898,7 +31945,10 @@
     canvas.addEventListener("pointerdown", ev => {
       if (activePointerId !== null) return;
       if (isTutorialBlocking()) return;
-      if (!settingsSheet.classList.contains("hidden")) settingsSheet.classList.add("hidden");
+      if (!settingsSheet.classList.contains("hidden")) {
+        settingsSheet.classList.add("hidden");
+        return;
+      }
       sfx.unlock();
       syncCanvasRect();
       activePointerId = ev.pointerId;
@@ -31919,6 +31969,7 @@
     });
 
     canvas.addEventListener("pointermove", ev => {
+      if (pointerDown && ev.pointerId !== activePointerId) return;
       const { x, y } = getCanvasPt(ev);
       if (pointerDown && ev.pointerId === activePointerId) {
         const dx = x - pointerStartX, dy = y - pointerStartY;
