@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141716" />
+  <title>Support &amp; FAQ — A Deck of Cards</title>
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #286d50 0%, #1c523c 52%, #0f2e22 100%);
+      color: #f2ead7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      line-height: 1.65;
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      color: #fff6db;
+      background: #23302b;
+      border: 2px solid #d9b86c;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .btn.primary {
+      background: #d9a734;
+      color: #1b160d;
+      border-color: #fff0b8;
+    }
+    .card {
+      background: rgba(12, 20, 17, 0.88);
+      border: 2px solid rgba(255, 224, 130, 0.35);
+      border-radius: 10px;
+      padding: 22px 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      color: #ffd866;
+      font-size: 22px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .meta { margin: 0 0 18px; font-size: 12px; color: #c7bca1; }
+    h2 {
+      margin: 22px 0 8px;
+      font-size: 14px;
+      color: #ffe48f;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 4px;
+    }
+    details {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff6db;
+    }
+    details p {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: #e4dbc7;
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .contact-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 224, 130, 0.25);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 12.5px;
+    }
+    a { color: #ffd966; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn primary" href="./index.html">← Back to Game</a>
+      <a class="btn" href="./privacy.html">Privacy Policy</a>
+    </div>
+    <main class="card">
+      <h1>Support &amp; FAQ</h1>
+      <p class="meta"><strong>A Deck of Cards</strong> · v1.0.0 by TrippyPenguin · 11 Solitaire &amp; 4-Player AI Table Games</p>
+
+      <h2>Frequently Asked Questions</h2>
+
+      <details open>
+        <summary>How do I restore my purchases on a new phone?</summary>
+        <p>Open the <strong>Store</strong> card from the Main Menu and tap <strong>Restore Purchases</strong>. Make sure you are signed in to the same Apple ID or Google account used for the original purchase. All cosmetics and Remove Ads are one-time, non-consumable unlocks.</p>
+      </details>
+
+      <details>
+        <summary>Does the game work completely offline?</summary>
+        <p>Yes! All 11 games, 16-bit chiptune tracks, cardstock foley sound effects, AI rivals, customization galleries, stats, and challenges run 100% locally on your device. You only need an internet connection to make or restore store purchases (and on the free tier, to load banner ads).</p>
+      </details>
+
+      <details>
+        <summary>How do I replay a game's walkthrough or read the rules?</summary>
+        <p>Inside any game, tap <strong>Settings</strong> (top right), then under <strong>Current Game</strong> choose <strong>Walkthrough →</strong> to replay the guided spotlight tour, <strong>Rules →</strong> for the complete rulebook, or <strong>🏆 Challenges →</strong> to check that game's unlockable card backs.</p>
+      </details>
+
+      <details>
+        <summary>Why is there no sound or music on my phone?</summary>
+        <p>First check <strong>Settings → Sound Effects (SFX)</strong> and <strong>Background Music</strong> inside the game. On iOS, make sure your Ring/Silent switch isn't muting media, and tap any card once so the device activates Web Audio.</p>
+      </details>
+
+      <details>
+        <summary>Do you save my games if I close the app?</summary>
+        <p>Yes. Every paused table auto-saves to your device storage when you switch modes, return home, or background the app. Open the game again anytime to pick up right where you left off.</p>
+      </details>
+
+      <h2>Contact Support</h2>
+      <p style="font-size:13px;">Found a bug, visual glitch, or have a feature request? Let us know your device model, OS version, and which game mode you were playing:</p>
+      <div class="contact-grid">
+        <div class="contact-box">
+          <strong>Email Support</strong><br />
+          <a href="mailto:support@trippypenguin.example">support@trippypenguin.example</a><br />
+          <span style="color:#b9ae95;font-size:11px;">Typical reply within 2–3 business days.</span>
+        </div>
+        <div class="contact-box">
+          <strong>Bug Reports &amp; Ideas</strong><br />
+          <a href="https://github.com/TrippyPenguin/deck-of-cards-play/issues" target="_blank" rel="noopener">GitHub Issues</a><br />
+          <span style="color:#b9ae95;font-size:11px;">Attach a screenshot if possible!</span>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
