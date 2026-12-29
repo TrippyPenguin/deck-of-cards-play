@@ -18182,6 +18182,7 @@
       beginTurn(seat) {
         this.turn = seat;
         this.turnSub = "choose";
+        this.pauseTimer = 0;
         this.drawnCard = null;
         this.peekedList = [];
         this.powerPick1 = null;
@@ -19902,6 +19903,7 @@
           if (this.turnSub === "aiPause") {
             this.pauseTimer -= dt;
             if (this.pauseTimer <= 0 && this.pendingNext) {
+              this.pauseTimer = 0;
               const fn = this.pendingNext;
               this.pendingNext = null;
               fn();
@@ -19984,7 +19986,7 @@
           }
           const minBadgeY = (s === 3 && settings.showStats) ? (L.isLandscape ? 24 : 38) : 6;
           const by = Math.round(Math.max(minBadgeY, Math.min(viewH - bh - 2, badgeCenterY - bh * 0.5)));
-          const thinkFrac = (isTurn && s !== 0 && this.aiTimerMax > 0 && !this.pauseTimer)
+          const thinkFrac = (isTurn && s !== 0 && this.turnSub !== "aiPause" && this.aiTimerMax > 0)
             ? Math.max(0, Math.min(1, 1 - this.aiTimer / this.aiTimerMax))
             : null;
           drawUnifiedSeatPlate(ctx, {
@@ -25876,7 +25878,7 @@
         },
         {
           title: "3 · Your 4 Work Piles (Auto-Refill!)",
-          body: () => "Stack your 4 Work piles downward in alternating colors (like Klondike). Every time a Work slot opens up, your top Nertz card can slide right in — playing from Work & Nertz is the fastest way to win!",
+          body: () => "Your 4 Work slots hold single face-up cards (no stacking onto them). Whenever you play a Work card into the Center, that slot automatically refills from your Nertz pile — clearing Work cards is the fastest way to empty Nertz!",
           pos: "top",
           getRegion: (g) => {
             if (!g || !g.layoutInfo?.work?.length) return null;
@@ -25885,7 +25887,7 @@
         },
         {
           title: "4 · Stock & 3-Card Waste Fan",
-          body: () => "Stuck? Tap Stock (bottom right) to flip 3 cards into your Waste fan — the top Waste card can play to Center or Work! When Stock empties, tap it to flip Waste back over (30+ pt leaders reshuffle by 1!).",
+          body: () => "Stuck? Tap Stock (bottom right) to flip 3 cards into your Waste fan — the top Waste card plays straight to the Center! When Stock empties, tap it to flip Waste back over without shuffling.",
           pos: "top",
           getRegion: (g) => {
             if (!g || !g.layoutInfo?.stock || !g.layoutInfo?.waste) return null;
@@ -25920,7 +25922,7 @@
         },
         {
           title: "2 · Rival Grids & Memorized Indicators",
-          body: () => "Every rival also starts memorizing the 2 cards closest to their edge (marked with subtle golden peek pips). Watch dotted sightlines & reach animations whenever rivals peek, swap, or flip cards!",
+          body: () => "Every rival also starts memorizing the 2 cards closest to their edge (marked with subtle cyan peek pips). Watch dotted sightlines & reach animations whenever rivals peek, swap, or flip cards!",
           pos: "bottom",
           getRegion: (g) => {
             if (!g || !g.layoutInfo || !g.getSlotPos) return null;
