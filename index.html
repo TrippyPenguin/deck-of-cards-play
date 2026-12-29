@@ -150,8 +150,14 @@
         font-size: 10px !important;
       }
     }
-    /* Card-Dealt Playing-Card Menu System */
-    #home-screen {
+    /* Card-Dealt Playing-Card Menu System + Unified Felt Background Across All Menus */
+    #home-screen,
+    #rules-screen,
+    #custom-screen,
+    #stats-screen,
+    #challenges-screen,
+    #ai-screen,
+    #store-screen {
       background-image:
         radial-gradient(circle at 50% 0%, var(--felt-light, #286d50) 0%, var(--felt-base, #1c523c) 52%, var(--felt-dark, #0f2e22) 100%);
     }
@@ -233,14 +239,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #121d18;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.52);
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
     }
     .menu-card-back img,
     .menu-card-back canvas {
-      width: 100%;
       height: 100%;
-      object-fit: cover;
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 42 / 59;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.55);
       image-rendering: pixelated;
     }
     @keyframes menuDealReveal {
@@ -323,9 +334,9 @@
       left: 50%;
       top: 50%;
       width: 62px;
-      height: 86px;
+      height: 87px;
       margin-left: -31px;
-      margin-top: -43px;
+      margin-top: -43.5px;
       border-radius: 6px;
       overflow: hidden;
       box-shadow: 0 5px 12px rgba(0,0,0,0.52);
@@ -341,6 +352,7 @@
     .deal-deck-card img {
       width: 100%;
       height: 100%;
+      object-fit: contain;
       image-rendering: pixelated;
     }
     .deal-deck-stack {
@@ -348,9 +360,9 @@
       left: 50%;
       top: 50%;
       width: 62px;
-      height: 86px;
+      height: 87px;
       margin-left: -31px;
-      margin-top: -43px;
+      margin-top: -43.5px;
       transition: opacity 150ms ease, transform 150ms ease;
     }
     .deal-deck-card {
@@ -363,7 +375,7 @@
     }
   </style>
   <style id="tw-utilities">
-.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:0.25rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pl-4{padding-left:1rem}.pr-1{padding-right:0.25rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.border-2{border-width:2px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[var\(--border\)\]{border-color:var(--border,rgba(255,255,255,0.16))}.border-amber-100\/30{border-color:rgba(254,243,199,0.3)}.border-amber-100\/35{border-color:rgba(254,243,199,0.35)}.border-amber-200\/15{border-color:rgba(253,230,138,0.15)}.border-amber-200\/20{border-color:rgba(253,230,138,0.2)}.border-amber-200\/25{border-color:rgba(253,230,138,0.25)}.border-amber-200\/30{border-color:rgba(253,230,138,0.3)}.border-amber-200\/35{border-color:rgba(253,230,138,0.35)}.border-amber-300{border-color:rgb(252 211 77)}.border-amber-300\/30{border-color:rgba(252,211,77,0.3)}.border-amber-300\/35{border-color:rgba(252,211,77,0.35)}.border-amber-300\/40{border-color:rgba(252,211,77,0.4)}.border-amber-300\/45{border-color:rgba(252,211,77,0.45)}.border-amber-300\/60{border-color:rgba(252,211,77,0.6)}.border-amber-300\/65{border-color:rgba(252,211,77,0.65)}.border-amber-300\/75{border-color:rgba(252,211,77,0.75)}.border-amber-300\/85{border-color:rgba(252,211,77,0.85)}.border-amber-400\/40{border-color:rgba(251,191,36,0.4)}.border-emerald-300\/30{border-color:rgba(110,231,183,0.3)}.border-emerald-300\/40{border-color:rgba(110,231,183,0.4)}.border-emerald-300\/45{border-color:rgba(110,231,183,0.45)}.border-emerald-300\/60{border-color:rgba(110,231,183,0.6)}.border-emerald-400\/40{border-color:rgba(52,211,153,0.4)}.border-purple-300\/35{border-color:rgba(216,180,254,0.35)}.border-purple-300\/40{border-color:rgba(216,180,254,0.4)}.border-rose-300\/30{border-color:rgba(253,164,175,0.3)}.border-rose-400\/40{border-color:rgba(251,113,133,0.4)}.border-white\/10{border-color:rgba(255,255,255,0.1)}.border-white\/12{border-color:rgba(255,255,255,0.12)}.border-white\/15{border-color:rgba(255,255,255,0.15)}.inset-\[4px\]{inset:4px}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-right-1{right:-0.25rem}.-right-2{right:-0.5rem}.-top-1{top:-0.25rem}.-top-1\.5{top:-0.375rem}.bottom-2{bottom:0.5rem}.bottom-2\.5{bottom:0.625rem}.bottom-3{bottom:0.75rem}.left-\[49\%\]{left:49%}.left-1\/2{left:50%}.right-1{right:0.25rem}.right-2{right:0.5rem}.right-2\.5{right:0.625rem}.top-1{top:0.25rem}.top-2{top:0.5rem}.top-2\.5{top:0.625rem}.-mb-\[7px\]{margin-bottom:-7px}.-mb-1{margin-bottom:-0.25rem}.-mx-\[7px\]{margin-left:-7px;margin-right:-7px}.-mx-1{margin-left:-0.25rem;margin-right:-0.25rem}.-translate-x-1\/2{transform:translateX(-50%)}.absolute{position:absolute}.accent-amber-400{accent-color:#fbbf24}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.bg-\[\#0a120f\]{background-color:#0a120f}.bg-\[\#0a1712\]{background-color:#0a1712}.bg-\[\#0c1c16\]\/85{background-color:rgba(12,28,22,0.85)}.bg-\[\#0c1d16\]\/90{background-color:rgba(12,29,22,0.9)}.bg-\[\#0c1d16\]\/92{background-color:rgba(12,29,22,0.92)}.bg-\[\#0d1f18\]\/80{background-color:rgba(13,31,24,0.8)}.bg-\[\#0d1f18\]\/85{background-color:rgba(13,31,24,0.85)}.bg-\[\#0d1f18\]\/88{background-color:rgba(13,31,24,0.88)}.bg-\[\#0d1f18\]\/90{background-color:rgba(13,31,24,0.9)}.bg-\[\#0d1f24\]\/90{background-color:rgba(13,31,36,0.9)}.bg-\[\#0d2026\]\/92{background-color:rgba(13,32,38,0.92)}.bg-\[\#0e1d17\]\/90{background-color:rgba(14,29,23,0.9)}.bg-\[\#0e2226\]\/92{background-color:rgba(14,34,38,0.92)}.bg-\[\#0f1f19\]\/95{background-color:rgba(15,31,25,0.95)}.bg-\[\#121c26\]\/92{background-color:rgba(18,28,38,0.92)}.bg-\[\#121e18\]\/95{background-color:rgba(18,30,24,0.95)}.bg-\[\#121f1c\]\/90{background-color:rgba(18,31,28,0.9)}.bg-\[\#122624\]\/92{background-color:rgba(18,38,36,0.92)}.bg-\[\#122b26\]\/90{background-color:rgba(18,43,38,0.9)}.bg-\[\#122b26\]\/92{background-color:rgba(18,43,38,0.92)}.bg-\[\#140e0a\]{background-color:#140e0a}.bg-\[\#151129\]\/90{background-color:rgba(21,17,41,0.9)}.bg-\[\#181629\]\/92{background-color:rgba(24,22,41,0.92)}.bg-\[\#1a3f2f\]\/95{background-color:rgba(26,63,47,0.95)}.bg-\[\#1e1738\]\/95{background-color:rgba(30,23,56,0.95)}.bg-\[\#f5eedc\]{background-color:#f5eedc}.bg-\[var\(--background\)\]{background-color:var(--background,#141716)}.bg-\[var\(--background\)\]\/95{background-color:rgba(20,23,22,0.95);background-color:color-mix(in srgb,var(--background,#141716) 95%,transparent)}.bg-\[var\(--card\)\]{background-color:var(--card,rgba(255,255,255,0.06))}.bg-amber-300{background-color:rgb(252 211 77)}.bg-amber-300\/20{background-color:rgba(252,211,77,0.2)}.bg-amber-300\/25{background-color:rgba(252,211,77,0.25)}.bg-amber-400{background-color:rgb(251 191 36)}.bg-amber-400\/20{background-color:rgba(251,191,36,0.2)}.bg-amber-950\/50{background-color:rgba(69,26,3,0.5)}.bg-black\/25{background-color:rgba(0,0,0,0.25)}.bg-black\/30{background-color:rgba(0,0,0,0.3)}.bg-black\/35{background-color:rgba(0,0,0,0.35)}.bg-black\/45{background-color:rgba(0,0,0,0.45)}.bg-black\/50{background-color:rgba(0,0,0,0.5)}.bg-black\/55{background-color:rgba(0,0,0,0.55)}.bg-emerald-400{background-color:rgb(52 211 153)}.bg-emerald-400\/20{background-color:rgba(52,211,153,0.2)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-from),var(--tw-gradient-to,transparent))}.bg-orange-300{background-color:rgb(253 186 116)}.bg-rose-400\/20{background-color:rgba(251,113,133,0.2)}.bg-sky-300{background-color:rgb(125 211 252)}.bg-white\/10{background-color:rgba(255,255,255,0.1)}.bg-white\/25{background-color:rgba(255,255,255,0.25)}.bg-white\/5{background-color:rgba(255,255,255,0.05)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.fixed{position:fixed}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-normal{font-weight:400}.from-\[\#233322\]\/95{--tw-gradient-from:rgba(35,51,34,0.95)}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.h-\[104px\]{height:104px}.h-\[42px\]{height:42px}.h-\[48px\]{height:48px}.h-\[50px\]{height:50px}.h-1\.5{height:0.375rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-7{height:1.75rem}.h-full{height:100%}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-around{justify-content:space-around}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.list-disc{list-style-type:disc}.max-h-\[calc\(100\%-16px\)\]{max-height:calc(100% - 16px)}.max-w-\[320px\]{max-width:320px}.max-w-\[74\%\]{max-width:74%}.max-w-\[calc\(100\%-16px\)\]{max-width:calc(100% - 16px)}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.min-h-\[26px\]{min-height:26px}.min-w-0{min-width:0px}.opacity-60{opacity:0.6}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.relative{position:relative}.ring-1{box-shadow:0 0 0 1px var(--tw-ring-color,#fcd34d)}.ring-amber-300{--tw-ring-color:#fcd34d}.rounded-\[6px\]{border-radius:6px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded{border-radius:0.25rem}.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,0.25)}.shadow-inner{box-shadow:inset 0 2px 4px 0 rgba(0,0,0,0.05)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)}.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1)}.shrink-0{flex-shrink:0}.tabular-nums{font-variant-numeric:tabular-nums}.text-\[\#0b1624\]{color:#0b1624}.text-\[\#0c1624\]{color:#0c1624}.text-\[\#1b120c\]{color:#1b120c}.text-\[\#1b1224\]{color:#1b1224}.text-\[\#1b160d\]{color:#1b160d}.text-\[\#9b917c\]{color:#9b917c}.text-\[\#a89d85\]{color:#a89d85}.text-\[\#b7ac93\]{color:#b7ac93}.text-\[\#b9ae95\]{color:#b9ae95}.text-\[\#bdb196\]{color:#bdb196}.text-\[\#bfb499\]{color:#bfb499}.text-\[\#c7bca1\]{color:#c7bca1}.text-\[\#c7bda4\]{color:#c7bda4}.text-\[\#d6cbb2\]{color:#d6cbb2}.text-\[\#e2d8c0\]{color:#e2d8c0}.text-\[\#e8d9a8\]{color:#e8d9a8}.text-\[\#e8dfcb\]{color:#e8dfcb}.text-\[\#e8e0cc\]{color:#e8e0cc}.text-\[\#ece4d0\]{color:#ece4d0}.text-\[\#f2ead7\]{color:#f2ead7}.text-\[\#f4ead5\]{color:#f4ead5}.text-\[\#f5eedc\]{color:#f5eedc}.text-\[\#fff6db\]{color:#fff6db}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[7px\]{font-size:7px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-\[var\(--foreground\)\]{color:var(--foreground,#f2ede2)}.text-amber-100{color:rgb(254 243 199)}.text-amber-200{color:rgb(253 230 138)}.text-amber-200\/80{color:rgba(253,230,138,0.8)}.text-amber-200\/90{color:rgba(253,230,138,0.9)}.text-amber-300{color:rgb(252 211 77)}.text-amber-300\/80{color:rgba(252,211,77,0.8)}.text-amber-300\/90{color:rgba(252,211,77,0.9)}.text-base{font-size:1rem;line-height:1.5rem}.text-center{text-align:center}.text-emerald-200{color:rgb(167 243 208)}.text-emerald-300{color:rgb(110 231 183)}.text-left{text-align:left}.text-purple-200{color:rgb(233 213 255)}.text-right{text-align:right}.text-rose-200{color:rgb(254 205 211)}.text-sky-200{color:rgb(186 230 253)}.text-sky-300{color:rgb(125 211 252)}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.to-\[\#101c16\]\/95{--tw-gradient-to:rgba(16,28,22,0.95)}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uppercase{text-transform:uppercase}.w-\[82px\]{width:82px}.w-\[calc\(100\%-16px\)\]{width:calc(100% - 16px)}.w-\[calc\(100\%-28px\)\]{width:calc(100% - 28px)}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-6{width:1.5rem}.w-72{width:18rem}.w-full{width:100%}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.-space-x-4>:not([hidden])~:not([hidden]){margin-left:-1rem}.space-y-0\.5>:not([hidden])~:not([hidden]){margin-top:0.125rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}.space-y-3\.5>:not([hidden])~:not([hidden]){margin-top:0.875rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}.hidden{display:none}.first\:ml-auto:first-child{margin-left:auto}.focus\:border-amber-300:focus{border-color:rgb(252 211 77)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.hover\:bg-white\/5:hover{background-color:rgba(255,255,255,0.05)}.hover\:border-amber-200\/40:hover{border-color:rgba(253,230,138,0.4)}.hover\:border-amber-200\/50:hover{border-color:rgba(253,230,138,0.5)}.hover\:border-amber-200\/60:hover{border-color:rgba(253,230,138,0.6)}.hover\:text-amber-200:hover{color:rgb(253 230 138)}.last\:mr-auto:last-child{margin-right:auto}@media (min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
+.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:0.25rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pl-4{padding-left:1rem}.pr-1{padding-right:0.25rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.border-2{border-width:2px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[var\(--border\)\]{border-color:var(--border,rgba(255,255,255,0.16))}.border-amber-100\/30{border-color:rgba(254,243,199,0.3)}.border-amber-100\/35{border-color:rgba(254,243,199,0.35)}.border-amber-200\/15{border-color:rgba(253,230,138,0.15)}.border-amber-200\/20{border-color:rgba(253,230,138,0.2)}.border-amber-200\/25{border-color:rgba(253,230,138,0.25)}.border-amber-200\/30{border-color:rgba(253,230,138,0.3)}.border-amber-200\/35{border-color:rgba(253,230,138,0.35)}.border-amber-300{border-color:rgb(252 211 77)}.border-amber-300\/30{border-color:rgba(252,211,77,0.3)}.border-amber-300\/35{border-color:rgba(252,211,77,0.35)}.border-amber-300\/40{border-color:rgba(252,211,77,0.4)}.border-amber-300\/45{border-color:rgba(252,211,77,0.45)}.border-amber-300\/60{border-color:rgba(252,211,77,0.6)}.border-amber-300\/65{border-color:rgba(252,211,77,0.65)}.border-amber-300\/75{border-color:rgba(252,211,77,0.75)}.border-amber-300\/85{border-color:rgba(252,211,77,0.85)}.border-amber-400\/40{border-color:rgba(251,191,36,0.4)}.border-emerald-300\/30{border-color:rgba(110,231,183,0.3)}.border-emerald-300\/40{border-color:rgba(110,231,183,0.4)}.border-emerald-300\/45{border-color:rgba(110,231,183,0.45)}.border-emerald-300\/60{border-color:rgba(110,231,183,0.6)}.border-emerald-400\/40{border-color:rgba(52,211,153,0.4)}.border-purple-300\/35{border-color:rgba(216,180,254,0.35)}.border-purple-300\/40{border-color:rgba(216,180,254,0.4)}.border-rose-300\/30{border-color:rgba(253,164,175,0.3)}.border-rose-400\/40{border-color:rgba(251,113,133,0.4)}.border-white\/10{border-color:rgba(255,255,255,0.1)}.border-white\/12{border-color:rgba(255,255,255,0.12)}.border-white\/15{border-color:rgba(255,255,255,0.15)}.inset-\[4px\]{inset:4px}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-right-1{right:-0.25rem}.-right-2{right:-0.5rem}.-top-1{top:-0.25rem}.-top-1\.5{top:-0.375rem}.bottom-2{bottom:0.5rem}.bottom-2\.5{bottom:0.625rem}.bottom-3{bottom:0.75rem}.left-\[49\%\]{left:49%}.left-1\/2{left:50%}.right-1{right:0.25rem}.right-2{right:0.5rem}.right-2\.5{right:0.625rem}.top-1{top:0.25rem}.top-2{top:0.5rem}.top-2\.5{top:0.625rem}.-mb-\[7px\]{margin-bottom:-7px}.-mb-1{margin-bottom:-0.25rem}.-mx-\[7px\]{margin-left:-7px;margin-right:-7px}.-mx-1{margin-left:-0.25rem;margin-right:-0.25rem}.-translate-x-1\/2{transform:translateX(-50%)}.absolute{position:absolute}.accent-amber-400{accent-color:#fbbf24}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.bg-\[\#0a120f\]{background-color:#0a120f}.bg-\[\#0a1712\]{background-color:#0a1712}.bg-\[\#121e18\]\/95{background-color:rgba(18,30,24,0.95)}.bg-\[\#140e0a\]{background-color:#140e0a}.bg-\[\#151129\]\/90{background-color:rgba(21,17,41,0.9)}.bg-\[\#181629\]\/92{background-color:rgba(24,22,41,0.92)}.bg-\[\#1e1738\]\/95{background-color:rgba(30,23,56,0.95)}.bg-\[\#f5eedc\]{background-color:#f5eedc}.bg-\[var\(--background\)\]{background-color:var(--background,#141716)}.bg-\[var\(--background\)\]\/95{background-color:rgba(20,23,22,0.95);background-color:color-mix(in srgb,var(--background,#141716) 95%,transparent)}.bg-\[var\(--card\)\]{background-color:var(--card,rgba(255,255,255,0.06))}.bg-amber-300{background-color:rgb(252 211 77)}.bg-amber-300\/20{background-color:rgba(252,211,77,0.2)}.bg-amber-300\/25{background-color:rgba(252,211,77,0.25)}.bg-amber-400{background-color:rgb(251 191 36)}.bg-amber-400\/20{background-color:rgba(251,191,36,0.2)}.bg-amber-950\/50{background-color:rgba(69,26,3,0.5)}.bg-black\/25{background-color:rgba(0,0,0,0.25)}.bg-black\/30{background-color:rgba(0,0,0,0.3)}.bg-black\/35{background-color:rgba(0,0,0,0.35)}.bg-black\/45{background-color:rgba(0,0,0,0.45)}.bg-black\/50{background-color:rgba(0,0,0,0.5)}.bg-black\/55{background-color:rgba(0,0,0,0.55)}.bg-black\/60{background-color:rgba(0,0,0,0.6)}.bg-emerald-400{background-color:rgb(52 211 153)}.bg-emerald-400\/20{background-color:rgba(52,211,153,0.2)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-from),var(--tw-gradient-to,transparent))}.bg-orange-300{background-color:rgb(253 186 116)}.bg-rose-400\/20{background-color:rgba(251,113,133,0.2)}.bg-sky-300{background-color:rgb(125 211 252)}.bg-white\/10{background-color:rgba(255,255,255,0.1)}.bg-white\/25{background-color:rgba(255,255,255,0.25)}.bg-white\/5{background-color:rgba(255,255,255,0.05)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.fixed{position:fixed}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-normal{font-weight:400}.from-\[\#233322\]\/95{--tw-gradient-from:rgba(35,51,34,0.95)}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.h-\[104px\]{height:104px}.h-\[42px\]{height:42px}.h-\[48px\]{height:48px}.h-\[50px\]{height:50px}.h-1\.5{height:0.375rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-7{height:1.75rem}.h-full{height:100%}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-around{justify-content:space-around}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.list-disc{list-style-type:disc}.max-h-\[calc\(100\%-16px\)\]{max-height:calc(100% - 16px)}.max-w-\[320px\]{max-width:320px}.max-w-\[74\%\]{max-width:74%}.max-w-\[calc\(100\%-16px\)\]{max-width:calc(100% - 16px)}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.min-h-\[26px\]{min-height:26px}.min-w-0{min-width:0px}.opacity-60{opacity:0.6}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.relative{position:relative}.ring-1{box-shadow:0 0 0 1px var(--tw-ring-color,#fcd34d)}.ring-amber-300{--tw-ring-color:#fcd34d}.rounded-\[6px\]{border-radius:6px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded{border-radius:0.25rem}.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,0.25)}.shadow-inner{box-shadow:inset 0 2px 4px 0 rgba(0,0,0,0.05)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)}.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1)}.shrink-0{flex-shrink:0}.tabular-nums{font-variant-numeric:tabular-nums}.text-\[\#0b1624\]{color:#0b1624}.text-\[\#0c1624\]{color:#0c1624}.text-\[\#1b120c\]{color:#1b120c}.text-\[\#1b1224\]{color:#1b1224}.text-\[\#1b160d\]{color:#1b160d}.text-\[\#9b917c\]{color:#9b917c}.text-\[\#a89d85\]{color:#a89d85}.text-\[\#b7ac93\]{color:#b7ac93}.text-\[\#b9ae95\]{color:#b9ae95}.text-\[\#bdb196\]{color:#bdb196}.text-\[\#bfb499\]{color:#bfb499}.text-\[\#c7bca1\]{color:#c7bca1}.text-\[\#c7bda4\]{color:#c7bda4}.text-\[\#d6cbb2\]{color:#d6cbb2}.text-\[\#e2d8c0\]{color:#e2d8c0}.text-\[\#e8d9a8\]{color:#e8d9a8}.text-\[\#e8dfcb\]{color:#e8dfcb}.text-\[\#e8e0cc\]{color:#e8e0cc}.text-\[\#ece4d0\]{color:#ece4d0}.text-\[\#f2ead7\]{color:#f2ead7}.text-\[\#f4ead5\]{color:#f4ead5}.text-\[\#f5eedc\]{color:#f5eedc}.text-\[\#fff6db\]{color:#fff6db}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[7px\]{font-size:7px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-\[var\(--foreground\)\]{color:var(--foreground,#f2ede2)}.text-amber-100{color:rgb(254 243 199)}.text-amber-200{color:rgb(253 230 138)}.text-amber-200\/80{color:rgba(253,230,138,0.8)}.text-amber-200\/90{color:rgba(253,230,138,0.9)}.text-amber-300{color:rgb(252 211 77)}.text-amber-300\/80{color:rgba(252,211,77,0.8)}.text-amber-300\/90{color:rgba(252,211,77,0.9)}.text-base{font-size:1rem;line-height:1.5rem}.text-center{text-align:center}.text-emerald-200{color:rgb(167 243 208)}.text-emerald-300{color:rgb(110 231 183)}.text-left{text-align:left}.text-purple-200{color:rgb(233 213 255)}.text-right{text-align:right}.text-rose-200{color:rgb(254 205 211)}.text-sky-200{color:rgb(186 230 253)}.text-sky-300{color:rgb(125 211 252)}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.to-\[\#101c16\]\/95{--tw-gradient-to:rgba(16,28,22,0.95)}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uppercase{text-transform:uppercase}.w-\[82px\]{width:82px}.w-\[calc\(100\%-16px\)\]{width:calc(100% - 16px)}.w-\[calc\(100\%-28px\)\]{width:calc(100% - 28px)}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-6{width:1.5rem}.w-72{width:18rem}.w-full{width:100%}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.-space-x-4>:not([hidden])~:not([hidden]){margin-left:-1rem}.space-y-0\.5>:not([hidden])~:not([hidden]){margin-top:0.125rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}.space-y-3\.5>:not([hidden])~:not([hidden]){margin-top:0.875rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}.hidden{display:none}.first\:ml-auto:first-child{margin-left:auto}.focus\:border-amber-300:focus{border-color:rgb(252 211 77)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.hover\:bg-white\/5:hover{background-color:rgba(255,255,255,0.05)}.hover\:border-amber-200\/40:hover{border-color:rgba(253,230,138,0.4)}.hover\:border-amber-200\/50:hover{border-color:rgba(253,230,138,0.5)}.hover\:border-amber-200\/60:hover{border-color:rgba(253,230,138,0.6)}.hover\:text-amber-200:hover{color:rgb(253 230 138)}.last\:mr-auto:last-child{margin-right:auto}@media (min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
@@ -406,19 +418,19 @@
       </section>
 
       <!-- Dedicated Readable Rules Screen -->
-      <section id="rules-screen" class="hidden absolute inset-0 z-20 flex flex-col" style="background: radial-gradient(circle at 50% 0%, #234739 0%, #132820 60%, #0d1a15 100%);">
+      <section id="rules-screen" class="hidden absolute inset-0 z-20 flex flex-col">
         <div id="rules-scroll" class="flex-1 overflow-y-auto px-4 py-5">
           <div id="rules-content" class="max-w-md mx-auto space-y-4 pb-4 text-[#f2ead7]"></div>
         </div>
-        <div class="shrink-0 px-4 py-3 border-t border-white/15 bg-[#0f1f19]/95 flex items-center justify-center gap-2">
+        <div class="shrink-0 px-4 py-3 border-t border-white/15 bg-black/45 flex items-center justify-center gap-2">
           <button id="rules-back-btn" class="pixel-btn px-4 py-2 rounded text-xs font-bold uppercase tracking-wider">← Games</button>
           <button id="rules-play-btn" class="pixel-btn active flex-1 max-w-xs py-2 rounded text-xs font-bold uppercase tracking-wider">Play</button>
         </div>
       </section>
 
       <!-- Customization Gallery Screen (Live Preview + Card Backs, Card Faces, Felt Tables) -->
-      <section id="custom-screen" class="hidden absolute inset-0 z-20 flex flex-col" style="background: radial-gradient(circle at 50% 0%, #234739 0%, #132820 60%, #0d1a15 100%);">
-        <div class="shrink-0 px-3 pt-3 pb-2 border-b border-white/12 bg-[#0c1d16]/90">
+      <section id="custom-screen" class="hidden absolute inset-0 z-20 flex flex-col">
+        <div class="shrink-0 px-3 pt-3 pb-2 border-b border-white/12 bg-black/35">
           <div class="max-w-lg mx-auto space-y-2">
             <div class="relative rounded-lg border border-amber-200/30 overflow-hidden bg-[#0a1712] shadow-inner">
               <canvas id="custom-preview-canvas" width="360" height="104" class="pixel-art block w-full h-[104px]"></canvas>
@@ -442,28 +454,31 @@
       </section>
 
       <!-- Pure Career & Game Stats Screen -->
-      <section id="stats-screen" class="hidden absolute inset-0 z-20 flex flex-col" style="background: radial-gradient(circle at 50% 0%, #234739 0%, #132820 60%, #0d1a15 100%);">
+      <section id="stats-screen" class="hidden absolute inset-0 z-20 flex flex-col">
         <div id="stats-scroll" class="flex-1 overflow-y-auto px-3.5 py-4">
           <div id="stats-content" class="max-w-lg mx-auto space-y-3.5 pb-6 text-[#f2ead7]"></div>
         </div>
       </section>
 
       <!-- Dedicated Challenges & Card Back Rewards Screen -->
-      <section id="challenges-screen" class="hidden absolute inset-0 z-20 flex flex-col" style="background: radial-gradient(circle at 50% 0%, #23434a 0%, #122429 58%, #0b161a 100%);">
+      <section id="challenges-screen" class="hidden absolute inset-0 z-20 flex flex-col">
         <div id="challenges-scroll" class="flex-1 overflow-y-auto px-3.5 py-4">
           <div id="challenges-content" class="max-w-lg mx-auto space-y-4 pb-6 text-[#f2ead7]"></div>
+        </div>
+        <div id="challenges-resume-bar" class="hidden shrink-0 px-4 py-3 border-t border-white/15 bg-black/45 flex items-center justify-center">
+          <button id="challenges-resume-btn" class="pixel-btn active flex-1 max-w-xs py-2 rounded text-xs font-bold uppercase tracking-wider">Resume Game</button>
         </div>
       </section>
 
       <!-- Dedicated Personalize AI Opponents Screen -->
-      <section id="ai-screen" class="hidden absolute inset-0 z-20 flex flex-col" style="background: radial-gradient(circle at 50% 0%, #2a3d47 0%, #142229 58%, #0b1418 100%);">
+      <section id="ai-screen" class="hidden absolute inset-0 z-20 flex flex-col">
         <div id="ai-scroll" class="flex-1 overflow-y-auto px-3.5 py-4">
           <div id="ai-content" class="max-w-md mx-auto space-y-3.5 pb-6 text-[#f2ead7]"></div>
         </div>
       </section>
 
       <!-- Store Shell Screen (App Store / Google Play Ready Preview) -->
-      <section id="store-screen" class="hidden absolute inset-0 z-20 flex flex-col" style="background: radial-gradient(circle at 50% 0%, #2a3324 0%, #15211b 55%, #0c1511 100%);">
+      <section id="store-screen" class="hidden absolute inset-0 z-20 flex flex-col">
         <div id="store-scroll" class="flex-1 overflow-y-auto px-3.5 py-4">
           <div id="store-content" class="max-w-lg mx-auto space-y-4 pb-6 text-[#f2ead7]"></div>
         </div>
@@ -555,14 +570,15 @@
         <div id="settings-rules-wrap" class="hidden space-y-1.5 pt-2 pb-1 border-t border-white/10">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-[#f5eedc]">How to Play</div>
-              <div id="settings-rules-sub" class="text-[10px] text-[#c7bca1] truncate">Rules &amp; guided walkthrough</div>
+              <div class="text-xs font-bold text-[#f5eedc]">Current Game</div>
+              <div id="settings-rules-sub" class="text-[10px] text-[#c7bca1] truncate">Rules, walkthrough &amp; challenges</div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button id="btn-open-rules" class="pixel-btn py-1.5 rounded text-xs font-bold whitespace-nowrap">Rules →</button>
             <button id="btn-replay-tips" class="pixel-btn py-1.5 rounded text-xs font-bold whitespace-nowrap">Walkthrough →</button>
           </div>
+          <button id="btn-open-game-challenges" class="pixel-btn w-full py-1.5 rounded text-xs font-bold whitespace-nowrap">🏆 Challenges →</button>
         </div>
 
         <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
@@ -8323,7 +8339,8 @@
             c.y = inv * inv * fl.y0 + 2 * inv * u * my + u * u * c.ty;
             const mid = Math.sin(u * Math.PI);
             c.lift = (c.tlift || 0) + (fl.lift || 1.15) * mid;
-            c.rot = (fl.rot0 || 0) * inv + (c.trot || 0) * u + (fl.spin || 0) * mid;
+            const spinRot = fl.throwTurns ? (fl.throwTurns * u) : ((fl.spin || 0) * mid);
+            c.rot = (fl.rot0 || 0) * inv + (c.trot || 0) * u + spinRot;
             if (fl.z != null) c.z = fl.z;
             if (raw >= 1) {
               c.x = c.tx;
@@ -8398,12 +8415,24 @@
           if (c.y < mY) { c.y = mY; c.vy = Math.abs(c.vy) * 0.35; sf.overshot = true; sf.snapping = true; }
           else if (c.y > viewH - mY) { c.y = viewH - mY; c.vy = -Math.abs(c.vy) * 0.35; sf.overshot = true; sf.snapping = true; }
 
-          // Springy rotational whip settling cleanly into c.trot
-          const dr = c.rot - c.trot;
-          const ndr = eR * (dr * cR + ((c.vrot + aR * dr) / wdR) * sR);
-          const nvr = eR * (c.vrot * cR - ((aR * c.vrot + wR * wR * dr) / wdR) * sR);
-          c.rot = c.trot + ndr;
-          c.vrot = nvr;
+          // Full 3-spin thrown-card rotation for non-stacked flicks, or spring rotational whip for stacked cards
+          let ndr = 0, nvr = 0;
+          if (sf.throwTurns) {
+            const rawS = Math.min(1, sf.t / Math.max(0.14, sf.spinDur || 0.48));
+            const uS = 1 - Math.pow(1 - rawS, 2.55);
+            c.rot = c.trot + sf.throwTurns * uS;
+            c.vrot = 0;
+            if (rawS >= 1) {
+              c.rot = c.trot;
+              sf.throwTurns = 0;
+            }
+          } else {
+            const dr = c.rot - c.trot;
+            ndr = eR * (dr * cR + ((c.vrot + aR * dr) / wdR) * sR);
+            nvr = eR * (c.vrot * cR - ((aR * c.vrot + wR * wR * dr) / wdR) * sR);
+            c.rot = c.trot + ndr;
+            c.vrot = nvr;
+          }
 
           // Dynamic airborne lift proportional to flight speed
           const spdSq = c.vx * c.vx + c.vy * c.vy;
@@ -8411,7 +8440,7 @@
           c.lift += (Math.max(c.tlift || 0, flightLift) - c.lift) * liftFlickLerp;
 
           const errSq = (c.x - c.tx) * (c.x - c.tx) + (c.y - c.ty) * (c.y - c.ty);
-          if ((sf.t > 0.08 && errSq < 2.25 && spdSq < 900 && Math.abs(ndr) < 0.015 && Math.abs(nvr) < 0.14) || sf.t > 1.15) {
+          if ((!sf.throwTurns && sf.t > 0.08 && errSq < 2.25 && spdSq < 900 && Math.abs(ndr) < 0.015 && Math.abs(nvr) < 0.14) || sf.t > 1.15) {
             c.x = c.tx;
             c.y = c.ty;
             c.rot = c.trot;
@@ -8426,10 +8455,9 @@
           if (c.throwSpin) {
             const ts = c.throwSpin;
             ts.t += dt;
-            const raw = Math.min(1, ts.t / Math.max(0.08, ts.dur));
-            const u = 1 - Math.pow(1 - raw, 2.4);
-            const arc = Math.sin(u * Math.PI) * (1 - 0.15 * u);
-            c.rot = c.trot + ts.amp * arc;
+            const raw = Math.min(1, ts.t / Math.max(0.12, ts.dur));
+            const u = 1 - Math.pow(1 - raw, 2.55);
+            c.rot = c.trot + ts.amp * u;
             if (raw >= 1) {
               c.rot = c.trot;
               c.throwSpin = null;
@@ -8459,15 +8487,16 @@
       }
     }
 
-    // Playful thrown-card mid-air spin that snaps upright on landing (excluded from stacked tableau solitaire games!)
+    // Playful thrown-card 3-spin mid-air rotation that snaps upright on landing (excluded from stacked tableau solitaire games!)
     const STACKED_COLUMN_MODES = new Set(["klondike", "spider", "freecell"]);
     function addThrowSpin(card, dirHint = 0, strength = 1, force = false) {
       if (!card) return;
       if (!force && activeGame && STACKED_COLUMN_MODES.has(activeGame.id)) return;
       const dx = (card.tx || 0) - (card.x || 0);
       const sign = dirHint !== 0 ? Math.sign(dirHint) : (Math.abs(dx) > 8 ? Math.sign(dx) : ((card.uid & 1) ? 1 : -1));
-      const amp = sign * (0.58 + ((card.uid * 37) % 100) / 220) * strength;
-      card.throwSpin = { t: 0, dur: 0.34, amp };
+      const fullSpins = Math.max(2, Math.round(3 * Math.max(0.65, Math.min(1.25, strength))));
+      const amp = sign * Math.PI * 2 * fullSpins;
+      card.throwSpin = { t: 0, dur: 0.46, amp };
     }
 
     // Reusable riffle-shuffle visual animation shared across Hold'em, Hearts, Klondike & Nertz
@@ -8734,7 +8763,7 @@
         const isStackedGame = !!(activeGame && STACKED_COLUMN_MODES.has(activeGame.id));
         const wantThrowSpin = !opts.noSpin && !isStackedGame && list.length === 1 && !isMiss;
         if (wantThrowSpin) {
-          c.vrot = Math.max(-11.5, Math.min(11.5, lvx * 0.0042 + whipSign * (4.4 + p * 5.0)));
+          c.vrot = 0;
         } else {
           c.vrot = Math.max(-3.0, Math.min(3.0, lvx * 0.0014 + whipSign * (0.36 + p * 0.95)));
         }
@@ -8747,7 +8776,9 @@
           overshot: false,
           snapping: false,
           t: 0,
-          flipSlow
+          flipSlow,
+          throwTurns: wantThrowSpin ? (whipSign * Math.PI * 2 * 3) : 0,
+          spinDur: 0.48
         };
       }
     }
@@ -17893,6 +17924,7 @@
         }
         this.layout(false);
         if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
+        else if (c) addThrowSpin(c, 0, 1);
         if (!this.dealQueue.length) {
           // Enter initial peek phase: each player peeks at the 2 cards closest to their own edge!
           this.phase = "peek";
@@ -20463,6 +20495,7 @@
           arcY: opts.arcY || 0,
           lift: opts.lift ?? 1.15,
           spin: defSpin,
+          throwTurns: opts.throwTurns || 0,
           flipSlow: !!opts.flipSlow,
           z: opts.z ?? (topZ + 40)
         };
@@ -20567,6 +20600,7 @@
         this.sortHand(0);
         this.layout(false);
         if (c && flickVel && flickVel.speed >= 200) launchSpringFlick(c, flickVel);
+        else if (c) addThrowSpin(c, 0, 1);
         if (!this.dealQueue.length) {
           this.enterSwapPhase();
         } else if (settings.manualDeal) {
@@ -20825,7 +20859,7 @@
           c.selected = false;
           c.highlight = null;
           this.hands[seat].push(c);
-          this.launchCardFlight(c, dp.x, dp.y, { dur: 0.34, delay: drawn * 0.055, lift: 0.9 });
+          this.launchCardFlight(c, dp.x, dp.y, { dur: 0.44, delay: drawn * 0.055, lift: 0.95, throwTurns: ((c.uid & 1) ? 1 : -1) * Math.PI * 2 * 3 });
           sfx.deal(this.layoutInfo.seats[seat].handAnchor.x, drawn);
           drawn++;
         }
@@ -22968,6 +23002,7 @@
           arcY: opts.arcY || 0,
           lift: opts.lift ?? 1.2,
           spin: defSpin,
+          throwTurns: opts.throwTurns || 0,
           flipSlow: !!opts.flipSlow,
           z: opts.z ?? (topZ + 40)
         };
@@ -23065,7 +23100,7 @@
           c.tdim = 0;
           this.room[slot] = c;
           if (!(flickVel && flickVel.speed >= 200)) {
-            this.launchCardFlight(c, dp.x, dp.y, { dur: 0.34, arcY: -18, lift: 1.15 });
+            this.launchCardFlight(c, dp.x, dp.y, { dur: 0.46, arcY: -22, lift: 1.18, throwTurns: Math.PI * 2 * 3 });
           }
           sfx.deal(this.layoutInfo.roomSlots[slot].x, slot);
           haptic(4);
@@ -26621,6 +26656,8 @@
     const challengesScreen = document.getElementById("challenges-screen");
     const challengesScroll = document.getElementById("challenges-scroll");
     const challengesContent = document.getElementById("challenges-content");
+    const challengesResumeBar = document.getElementById("challenges-resume-bar");
+    const challengesResumeBtn = document.getElementById("challenges-resume-btn");
     const aiScreen = document.getElementById("ai-screen");
     const aiScroll = document.getElementById("ai-scroll");
     const aiContent = document.getElementById("ai-content");
@@ -26644,6 +26681,7 @@
     let rulesGameId = "klondike";
     let customTab = "backs"; // "backs" | "faces" | "felts"
     let challengesFilter = "all"; // "all" | "career" | "single" | "multi" | "secrets"
+    let challengesFocusGame = null; // null | gameId when opened mid-game from Settings
     let customPlatingByGame = {};
     let customPreviewOverride = null; // { back?, felt?, locked?, note? }
     let returnViewAfterMeta = null; // null | "game"
@@ -27151,11 +27189,18 @@
     }
 
     function applyHomeFeltStyle() {
-      if (!homeScreen) return;
       const th = FELT_THEMES[settings.felt] || FELT_THEMES.emerald;
-      setCssVar(homeScreen, "--felt-light", th.light);
-      setCssVar(homeScreen, "--felt-base", th.base);
-      setCssVar(homeScreen, "--felt-dark", th.dark);
+      const rootEl = document.documentElement;
+      if (rootEl) {
+        setCssVar(rootEl, "--felt-light", th.light);
+        setCssVar(rootEl, "--felt-base", th.base);
+        setCssVar(rootEl, "--felt-dark", th.dark);
+      }
+      if (homeScreen) {
+        setCssVar(homeScreen, "--felt-light", th.light);
+        setCssVar(homeScreen, "--felt-base", th.base);
+        setCssVar(homeScreen, "--felt-dark", th.dark);
+      }
     }
 
     function getHomeBackThumbUrl() {
@@ -27253,12 +27298,12 @@
       Q: ["0110","1001","1001","1001","1011","1001","0111"],
       R: ["1110","1001","1001","1110","1010","1001","1001"],
       S: ["0111","1000","1000","0110","0001","0001","1110"],
-      T: ["1111","0110","0110","0110","0110","0110","0110"],
+      T: ["11111","00100","00100","00100","00100","00100","00100"],
       U: ["1001","1001","1001","1001","1001","1001","0110"],
-      V: ["1001","1001","1001","1001","1001","0110","0110"],
+      V: ["10001","10001","10001","10001","10001","01010","00100"],
       W: ["10001","10001","10001","10101","10101","11011","10001"],
-      X: ["1001","1001","0110","0110","0110","1001","1001"],
-      Y: ["1001","1001","0110","0110","0110","0110","0110"],
+      X: ["10001","10001","01010","00100","01010","10001","10001"],
+      Y: ["10001","10001","01010","00100","00100","00100","00100"],
       Z: ["1111","0001","0010","0100","1000","1000","1111"],
       "!": ["1","1","1","1","1","0","1"],
       "'": ["1","1","0","0","0","0","0"],
@@ -27540,13 +27585,27 @@
           tri(tx, 28, tx - 2, 37, tx + 2, 37, "#ffe066");
           px(tx, 33, "#ffffff");
         });
-        // Crossed iron blade & glowing ruby health potion inside arch
-        line(36, 26, 68, 58, "#d4e3ed", 2);
-        line(68, 26, 36, 58, "#a6bcc9", 2);
-        rect(48, 40, 8, 12, "#d9263e");
-        circ(52, 48, 6, "#e82e4a");
-        rect(50, 36, 4, 4, "#e8d6b3");
-        px(50, 46, "#ff99ab");
+        // Crossed iron blades & menacing pixel-art Dungeon Skull inside the torch-lit arch!
+        line(34, 24, 70, 58, "#d4e3ed", 2);
+        line(70, 24, 34, 58, "#a6bcc9", 2);
+        // Skull cranium + shaded bone cheek contour
+        circ(52, 39, 10, "#cfc5ae");
+        circ(52, 38, 9, "#f5eedc");
+        rect(45, 44, 14, 7, "#cfc5ae");
+        rect(46, 44, 12, 6, "#ede4cc");
+        // Bone highlight crown
+        rect(48, 30, 8, 2, "#ffffff");
+        // Deep dark hollow eye sockets with faint ember glint
+        rect(46, 37, 4, 4, "#120c0e");
+        rect(54, 37, 4, 4, "#120c0e");
+        px(48, 39, "#ff6838"); px(56, 39, "#ff6838");
+        // Nasal cavity
+        rect(51, 42, 2, 3, "#1a1114");
+        // Notched skull teeth along jaw
+        rect(47, 49, 10, 3, "#ede4cc");
+        rect(48, 49, 1, 3, "#1a1114");
+        rect(51, 49, 1, 3, "#1a1114");
+        rect(54, 49, 1, 3, "#1a1114");
         applyMenuArtThemeMotif(S, A);
         drawWordmark("SCOUNDREL", 66, { scale: 2, narrow: true, pxGap: 1, top: "#ffe680", mid: "#ff7e29", bot: "#c42333", outline: "#0a0606" });
         // Ember sparks floating off wordmark
@@ -27835,23 +27894,38 @@
         applyMenuArtThemeMotif(S, A);
         drawWordmark(["TABLE", "GAMES"], 64, { scale: 2, narrow: true, pxGap: 1, lineGap: 2, top: "#fff8d6", mid: "#ff708c", bot: "#f2c14e", outline: "#17080e" });
       } else if (artId === "main_custom") {
-        // Gilded Artist Palette + Glowing Swatch Gems + Fanned Card!
-        gradV([mix("#2b1c4f", A.bg0, 0.5), mix("#1b1336", A.bg1, 0.5), mix("#0e0a1f", A.bg2, 0.5)]);
-        // Radiant paint-stroke rainbow arc
-        const arcCols = [A.a1, A.gold, "#5ef2b8", A.a2, "#d082ff"];
-        arcCols.forEach((col, ci) => {
-          for (let x = 14; x < 90; x++) {
-            const y = 36 + ci * 2 - Math.round(Math.sin(((x - 14) / 76) * Math.PI) * 14);
-            rect(x, y, 2, 2, col);
-          }
-        });
-        // Fanned ornamental card back + gilded face centerpiece
-        rect(32, 26, 22, 29, A.gold); rect(34, 28, 18, 25, A.a1);
-        star(43, 40, 4, A.gold, A.hi);
-        rect(52, 22, 22, 29, "#faf4e1"); rect(59, 31, 8, 10, A.a2);
-        star(22, 24, 2, A.gold, "#ffffff"); star(84, 26, 2, A.a2, "#ffffff");
+        // Luxury Card-Artisan Atelier: Velvet Spotlight + Felt Swatch, Ornate Card Back & Royal Face Triptych!
+        gradV([mix("#2b1e3d", A.bg0, 0.5), mix("#1c1429", A.bg1, 0.5), mix("#0e0a16", A.bg2, 0.5)]);
+        // Soft warm spotlight beams & gilded diamond lattice behind display
+        for (let k = -2; k <= 2; k++) line(52, 0, 52 + k * 24, 92, "rgba(255,224,140,0.08)", 3);
+        for (let x = 14; x < 92; x += 14) line(x, 12, x + 10, 22, "rgba(255,216,112,0.12)");
+        // Velvet display cushion shelf
+        circ(52, 42, 26, "rgba(255,216,102,0.12)");
+        // Left swatch: Stitched Emerald Felt Tablet
+        rect(14, 28, 22, 28, "#0e2b20");
+        rect(15, 29, 20, 26, "#1f6147");
+        for (let sy = 31; sy <= 52; sy += 4) { px(17, sy, A.gold); px(32, sy, A.gold); }
+        for (let sx = 17; sx <= 32; sx += 4) { px(sx, 31, A.gold); px(sx, 52, A.gold); }
+        // Right card: Crisp Ivory Royal Ace Face
+        rect(68, 26, 22, 28, "rgba(0,0,0,0.45)");
+        rect(67, 25, 22, 28, A.gold);
+        rect(68, 26, 20, 26, "#faf4e1");
+        tri(78, 33, 73, 40, 83, 40, A.a1);
+        tri(78, 45, 73, 40, 83, 40, A.a1);
+        // Center hero card: Gilded Filigree Ornate Card Back!
+        rect(38, 19, 28, 36, "rgba(0,0,0,0.5)");
+        rect(37, 18, 28, 36, A.gold);
+        rect(39, 20, 24, 32, A.a1);
+        rect(41, 22, 20, 28, _mixHex(A.a1, "#120810", 0.38));
+        // Filigree diamond emblem & corner rivets on hero back
+        tri(51, 26, 44, 36, 58, 36, A.gold);
+        tri(51, 46, 44, 36, 58, 36, A.gold);
+        star(51, 36, 4, "#fff6cc", "#ffffff");
+        [[42,23],[59,23],[42,48],[59,48]].forEach(([rx, ry]) => px(rx, ry, A.hi));
+        // Sparkling studio glints
+        star(22, 20, 2, A.gold, "#ffffff"); star(84, 18, 2, A.a2, "#ffffff");
         applyMenuArtThemeMotif(S, A);
-        drawWordmark("CUSTOMIZE", 66, { scale: 2, narrow: true, pxGap: 1, top: "#ffffff", mid: "#ffe078", bot: "#78f2ff", outline: "#120a24" });
+        drawWordmark("CUSTOMIZE", 66, { scale: 2, narrow: true, pxGap: 1, top: "#fff8db", mid: "#f5c852", bot: "#d4882a", outline: "#120a1c" });
       } else if (artId === "main_challenges") {
         // Radiant Golden Trophy Chalice + Laurel Wreath + Starbursts!
         gradV([mix("#1e3f4a", A.bg0, 0.5), mix("#12262e", A.bg1, 0.5), mix("#0a141a", A.bg2, 0.5)]);
@@ -28456,7 +28530,7 @@
       };
 
       const intro = document.createElement("div");
-      intro.className = "rounded-lg border border-amber-200/30 bg-[#0d1f18]/90 p-3.5 space-y-1 shadow-lg";
+      intro.className = "rounded-lg border border-amber-200/30 bg-black/45 p-3.5 space-y-1 shadow-lg";
       intro.innerHTML = `<div class="text-xs font-bold uppercase tracking-wider text-amber-300">Your Tabletop Rivals</div>
         <div class="text-[11px] text-[#d6cbb2] leading-snug">Customize the 3 AI players who join you across Flippy Card, Hearts, Nertz, Palace, and Texas Hold'em.</div>`;
       aiContent.appendChild(intro);
@@ -28467,7 +28541,7 @@
         const prof = AI_PERSONALITIES[opp.personality] || AI_PERSONALITIES.balanced;
 
         const card = document.createElement("div");
-        card.className = "rounded-lg border border-white/15 bg-[#0c1d16]/90 p-3.5 space-y-2.5 shadow-md";
+        card.className = "rounded-lg border border-white/15 bg-black/45 p-3.5 space-y-2.5 shadow-md";
 
         const top = document.createElement("div");
         top.className = "flex items-center gap-3";
@@ -28642,13 +28716,13 @@
 
       rulesContent.innerHTML = "";
       const hero = document.createElement("div");
-      hero.className = "rounded-lg border border-amber-200/25 bg-[#0c1c16]/85 p-3.5 flex items-center gap-3";
+      hero.className = "rounded-lg border border-amber-200/25 bg-black/45 p-3.5 flex items-center gap-3";
       hero.innerHTML = `<div class="shrink-0 w-10 h-12 rounded border border-amber-100/35 bg-[#f5eedc] flex items-center justify-center text-xl font-bold" style="color:${g.suitColor === "#e8e0cc" ? "#1b1d28" : (g.suitColor === "#ffd966" ? "#a66c00" : "#bf2633")}">${g.suit}</div><div class="min-w-0"><div class="text-base font-bold text-amber-300 tracking-wide">${g.title}</div><div class="text-xs text-[#d6cbb2]">${g.players} · ${g.tagline}</div></div>`;
       rulesContent.appendChild(hero);
 
       g.rules.forEach(sec => {
         const box = document.createElement("div");
-        box.className = "rounded-lg border border-white/12 bg-[#0d1f18]/80 p-3.5 space-y-2";
+        box.className = "rounded-lg border border-white/12 bg-black/45 p-3.5 space-y-2";
         const h = document.createElement("h2");
         h.className = "text-xs font-bold uppercase tracking-wider text-amber-300";
         h.textContent = sec.h;
@@ -28740,8 +28814,8 @@
           tile.type = "button";
           tile.className = "rounded-lg border p-2 flex flex-col items-center gap-1.5 transition-colors text-center " + (
             isEq
-              ? "border-amber-300 bg-[#1a3f2f]/95 shadow-md"
-              : "border-white/15 bg-[#0d1f18]/85 hover:border-amber-200/50"
+              ? "border-amber-300 bg-black/60 shadow-md"
+              : "border-white/15 bg-black/45 hover:border-amber-200/50"
           );
           tile.appendChild(makeBackCanvas(def.id, 62, 86, false));
           const lbl = document.createElement("div");
@@ -28793,8 +28867,8 @@
             const card = document.createElement("div");
             card.className = "rounded-lg border p-2 flex flex-col items-center gap-1.5 text-center transition-colors cursor-pointer " + (
               isEq
-                ? "border-amber-300 bg-[#1a3f2f]/95 shadow-md"
-                : "border-emerald-300/30 bg-[#0d1f18]/88 hover:border-amber-200/60"
+                ? "border-amber-300 bg-black/60 shadow-md"
+                : "border-emerald-300/30 bg-black/45 hover:border-amber-200/60"
             );
 
             const cWrap = document.createElement("div");
@@ -28883,8 +28957,8 @@
             card.type = "button";
             card.className = "rounded-lg border p-2.5 flex flex-col items-center gap-1.5 text-center transition-colors " + (
               isEq
-                ? "border-amber-300 bg-[#1a3f2f]/95 shadow-md"
-                : "border-purple-300/35 bg-[#121f1c]/90 hover:border-amber-200/60"
+                ? "border-amber-300 bg-black/60 shadow-md"
+                : "border-purple-300/35 bg-black/45 hover:border-amber-200/60"
             );
             const canvasWrap = document.createElement("div");
             canvasWrap.className = "relative";
@@ -28920,7 +28994,7 @@
         const lockedChallengeBacks = counts.totalBacks - counts.backs;
         const lockedStoreBacks = PREMIUM_BACK_DEFS.filter(d => !isSkuOwned(d.sku)).length;
         const ctaCard = document.createElement("div");
-        ctaCard.className = "rounded-lg border border-amber-300/45 bg-[#122624]/92 p-3.5 space-y-2.5 shadow-lg";
+        ctaCard.className = "rounded-lg border border-amber-300/45 bg-black/45 p-3.5 space-y-2.5 shadow-lg";
         const teaserRow = document.createElement("div");
         teaserRow.className = "flex items-center gap-3";
         const teaserMini = document.createElement("div");
@@ -28974,7 +29048,7 @@
       } else if (customTab === "faces") {
         // 1. Face Layout Mode Toggle (Classic vs Simple)
         const modeBox = document.createElement("div");
-        modeBox.className = "rounded-lg border border-amber-200/25 bg-[#0c1d16]/92 p-3 space-y-2";
+        modeBox.className = "rounded-lg border border-amber-200/25 bg-black/45 p-3 space-y-2";
         modeBox.innerHTML = `<div class="flex items-center justify-between gap-2"><h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Face Layout Mode</h2><span class="text-[10px] text-[#b9ae95]">Applies to all face styles</span></div>`;
         const modeGrid = document.createElement("div");
         modeGrid.className = "grid grid-cols-2 gap-2";
@@ -29017,8 +29091,8 @@
           const card = document.createElement("div");
           card.className = "rounded-lg border p-3 space-y-2.5 cursor-pointer transition-colors " + (
             isEq
-              ? "border-amber-300 bg-[#1a3f2f]/95 shadow-lg"
-              : "border-white/15 bg-[#0d1f18]/88 hover:border-amber-200/60"
+              ? "border-amber-300 bg-black/60 shadow-lg"
+              : "border-white/15 bg-black/45 hover:border-amber-200/60"
           );
           const hdr = document.createElement("div");
           hdr.className = "flex items-start justify-between gap-2";
@@ -29092,8 +29166,8 @@
           card.type = "button";
           card.className = "rounded-lg border p-2.5 space-y-2 text-left transition-colors " + (
             isEq
-              ? "border-amber-300 bg-[#1a3f2f]/95 shadow-md"
-              : "border-white/15 bg-[#0d1f18]/88 hover:border-amber-200/50"
+              ? "border-amber-300 bg-black/60 shadow-md"
+              : "border-white/15 bg-black/45 hover:border-amber-200/50"
           );
           const swWrap = document.createElement("div");
           swWrap.className = "relative";
@@ -29212,7 +29286,7 @@
 
       // 1. Career Overview (All Games — pure player stats!)
       const hero = document.createElement("div");
-      hero.className = "rounded-lg border border-amber-300/35 bg-[#0c1d16]/92 p-3.5 space-y-2.5 shadow-lg";
+      hero.className = "rounded-lg border border-amber-300/35 bg-black/45 p-3.5 space-y-2.5 shadow-lg";
       hero.innerHTML = `
         <div class="flex items-center justify-between">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Career Overview · All Games</div>
@@ -29244,7 +29318,7 @@
       catRow.className = "grid grid-cols-2 gap-2.5";
       const makeCatBox = (title, icon, data, accent) => {
         const box = document.createElement("div");
-        box.className = "rounded-lg border border-white/15 bg-[#0d1f18]/88 p-3 space-y-2";
+        box.className = "rounded-lg border border-white/15 bg-black/45 p-3 space-y-2";
         box.innerHTML = `
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-bold uppercase tracking-wider ${accent}">${icon} ${title}</span>
@@ -29303,7 +29377,7 @@
           }
 
           const card = document.createElement("div");
-          card.className = "rounded-lg border border-white/15 bg-[#0d1f18]/88 p-3 space-y-2";
+          card.className = "rounded-lg border border-white/15 bg-black/45 p-3 space-y-2";
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -29329,7 +29403,7 @@
       renderGroup("Table Games", "multi");
     }
 
-    function openChallenges(fromWhere = false) {
+    function openChallenges(fromWhere = false, focusGameId = null) {
       if (fromWhere === true && appView === "game" && activeGame) {
         snapshotCurrentGameUI();
         returnViewAfterMeta = "game";
@@ -29338,6 +29412,7 @@
       } else if (!fromWhere) {
         returnViewAfterMeta = null;
       }
+      challengesFocusGame = focusGameId || null;
       settingsSheet.classList.add("hidden");
       hideCoach(false);
       hideBetBar();
@@ -29351,7 +29426,20 @@
       actionBar.classList.add("hidden");
       btnBack.classList.remove("hidden");
       brandMark.classList.add("hidden");
-      headerTitle.textContent = "Challenges";
+
+      const focusMeta = challengesFocusGame ? GAME_CATALOG.find(g => g.id === challengesFocusGame) : null;
+      headerTitle.textContent = focusMeta
+        ? (focusMeta.id === "sandbox" ? "Sandbox Secrets" : `${focusMeta.title} Challenges`)
+        : "Challenges";
+
+      if (challengesResumeBar && challengesResumeBtn) {
+        const showResume = returnViewAfterMeta === "game" && !!activeGame;
+        challengesResumeBar.classList.toggle("hidden", !showResume);
+        if (showResume) {
+          const gm = GAME_CATALOG.find(g => g.id === activeGame.id);
+          challengesResumeBtn.textContent = gm ? `Resume ${gm.title}` : "Resume Game";
+        }
+      }
 
       renderChallenges();
       if (challengesScroll) challengesScroll.scrollTop = 0;
@@ -29370,58 +29458,184 @@
       const activeBackSpec = normalizeBackSpec(settings.back);
       const allBacks = UNLOCK_BACK_DEFS.filter(d => d.game === "all");
       const allBacksEarned = allBacks.filter(d => allTotals.played >= d.reqPlayed).length;
+      const focusMeta = challengesFocusGame ? GAME_CATALOG.find(g => g.id === challengesFocusGame) : null;
 
-      // 1. Summary Header + Filter Bar
-      const hdr = document.createElement("div");
-      hdr.className = "rounded-lg border border-amber-300/40 bg-[#0d2026]/92 p-3.5 space-y-2.5 shadow-lg";
-      hdr.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-300">✦ Challenges &amp; Rewards</div>
-            <div class="text-[11px] text-[#c7bca1]">Complete game challenges &amp; career milestones to unlock bespoke card backs!</div>
+      // Helper: render a single game's skill challenges card
+      const buildGameChallengeCard = (g) => {
+        const chs = CHALLENGE_DEFS.filter(c => c.game === g.id);
+        const doneCount = chs.filter(c => isChallengeCompleted(c.id)).length;
+        const st = playerStats[g.id] || { played: 0, won: 0 };
+
+        const gCard = document.createElement("div");
+        gCard.className = "rounded-lg border border-white/15 bg-black/45 p-3 space-y-2.5";
+
+        const gHdr = document.createElement("div");
+        gHdr.className = "flex items-center justify-between gap-2 pb-1.5 border-b border-white/10";
+        const winMedalsStr = `🥉${st.won >= 50 ? "✓" : `${st.won}/50`} · 🥈${st.won >= 100 ? "✓" : `${st.won}/100`} · 🥇${st.won >= 250 ? "✓" : `${st.won}/250`}`;
+        gHdr.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-7 rounded border border-amber-100/30 bg-[#f5eedc] flex items-center justify-center text-sm font-bold shrink-0" style="color:${g.suitColor === "#e8e0cc" ? "#1b1d28" : (g.suitColor === "#ffd966" ? "#a66c00" : "#bf2633")}">${g.suit}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-[#f5eedc] truncate">${g.title}</div>
+              <div class="text-[9px] text-[#b7ac93] tabular-nums">Win Medals: ${winMedalsStr}</div>
+            </div>
           </div>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 text-center tabular-nums">
-          <div class="rounded bg-black/30 border border-white/10 py-1.5">
-            <div class="text-sm font-bold text-amber-300">${mastery.challengesDone}/${mastery.totalChallenges}</div>
-            <div class="text-[9px] uppercase tracking-wider text-[#b7ac93]">Challenges</div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold tabular-nums shrink-0 ${doneCount === 3 ? "bg-amber-300 text-[#1b160d]" : "bg-black/35 border border-white/15 text-amber-200"}">${doneCount}/3</span>
+        `;
+        gCard.appendChild(gHdr);
+
+        if (g.id === "nertz" && settings.nertzHighlight) {
+          const warn = document.createElement("div");
+          warn.className = "rounded border border-amber-300/40 bg-amber-950/50 px-2.5 py-1.5 text-[10px] text-amber-200";
+          warn.textContent = "⚠ Highlight Playable is ON in Settings — turn it OFF to unlock Nertz challenges.";
+          gCard.appendChild(warn);
+        }
+
+        chs.forEach(ch => {
+          const done = isChallengeCompleted(ch.id);
+          const backDef = UNLOCK_BACK_MAP.get(ch.id);
+          const isEq = backDef && parseBackSpec(activeBackSpec).base === backDef.id;
+          const diffBadgeClass = ch.tier === 1
+            ? "bg-emerald-400/20 text-emerald-300 border-emerald-400/40"
+            : (ch.tier === 2 ? "bg-amber-400/20 text-amber-200 border-amber-400/40" : "bg-rose-400/20 text-rose-200 border-rose-400/40");
+
+          const row = document.createElement("div");
+          row.className = "rounded-md border p-2.5 flex items-center gap-2.5 " + (
+            done ? "border-emerald-300/40 bg-black/45" : "border-white/10 bg-black/30"
+          );
+
+          const info = document.createElement("div");
+          info.className = "flex-1 min-w-0 space-y-1";
+          const streakExtra = (ch.id === "klondike_3" && !done)
+            ? `<div class="text-[10px] font-bold text-amber-200 tabular-nums">Current Draw-3 Win Streak: ${challengeMeta.klondikeDraw3Streak || 0}/3</div>`
+            : "";
+          info.innerHTML = `
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider ${diffBadgeClass}">${ch.diff}</span>
+              <span class="text-xs font-bold text-[#f5eedc]">${ch.title}</span>
+              ${done ? `<span class="text-[10px] font-bold text-emerald-300">✓ Done</span>` : ""}
+            </div>
+            <div class="text-[11px] text-[#d6cbb2] leading-snug">${ch.desc}</div>
+            ${streakExtra}
+            ${backDef ? `<div class="text-[10px] text-amber-200/90 font-bold">Reward: ${backDef.name}</div>` : ""}
+          `;
+          row.appendChild(info);
+
+          if (backDef) {
+            const rew = document.createElement("div");
+            rew.className = "shrink-0 flex flex-col items-center gap-1";
+            const cv = makeBackCanvas(backDef.id, 48, 67, true);
+            if (!done) cv.style.opacity = "0.78";
+            rew.appendChild(cv);
+            if (done) {
+              const eqBtn = document.createElement("button");
+              eqBtn.type = "button";
+              eqBtn.className = isEq
+                ? "px-2 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[8px] font-bold uppercase tracking-wider"
+                : "pixel-btn active px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider";
+              eqBtn.textContent = isEq ? "✓ On" : "Equip";
+              eqBtn.addEventListener("click", () => {
+                sfx.unlock();
+                equipBack(backDef.id);
+              });
+              rew.appendChild(eqBtn);
+            } else {
+              const lk = document.createElement("span");
+              lk.className = "text-[8px] font-bold uppercase tracking-wider text-[#9b917c]";
+              lk.textContent = "🔒 Locked";
+              rew.appendChild(lk);
+            }
+            row.appendChild(rew);
+          }
+          gCard.appendChild(row);
+        });
+
+        return gCard;
+      };
+
+      // Focused Mid-Game Mode: show ONLY the active game's challenges right away (with button to view all!)
+      if (focusMeta) {
+        const focusHdr = document.createElement("div");
+        focusHdr.className = "rounded-lg border border-amber-300/40 bg-black/45 p-3 flex items-center justify-between gap-2 shadow-lg";
+        focusHdr.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300">🏆 ${focusMeta.id === "sandbox" ? "Sandbox Secret Unlocks" : `${focusMeta.title} Challenges`}</div>
+            <div class="text-[11px] text-[#c7bca1]">Active table reminder — your game stays paused right where you left it.</div>
           </div>
-          <div class="rounded bg-black/30 border border-white/10 py-1.5">
-            <div class="text-sm font-bold text-sky-300">${allBacksEarned}/${allBacks.length}</div>
-            <div class="text-[9px] uppercase tracking-wider text-[#b7ac93]">Career Backs</div>
-          </div>
-          <div class="rounded bg-black/30 border border-white/10 py-1.5">
-            <div class="text-sm font-bold text-emerald-300">${mastery.platings}/${mastery.totalPlatings}</div>
-            <div class="text-[9px] uppercase tracking-wider text-[#b7ac93]">Win Medals</div>
-          </div>
-        </div>
-      `;
-      const filterRow = document.createElement("div");
-      filterRow.className = "grid grid-cols-5 gap-1 pt-0.5";
-      [
-        { id: "all", label: "All" },
-        { id: "career", label: "Career" },
-        { id: "single", label: "Solitaire" },
-        { id: "multi", label: "Table" },
-        { id: "secrets", label: "Secrets" }
-      ].forEach(f => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "pixel-btn py-1 rounded text-[10px] font-bold uppercase tracking-wider " + (challengesFilter === f.id ? "active" : "");
-        b.textContent = f.label;
-        b.addEventListener("click", () => {
+        `;
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "pixel-btn shrink-0 px-2.5 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider whitespace-nowrap";
+        allBtn.textContent = "All Games";
+        allBtn.addEventListener("click", () => {
           sfx.unlock();
           sfx.hoverTick(viewW * 0.5, 4);
-          challengesFilter = f.id;
+          challengesFocusGame = null;
+          headerTitle.textContent = "Challenges";
           renderChallenges();
         });
-        filterRow.appendChild(b);
-      });
-      hdr.appendChild(filterRow);
-      challengesContent.appendChild(hdr);
+        focusHdr.appendChild(allBtn);
+        challengesContent.appendChild(focusHdr);
+
+        if (focusMeta.id !== "sandbox") {
+          challengesContent.appendChild(buildGameChallengeCard(focusMeta));
+          return;
+        }
+      }
+
+      // 1. Summary Header + Filter Bar (Full Challenges Mode)
+      if (!focusMeta) {
+        const hdr = document.createElement("div");
+        hdr.className = "rounded-lg border border-amber-300/40 bg-black/45 p-3.5 space-y-2.5 shadow-lg";
+        hdr.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300">✦ Challenges &amp; Rewards</div>
+              <div class="text-[11px] text-[#c7bca1]">Complete game challenges &amp; career milestones to unlock bespoke card backs!</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center tabular-nums">
+            <div class="rounded bg-black/30 border border-white/10 py-1.5">
+              <div class="text-sm font-bold text-amber-300">${mastery.challengesDone}/${mastery.totalChallenges}</div>
+              <div class="text-[9px] uppercase tracking-wider text-[#b7ac93]">Challenges</div>
+            </div>
+            <div class="rounded bg-black/30 border border-white/10 py-1.5">
+              <div class="text-sm font-bold text-sky-300">${allBacksEarned}/${allBacks.length}</div>
+              <div class="text-[9px] uppercase tracking-wider text-[#b7ac93]">Career Backs</div>
+            </div>
+            <div class="rounded bg-black/30 border border-white/10 py-1.5">
+              <div class="text-sm font-bold text-emerald-300">${mastery.platings}/${mastery.totalPlatings}</div>
+              <div class="text-[9px] uppercase tracking-wider text-[#b7ac93]">Win Medals</div>
+            </div>
+          </div>
+        `;
+        const filterRow = document.createElement("div");
+        filterRow.className = "grid grid-cols-5 gap-1 pt-0.5";
+        [
+          { id: "all", label: "All" },
+          { id: "career", label: "Career" },
+          { id: "single", label: "Solitaire" },
+          { id: "multi", label: "Table" },
+          { id: "secrets", label: "Secrets" }
+        ].forEach(f => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pixel-btn py-1 rounded text-[10px] font-bold uppercase tracking-wider " + (challengesFilter === f.id ? "active" : "");
+          b.textContent = f.label;
+          b.addEventListener("click", () => {
+            sfx.unlock();
+            sfx.hoverTick(viewW * 0.5, 4);
+            challengesFilter = f.id;
+            renderChallenges();
+          });
+          filterRow.appendChild(b);
+        });
+        hdr.appendChild(filterRow);
+        challengesContent.appendChild(hdr);
+      }
 
       // 2. All-Games 9-Tier Career Play Ladder (5 .. 2,500, with Live-Animated 500 / 1,000 / 2,500 Prestige Backs!)
-      if (challengesFilter === "all" || challengesFilter === "career") {
+      if (!focusMeta && (challengesFilter === "all" || challengesFilter === "career")) {
         const nextPlay = ALL_GAMES_PLAY_MILESTONES.find(m => allTotals.played < m) || 2500;
         const playPct = Math.min(100, Math.round((allTotals.played / nextPlay) * 100));
         const nextWinId = allTotals.won < 50 ? "bronze" : (allTotals.won < 100 ? "silver" : "gold");
@@ -29430,7 +29644,7 @@
         const winPct = Math.min(100, Math.round((allTotals.won / nextWinReq) * 100));
 
         const secCareer = document.createElement("div");
-        secCareer.className = "rounded-lg border border-amber-300/40 bg-[#0e2226]/92 p-3 space-y-3 shadow";
+        secCareer.className = "rounded-lg border border-amber-300/40 bg-black/45 p-3 space-y-3 shadow";
         secCareer.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -29466,7 +29680,7 @@
           tile.className = "rounded-md border p-1.5 flex flex-col items-center gap-1 text-center transition-colors " + (
             def.animated >= 3
               ? (unlocked ? "border-amber-300 bg-[#1e1738]/95 shadow-lg" : "border-amber-300/45 bg-[#151129]/90")
-              : (unlocked ? "border-emerald-300/45 bg-[#122b26]/92" : "border-white/12 bg-black/30")
+              : (unlocked ? "border-emerald-300/45 bg-black/45" : "border-white/12 bg-black/30")
           );
 
           const cWrap = document.createElement("div");
@@ -29525,111 +29739,23 @@
         challengesContent.appendChild(secHead);
 
         gamesAlpha.forEach(g => {
-          const chs = CHALLENGE_DEFS.filter(c => c.game === g.id);
-          const doneCount = chs.filter(c => isChallengeCompleted(c.id)).length;
-          const st = playerStats[g.id] || { played: 0, won: 0 };
-
-          const gCard = document.createElement("div");
-          gCard.className = "rounded-lg border border-white/15 bg-[#0d1f24]/90 p-3 space-y-2.5";
-
-          const gHdr = document.createElement("div");
-          gHdr.className = "flex items-center justify-between gap-2 pb-1.5 border-b border-white/10";
-          const winMedalsStr = `🥉${st.won >= 50 ? "✓" : `${st.won}/50`} · 🥈${st.won >= 100 ? "✓" : `${st.won}/100`} · 🥇${st.won >= 250 ? "✓" : `${st.won}/250`}`;
-          gHdr.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-7 rounded border border-amber-100/30 bg-[#f5eedc] flex items-center justify-center text-sm font-bold shrink-0" style="color:${g.suitColor === "#e8e0cc" ? "#1b1d28" : (g.suitColor === "#ffd966" ? "#a66c00" : "#bf2633")}">${g.suit}</span>
-              <div class="min-w-0">
-                <div class="text-sm font-bold text-[#f5eedc] truncate">${g.title}</div>
-                <div class="text-[9px] text-[#b7ac93] tabular-nums">Win Medals: ${winMedalsStr}</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold tabular-nums shrink-0 ${doneCount === 3 ? "bg-amber-300 text-[#1b160d]" : "bg-black/35 border border-white/15 text-amber-200"}">${doneCount}/3</span>
-          `;
-          gCard.appendChild(gHdr);
-
-          if (g.id === "nertz" && settings.nertzHighlight) {
-            const warn = document.createElement("div");
-            warn.className = "rounded border border-amber-300/40 bg-amber-950/50 px-2.5 py-1.5 text-[10px] text-amber-200";
-            warn.textContent = "⚠ Highlight Playable is ON in Settings — turn it OFF to unlock Nertz challenges.";
-            gCard.appendChild(warn);
-          }
-
-          chs.forEach(ch => {
-            const done = isChallengeCompleted(ch.id);
-            const backDef = UNLOCK_BACK_MAP.get(ch.id);
-            const isEq = backDef && parseBackSpec(activeBackSpec).base === backDef.id;
-            const diffBadgeClass = ch.tier === 1
-              ? "bg-emerald-400/20 text-emerald-300 border-emerald-400/40"
-              : (ch.tier === 2 ? "bg-amber-400/20 text-amber-200 border-amber-400/40" : "bg-rose-400/20 text-rose-200 border-rose-400/40");
-
-            const row = document.createElement("div");
-            row.className = "rounded-md border p-2.5 flex items-center gap-2.5 " + (
-              done ? "border-emerald-300/40 bg-[#122b26]/90" : "border-white/10 bg-black/25"
-            );
-
-            const info = document.createElement("div");
-            info.className = "flex-1 min-w-0 space-y-1";
-            const streakExtra = (ch.id === "klondike_3" && !done)
-              ? `<div class="text-[10px] font-bold text-amber-200 tabular-nums">Current Draw-3 Win Streak: ${challengeMeta.klondikeDraw3Streak || 0}/3</div>`
-              : "";
-            info.innerHTML = `
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider ${diffBadgeClass}">${ch.diff}</span>
-                <span class="text-xs font-bold text-[#f5eedc]">${ch.title}</span>
-                ${done ? `<span class="text-[10px] font-bold text-emerald-300">✓ Done</span>` : ""}
-              </div>
-              <div class="text-[11px] text-[#d6cbb2] leading-snug">${ch.desc}</div>
-              ${streakExtra}
-              ${backDef ? `<div class="text-[10px] text-amber-200/90 font-bold">Reward: ${backDef.name}</div>` : ""}
-            `;
-            row.appendChild(info);
-
-            if (backDef) {
-              const rew = document.createElement("div");
-              rew.className = "shrink-0 flex flex-col items-center gap-1";
-              const cv = makeBackCanvas(backDef.id, 48, 67, true);
-              if (!done) cv.style.opacity = "0.78";
-              rew.appendChild(cv);
-              if (done) {
-                const eqBtn = document.createElement("button");
-                eqBtn.type = "button";
-                eqBtn.className = isEq
-                  ? "px-2 py-0.5 rounded bg-amber-300 text-[#1b160d] text-[8px] font-bold uppercase tracking-wider"
-                  : "pixel-btn active px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider";
-                eqBtn.textContent = isEq ? "✓ On" : "Equip";
-                eqBtn.addEventListener("click", () => {
-                  sfx.unlock();
-                  equipBack(backDef.id);
-                });
-                rew.appendChild(eqBtn);
-              } else {
-                const lk = document.createElement("span");
-                lk.className = "text-[8px] font-bold uppercase tracking-wider text-[#9b917c]";
-                lk.textContent = "🔒 Locked";
-                rew.appendChild(lk);
-              }
-              row.appendChild(rew);
-            }
-            gCard.appendChild(row);
-          });
-
-          challengesContent.appendChild(gCard);
+          challengesContent.appendChild(buildGameChallengeCard(g));
         });
       };
 
-      if (challengesFilter === "all" || challengesFilter === "single") {
+      if (!focusMeta && (challengesFilter === "all" || challengesFilter === "single")) {
         renderChallengeCat("Solitaire Challenges", "single");
       }
-      if (challengesFilter === "all" || challengesFilter === "multi") {
+      if (!focusMeta && (challengesFilter === "all" || challengesFilter === "multi")) {
         renderChallengeCat("Table Game Challenges", "multi");
       }
 
       // 4. Sandbox Hidden Secret Unlocks (100% Mystery ??? — never reveal criteria or counters!)
-      if (challengesFilter === "all" || challengesFilter === "secrets") {
+      if ((focusMeta && focusMeta.id === "sandbox") || (!focusMeta && (challengesFilter === "all" || challengesFilter === "secrets"))) {
         const sbDefs = UNLOCK_BACK_DEFS.filter(d => d.game === "sandbox");
         const sbDone = sbDefs.filter(d => isSandboxBackUnlocked(d)).length;
         const sbCard = document.createElement("div");
-        sbCard.className = "rounded-lg border border-amber-300/30 bg-[#121c26]/92 p-3 space-y-2.5";
+        sbCard.className = "rounded-lg border border-amber-300/30 bg-black/45 p-3 space-y-2.5";
         sbCard.innerHTML = `
           <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
             <div>
@@ -29646,7 +29772,7 @@
           const isEq = parseBackSpec(activeBackSpec).base === def.id;
           const tile = document.createElement("div");
           tile.className = "rounded-md border p-2 flex flex-col items-center gap-1 text-center " + (
-            unl ? "border-emerald-300/40 bg-[#122b26]/90" : "border-white/12 bg-black/30"
+            unl ? "border-emerald-300/40 bg-black/45" : "border-white/12 bg-black/30"
           );
           const cv = makeBackCanvas(def.id, 52, 72, true);
           if (!unl) cv.style.opacity = "0.70";
@@ -29717,7 +29843,7 @@
 
       // 1. Store Shell / Preview Controls Card
       const topBar = document.createElement("div");
-      topBar.className = "rounded-lg border border-white/15 bg-[#0e1d17]/90 p-3 space-y-2.5";
+      topBar.className = "rounded-lg border border-white/15 bg-black/45 p-3 space-y-2.5";
       topBar.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-purple-200">${StoreBridge.nativeMode ? "Official Store" : "Store Shell · Web Preview"}</span>
@@ -29877,7 +30003,7 @@
         const owned = isSkuOwned(def.sku);
         const isEq = normalizeBackSpec(settings.back) === def.id;
         const card = document.createElement("div");
-        card.className = "rounded-lg border border-white/15 bg-[#0d1f18]/90 p-2.5 flex flex-col items-center gap-1.5 text-center";
+        card.className = "rounded-lg border border-white/15 bg-black/45 p-2.5 flex flex-col items-center gap-1.5 text-center";
         const cWrap = document.createElement("div");
         cWrap.className = "relative";
         cWrap.appendChild(makeBackCanvas(def.id, 66, 92, true));
@@ -29938,7 +30064,7 @@
         const owned = isSkuOwned(ft.sku);
         const isEq = settings.faceTheme === k;
         const card = document.createElement("div");
-        card.className = "rounded-lg border border-white/15 bg-[#0d1f18]/90 p-2.5 flex flex-col items-center gap-1.5 text-center";
+        card.className = "rounded-lg border border-white/15 bg-black/45 p-2.5 flex flex-col items-center gap-1.5 text-center";
         card.appendChild(makeFaceFanCanvas(k, settings.front, 114, 74));
         const nm = document.createElement("div");
         nm.className = "text-xs font-bold text-[#f5eedc]";
@@ -29983,7 +30109,7 @@
         const owned = isSkuOwned(th.sku);
         const isEq = settings.felt === k;
         const card = document.createElement("div");
-        card.className = "rounded-lg border border-white/15 bg-[#0d1f18]/90 p-2.5 space-y-2";
+        card.className = "rounded-lg border border-white/15 bg-black/45 p-2.5 space-y-2";
         const sw = document.createElement("div");
         sw.className = "relative";
         sw.appendChild(makeFeltCanvas(k, 148, 66));
@@ -30882,9 +31008,21 @@
       if (settingsRulesWrap) {
         settingsRulesWrap.classList.toggle("hidden", appView !== "game");
         const rulesSub = document.getElementById("settings-rules-sub");
-        if (rulesSub && appView === "game" && activeGame) {
+        const gameChBtn = document.getElementById("btn-open-game-challenges");
+        if (appView === "game" && activeGame) {
           const gm = GAME_CATALOG.find(g => g.id === activeGame.id);
-          rulesSub.textContent = gm ? `${gm.title} rules & walkthrough` : "Rules & guided walkthrough";
+          if (rulesSub) rulesSub.textContent = gm ? `${gm.title} rules, walkthrough & challenges` : "Rules, walkthrough & challenges";
+          if (gameChBtn) {
+            if (activeGame.id === "sandbox") {
+              const sbDefs = UNLOCK_BACK_DEFS.filter(d => d.game === "sandbox");
+              const sbDone = sbDefs.filter(d => isSandboxBackUnlocked(d)).length;
+              gameChBtn.textContent = `🏆 Sandbox Secrets (${sbDone}/3) →`;
+            } else {
+              const gChs = CHALLENGE_DEFS.filter(c => c.game === activeGame.id);
+              const gDone = gChs.filter(c => isChallengeCompleted(c.id)).length;
+              gameChBtn.textContent = `🏆 ${gm ? gm.title : "Game"} Challenges (${gDone}/${gChs.length}) →`;
+            }
+          }
         }
       }
       const tipEl = document.getElementById("settings-tip");
@@ -31108,6 +31246,33 @@
         sfx.pickup(viewW * 0.5);
         settingsSheet.classList.add("hidden");
         openRules(activeGame.id, true);
+      });
+    }
+
+    const openGameChallengesBtn = document.getElementById("btn-open-game-challenges");
+    if (openGameChallengesBtn) {
+      openGameChallengesBtn.addEventListener("click", () => {
+        if (!activeGame) return;
+        sfx.unlock();
+        haptic(5);
+        sfx.snap(viewW * 0.5, 5);
+        settingsSheet.classList.add("hidden");
+        openChallenges(true, activeGame.id);
+      });
+    }
+
+    if (challengesResumeBtn) {
+      challengesResumeBtn.addEventListener("click", () => {
+        sfx.unlock();
+        haptic(5);
+        sfx.pickup(viewW * 0.5);
+        if (returnViewAfterMeta === "game" && activeGame) {
+          returnViewAfterMeta = null;
+          challengesFocusGame = null;
+          switchMode(activeGame.id);
+        } else {
+          openHome(homeCategory);
+        }
       });
     }
 
