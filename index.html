@@ -100,11 +100,44 @@
       image-rendering: crisp-edges;
     }
     @keyframes unlockSlideIn {
-      from { transform: translate(-50%, -14px); opacity: 0; }
-      to { transform: translate(-50%, 0); opacity: 1; }
+      0% { transform: translate(-50%, -24px) scale(0.92); opacity: 0; }
+      65% { transform: translate(-50%, 3px) scale(1.02); opacity: 1; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    @keyframes unlockShimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
     }
     .unlock-toast-anim {
-      animation: unlockSlideIn 220ms ease-out forwards;
+      animation: unlockSlideIn 340ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+    .unlock-toast-card {
+      background: linear-gradient(135deg, rgba(58, 39, 10, 0.98) 0%, rgba(26, 18, 8, 0.98) 54%, rgba(62, 41, 11, 0.98) 100%);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78), 0 0 24px rgba(255, 214, 92, 0.45), inset 0 1px 0 rgba(255, 245, 200, 0.45);
+    }
+    .unlock-toast-shimmer {
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 244, 184, 0.32) 50%, transparent 100%);
+      pointer-events: none;
+      animation: unlockShimmerSweep 1.65s ease-in-out 0.15s 2;
+    }
+    @keyframes coachDomPulse {
+      0%, 100% {
+        box-shadow: inset 0 0 0 2.5px rgba(255, 224, 118, 0.96), 0 0 18px rgba(255, 217, 102, 0.48);
+        background-color: rgba(255, 217, 102, 0.16);
+      }
+      50% {
+        box-shadow: inset 0 0 0 2.5px rgba(255, 240, 170, 0.62), 0 0 8px rgba(255, 217, 102, 0.18);
+        background-color: rgba(255, 217, 102, 0.06);
+      }
+    }
+    #action-bar.coach-action-highlight {
+      position: relative;
+      z-index: 25;
+      border-top-color: rgba(255, 224, 118, 0.9);
+      animation: coachDomPulse 1.05s ease-in-out infinite;
     }
     /* Compact mobile-landscape chrome (+40px playable felt height!) */
     @media (max-height: 480px) and (orientation: landscape) {
@@ -375,7 +408,7 @@
     }
   </style>
   <style id="tw-utilities">
-.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:0.25rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pl-4{padding-left:1rem}.pr-1{padding-right:0.25rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.border-2{border-width:2px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[var\(--border\)\]{border-color:var(--border,rgba(255,255,255,0.16))}.border-amber-100\/30{border-color:rgba(254,243,199,0.3)}.border-amber-100\/35{border-color:rgba(254,243,199,0.35)}.border-amber-200\/15{border-color:rgba(253,230,138,0.15)}.border-amber-200\/20{border-color:rgba(253,230,138,0.2)}.border-amber-200\/25{border-color:rgba(253,230,138,0.25)}.border-amber-200\/30{border-color:rgba(253,230,138,0.3)}.border-amber-200\/35{border-color:rgba(253,230,138,0.35)}.border-amber-300{border-color:rgb(252 211 77)}.border-amber-300\/30{border-color:rgba(252,211,77,0.3)}.border-amber-300\/35{border-color:rgba(252,211,77,0.35)}.border-amber-300\/40{border-color:rgba(252,211,77,0.4)}.border-amber-300\/45{border-color:rgba(252,211,77,0.45)}.border-amber-300\/60{border-color:rgba(252,211,77,0.6)}.border-amber-300\/65{border-color:rgba(252,211,77,0.65)}.border-amber-300\/75{border-color:rgba(252,211,77,0.75)}.border-amber-300\/85{border-color:rgba(252,211,77,0.85)}.border-amber-400\/40{border-color:rgba(251,191,36,0.4)}.border-emerald-300\/30{border-color:rgba(110,231,183,0.3)}.border-emerald-300\/40{border-color:rgba(110,231,183,0.4)}.border-emerald-300\/45{border-color:rgba(110,231,183,0.45)}.border-emerald-300\/60{border-color:rgba(110,231,183,0.6)}.border-emerald-400\/40{border-color:rgba(52,211,153,0.4)}.border-purple-300\/35{border-color:rgba(216,180,254,0.35)}.border-purple-300\/40{border-color:rgba(216,180,254,0.4)}.border-rose-300\/30{border-color:rgba(253,164,175,0.3)}.border-rose-400\/40{border-color:rgba(251,113,133,0.4)}.border-white\/10{border-color:rgba(255,255,255,0.1)}.border-white\/12{border-color:rgba(255,255,255,0.12)}.border-white\/15{border-color:rgba(255,255,255,0.15)}.inset-\[4px\]{inset:4px}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-right-1{right:-0.25rem}.-right-2{right:-0.5rem}.-top-1{top:-0.25rem}.-top-1\.5{top:-0.375rem}.bottom-2{bottom:0.5rem}.bottom-2\.5{bottom:0.625rem}.bottom-3{bottom:0.75rem}.left-\[49\%\]{left:49%}.left-1\/2{left:50%}.right-1{right:0.25rem}.right-2{right:0.5rem}.right-2\.5{right:0.625rem}.top-1{top:0.25rem}.top-2{top:0.5rem}.top-2\.5{top:0.625rem}.-mb-\[7px\]{margin-bottom:-7px}.-mb-1{margin-bottom:-0.25rem}.-mx-\[7px\]{margin-left:-7px;margin-right:-7px}.-mx-1{margin-left:-0.25rem;margin-right:-0.25rem}.-translate-x-1\/2{transform:translateX(-50%)}.absolute{position:absolute}.accent-amber-400{accent-color:#fbbf24}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.bg-\[\#0a120f\]{background-color:#0a120f}.bg-\[\#0a1712\]{background-color:#0a1712}.bg-\[\#121e18\]\/95{background-color:rgba(18,30,24,0.95)}.bg-\[\#140e0a\]{background-color:#140e0a}.bg-\[\#151129\]\/90{background-color:rgba(21,17,41,0.9)}.bg-\[\#181629\]\/92{background-color:rgba(24,22,41,0.92)}.bg-\[\#1e1738\]\/95{background-color:rgba(30,23,56,0.95)}.bg-\[\#f5eedc\]{background-color:#f5eedc}.bg-\[var\(--background\)\]{background-color:var(--background,#141716)}.bg-\[var\(--background\)\]\/95{background-color:rgba(20,23,22,0.95);background-color:color-mix(in srgb,var(--background,#141716) 95%,transparent)}.bg-\[var\(--card\)\]{background-color:var(--card,rgba(255,255,255,0.06))}.bg-amber-300{background-color:rgb(252 211 77)}.bg-amber-300\/20{background-color:rgba(252,211,77,0.2)}.bg-amber-300\/25{background-color:rgba(252,211,77,0.25)}.bg-amber-400{background-color:rgb(251 191 36)}.bg-amber-400\/20{background-color:rgba(251,191,36,0.2)}.bg-amber-950\/50{background-color:rgba(69,26,3,0.5)}.bg-black\/25{background-color:rgba(0,0,0,0.25)}.bg-black\/30{background-color:rgba(0,0,0,0.3)}.bg-black\/35{background-color:rgba(0,0,0,0.35)}.bg-black\/45{background-color:rgba(0,0,0,0.45)}.bg-black\/50{background-color:rgba(0,0,0,0.5)}.bg-black\/55{background-color:rgba(0,0,0,0.55)}.bg-black\/60{background-color:rgba(0,0,0,0.6)}.bg-emerald-400{background-color:rgb(52 211 153)}.bg-emerald-400\/20{background-color:rgba(52,211,153,0.2)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-from),var(--tw-gradient-to,transparent))}.bg-orange-300{background-color:rgb(253 186 116)}.bg-rose-400\/20{background-color:rgba(251,113,133,0.2)}.bg-sky-300{background-color:rgb(125 211 252)}.bg-white\/10{background-color:rgba(255,255,255,0.1)}.bg-white\/25{background-color:rgba(255,255,255,0.25)}.bg-white\/5{background-color:rgba(255,255,255,0.05)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.fixed{position:fixed}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-normal{font-weight:400}.from-\[\#233322\]\/95{--tw-gradient-from:rgba(35,51,34,0.95)}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.h-\[104px\]{height:104px}.h-\[42px\]{height:42px}.h-\[48px\]{height:48px}.h-\[50px\]{height:50px}.h-1\.5{height:0.375rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-7{height:1.75rem}.h-full{height:100%}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-around{justify-content:space-around}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.list-disc{list-style-type:disc}.max-h-\[calc\(100\%-16px\)\]{max-height:calc(100% - 16px)}.max-w-\[320px\]{max-width:320px}.max-w-\[74\%\]{max-width:74%}.max-w-\[calc\(100\%-16px\)\]{max-width:calc(100% - 16px)}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.min-h-\[26px\]{min-height:26px}.min-w-0{min-width:0px}.opacity-60{opacity:0.6}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.relative{position:relative}.ring-1{box-shadow:0 0 0 1px var(--tw-ring-color,#fcd34d)}.ring-amber-300{--tw-ring-color:#fcd34d}.rounded-\[6px\]{border-radius:6px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded{border-radius:0.25rem}.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,0.25)}.shadow-inner{box-shadow:inset 0 2px 4px 0 rgba(0,0,0,0.05)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)}.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1)}.shrink-0{flex-shrink:0}.tabular-nums{font-variant-numeric:tabular-nums}.text-\[\#0b1624\]{color:#0b1624}.text-\[\#0c1624\]{color:#0c1624}.text-\[\#1b120c\]{color:#1b120c}.text-\[\#1b1224\]{color:#1b1224}.text-\[\#1b160d\]{color:#1b160d}.text-\[\#9b917c\]{color:#9b917c}.text-\[\#a89d85\]{color:#a89d85}.text-\[\#b7ac93\]{color:#b7ac93}.text-\[\#b9ae95\]{color:#b9ae95}.text-\[\#bdb196\]{color:#bdb196}.text-\[\#bfb499\]{color:#bfb499}.text-\[\#c7bca1\]{color:#c7bca1}.text-\[\#c7bda4\]{color:#c7bda4}.text-\[\#d6cbb2\]{color:#d6cbb2}.text-\[\#e2d8c0\]{color:#e2d8c0}.text-\[\#e8d9a8\]{color:#e8d9a8}.text-\[\#e8dfcb\]{color:#e8dfcb}.text-\[\#e8e0cc\]{color:#e8e0cc}.text-\[\#ece4d0\]{color:#ece4d0}.text-\[\#f2ead7\]{color:#f2ead7}.text-\[\#f4ead5\]{color:#f4ead5}.text-\[\#f5eedc\]{color:#f5eedc}.text-\[\#fff6db\]{color:#fff6db}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[7px\]{font-size:7px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-\[var\(--foreground\)\]{color:var(--foreground,#f2ede2)}.text-amber-100{color:rgb(254 243 199)}.text-amber-200{color:rgb(253 230 138)}.text-amber-200\/80{color:rgba(253,230,138,0.8)}.text-amber-200\/90{color:rgba(253,230,138,0.9)}.text-amber-300{color:rgb(252 211 77)}.text-amber-300\/80{color:rgba(252,211,77,0.8)}.text-amber-300\/90{color:rgba(252,211,77,0.9)}.text-base{font-size:1rem;line-height:1.5rem}.text-center{text-align:center}.text-emerald-200{color:rgb(167 243 208)}.text-emerald-300{color:rgb(110 231 183)}.text-left{text-align:left}.text-purple-200{color:rgb(233 213 255)}.text-right{text-align:right}.text-rose-200{color:rgb(254 205 211)}.text-sky-200{color:rgb(186 230 253)}.text-sky-300{color:rgb(125 211 252)}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.to-\[\#101c16\]\/95{--tw-gradient-to:rgba(16,28,22,0.95)}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uppercase{text-transform:uppercase}.w-\[82px\]{width:82px}.w-\[calc\(100\%-16px\)\]{width:calc(100% - 16px)}.w-\[calc\(100\%-28px\)\]{width:calc(100% - 28px)}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-6{width:1.5rem}.w-72{width:18rem}.w-full{width:100%}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.-space-x-4>:not([hidden])~:not([hidden]){margin-left:-1rem}.space-y-0\.5>:not([hidden])~:not([hidden]){margin-top:0.125rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}.space-y-3\.5>:not([hidden])~:not([hidden]){margin-top:0.875rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}.hidden{display:none}.first\:ml-auto:first-child{margin-left:auto}.focus\:border-amber-300:focus{border-color:rgb(252 211 77)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.hover\:bg-white\/5:hover{background-color:rgba(255,255,255,0.05)}.hover\:border-amber-200\/40:hover{border-color:rgba(253,230,138,0.4)}.hover\:border-amber-200\/50:hover{border-color:rgba(253,230,138,0.5)}.hover\:border-amber-200\/60:hover{border-color:rgba(253,230,138,0.6)}.hover\:text-amber-200:hover{color:rgb(253 230 138)}.last\:mr-auto:last-child{margin-right:auto}@media (min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
+.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:0.25rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pl-4{padding-left:1rem}.pr-1{padding-right:0.25rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.border-2{border-width:2px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[var\(--border\)\]{border-color:var(--border,rgba(255,255,255,0.16))}.border-amber-100\/30{border-color:rgba(254,243,199,0.3)}.border-amber-100\/35{border-color:rgba(254,243,199,0.35)}.border-amber-200\/15{border-color:rgba(253,230,138,0.15)}.border-amber-200\/20{border-color:rgba(253,230,138,0.2)}.border-amber-200\/25{border-color:rgba(253,230,138,0.25)}.border-amber-200\/30{border-color:rgba(253,230,138,0.3)}.border-amber-200\/35{border-color:rgba(253,230,138,0.35)}.border-amber-200\/70{border-color:rgba(253,230,138,0.7)}.border-amber-300{border-color:rgb(252 211 77)}.border-amber-300\/30{border-color:rgba(252,211,77,0.3)}.border-amber-300\/35{border-color:rgba(252,211,77,0.35)}.border-amber-300\/40{border-color:rgba(252,211,77,0.4)}.border-amber-300\/45{border-color:rgba(252,211,77,0.45)}.border-amber-300\/60{border-color:rgba(252,211,77,0.6)}.border-amber-300\/65{border-color:rgba(252,211,77,0.65)}.border-amber-300\/75{border-color:rgba(252,211,77,0.75)}.border-amber-400\/40{border-color:rgba(251,191,36,0.4)}.border-emerald-300\/30{border-color:rgba(110,231,183,0.3)}.border-emerald-300\/40{border-color:rgba(110,231,183,0.4)}.border-emerald-300\/45{border-color:rgba(110,231,183,0.45)}.border-emerald-300\/60{border-color:rgba(110,231,183,0.6)}.border-emerald-400\/40{border-color:rgba(52,211,153,0.4)}.border-purple-300\/35{border-color:rgba(216,180,254,0.35)}.border-purple-300\/40{border-color:rgba(216,180,254,0.4)}.border-rose-300\/30{border-color:rgba(253,164,175,0.3)}.border-rose-400\/40{border-color:rgba(251,113,133,0.4)}.border-white\/10{border-color:rgba(255,255,255,0.1)}.border-white\/12{border-color:rgba(255,255,255,0.12)}.border-white\/15{border-color:rgba(255,255,255,0.15)}.inset-\[4px\]{inset:4px}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-right-1{right:-0.25rem}.-right-2{right:-0.5rem}.-top-1{top:-0.25rem}.-top-1\.5{top:-0.375rem}.bottom-2{bottom:0.5rem}.bottom-2\.5{bottom:0.625rem}.bottom-3{bottom:0.75rem}.left-\[49\%\]{left:49%}.left-1\/2{left:50%}.right-1{right:0.25rem}.right-2{right:0.5rem}.right-2\.5{right:0.625rem}.top-1{top:0.25rem}.top-2{top:0.5rem}.top-2\.5{top:0.625rem}.-mb-\[7px\]{margin-bottom:-7px}.-mb-1{margin-bottom:-0.25rem}.-mx-\[7px\]{margin-left:-7px;margin-right:-7px}.-mx-1{margin-left:-0.25rem;margin-right:-0.25rem}.-translate-x-1\/2{transform:translateX(-50%)}.absolute{position:absolute}.accent-amber-400{accent-color:#fbbf24}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.bg-\[\#0a120f\]{background-color:#0a120f}.bg-\[\#0a1712\]{background-color:#0a1712}.bg-\[\#140e0a\]{background-color:#140e0a}.bg-\[\#151129\]\/90{background-color:rgba(21,17,41,0.9)}.bg-\[\#181629\]\/92{background-color:rgba(24,22,41,0.92)}.bg-\[\#1e1738\]\/95{background-color:rgba(30,23,56,0.95)}.bg-\[\#f5eedc\]{background-color:#f5eedc}.bg-\[var\(--background\)\]{background-color:var(--background,#141716)}.bg-\[var\(--background\)\]\/95{background-color:rgba(20,23,22,0.95);background-color:color-mix(in srgb,var(--background,#141716) 95%,transparent)}.bg-\[var\(--card\)\]{background-color:var(--card,rgba(255,255,255,0.06))}.bg-amber-300{background-color:rgb(252 211 77)}.bg-amber-300\/20{background-color:rgba(252,211,77,0.2)}.bg-amber-300\/25{background-color:rgba(252,211,77,0.25)}.bg-amber-400{background-color:rgb(251 191 36)}.bg-amber-400\/20{background-color:rgba(251,191,36,0.2)}.bg-amber-950\/50{background-color:rgba(69,26,3,0.5)}.bg-amber-950\/60{background-color:rgba(69,26,3,0.6)}.bg-black\/25{background-color:rgba(0,0,0,0.25)}.bg-black\/30{background-color:rgba(0,0,0,0.3)}.bg-black\/35{background-color:rgba(0,0,0,0.35)}.bg-black\/40{background-color:rgba(0,0,0,0.4)}.bg-black\/45{background-color:rgba(0,0,0,0.45)}.bg-black\/50{background-color:rgba(0,0,0,0.5)}.bg-black\/55{background-color:rgba(0,0,0,0.55)}.bg-black\/60{background-color:rgba(0,0,0,0.6)}.bg-emerald-400{background-color:rgb(52 211 153)}.bg-emerald-400\/20{background-color:rgba(52,211,153,0.2)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-from),var(--tw-gradient-to,transparent))}.bg-orange-300{background-color:rgb(253 186 116)}.bg-rose-400\/20{background-color:rgba(251,113,133,0.2)}.bg-sky-300{background-color:rgb(125 211 252)}.bg-white\/10{background-color:rgba(255,255,255,0.1)}.bg-white\/25{background-color:rgba(255,255,255,0.25)}.bg-white\/5{background-color:rgba(255,255,255,0.05)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.fixed{position:fixed}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-normal{font-weight:400}.from-\[\#233322\]\/95{--tw-gradient-from:rgba(35,51,34,0.95)}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.h-\[104px\]{height:104px}.h-\[42px\]{height:42px}.h-\[48px\]{height:48px}.h-\[50px\]{height:50px}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-7{height:1.75rem}.h-full{height:100%}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-around{justify-content:space-around}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.list-disc{list-style-type:disc}.max-h-\[calc\(100\%-16px\)\]{max-height:calc(100% - 16px)}.max-w-\[348px\]{max-width:348px}.max-w-\[74\%\]{max-width:74%}.max-w-\[calc\(100\%-16px\)\]{max-width:calc(100% - 16px)}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.min-h-\[26px\]{min-height:26px}.min-w-0{min-width:0px}.opacity-60{opacity:0.6}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.relative{position:relative}.ring-1{box-shadow:0 0 0 1px var(--tw-ring-color,#fcd34d)}.ring-amber-300{--tw-ring-color:#fcd34d}.rounded-\[6px\]{border-radius:6px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded{border-radius:0.25rem}.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,0.25)}.shadow-inner{box-shadow:inset 0 2px 4px 0 rgba(0,0,0,0.05)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)}.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1)}.shrink-0{flex-shrink:0}.tabular-nums{font-variant-numeric:tabular-nums}.text-\[\#0b1624\]{color:#0b1624}.text-\[\#0c1624\]{color:#0c1624}.text-\[\#1b120c\]{color:#1b120c}.text-\[\#1b1224\]{color:#1b1224}.text-\[\#1b160d\]{color:#1b160d}.text-\[\#9b917c\]{color:#9b917c}.text-\[\#a89d85\]{color:#a89d85}.text-\[\#b7ac93\]{color:#b7ac93}.text-\[\#b9ae95\]{color:#b9ae95}.text-\[\#bdb196\]{color:#bdb196}.text-\[\#bfb499\]{color:#bfb499}.text-\[\#c7bca1\]{color:#c7bca1}.text-\[\#c7bda4\]{color:#c7bda4}.text-\[\#d6cbb2\]{color:#d6cbb2}.text-\[\#e2d8c0\]{color:#e2d8c0}.text-\[\#e8d9a8\]{color:#e8d9a8}.text-\[\#e8dfcb\]{color:#e8dfcb}.text-\[\#e8e0cc\]{color:#e8e0cc}.text-\[\#ece4d0\]{color:#ece4d0}.text-\[\#f2ead7\]{color:#f2ead7}.text-\[\#f4ead5\]{color:#f4ead5}.text-\[\#f5eedc\]{color:#f5eedc}.text-\[\#fff6db\]{color:#fff6db}.text-\[\#fff8df\]{color:#fff8df}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[7px\]{font-size:7px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-\[var\(--foreground\)\]{color:var(--foreground,#f2ede2)}.text-amber-100{color:rgb(254 243 199)}.text-amber-100\/90{color:rgba(254,243,199,0.9)}.text-amber-200{color:rgb(253 230 138)}.text-amber-200\/80{color:rgba(253,230,138,0.8)}.text-amber-200\/90{color:rgba(253,230,138,0.9)}.text-amber-300{color:rgb(252 211 77)}.text-amber-300\/80{color:rgba(252,211,77,0.8)}.text-amber-300\/90{color:rgba(252,211,77,0.9)}.text-base{font-size:1rem;line-height:1.5rem}.text-center{text-align:center}.text-emerald-200{color:rgb(167 243 208)}.text-emerald-300{color:rgb(110 231 183)}.text-left{text-align:left}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-purple-200{color:rgb(233 213 255)}.text-right{text-align:right}.text-rose-200{color:rgb(254 205 211)}.text-sky-200{color:rgb(186 230 253)}.text-sky-300{color:rgb(125 211 252)}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.to-\[\#101c16\]\/95{--tw-gradient-to:rgba(16,28,22,0.95)}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uppercase{text-transform:uppercase}.w-\[82px\]{width:82px}.w-\[calc\(100\%-16px\)\]{width:calc(100% - 16px)}.w-\[calc\(100\%-24px\)\]{width:calc(100% - 24px)}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-72{width:18rem}.w-9{width:2.25rem}.w-full{width:100%}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.-space-x-4>:not([hidden])~:not([hidden]){margin-left:-1rem}.space-y-0\.5>:not([hidden])~:not([hidden]){margin-top:0.125rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}.space-y-3\.5>:not([hidden])~:not([hidden]){margin-top:0.875rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}.hidden{display:none}.first\:ml-auto:first-child{margin-left:auto}.focus\:border-amber-300:focus{border-color:rgb(252 211 77)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.hover\:bg-white\/5:hover{background-color:rgba(255,255,255,0.05)}.hover\:border-amber-200\/40:hover{border-color:rgba(253,230,138,0.4)}.hover\:border-amber-200\/50:hover{border-color:rgba(253,230,138,0.5)}.hover\:border-amber-200\/60:hover{border-color:rgba(253,230,138,0.6)}.hover\:text-amber-200:hover{color:rgb(253 230 138)}.last\:mr-auto:last-child{margin-right:auto}@media (min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
@@ -484,10 +517,17 @@
         </div>
       </section>
 
-      <!-- Floating Milestone / Unlock Celebration Toast -->
-      <div id="unlock-toast" class="hidden pointer-events-none fixed left-1/2 z-50 px-3.5 py-2 rounded-lg border-2 border-amber-300/85 bg-[#121e18]/95 shadow-2xl text-center max-w-[320px] w-[calc(100%-28px)]" style="top: calc(56px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);">
-        <div id="unlock-toast-title" class="text-xs font-bold uppercase tracking-wider text-amber-300"></div>
-        <div id="unlock-toast-sub" class="text-[11px] text-[#f2ead7] mt-0.5 leading-snug"></div>
+      <!-- Floating Milestone / Challenge Celebration Banner -->
+      <div id="unlock-toast" class="hidden pointer-events-auto cursor-pointer fixed left-1/2 z-50 unlock-toast-card overflow-hidden px-3 py-2.5 rounded-lg border-2 border-amber-300 max-w-[348px] w-[calc(100%-24px)]" style="top: calc(54px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);">
+        <div class="unlock-toast-shimmer"></div>
+        <div class="relative z-10 flex items-center gap-2.5 text-left">
+          <div id="unlock-toast-thumb" class="shrink-0 w-9 h-12 rounded border border-amber-200/70 bg-black/45 flex items-center justify-center text-lg shadow">🏆</div>
+          <div class="flex-1 min-w-0">
+            <div id="unlock-toast-kicker" class="text-[9px] font-bold uppercase tracking-widest text-amber-300 leading-tight">🏆 CHALLENGE COMPLETE!</div>
+            <div id="unlock-toast-title" class="text-xs font-bold text-[#fff8df] leading-snug mt-0.5"></div>
+            <div id="unlock-toast-sub" class="text-[11px] text-amber-100/90 leading-snug mt-0.5"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Top-right compact stats pill only (status banner moved below table above buttons!) -->
@@ -501,6 +541,7 @@
           <div id="overlay-title" class="text-base font-bold tracking-wider uppercase text-amber-300"></div>
           <div id="overlay-body" class="text-xs leading-relaxed text-[#e8e0cc] whitespace-pre-line"></div>
           <div id="overlay-scores" class="hidden text-xs tabular-nums grid grid-cols-2 gap-1.5 pt-1"></div>
+          <div id="overlay-unlocks" class="hidden space-y-1.5 pt-1 text-left"></div>
           <div class="flex flex-col gap-2">
             <button id="overlay-btn" class="pixel-btn active w-full py-2 rounded text-xs font-bold tracking-wider uppercase">Play Again</button>
             <button id="overlay-btn2" class="hidden pixel-btn w-full py-2 rounded text-xs font-bold tracking-wider uppercase"></button>
@@ -1438,8 +1479,9 @@
 
     // Central Stats, Challenges & Unlock Recording API!
     const LOWER_SCORE_IS_BETTER = new Set(["hearts", "flippy"]);
-    function queueUnlockToast(title, sub) {
-      if (typeof showUnlockToast === "function") showUnlockToast(title, sub);
+    let pendingOverlayUnlocks = [];
+    function queueUnlockToast(title, sub, opts = {}) {
+      if (typeof showUnlockToast === "function") showUnlockToast(title, sub, opts);
     }
 
     function awardChallenge(challengeId) {
@@ -1452,9 +1494,18 @@
       if (def && !storeState.newUnlocks.includes(def.id)) {
         storeState.newUnlocks.push(def.id);
       }
+      pendingOverlayUnlocks.push({
+        kind: "challenge",
+        kicker: `🏆 ${ch.diff.toUpperCase()} CHALLENGE COMPLETE!`,
+        title: `${gName}: ${ch.title}`,
+        sub: def ? `Unlocked "${def.name}" Card Back!` : ch.desc,
+        backId: def ? def.id : null
+      });
+      if (typeof renderOverlayUnlocks === "function") renderOverlayUnlocks();
       queueUnlockToast(
-        `★ CHALLENGE COMPLETE!`,
-        `${gName} (${ch.diff}: ${ch.title})${def ? ` · Unlocked ${def.name}!` : ""}`
+        `${gName}: ${ch.title}`,
+        def ? `Unlocked "${def.name}" Card Back!` : ch.desc,
+        { kicker: `🏆 ${ch.diff.toUpperCase()} CHALLENGE COMPLETE!`, backId: def ? def.id : null, kind: "challenge", duration: 5400 }
       );
       savePrefs();
       return true;
@@ -1471,7 +1522,7 @@
         if (pl.wins > 0 && prevWon < pl.wins && st.won >= pl.wins) {
           const tag = `${gameId}:${pl.id}`;
           if (!storeState.newUnlocks.includes(tag)) storeState.newUnlocks.push(tag);
-          queueUnlockToast(`${pl.badge} ${pl.label.toUpperCase()} PLATING UNLOCKED!`, `${gName} (${pl.wins} Wins) · Sparkling ${pl.label} Backs!`);
+          queueUnlockToast(`${gName} (${pl.wins} Wins)`, `Sparkling ${pl.label} Backs Unlocked!`, { kicker: `${pl.badge} ${pl.label.toUpperCase()} PLATING UNLOCKED!`, kind: "milestone", duration: 4800 });
         }
       }
 
@@ -1482,7 +1533,7 @@
           if (def.game === "all" && prevTotalPlayed < def.reqPlayed && curTotals.played >= def.reqPlayed) {
             if (!storeState.newUnlocks.includes(def.id)) storeState.newUnlocks.push(def.id);
             const animNote = def.animated ? " · Animated Prestige!" : "";
-            queueUnlockToast(`✦ CARD BACK UNLOCKED!`, `All Games (${def.reqPlayed.toLocaleString()} Played) · ${def.name}${animNote}`);
+            queueUnlockToast(`${def.name}${animNote}`, `All Games (${def.reqPlayed.toLocaleString()} Played) Reward`, { kicker: "✦ CARD BACK UNLOCKED!", backId: def.id, kind: "milestone", duration: 4800 });
           }
         }
         for (const pl of WIN_MILESTONES) {
@@ -1491,7 +1542,7 @@
           if (prevTotalWon < reqW && curTotals.won >= reqW) {
             const tag = `all:${pl.id}`;
             if (!storeState.newUnlocks.includes(tag)) storeState.newUnlocks.push(tag);
-            queueUnlockToast(`${pl.badge} ${pl.label.toUpperCase()} PLATING UNLOCKED!`, `All Games (${reqW} Wins) · Sparkling ${pl.label} Career Backs!`);
+            queueUnlockToast(`All Games (${reqW} Wins)`, `Sparkling ${pl.label} Career Backs!`, { kicker: `${pl.badge} ${pl.label.toUpperCase()} PLATING UNLOCKED!`, kind: "milestone", duration: 4800 });
           }
         }
       }
@@ -2064,6 +2115,16 @@
         chord.forEach((f, i) => {
           this._tone(f, 0.22, 0.11, "triangle", (i / 6 - 0.5) * 0.7, f * 1.01, i * 0.085);
           this._burst(this.pinkBuf, 0.03, 2500 + i * 220, 2.2, 0.09, "bandpass", (i / 6 - 0.5) * 0.8, 4200, i * 0.085);
+        });
+      }
+
+      challengeFanfare() {
+        // Bright sparkling golden achievement arpeggio (distinct from regular win jingle!)
+        const notes = [587.3, 784.0, 987.8, 1174.7, 1568.0];
+        notes.forEach((f, i) => {
+          const pan = (i / 4 - 0.5) * 0.8;
+          this._tone(f, 0.28, 0.13, "triangle", pan, f * 1.005, i * 0.068);
+          this._tone(f * 2, 0.18, 0.055, "sine", -pan * 0.6, f * 2.01, i * 0.068 + 0.015);
         });
       }
 
@@ -8314,6 +8375,7 @@
         if (c.dragging) {
           c.flight = null;
           c.springFlick = null;
+          c.throwSpin = null;
           c.vx = 0; c.vy = 0; c.vrot = 0;
           c.x += (c.tx - c.x) * dragLerp;
           c.y += (c.ty - c.y) * dragLerp;
@@ -8322,6 +8384,7 @@
           c.rot += (c.trot - c.rot) * dragRotLerp;
         } else if (c.flight) {
           c.springFlick = null;
+          c.throwSpin = null;
           const fl = c.flight;
           fl.t += dt;
           if (fl.t < 0) {
@@ -8415,14 +8478,24 @@
           if (c.y < mY) { c.y = mY; c.vy = Math.abs(c.vy) * 0.35; sf.overshot = true; sf.snapping = true; }
           else if (c.y > viewH - mY) { c.y = viewH - mY; c.vy = -Math.abs(c.vy) * 0.35; sf.overshot = true; sf.snapping = true; }
 
-          // Full 3-spin thrown-card rotation for non-stacked flicks, or spring rotational whip for stacked cards
+          // Clear any queued throwSpin when physics/flight/freeMode takes over
+          c.throwSpin = null;
+          // Momentum-matched flick spin coupled tightly to positional touchdown (never spins in place after landing!)
           let ndr = 0, nvr = 0;
+          const errSq = (c.x - c.tx) * (c.x - c.tx) + (c.y - c.ty) * (c.y - c.ty);
+          const spdSq = c.vx * c.vx + c.vy * c.vy;
           if (sf.throwTurns) {
-            const rawS = Math.min(1, sf.t / Math.max(0.14, sf.spinDur || 0.48));
-            const uS = 1 - Math.pow(1 - rawS, 2.55);
+            const distNow = Math.sqrt(errSq);
+            const spdNow = Math.sqrt(spdSq);
+            let stepProg = dt / Math.max(0.14, sf.spinDur || 0.30);
+            if ((sf.snapping || spdNow < 320) && distNow < cardW * 0.45) {
+              stepProg = Math.max(stepProg, dt * 8.5);
+            }
+            sf.spinProg = Math.min(1, (sf.spinProg || 0) + stepProg);
+            const uS = 1 - Math.pow(1 - sf.spinProg, 2.35);
             c.rot = c.trot + sf.throwTurns * uS;
             c.vrot = 0;
-            if (rawS >= 1) {
+            if (sf.spinProg >= 1 || (sf.t > 0.09 && errSq < 5.0 && spdSq < 1800)) {
               c.rot = c.trot;
               sf.throwTurns = 0;
             }
@@ -8435,12 +8508,10 @@
           }
 
           // Dynamic airborne lift proportional to flight speed
-          const spdSq = c.vx * c.vx + c.vy * c.vy;
           const flightLift = Math.min(1.25, Math.sqrt(spdSq) / 1050);
           c.lift += (Math.max(c.tlift || 0, flightLift) - c.lift) * liftFlickLerp;
 
-          const errSq = (c.x - c.tx) * (c.x - c.tx) + (c.y - c.ty) * (c.y - c.ty);
-          if ((!sf.throwTurns && sf.t > 0.08 && errSq < 2.25 && spdSq < 900 && Math.abs(ndr) < 0.015 && Math.abs(nvr) < 0.14) || sf.t > 1.15) {
+          if ((sf.t > 0.08 && errSq < 2.25 && spdSq < 900 && !sf.throwTurns && Math.abs(ndr) < 0.015 && Math.abs(nvr) < 0.14) || sf.t > 1.05) {
             c.x = c.tx;
             c.y = c.ty;
             c.rot = c.trot;
@@ -8454,11 +8525,14 @@
           c.y += (c.ty - c.y) * kk;
           if (c.throwSpin) {
             const ts = c.throwSpin;
-            ts.t += dt;
+            const remDist = Math.hypot(c.tx - c.x, c.ty - c.y);
+            // Smoothly accelerate final upright lock if the card has already reached its target slot!
+            const stepDt = (remDist < 4.0 && ts.t > 0.10) ? dt * 3.8 : dt;
+            ts.t += stepDt;
             const raw = Math.min(1, ts.t / Math.max(0.12, ts.dur));
-            const u = 1 - Math.pow(1 - raw, 2.55);
+            const u = 1 - Math.pow(1 - raw, 2.65);
             c.rot = c.trot + ts.amp * u;
-            if (raw >= 1) {
+            if (raw >= 1 || (remDist < 1.2 && ts.t > 0.14)) {
               c.rot = c.trot;
               c.throwSpin = null;
             }
@@ -8487,16 +8561,20 @@
       }
     }
 
-    // Playful thrown-card 3-spin mid-air rotation that snaps upright on landing (excluded from stacked tableau solitaire games!)
+    // Crisp thrown-card mid-air deal spin matched to travel distance and touchdown (excluded from stacked tableau solitaire!)
     const STACKED_COLUMN_MODES = new Set(["klondike", "spider", "freecell"]);
     function addThrowSpin(card, dirHint = 0, strength = 1, force = false) {
       if (!card) return;
       if (!force && activeGame && STACKED_COLUMN_MODES.has(activeGame.id)) return;
       const dx = (card.tx || 0) - (card.x || 0);
+      const dy = (card.ty || 0) - (card.y || 0);
+      const dist = Math.hypot(dx, dy);
+      if (dist < 18 && !force) return;
       const sign = dirHint !== 0 ? Math.sign(dirHint) : (Math.abs(dx) > 8 ? Math.sign(dx) : ((card.uid & 1) ? 1 : -1));
-      const fullSpins = Math.max(2, Math.round(3 * Math.max(0.65, Math.min(1.25, strength))));
-      const amp = sign * Math.PI * 2 * fullSpins;
-      card.throwSpin = { t: 0, dur: 0.46, amp };
+      const baseSpins = dist < (cardW || 56) * 1.35 ? 1 : 2;
+      const fullSpins = Math.max(1, Math.min(3, Math.round(baseSpins * Math.max(0.75, Math.min(1.25, strength)))));
+      const dur = Math.max(0.24, Math.min(0.38, 0.22 + dist / 1550));
+      card.throwSpin = { t: 0, dur, amp: sign * Math.PI * 2 * fullSpins };
     }
 
     // Reusable riffle-shuffle visual animation shared across Hold'em, Hearts, Klondike & Nertz
@@ -8740,8 +8818,8 @@
           const tuy = dy / dist;
           let spd = Math.hypot(lvx, lvy);
           if (spd < minLaunch * stackDecay) spd = minLaunch * stackDecay;
-          const fux = vel.speed > 0.001 ? vel.ux : tux;
-          const fuy = vel.speed > 0.001 ? vel.uy : tuy;
+          const fux = (vel.speed > 0.001 && Number.isFinite(vel.ux)) ? vel.ux : (vel.speed > 0.001 ? (vel.vx || 0) / vel.speed : tux);
+          const fuy = (vel.speed > 0.001 && Number.isFinite(vel.uy)) ? vel.uy : (vel.speed > 0.001 ? (vel.vy || 0) / vel.speed : tuy);
           let bx = fux * 0.58 + tux * 0.42;
           let by = fuy * 0.58 + tuy * 0.42;
           const bLen = Math.hypot(bx, by) || 1;
@@ -8759,10 +8837,20 @@
         c.vx = lvx;
         c.vy = lvy;
         const cross = dx * lvy - dy * lvx;
-        const whipSign = cross !== 0 ? Math.sign(cross) : (lvx !== 0 ? Math.sign(lvx) : 1);
+        const whipSign = (Number.isFinite(cross) && cross !== 0) ? Math.sign(cross) : ((Number.isFinite(lvx) && lvx !== 0) ? Math.sign(lvx) : 1);
+        c.throwSpin = null;
+        c.flight = null;
         const isStackedGame = !!(activeGame && STACKED_COLUMN_MODES.has(activeGame.id));
         const wantThrowSpin = !opts.noSpin && !isStackedGame && list.length === 1 && !isMiss;
-        if (wantThrowSpin) {
+        const flickSpd = Math.hypot(vel.vx || 0, vel.vy || 0);
+        const travelDist = Math.hypot(dx, dy);
+        // Momentum-matched flick spins: gentle drops get subtle tilt (0), crisp flicks get 1, fast get 2, power flicks get 3!
+        let flickSpins = 0;
+        if (wantThrowSpin && flickSpd >= 340) {
+          flickSpins = flickSpd >= 1180 ? 3 : (flickSpd >= 700 ? 2 : 1);
+        }
+        const spinDur = Math.max(0.19, Math.min(0.36, 0.16 + travelDist / 1450));
+        if (flickSpins > 0) {
           c.vrot = 0;
         } else {
           c.vrot = Math.max(-3.0, Math.min(3.0, lvx * 0.0014 + whipSign * (0.36 + p * 0.95)));
@@ -8777,8 +8865,9 @@
           snapping: false,
           t: 0,
           flipSlow,
-          throwTurns: wantThrowSpin ? (whipSign * Math.PI * 2 * 3) : 0,
-          spinDur: 0.48
+          throwTurns: flickSpins > 0 ? (whipSign * Math.PI * 2 * flickSpins) : 0,
+          spinDur,
+          spinProg: 0
         };
       }
     }
@@ -14615,7 +14704,7 @@
         return settings.manualDeal && this.dealer === 0 && (this.phase === "deal" || this.phase === "dealBoard") && this.dealQueue.length > 0;
       }
 
-      executeNextDeal() {
+      executeNextDeal(skipSpin = false) {
         const task = this.dealQueue.shift();
         if (!task || !this.deck.length) return;
         const c = this.deck.pop();
@@ -14644,7 +14733,7 @@
           spawnDust(sl.x, sl.y, 5);
         }
         this.layoutCards();
-        addThrowSpin(c, 0, 0.95);
+        if (!skipSpin) addThrowSpin(c, 0, 1);
 
         if (this.dealQueue.length === 0) {
           this.onDealComplete();
@@ -15397,7 +15486,7 @@
         const aimedFlick = deckFlick.isAimedAt(tgt.x, tgt.y, { minSpeed: 165, minDot: 0.22 });
         deckFlick.clear();
         if (dist < cardW * 1.9 || aimedFlick) {
-          this.executeNextDeal();
+          this.executeNextDeal(true);
           if (vel.speed >= 200) launchSpringFlick(c, vel);
         } else {
           sfx.invalid(c.x);
@@ -20859,7 +20948,7 @@
           c.selected = false;
           c.highlight = null;
           this.hands[seat].push(c);
-          this.launchCardFlight(c, dp.x, dp.y, { dur: 0.44, delay: drawn * 0.055, lift: 0.95, throwTurns: ((c.uid & 1) ? 1 : -1) * Math.PI * 2 * 3 });
+          this.launchCardFlight(c, dp.x, dp.y, { dur: 0.30, delay: drawn * 0.05, lift: 0.9 });
           sfx.deal(this.layoutInfo.seats[seat].handAnchor.x, drawn);
           drawn++;
         }
@@ -23100,7 +23189,7 @@
           c.tdim = 0;
           this.room[slot] = c;
           if (!(flickVel && flickVel.speed >= 200)) {
-            this.launchCardFlight(c, dp.x, dp.y, { dur: 0.46, arcY: -22, lift: 1.18, throwTurns: Math.PI * 2 * 3 });
+            this.launchCardFlight(c, dp.x, dp.y, { dur: 0.36, arcY: -20, lift: 1.15, throwTurns: Math.PI * 2 * 2 });
           }
           sfx.deal(this.layoutInfo.roomSlots[slot].x, slot);
           haptic(4);
@@ -25245,13 +25334,13 @@
           title: "3 · Riffle, Fan & Flip All",
           body: () => "Use the action buttons along the bottom bar to perform an animated Riffle Shuffle, Fan the deck into a sweeping arc, or Flip All cards face-up/face-down at once.",
           pos: "top",
-          getRegion: () => ({ boxes: [{ x: 10, y: viewH - 36, w: viewW - 20, h: 30 }] })
+          highlightActionBar: true
         },
         {
           title: "4 · Explode, Gather & Hidden Secrets",
           body: () => "Tap Explode to launch every card into a chaotic blast, then Gather to scoop them cleanly back together. Rumor has it Sandbox hides secret unlocks for curious tinkerers...",
           pos: "top",
-          getRegion: () => ({ boxes: [{ x: 10, y: viewH - 36, w: viewW - 20, h: 30 }] })
+          highlightActionBar: true
         },
         {
           title: "5 · Settings, Jokers & Rules",
@@ -25307,7 +25396,7 @@
           title: "5 · Undo, Hint & Auto Complete",
           body: () => "Stuck? Tap Hint on the bottom bar for a clear visual arrow, or Undo to rewind moves. Once every face-down card is revealed, an Auto Complete button appears to zip everything home!",
           pos: "top",
-          getRegion: () => ({ boxes: [{ x: 10, y: viewH - 36, w: viewW - 20, h: 30 }] })
+          highlightActionBar: true
         },
         {
           title: "6 · Status Pill, Rules & Walkthrough",
@@ -25363,7 +25452,7 @@
           title: "5 · Tap-to-Move, Undo & Hints",
           body: () => "Tap a single card or ordered stack to smart-move it automatically, or drag/flick precisely. Check the bottom bar for Undo, Hint (with visual arrows), and Auto Complete!",
           pos: "top",
-          getRegion: () => ({ boxes: [{ x: 10, y: viewH - 36, w: viewW - 20, h: 30 }] })
+          highlightActionBar: true
         },
         {
           title: "6 · Rules & Walkthrough Anytime",
@@ -25419,7 +25508,7 @@
           title: "5 · Quick Stack Tap, Undo & Hint",
           body: () => "Tap the bottom of a same-suit run to auto-move the whole run to the strongest match! Use Deal Row, Undo, and visual Hints on the bottom bar whenever you need a hand.",
           pos: "top",
-          getRegion: () => ({ boxes: [{ x: 10, y: viewH - 36, w: viewW - 20, h: 30 }] })
+          highlightActionBar: true
         },
         {
           title: "6 · Suit Difficulty, Rules & Guide",
@@ -25483,6 +25572,7 @@
           title: "6 · Stock Passes, Hints & Rules",
           body: () => "Watch your Pass count (`P1/3`) and Timer in the top-right pill, and use Undo or visual Hints below. Open Settings anytime to pick 1 / 3 / ∞ Stock Passes, read Rules, or replay this Walkthrough!",
           pos: "bottom",
+          highlightActionBar: true,
           getRegion: () => ({ boxes: [{ x: Math.max(8, viewW - 140), y: 4, w: 132, h: 30 }] })
         }
       ],
@@ -25540,6 +25630,7 @@
           title: "6 · Dungeon Deck, Discard & Fleeing",
           body: () => "Your Dungeon deck sits bottom-left (cards left to survive) and Discard sits bottom-right. Before touching any card in a Room, tap Flee Room below to send all 4 cards to the bottom of the deck — never twice in a row!",
           pos: "top",
+          highlightActionBar: true,
           getRegion: (g) => {
             if (!g || !g.layoutInfo || !g.layoutInfo.deckPos || !g.layoutInfo.discardPos) return null;
             const L = g.layoutInfo;
@@ -25652,7 +25743,7 @@
           title: "4 · Betting Actions & Raise Slider",
           body: () => "On your turn, use the bottom bar to Fold, Check/Call, Raise (opens a crisp slider with quick pot-sized presets!), or shove All-In!",
           pos: "top",
-          getRegion: () => ({ boxes: [{ x: 10, y: viewH - 38, w: viewW - 20, h: 32 }] })
+          highlightActionBar: true
         },
         {
           title: "5 · Reading Rivals & Thinking Bars",
@@ -25785,7 +25876,7 @@
           title: "6 · Knocking to End the Round",
           body: () => "Confident you have the lowest grid? Tap Knock on your turn! Your grid locks safe and everyone else gets 1 final turn. Careful: if someone ties or beats your score, you take a +13 Knock penalty!",
           pos: "top",
-          getRegion: () => ({ boxes: [{ x: 10, y: viewH - 36, w: viewW - 20, h: 30 }] })
+          highlightActionBar: true
         },
         {
           title: "7 · AI Speed, AI Memory & Rules",
@@ -25915,11 +26006,13 @@
       if (!coachWrap) return;
       if (!coachState || appView !== "game" || !activeGame || activeGame.id !== coachState.mode) {
         coachWrap.classList.add("hidden");
+        if (actionBar) actionBar.classList.remove("coach-action-highlight");
         return;
       }
       const steps = COACH_TIPS[coachState.mode];
       if (!steps || !steps[coachState.step]) {
         coachWrap.classList.add("hidden");
+        if (actionBar) actionBar.classList.remove("coach-action-highlight");
         return;
       }
       const st = steps[coachState.step];
@@ -25930,6 +26023,11 @@
       coachNextBtn.textContent = isLast ? "Let's Play!" : "Next →";
       if (coachPrevBtn) {
         coachPrevBtn.classList.toggle("hidden", coachState.step <= 0);
+      }
+
+      // Highlight real bottom #action-bar BELOW #status-bar whenever step explains bottom buttons!
+      if (actionBar) {
+        actionBar.classList.toggle("coach-action-highlight", !!st.highlightActionBar);
       }
 
       // Step indicator dots
@@ -25977,6 +26075,7 @@
       }
       coachState = null;
       if (coachWrap) coachWrap.classList.add("hidden");
+      if (actionBar) actionBar.classList.remove("coach-action-highlight");
     }
 
     function stepCoachBack() {
@@ -26108,11 +26207,47 @@
       }
     }
 
+    const overlayUnlocks = document.getElementById("overlay-unlocks");
+    function renderOverlayUnlocks() {
+      if (!overlayUnlocks) return;
+      overlayUnlocks.innerHTML = "";
+      if (!pendingOverlayUnlocks || !pendingOverlayUnlocks.length) {
+        overlayUnlocks.classList.add("hidden");
+        return;
+      }
+      pendingOverlayUnlocks.forEach(u => {
+        const card = document.createElement("div");
+        card.className = "rounded-md border border-amber-300/75 bg-amber-950/60 px-2.5 py-2 flex items-center gap-2 shadow";
+        const thumb = document.createElement("div");
+        thumb.className = "shrink-0 w-7 h-10 rounded border border-amber-200/70 bg-black/40 flex items-center justify-center text-sm";
+        if (u.backId && typeof makeBackCanvas === "function") {
+          const cv = makeBackCanvas(u.backId, 26, 36, false);
+          cv.className = "pixel-art block rounded-sm";
+          thumb.innerHTML = "";
+          thumb.appendChild(cv);
+        } else {
+          thumb.textContent = "🏆";
+        }
+        const txt = document.createElement("div");
+        txt.className = "flex-1 min-w-0";
+        txt.innerHTML = `
+          <div class="text-[9px] font-bold uppercase tracking-wider text-amber-300 leading-tight">${u.kicker || "🏆 CHALLENGE COMPLETE!"}</div>
+          <div class="text-[11px] font-bold text-[#fff8df] leading-tight truncate">${u.title || ""}</div>
+          <div class="text-[10px] text-amber-100/90 leading-tight truncate">${u.sub || ""}</div>
+        `;
+        card.appendChild(thumb);
+        card.appendChild(txt);
+        overlayUnlocks.appendChild(card);
+      });
+      overlayUnlocks.classList.remove("hidden");
+    }
+
     function showOverlay(title, body, scoresArr, btnText, onBtn, btn2Text = null, onBtn2 = null) {
       hideCoach(false);
       overlayTitle.textContent = title;
       overlayBody.textContent = body;
       renderOverlayScores(scoresArr);
+      renderOverlayUnlocks();
       overlayBtn.textContent = btnText;
       overlayAction = onBtn;
       if (overlayBtn2) {
@@ -26134,6 +26269,11 @@
       overlayBanner.classList.add("hidden");
       overlayMinimized = false;
       overlayScoresData = null;
+      pendingOverlayUnlocks = [];
+      if (overlayUnlocks) {
+        overlayUnlocks.innerHTML = "";
+        overlayUnlocks.classList.add("hidden");
+      }
       if (overlayRestoreWrap) overlayRestoreWrap.classList.add("hidden");
       overlayAction = null;
       overlayAction2 = null;
@@ -26666,8 +26806,19 @@
     const storeContent = document.getElementById("store-content");
     const adBannerSlot = document.getElementById("ad-banner-slot");
     const unlockToast = document.getElementById("unlock-toast");
+    const unlockToastThumb = document.getElementById("unlock-toast-thumb");
+    const unlockToastKicker = document.getElementById("unlock-toast-kicker");
     const unlockToastTitle = document.getElementById("unlock-toast-title");
     const unlockToastSub = document.getElementById("unlock-toast-sub");
+    if (unlockToast) {
+      unlockToast.addEventListener("click", () => {
+        if (unlockToastTimer) {
+          clearTimeout(unlockToastTimer);
+          unlockToastTimer = null;
+        }
+        showNextUnlockToast();
+      });
+    }
     const btnBack = document.getElementById("btn-back");
     const brandMark = document.getElementById("brand-mark");
     const headerTitle = document.getElementById("header-title");
@@ -26708,24 +26859,68 @@
         return;
       }
       const next = unlockToastQueue.shift();
-      if (unlockToastTitle) unlockToastTitle.textContent = next.title;
-      if (unlockToastSub) unlockToastSub.textContent = next.sub;
+      if (unlockToastKicker) {
+        unlockToastKicker.textContent = next.kicker || "🏆 CHALLENGE COMPLETE!";
+      }
+      if (unlockToastTitle) unlockToastTitle.textContent = next.title || "";
+      if (unlockToastSub) unlockToastSub.textContent = next.sub || "";
+      if (unlockToastThumb) {
+        unlockToastThumb.innerHTML = "";
+        if (next.backId && typeof makeBackCanvas === "function") {
+          const cv = makeBackCanvas(next.backId, 34, 46, false);
+          cv.className = "pixel-art block rounded-sm";
+          unlockToastThumb.appendChild(cv);
+        } else {
+          unlockToastThumb.textContent = next.kind === "challenge" ? "🏆" : "✦";
+        }
+      }
       unlockToast.classList.remove("hidden");
       unlockToast.classList.remove("unlock-toast-anim");
       void unlockToast.offsetWidth;
       unlockToast.classList.add("unlock-toast-anim");
       if (!next.silent) {
-        try { sfx.win(); } catch (_) {}
-        haptic([10, 20, 14], 1.5);
+        try {
+          if (next.kind === "challenge" && typeof sfx.challengeFanfare === "function") sfx.challengeFanfare();
+          else sfx.win();
+        } catch (_) {}
+        haptic([12, 24, 16, 20, 22], 1.7);
+        // Golden starburst confetti across the top of the felt!
+        if (viewW > 0 && viewH > 0 && typeof spawnSpark === "function") {
+          spawnSpark(viewW * 0.28, Math.min(84, viewH * 0.16), 14, "#ffe478");
+          spawnSpark(viewW * 0.50, Math.min(72, viewH * 0.14), 18, "#fff8d6");
+          spawnSpark(viewW * 0.72, Math.min(84, viewH * 0.16), 14, "#f5a642");
+        }
       }
       if (unlockToastTimer) clearTimeout(unlockToastTimer);
       unlockToastTimer = setTimeout(() => {
         showNextUnlockToast();
-      }, next.duration || 3800);
+      }, next.duration || 5000);
     }
 
-    function showUnlockToast(title, sub, silent = false, duration = 3800) {
-      unlockToastQueue.push({ title, sub, silent, duration });
+    function showUnlockToast(title, sub, optsOrSilent = false, duration = 5000) {
+      let item;
+      if (optsOrSilent && typeof optsOrSilent === "object") {
+        item = {
+          title,
+          sub,
+          kicker: optsOrSilent.kicker || "🏆 UNLOCKED!",
+          backId: optsOrSilent.backId || null,
+          kind: optsOrSilent.kind || "milestone",
+          silent: !!optsOrSilent.silent,
+          duration: optsOrSilent.duration || 5000
+        };
+      } else {
+        item = {
+          title,
+          sub,
+          kicker: /CHALLENGE/i.test(String(title)) ? "🏆 CHALLENGE COMPLETE!" : "✦ UNLOCKED!",
+          backId: null,
+          kind: /CHALLENGE/i.test(String(title)) ? "challenge" : "milestone",
+          silent: !!optsOrSilent,
+          duration
+        };
+      }
+      unlockToastQueue.push(item);
       if (!unlockToastTimer) showNextUnlockToast();
     }
 
