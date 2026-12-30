@@ -13238,7 +13238,7 @@
         this.heartsBroken = false;
         this.heartsFX = null;
         this.aiTimer = 0;
-        this.aiTimerMax = 0.95;
+        this.aiTimerMax = 0.78;
         this.resolveTimer = 0;
         this.winnerSeat = 0;
         this.seatAnchors = [];
@@ -13420,7 +13420,7 @@
           }
         }
         this.leadSeat = this.turn;
-        this.aiTimerMax = 0.95;
+        this.aiTimerMax = 0.78;
         this.aiTimer = this.aiTimerMax;
         this.updateTurnStatus();
         updateCTA();
@@ -13698,11 +13698,11 @@
           this.phase = "resolve";
           const pts = this.trick.reduce((s, e) => s + heartsValue(e.card), 0);
           const bigTrick = pts >= 3 || this.trick.some(e => e.card.suit === 0 && e.card.rank === 12);
-          this.resolveTimer = bigTrick ? 1.75 : 1.45;
+          this.resolveTimer = bigTrick ? 1.50 : 1.18;
           setStatus(`${getSeatName(win.seat)} ${seatVerb(win.seat, "take", "takes")} the trick${pts ? ` (+${pts})` : ""}`);
         } else {
           this.turn = (this.turn + 1) % 4;
-          this.aiTimerMax = (brokeNow || isQS) ? 1.25 : 0.95;
+          this.aiTimerMax = (brokeNow || isQS) ? 1.05 : 0.78;
           this.aiTimer = this.aiTimerMax;
           if (this.turn === 0 || (!brokeNow && !isQS)) {
             this.updateTurnStatus();
@@ -13741,7 +13741,7 @@
           this.turn = w;
           this.leadSeat = w;
           this.phase = "play";
-          this.aiTimerMax = 1.00;
+          this.aiTimerMax = 0.82;
           this.aiTimer = this.aiTimerMax;
           this.layout();
           this.updateTurnStatus();
@@ -14993,7 +14993,7 @@
           this.advanceStreetOrShowdown();
           return;
         }
-        this.aiTimerMax = 1.35;
+        this.aiTimerMax = 1.25;
         this.aiTimer = this.aiTimerMax;
         this.updateStatus();
         refreshActionBar();
@@ -15355,14 +15355,14 @@
         // Enter a crisp readable pause so the player sees this exact move before anything else happens!
         const bigMove = (type === "raise" || this.allIn[seat]);
         this.phase = "pause";
-        this.pauseTimer = seat === 0 ? 0.65 : ((settled || bigMove) ? 1.45 : 1.25);
+        this.pauseTimer = seat === 0 ? 0.65 : ((settled || bigMove) ? 1.32 : 1.12);
         this.pendingNext = () => {
           if (settled || nextSeat === -1) {
             this.advanceStreetOrShowdown();
           } else {
             this.phase = "bet";
             this.turn = nextSeat;
-            this.aiTimerMax = 1.10 + Math.random() * 0.35;
+            this.aiTimerMax = 1.00 + Math.random() * 0.35;
             this.aiTimer = this.aiTimerMax;
             this.updateStatus();
             refreshActionBar();
@@ -18272,7 +18272,7 @@
         this.powerPick2 = null;
         this.flippedThisTurn = false;
         const spd = this.getAISpeedPreset();
-        this.aiTimerMax = (1.28 + Math.random() * 0.36) * spd.turnMul;
+        this.aiTimerMax = (1.12 + Math.random() * 0.32) * spd.turnMul;
         this.aiTimer = this.aiTimerMax;
         this.layout(false);
         this.updateStatus();
@@ -18300,7 +18300,7 @@
         const spd = this.getAISpeedPreset();
         // Brief readable beat after each turn (also gives a fair window to flip out matching discards!)
         this.turnSub = "aiPause";
-        this.pauseTimer = (this.turn === 0 ? 0.78 : 1.55) * Math.max(0.75, spd.turnMul);
+        this.pauseTimer = (this.turn === 0 ? 0.72 : 1.28) * Math.max(0.72, spd.turnMul);
         if (note) setStatus(note);
         this.pendingNext = () => this.beginTurn(nextSeat);
         this.layout(false);
@@ -18487,7 +18487,7 @@
         if (seat !== 0) {
           this.powerFX = {
             t: 0,
-            dur: 2.50,
+            dur: 2.30,
             actor: seat,
             kind: "takeDiscard",
             didSwap: false,
@@ -18502,7 +18502,7 @@
 
         this.endTurn(`${getSeatName(seat)} took ${pLbl} from Discard → discarded ${oLbl}${powNote}`);
         if (seat !== 0 && this.turnSub === "aiPause") {
-          this.pauseTimer = Math.max(this.pauseTimer, 2.10);
+          this.pauseTimer = Math.max(this.pauseTimer, 1.85);
         }
       }
 
@@ -18520,7 +18520,7 @@
         // Advance immediately (cannot draw, peek, or take another action on the knock turn!)
         const nextSeat = (this.turn + 1) % 4;
         this.turnSub = "aiPause";
-        this.pauseTimer = 1.65;
+        this.pauseTimer = 1.35;
         setStatus(`★ ${getSeatName(seat)} KNOCKED! Cards frozen — 1 final turn each! ★`);
         this.pendingNext = () => this.beginTurn(nextSeat);
         this.layout(false);
@@ -18639,14 +18639,14 @@
             pick.card.pulse = 1.0;
             sfx.hoverTick(this.getSlotPos(seat, pick.slot).x, 5);
             this.powerFX = {
-              t: 0, dur: 2.15, actor: seat, kind: "peek", didSwap: false, isHumanTarget: false,
+              t: 0, dur: 1.95, actor: seat, kind: "peek", didSwap: false, isHumanTarget: false,
               targets: [{ seat, slot: pick.slot, cardUid: pick.card.uid, tag: "PEEK" }],
               swapPair: null,
               headline: `👀 ${nameUp} PEEKED OWN CARD`,
               subline: `Used ${lbl} (Peek Own)`
             };
             this.endTurn(`${name} used ${lbl} to peek at one of their own cards`);
-            bumpPause(1.85);
+            bumpPause(1.55);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
           }
@@ -18662,7 +18662,7 @@
             const isHumanTarget = pick.seat === 0;
             sfx.hoverTick(this.getSlotPos(pick.seat, pick.slot).x, isHumanTarget ? 8 : 6);
             this.powerFX = {
-              t: 0, dur: isHumanTarget ? 2.60 : 2.25, actor: seat, kind: "peek", didSwap: false, isHumanTarget,
+              t: 0, dur: isHumanTarget ? 2.35 : 2.05, actor: seat, kind: "peek", didSwap: false, isHumanTarget,
               targets: [{ seat: pick.seat, slot: pick.slot, cardUid: pick.card.uid, tag: isHumanTarget ? "SEEN!" : "PEEK" }],
               swapPair: null,
               headline: isHumanTarget
@@ -18671,7 +18671,7 @@
               subline: `Used ${lbl} (Peek Foe)`
             };
             this.endTurn(`${name} used ${lbl} to peek at ${seatPoss(pick.seat)} card`);
-            bumpPause(isHumanTarget ? 2.20 : 1.90);
+            bumpPause(isHumanTarget ? 1.90 : 1.60);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
           }
@@ -18696,7 +18696,7 @@
             const isHumanTarget = (a.seat === 0 || b.seat === 0);
             this.swapGridLocations(a, b);
             this.powerFX = {
-              t: 0, dur: isHumanTarget ? 2.65 : 2.30, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
+              t: 0, dur: isHumanTarget ? 2.40 : 2.10, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
               targets: [
                 { seat: a.seat, slot: a.slot, tag: "SWAP" },
                 { seat: b.seat, slot: b.slot, tag: "SWAP" }
@@ -18708,7 +18708,7 @@
               subline: `Used ${lbl} (Blind Swap)`
             };
             this.endTurn(`${name} used ${lbl} (Blind Swap) with ${seatObj(b.seat)}!`);
-            bumpPause(isHumanTarget ? 2.25 : 1.90);
+            bumpPause(isHumanTarget ? 1.95 : 1.65);
           } else {
             const all = this.allEligibleTableSlots(-1);
             if (all.length >= 2) {
@@ -18716,7 +18716,7 @@
               const isHumanTarget = (a.seat === 0 || b.seat === 0);
               this.swapGridLocations(a, b);
               this.powerFX = {
-                t: 0, dur: 2.25, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
+                t: 0, dur: 2.05, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
                 targets: [
                   { seat: a.seat, slot: a.slot, tag: "SWAP" },
                   { seat: b.seat, slot: b.slot, tag: "SWAP" }
@@ -18726,7 +18726,7 @@
                 subline: `Used ${lbl} (Blind Swap)`
               };
               this.endTurn(`${name} used ${lbl} to swap two cards!`);
-              bumpPause(1.85);
+              bumpPause(1.60);
             } else {
               this.endTurn(`${name} discarded ${lbl}`);
             }
@@ -18749,7 +18749,7 @@
             if (flippyCardPoints(b.card) < flippyCardPoints(a.card)) {
               this.swapGridLocations(a, b);
               this.powerFX = {
-                t: 0, dur: isHumanTarget ? 2.75 : 2.40, actor: seat, kind: "informed", didSwap: true, isHumanTarget,
+                t: 0, dur: isHumanTarget ? 2.45 : 2.15, actor: seat, kind: "informed", didSwap: true, isHumanTarget,
                 targets: [
                   { seat: a.seat, slot: a.slot, tag: "SWAP" },
                   { seat: b.seat, slot: b.slot, tag: "SWAP" }
@@ -18761,12 +18761,12 @@
                 subline: `Used ${lbl} (Black King) · Cards swapped!`
               };
               this.endTurn(`${name} used ${lbl} (Black K) & swapped with ${seatObj(b.seat)}!`);
-              bumpPause(isHumanTarget ? 2.35 : 2.00);
+              bumpPause(isHumanTarget ? 2.00 : 1.70);
             } else {
               a.card.pulse = 0.8; b.card.pulse = 0.8;
               sfx.hoverTick(this.layoutInfo.cx, isHumanTarget ? 7 : 4);
               this.powerFX = {
-                t: 0, dur: isHumanTarget ? 2.75 : 2.40, actor: seat, kind: "informed", didSwap: false, isHumanTarget,
+                t: 0, dur: isHumanTarget ? 2.45 : 2.15, actor: seat, kind: "informed", didSwap: false, isHumanTarget,
                 targets: [
                   { seat: a.seat, slot: a.slot, cardUid: a.card.uid, tag: "PEEK" },
                   { seat: b.seat, slot: b.slot, cardUid: b.card.uid, tag: b.seat === 0 ? "SEEN!" : "PEEK" }
@@ -18778,7 +18778,7 @@
                 subline: `Used ${lbl} (Black King) · Left cards in place`
               };
               this.endTurn(`${name} used ${lbl} (Black K) to peek at 2 cards — no swap`);
-              bumpPause(isHumanTarget ? 2.35 : 2.00);
+              bumpPause(isHumanTarget ? 2.00 : 1.70);
             }
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
@@ -19183,7 +19183,7 @@
 
           // 4) Draw from Draw Pile!
           this.actionDraw(seat);
-          this.aiTimerMax = (1.05 + Math.random() * 0.30) * spd.turnMul;
+          this.aiTimerMax = (0.82 + Math.random() * 0.25) * spd.turnMul;
           this.aiTimer = this.aiTimerMax;
           return;
         }
@@ -19231,7 +19231,7 @@
 
       enterRoundReveal() {
         this.phase = "reveal";
-        this.revealTimer = 2.4;
+        this.revealTimer = 2.2;
         this.aiPendingFlip = null;
         this.pendingGift = null;
         this.wrongFlipReveal = null;
@@ -20536,10 +20536,10 @@
     }
 
     const PALACE_AI_CFG = {
-      strategist: { delay: 1.05, swapMistake: 0.00, blindGamble: 0.08, specialSave: 0.92, chaos: 0.04 },
-      balanced:   { delay: 1.00, swapMistake: 0.06, blindGamble: 0.16, specialSave: 0.80, chaos: 0.12 },
-      loose:      { delay: 0.88, swapMistake: 0.22, blindGamble: 0.34, specialSave: 0.55, chaos: 0.32 },
-      turtle:     { delay: 1.15, swapMistake: 0.04, blindGamble: 0.04, specialSave: 0.96, chaos: 0.02 }
+      strategist: { delay: 0.84, swapMistake: 0.00, blindGamble: 0.08, specialSave: 0.92, chaos: 0.04 },
+      balanced:   { delay: 0.80, swapMistake: 0.06, blindGamble: 0.16, specialSave: 0.80, chaos: 0.12 },
+      loose:      { delay: 0.68, swapMistake: 0.22, blindGamble: 0.34, specialSave: 0.55, chaos: 0.32 },
+      turtle:     { delay: 0.92, swapMistake: 0.04, blindGamble: 0.04, specialSave: 0.96, chaos: 0.02 }
     };
 
     class PalaceMode {
@@ -20563,7 +20563,7 @@
         this.pendingReveal = null; // { seat, card, source, slot, prevTop, wasTopJoker, t, dur }
         this.palaceFX = null; // { kind, headline, subline, color, bg, textHi, arcs, t, dur }
         this.aiTimer = 0;
-        this.aiTimerMax = 1.00;
+        this.aiTimerMax = 0.82;
         this.pauseTimer = 0;
         this.pendingNext = null;
         this.dragCard = null;
@@ -21288,7 +21288,7 @@
             reason,
             isTenBurn,
             t: 0,
-            dur: 0.72 + Math.min(0.14, (count - 1) * 0.045)
+            dur: 0.66 + Math.min(0.14, (count - 1) * 0.045)
           };
           setStatus(`${who} ${seatVerb(seat, "played", "played")} ${isTenBurn ? "10" : "4-of-a-kind"} — igniting pile!`);
           refreshActionBar();
@@ -21343,7 +21343,7 @@
           return;
         }
         const nextSeat = this.getNextActiveSeat(seat);
-        const nextDelay = seat === 0 ? (isSpecialOrStack ? 0.78 : 0.42) : (isSpecialOrStack ? 1.35 : 0.95);
+        const nextDelay = seat === 0 ? (isSpecialOrStack ? 0.62 : 0.36) : (isSpecialOrStack ? 1.05 : 0.68);
         this.scheduleNext(nextDelay, () => this.startTurn(nextSeat));
       }
 
@@ -21359,7 +21359,7 @@
           return;
         }
         this.layout(false);
-        this.scheduleNext(1.15, () => this.startTurn(seat));
+        this.scheduleNext(0.90, () => this.startTurn(seat));
       }
 
       burnDiscardPile(seat, headline) {
@@ -21440,7 +21440,7 @@
           "#ff7b7b", "rgba(52, 14, 18, 0.95)", "#ffd8d8", 1.75
         );
         const nextSeat = this.getNextActiveSeat(seat);
-        this.scheduleNext(1.15, () => this.startTurn(nextSeat));
+        this.scheduleNext(0.90, () => this.startTurn(nextSeat));
       }
 
       doDeckBlindFlip(seat) {
@@ -21464,7 +21464,7 @@
         this.pendingReveal = {
           seat, card, source: "deck", slot: -1,
           prevTop: topBefore, wasTopJoker,
-          t: 0, dur: 0.82
+          t: 0, dur: 0.72
         };
         this.layout(false);
         this.updateStatus();
@@ -21496,7 +21496,7 @@
         this.pendingReveal = {
           seat, card, source: "faceDown", slot,
           prevTop: topBefore, wasTopJoker,
-          t: 0, dur: 0.86
+          t: 0, dur: 0.76
         };
         this.layout(false);
         this.updateStatus();
@@ -21556,7 +21556,7 @@
             "#ff6b6b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 1.85
           );
           const nextSeat = this.getNextActiveSeat(seat);
-          this.scheduleNext(1.30, () => this.startTurn(nextSeat));
+          this.scheduleNext(1.05, () => this.startTurn(nextSeat));
         }
       }
 
@@ -21572,7 +21572,7 @@
           );
           this.refillHand(seat);
           const nextSeat = this.getNextActiveSeat(seat);
-          this.scheduleNext(0.95, () => this.startTurn(nextSeat));
+          this.scheduleNext(0.78, () => this.startTurn(nextSeat));
           return;
         }
 
@@ -21594,7 +21594,7 @@
               return this.getTotalCardsLeft(a) - this.getTotalCardsLeft(b);
             })[0];
           }
-          this.scheduleNext(0.75, () => this.executeJokerSwap(seat, pick));
+          this.scheduleNext(0.60, () => this.executeJokerSwap(seat, pick));
         }
       }
 
@@ -21642,7 +21642,7 @@
         this.refillHand(actor);
         this.layout(false);
         const nextSeat = this.getNextActiveSeat(actor);
-        this.scheduleNext(1.45, () => this.startTurn(nextSeat));
+        this.scheduleNext(1.15, () => this.startTurn(nextSeat));
       }
 
       startDoubleJokerPass(seat) {
@@ -21656,7 +21656,7 @@
           );
           this.refillHand(seat);
           const nextSeat = this.getNextActiveSeat(seat);
-          this.scheduleNext(0.95, () => this.startTurn(nextSeat));
+          this.scheduleNext(0.78, () => this.startTurn(nextSeat));
           return;
         }
 
@@ -21674,7 +21674,7 @@
           const fromRightPass = active[(idx + 1) % active.length];
           const scoreHand = (h) => h.length * 10 - h.reduce((acc, c) => acc + palacePowerScore(c, !!settings.palaceSevens) * 0.08, 0);
           const dir = scoreHand(this.hands[fromLeftPass]) <= scoreHand(this.hands[fromRightPass]) ? 1 : -1;
-          this.scheduleNext(0.80, () => this.executeJokerPassAll(seat, dir));
+          this.scheduleNext(0.64, () => this.executeJokerPassAll(seat, dir));
         }
       }
 
@@ -21722,7 +21722,7 @@
         this.refillHand(actor);
         this.layout(false);
         const nextSeat = this.getNextActiveSeat(actor);
-        this.scheduleNext(1.60, () => this.startTurn(nextSeat));
+        this.scheduleNext(1.25, () => this.startTurn(nextSeat));
       }
 
       handlePlayerFinished(seat) {
