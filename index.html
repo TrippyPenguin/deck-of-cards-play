@@ -13236,8 +13236,9 @@
         this.leadSeat = 0;
         this.trickNum = 0;
         this.heartsBroken = false;
+        this.heartsFX = null;
         this.aiTimer = 0;
-        this.aiTimerMax = 0.62;
+        this.aiTimerMax = 0.95;
         this.resolveTimer = 0;
         this.winnerSeat = 0;
         this.seatAnchors = [];
@@ -13246,6 +13247,10 @@
         this.dealTimer = 0;
         this.onResize(viewW, viewH);
         if (!skipInit) this.newMatch();
+      }
+
+      triggerFX(headline, subline, color, bg, textHi, dur = 1.9) {
+        this.heartsFX = { headline, subline, color, bg, textHi, t: 0, dur };
       }
 
       onResize(w, h) {
@@ -13308,6 +13313,7 @@
         this.roundPts = [0, 0, 0, 0];
         this.selectedPass = [];
         this.heartsBroken = false;
+        this.heartsFX = null;
         this.trickNum = 0;
 
         const passCycle = [1, -1, 2, 0]; // L, R, Across, Hold
@@ -13414,7 +13420,7 @@
           }
         }
         this.leadSeat = this.turn;
-        this.aiTimerMax = 0.62;
+        this.aiTimerMax = 0.95;
         this.aiTimer = this.aiTimerMax;
         this.updateTurnStatus();
         updateCTA();
@@ -13583,11 +13589,16 @@
           packets[s].forEach(c => { c.selected = false; });
         }
         // Deliver
+        const received = [];
         for (let s = 0; s < 4; s++) {
           const dst = (s + this.passDir + 4) % 4;
           packets[s].forEach(c => {
             c.faceUp = (dst === 0);
             c.tflip = dst === 0 ? 1 : 0;
+            if (dst === 0) {
+              c.pulse = 1.6;
+              received.push(c);
+            }
             this.hands[dst].push(c);
           });
         }
@@ -13596,6 +13607,13 @@
         sfx.shuffleBridge();
         haptic([8, 16, 8], 1.8);
         spawnDust(this.center.x, this.center.y, 12);
+        if (received.length) {
+          this.triggerFX(
+            "⇄ CARDS PASSED!",
+            `Received: ${received.map(cardLabel).join(", ")}`,
+            "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 2.3
+          );
+        }
         this.beginPlay();
         this.layout();
       }
@@ -13639,14 +13657,27 @@
       playCard(seat, card) {
         this.hands[seat] = this.hands[seat].filter(c => c.uid !== card.uid);
         card.selected = false;
+        let brokeNow = false;
+        const isQS = (card.suit === 0 && card.rank === 12);
         if (card.suit === 1 && !this.heartsBroken) {
           this.heartsBroken = true;
+          brokeNow = true;
           spawnSpark(this.center.x, this.center.y, 12, "#e04858");
           setStatus("Hearts broken!");
+          this.triggerFX(
+            "♥ HEARTS BROKEN!",
+            `${getSeatName(seat)} broke Hearts — Hearts may now be led`,
+            "#ff7b8a", "rgba(56, 13, 20, 0.96)", "#ffd6dc", 2.0
+          );
         }
-        if (card.suit === 0 && card.rank === 12) {
+        if (isQS) {
           spawnSpark(this.center.x, this.center.y, 16, "#ff6b6b");
           haptic([18, 20, 26], 3.5);
+          this.triggerFX(
+            "♠ QUEEN OF SPADES!",
+            `${getSeatName(seat)} dropped Q♠ (+13 pts!)`,
+            "#ff6b6b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 2.15
+          );
         }
         this.trick.push({ seat, card });
         sfx.drop(this.center.x, 0.9);
@@ -13661,16 +13692,23 @@
             const e = this.trick[i];
             if (e.card.suit === led && heartsRank(e.card) > heartsRank(win.card)) win = e;
           }
+          win.card.highlight = "gold";
+          win.card.pulse = 0.9;
           this.winnerSeat = win.seat;
           this.phase = "resolve";
-          this.resolveTimer = 0.85;
           const pts = this.trick.reduce((s, e) => s + heartsValue(e.card), 0);
+          const bigTrick = pts >= 3 || this.trick.some(e => e.card.suit === 0 && e.card.rank === 12);
+          this.resolveTimer = bigTrick ? 1.75 : 1.45;
           setStatus(`${getSeatName(win.seat)} ${seatVerb(win.seat, "take", "takes")} the trick${pts ? ` (+${pts})` : ""}`);
         } else {
           this.turn = (this.turn + 1) % 4;
-          this.aiTimerMax = 0.62;
+          this.aiTimerMax = (brokeNow || isQS) ? 1.25 : 0.95;
           this.aiTimer = this.aiTimerMax;
-          this.updateTurnStatus();
+          if (this.turn === 0 || (!brokeNow && !isQS)) {
+            this.updateTurnStatus();
+          } else if (isQS) {
+            setStatus(`${getSeatName(seat)} played Q♠ (+13 pts)!`);
+          }
         }
       }
 
@@ -13684,6 +13722,7 @@
         }
         const target = this.seatAnchors[w];
         this.trick.forEach(e => {
+          e.card.highlight = null;
           e.card.tx = target.x;
           e.card.ty = target.y;
           e.card.tflip = 0;
@@ -13702,7 +13741,7 @@
           this.turn = w;
           this.leadSeat = w;
           this.phase = "play";
-          this.aiTimerMax = 0.64;
+          this.aiTimerMax = 1.00;
           this.aiTimer = this.aiTimerMax;
           this.layout();
           this.updateTurnStatus();
@@ -13901,6 +13940,10 @@
       }
 
       update(dt) {
+        if (this.heartsFX) {
+          this.heartsFX.t += dt;
+          if (this.heartsFX.t >= this.heartsFX.dur) this.heartsFX = null;
+        }
         if (this.riffle) {
           const r = this.riffle;
           if (!r.update(dt) && this.riffle === r) this.riffle = null;
@@ -13987,6 +14030,43 @@
             thinkFrac,
             font: "bold 10px ui-monospace, monospace"
           });
+        }
+        if (this.heartsFX && this.phase !== "roundOver" && this.phase !== "gameOver") {
+          const fx = this.heartsFX;
+          const fadeIn = Math.min(1, fx.t / 0.12);
+          const fadeOut = Math.max(0, Math.min(1, (fx.dur - fx.t) / 0.40));
+          const alpha = fadeIn * fadeOut;
+          if (alpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.font = "bold 11px ui-monospace, monospace";
+            const w1 = ctx.measureText(fx.headline).width;
+            ctx.font = "bold 9px ui-monospace, monospace";
+            const w2 = fx.subline ? ctx.measureText(fx.subline).width : 0;
+            const bw = Math.min(viewW - 20, Math.max(150, Math.round(Math.max(w1, w2) + 24)));
+            const bh = fx.subline ? 36 : 24;
+            const bx = Math.round(this.center.x - bw * 0.5);
+            const rawY = Math.round(this.center.y - cardH * (ls ? 0.86 : 1.05)) - Math.round(bh * 0.5);
+            const by = Math.max(36, Math.min(viewH - bh - 40, rawY));
+            ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+            ctx.fillRect(bx + 3, by + 3, bw, bh);
+            ctx.fillStyle = fx.bg;
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = fx.color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "bold 11px ui-monospace, monospace";
+            ctx.fillStyle = fx.textHi;
+            ctx.fillText(fx.headline, this.center.x, fx.subline ? by + 12 : by + bh * 0.5 + 0.5, bw - 14);
+            if (fx.subline) {
+              ctx.font = "bold 9px ui-monospace, monospace";
+              ctx.fillStyle = "#efe6cf";
+              ctx.fillText(fx.subline, this.center.x, by + 26, bw - 14);
+            }
+            ctx.restore();
+          }
         }
         ctx.restore();
       }
@@ -14913,7 +14993,7 @@
           this.advanceStreetOrShowdown();
           return;
         }
-        this.aiTimerMax = 1.15;
+        this.aiTimerMax = 1.35;
         this.aiTimer = this.aiTimerMax;
         this.updateStatus();
         refreshActionBar();
@@ -15273,15 +15353,16 @@
         const nextSeat = settled ? -1 : this.nextActive(seat, s => !this.folded[s] && !this.allIn[s]);
 
         // Enter a crisp readable pause so the player sees this exact move before anything else happens!
+        const bigMove = (type === "raise" || this.allIn[seat]);
         this.phase = "pause";
-        this.pauseTimer = seat === 0 ? 0.65 : (settled ? 1.25 : 1.05);
+        this.pauseTimer = seat === 0 ? 0.65 : ((settled || bigMove) ? 1.45 : 1.25);
         this.pendingNext = () => {
           if (settled || nextSeat === -1) {
             this.advanceStreetOrShowdown();
           } else {
             this.phase = "bet";
             this.turn = nextSeat;
-            this.aiTimerMax = 0.95 + Math.random() * 0.35;
+            this.aiTimerMax = 1.10 + Math.random() * 0.35;
             this.aiTimer = this.aiTimerMax;
             this.updateStatus();
             refreshActionBar();
@@ -18191,7 +18272,7 @@
         this.powerPick2 = null;
         this.flippedThisTurn = false;
         const spd = this.getAISpeedPreset();
-        this.aiTimerMax = (1.05 + Math.random() * 0.35) * spd.turnMul;
+        this.aiTimerMax = (1.28 + Math.random() * 0.36) * spd.turnMul;
         this.aiTimer = this.aiTimerMax;
         this.layout(false);
         this.updateStatus();
@@ -18219,7 +18300,7 @@
         const spd = this.getAISpeedPreset();
         // Brief readable beat after each turn (also gives a fair window to flip out matching discards!)
         this.turnSub = "aiPause";
-        this.pauseTimer = (this.turn === 0 ? 0.72 : 1.05) * Math.max(0.7, spd.turnMul);
+        this.pauseTimer = (this.turn === 0 ? 0.78 : 1.55) * Math.max(0.75, spd.turnMul);
         if (note) setStatus(note);
         this.pendingNext = () => this.beginTurn(nextSeat);
         this.layout(false);
@@ -18283,12 +18364,14 @@
       actionDiscardDrawn(seat) {
         if (this.phase !== "turn" || this.turn !== seat || this.turnSub !== "drawn" || !this.drawnCard) return;
         const c = this.drawnCard;
+        const cStart = { x: c.x, y: c.y };
         this.drawnCard = null;
         c.faceUp = true;
         c.tflip = 1;
         // Power stays UNUSED on top of discard pile!
         this.discard.push(c);
         this.scheduleAIFlipScan();
+        this.launchCardFlight(c, cStart.x, cStart.y, { dur: 0.32, arcY: -16, lift: 1.05, spin: 0.09, flipSlow: true, z: topZ + 52 });
         sfx.drop(this.layoutInfo.discardPos.x, 0.8);
         if (seat === 0) haptic(6);
         const powNote = this.hasUnusedPower(c) ? ` (${FLIPPY_POWER_LABEL[flippyCardPower(c)]} live!)` : "";
@@ -18299,6 +18382,7 @@
         if (this.phase !== "turn" || this.turn !== seat || this.turnSub !== "drawn" || !this.drawnCard) return;
         const c = this.drawnCard;
         if (!this.hasUnusedPower(c)) return;
+        const cStart = { x: c.x, y: c.y };
         const power = flippyCardPower(c);
         this.drawnCard = null;
         c.powerUsed = true; // One-time power is now spent!
@@ -18306,6 +18390,7 @@
         c.tflip = 1;
         this.discard.push(c);
         this.scheduleAIFlipScan();
+        this.launchCardFlight(c, cStart.x, cStart.y, { dur: 0.32, arcY: -18, lift: 1.10, spin: 0.10, flipSlow: true, z: topZ + 52 });
         sfx.snap(this.layoutInfo.discardPos.x, 4);
         if (seat === 0) haptic(8);
         this.startPowerResolution(seat, power, c);
@@ -18402,7 +18487,7 @@
         if (seat !== 0) {
           this.powerFX = {
             t: 0,
-            dur: 2.15,
+            dur: 2.50,
             actor: seat,
             kind: "takeDiscard",
             didSwap: false,
@@ -18417,7 +18502,7 @@
 
         this.endTurn(`${getSeatName(seat)} took ${pLbl} from Discard → discarded ${oLbl}${powNote}`);
         if (seat !== 0 && this.turnSub === "aiPause") {
-          this.pauseTimer = Math.max(this.pauseTimer, 1.65);
+          this.pauseTimer = Math.max(this.pauseTimer, 2.10);
         }
       }
 
@@ -18435,7 +18520,7 @@
         // Advance immediately (cannot draw, peek, or take another action on the knock turn!)
         const nextSeat = (this.turn + 1) % 4;
         this.turnSub = "aiPause";
-        this.pauseTimer = 1.05;
+        this.pauseTimer = 1.65;
         setStatus(`★ ${getSeatName(seat)} KNOCKED! Cards frozen — 1 final turn each! ★`);
         this.pendingNext = () => this.beginTurn(nextSeat);
         this.layout(false);
@@ -18554,14 +18639,14 @@
             pick.card.pulse = 1.0;
             sfx.hoverTick(this.getSlotPos(seat, pick.slot).x, 5);
             this.powerFX = {
-              t: 0, dur: 1.75, actor: seat, kind: "peek", didSwap: false, isHumanTarget: false,
+              t: 0, dur: 2.15, actor: seat, kind: "peek", didSwap: false, isHumanTarget: false,
               targets: [{ seat, slot: pick.slot, cardUid: pick.card.uid, tag: "PEEK" }],
               swapPair: null,
               headline: `👀 ${nameUp} PEEKED OWN CARD`,
               subline: `Used ${lbl} (Peek Own)`
             };
             this.endTurn(`${name} used ${lbl} to peek at one of their own cards`);
-            bumpPause(1.30);
+            bumpPause(1.85);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
           }
@@ -18577,16 +18662,16 @@
             const isHumanTarget = pick.seat === 0;
             sfx.hoverTick(this.getSlotPos(pick.seat, pick.slot).x, isHumanTarget ? 8 : 6);
             this.powerFX = {
-              t: 0, dur: isHumanTarget ? 2.15 : 1.85, actor: seat, kind: "peek", didSwap: false, isHumanTarget,
+              t: 0, dur: isHumanTarget ? 2.60 : 2.25, actor: seat, kind: "peek", didSwap: false, isHumanTarget,
               targets: [{ seat: pick.seat, slot: pick.slot, cardUid: pick.card.uid, tag: isHumanTarget ? "SEEN!" : "PEEK" }],
               swapPair: null,
               headline: isHumanTarget
                 ? `👀 ${nameUp} PEEKED YOUR CARD!`
                 : `👀 ${nameUp} PEEKED ${getSeatName(pick.seat).toUpperCase()}'S CARD`,
-              subline: `Used ${lbl} (Peek Other)`
+              subline: `Used ${lbl} (Peek Foe)`
             };
             this.endTurn(`${name} used ${lbl} to peek at ${seatPoss(pick.seat)} card`);
-            bumpPause(isHumanTarget ? 1.65 : 1.35);
+            bumpPause(isHumanTarget ? 2.20 : 1.90);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
           }
@@ -18611,7 +18696,7 @@
             const isHumanTarget = (a.seat === 0 || b.seat === 0);
             this.swapGridLocations(a, b);
             this.powerFX = {
-              t: 0, dur: isHumanTarget ? 2.15 : 1.85, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
+              t: 0, dur: isHumanTarget ? 2.65 : 2.30, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
               targets: [
                 { seat: a.seat, slot: a.slot, tag: "SWAP" },
                 { seat: b.seat, slot: b.slot, tag: "SWAP" }
@@ -18623,7 +18708,7 @@
               subline: `Used ${lbl} (Blind Swap)`
             };
             this.endTurn(`${name} used ${lbl} (Blind Swap) with ${seatObj(b.seat)}!`);
-            bumpPause(isHumanTarget ? 1.65 : 1.35);
+            bumpPause(isHumanTarget ? 2.25 : 1.90);
           } else {
             const all = this.allEligibleTableSlots(-1);
             if (all.length >= 2) {
@@ -18631,7 +18716,7 @@
               const isHumanTarget = (a.seat === 0 || b.seat === 0);
               this.swapGridLocations(a, b);
               this.powerFX = {
-                t: 0, dur: 1.85, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
+                t: 0, dur: 2.25, actor: seat, kind: "swap", didSwap: true, isHumanTarget,
                 targets: [
                   { seat: a.seat, slot: a.slot, tag: "SWAP" },
                   { seat: b.seat, slot: b.slot, tag: "SWAP" }
@@ -18641,7 +18726,7 @@
                 subline: `Used ${lbl} (Blind Swap)`
               };
               this.endTurn(`${name} used ${lbl} to swap two cards!`);
-              bumpPause(1.35);
+              bumpPause(1.85);
             } else {
               this.endTurn(`${name} discarded ${lbl}`);
             }
@@ -18664,7 +18749,7 @@
             if (flippyCardPoints(b.card) < flippyCardPoints(a.card)) {
               this.swapGridLocations(a, b);
               this.powerFX = {
-                t: 0, dur: isHumanTarget ? 2.25 : 1.95, actor: seat, kind: "informed", didSwap: true, isHumanTarget,
+                t: 0, dur: isHumanTarget ? 2.75 : 2.40, actor: seat, kind: "informed", didSwap: true, isHumanTarget,
                 targets: [
                   { seat: a.seat, slot: a.slot, tag: "SWAP" },
                   { seat: b.seat, slot: b.slot, tag: "SWAP" }
@@ -18673,27 +18758,27 @@
                 headline: isHumanTarget
                   ? `♛ ${nameUp} PEEKED & SWAPPED WITH YOU!`
                   : `♛ ${nameUp} PEEKED & SWAPPED WITH ${getSeatName(b.seat).toUpperCase()}!`,
-                subline: `Used ${lbl} (Black King)`
+                subline: `Used ${lbl} (Black King) · Cards swapped!`
               };
               this.endTurn(`${name} used ${lbl} (Black K) & swapped with ${seatObj(b.seat)}!`);
-              bumpPause(isHumanTarget ? 1.75 : 1.45);
+              bumpPause(isHumanTarget ? 2.35 : 2.00);
             } else {
               a.card.pulse = 0.8; b.card.pulse = 0.8;
               sfx.hoverTick(this.layoutInfo.cx, isHumanTarget ? 7 : 4);
               this.powerFX = {
-                t: 0, dur: isHumanTarget ? 2.15 : 1.85, actor: seat, kind: "informed", didSwap: false, isHumanTarget,
+                t: 0, dur: isHumanTarget ? 2.75 : 2.40, actor: seat, kind: "informed", didSwap: false, isHumanTarget,
                 targets: [
                   { seat: a.seat, slot: a.slot, cardUid: a.card.uid, tag: "PEEK" },
                   { seat: b.seat, slot: b.slot, cardUid: b.card.uid, tag: b.seat === 0 ? "SEEN!" : "PEEK" }
                 ],
                 swapPair: null,
                 headline: isHumanTarget
-                  ? `👀 ${nameUp} PEEKED YOUR CARD & KEPT IT`
-                  : `👀 ${nameUp} PEEKED 2 CARDS & KEPT THEM`,
-                subline: `Used ${lbl} (Black King)`
+                  ? `👀 ${nameUp} PEEKED YOUR CARD — NO SWAP`
+                  : `👀 ${nameUp} PEEKED 2 CARDS — NO SWAP`,
+                subline: `Used ${lbl} (Black King) · Left cards in place`
               };
-              this.endTurn(`${name} used ${lbl} (Black K) to peek at 2 cards & left them`);
-              bumpPause(isHumanTarget ? 1.65 : 1.35);
+              this.endTurn(`${name} used ${lbl} (Black K) to peek at 2 cards — no swap`);
+              bumpPause(isHumanTarget ? 2.35 : 2.00);
             }
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
@@ -19098,7 +19183,7 @@
 
           // 4) Draw from Draw Pile!
           this.actionDraw(seat);
-          this.aiTimerMax = (0.75 + Math.random() * 0.25) * spd.turnMul;
+          this.aiTimerMax = (1.05 + Math.random() * 0.30) * spd.turnMul;
           this.aiTimer = this.aiTimerMax;
           return;
         }
@@ -19146,7 +19231,7 @@
 
       enterRoundReveal() {
         this.phase = "reveal";
-        this.revealTimer = 2.0;
+        this.revealTimer = 2.4;
         this.aiPendingFlip = null;
         this.pendingGift = null;
         this.wrongFlipReveal = null;
@@ -19310,7 +19395,7 @@
               setStatus("Black King: Tap the 2nd card to peek at");
             } else if (this.turnSub === "power_infSwapDecide" && this.powerPick1 && this.powerPick2) {
               const c1 = this.powerPick1.card, c2 = this.powerPick2.card;
-              setStatus(`Black King: ${cardLabel(c1)} (${flippyCardPoints(c1)}) & ${cardLabel(c2)} (${flippyCardPoints(c2)}) — Swap or Keep?`);
+              setStatus(`Black King: ${cardLabel(c1)} (${flippyCardPoints(c1)}) & ${cardLabel(c2)} (${flippyCardPoints(c2)}) — Swap or Leave?`);
             }
           } else if (this.turnSub !== "aiPause") {
             const flipHint = this.discard.length && !this.flippedThisTurn ? " · Flick any match to Flip Out!" : "";
@@ -19362,7 +19447,7 @@
           if (this.turnSub === "power_infSwapDecide") {
             return [
               { id: "swap", label: "Swap Cards", primary: true, fn: () => this.finishHumanInformedSwap(true) },
-              { id: "keep", label: "Keep As Is", fn: () => this.finishHumanInformedSwap(false) }
+              { id: "keep", label: "Leave Both", fn: () => this.finishHumanInformedSwap(false) }
             ];
           }
         }
@@ -20451,10 +20536,10 @@
     }
 
     const PALACE_AI_CFG = {
-      strategist: { delay: 0.72, swapMistake: 0.00, blindGamble: 0.08, specialSave: 0.92, chaos: 0.04 },
-      balanced:   { delay: 0.68, swapMistake: 0.06, blindGamble: 0.16, specialSave: 0.80, chaos: 0.12 },
-      loose:      { delay: 0.56, swapMistake: 0.22, blindGamble: 0.34, specialSave: 0.55, chaos: 0.32 },
-      turtle:     { delay: 0.80, swapMistake: 0.04, blindGamble: 0.04, specialSave: 0.96, chaos: 0.02 }
+      strategist: { delay: 1.05, swapMistake: 0.00, blindGamble: 0.08, specialSave: 0.92, chaos: 0.04 },
+      balanced:   { delay: 1.00, swapMistake: 0.06, blindGamble: 0.16, specialSave: 0.80, chaos: 0.12 },
+      loose:      { delay: 0.88, swapMistake: 0.22, blindGamble: 0.34, specialSave: 0.55, chaos: 0.32 },
+      turtle:     { delay: 1.15, swapMistake: 0.04, blindGamble: 0.04, specialSave: 0.96, chaos: 0.02 }
     };
 
     class PalaceMode {
@@ -20478,7 +20563,7 @@
         this.pendingReveal = null; // { seat, card, source, slot, prevTop, wasTopJoker, t, dur }
         this.palaceFX = null; // { kind, headline, subline, color, bg, textHi, arcs, t, dur }
         this.aiTimer = 0;
-        this.aiTimerMax = 0.72;
+        this.aiTimerMax = 1.00;
         this.pauseTimer = 0;
         this.pendingNext = null;
         this.dragCard = null;
@@ -21203,7 +21288,7 @@
             reason,
             isTenBurn,
             t: 0,
-            dur: 0.60 + Math.min(0.14, (count - 1) * 0.045)
+            dur: 0.72 + Math.min(0.14, (count - 1) * 0.045)
           };
           setStatus(`${who} ${seatVerb(seat, "played", "played")} ${isTenBurn ? "10" : "4-of-a-kind"} — igniting pile!`);
           refreshActionBar();
@@ -21223,25 +21308,33 @@
         }
 
         // 4) Special 2 Reset / 7 Play-Lower callout polish
+        const isSpecialOrStack = (ref.rank === 2) || (ref.rank === 7 && settings.palaceSevens) || (count >= 2);
         if (ref.rank === 2) {
           this.triggerFX("reset",
             `✨ ${who.toUpperCase()} PLAYED ${count > 1 ? count + "× " : ""}2!`,
             "Pile reset — next player can play any card!",
-            "#6ef5c6", "rgba(12, 38, 28, 0.94)", "#caffec", 1.35
+            "#6ef5c6", "rgba(12, 38, 28, 0.94)", "#caffec", 1.65
           );
         } else if (ref.rank === 7 && settings.palaceSevens) {
           this.triggerFX("seven",
             `⬇ ${who.toUpperCase()} PLAYED ${count > 1 ? count + "× " : ""}7!`,
             "Next player must play 7 or lower (or 2, 10, JKR)!",
-            "#7dd3fc", "rgba(10, 28, 42, 0.94)", "#d4f2ff", 1.45
+            "#7dd3fc", "rgba(10, 28, 42, 0.94)", "#d4f2ff", 1.75
           );
         } else if (count >= 2) {
           this.triggerFX("stack",
             `${who.toUpperCase()} STACKED ${count}× ${palaceRankText(ref)}!`,
             streak === 3 ? "3 in a row — one more burns the pile!" : "",
-            "#ffd966", "rgba(38, 28, 10, 0.92)", "#fff3be", 1.25
+            "#ffd966", "rgba(38, 28, 10, 0.92)", "#fff3be", 1.55
           );
         }
+
+        // Always announce what card was just played so players never miss a fast turn!
+        const cardTxt = count > 1 ? `${count}× ${palaceRankText(ref)}` : cardLabel(ref);
+        const playNote = ref.rank === 2
+          ? " — pile reset!"
+          : (ref.rank === 7 && settings.palaceSevens ? " — play 7 or lower!" : (streak === 3 ? " (3 in a row!)" : ""));
+        setStatus(`${who} played ${cardTxt}${playNote}`);
 
         // 5) Draw back up to 3 (Stage 1) & pass turn
         this.refillHand(seat);
@@ -21250,7 +21343,8 @@
           return;
         }
         const nextSeat = this.getNextActiveSeat(seat);
-        this.scheduleNext(seat === 0 ? 0.34 : 0.44, () => this.startTurn(nextSeat));
+        const nextDelay = seat === 0 ? (isSpecialOrStack ? 0.78 : 0.42) : (isSpecialOrStack ? 1.35 : 0.95);
+        this.scheduleNext(nextDelay, () => this.startTurn(nextSeat));
       }
 
       finishPendingBurn() {
@@ -21265,7 +21359,7 @@
           return;
         }
         this.layout(false);
-        this.scheduleNext(0.58, () => this.startTurn(seat));
+        this.scheduleNext(1.15, () => this.startTurn(seat));
       }
 
       burnDiscardPile(seat, headline) {
@@ -21339,13 +21433,14 @@
         haptic(8, 1.4);
         const who = getSeatName(seat);
         const plural = picked.length === 1 ? "card" : "cards";
+        setStatus(`${who} picked up the pile (${picked.length} ${plural})`);
         this.triggerFX("pickup",
           `${who.toUpperCase()} PICKS UP ${picked.length}!`,
           `${who} ${seatVerb(seat, "take", "takes")} the pile (${picked.length} ${plural})`,
-          "#ff7b7b", "rgba(52, 14, 18, 0.95)", "#ffd8d8", 1.45
+          "#ff7b7b", "rgba(52, 14, 18, 0.95)", "#ffd8d8", 1.75
         );
         const nextSeat = this.getNextActiveSeat(seat);
-        this.scheduleNext(0.62, () => this.startTurn(nextSeat));
+        this.scheduleNext(1.15, () => this.startTurn(nextSeat));
       }
 
       doDeckBlindFlip(seat) {
@@ -21369,7 +21464,7 @@
         this.pendingReveal = {
           seat, card, source: "deck", slot: -1,
           prevTop: topBefore, wasTopJoker,
-          t: 0, dur: 0.58
+          t: 0, dur: 0.82
         };
         this.layout(false);
         this.updateStatus();
@@ -21401,7 +21496,7 @@
         this.pendingReveal = {
           seat, card, source: "faceDown", slot,
           prevTop: topBefore, wasTopJoker,
-          t: 0, dur: 0.62
+          t: 0, dur: 0.86
         };
         this.layout(false);
         this.updateStatus();
@@ -21454,13 +21549,14 @@
             this.launchCardFlight(c, ox, oy, { dur: 0.42, lift: 1.0 });
           }
           this.sortHand(seat);
+          setStatus(`${who} flipped ${cardLabel(card)} — busted & picked up ${cnt}!`);
           this.triggerFX("bad",
             `💥 ${cardLabel(card)} BUSTED!`,
             `${who} picks up all ${cnt} cards!`,
-            "#ff6b6b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 1.6
+            "#ff6b6b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 1.85
           );
           const nextSeat = this.getNextActiveSeat(seat);
-          this.scheduleNext(0.75, () => this.startTurn(nextSeat));
+          this.scheduleNext(1.30, () => this.startTurn(nextSeat));
         }
       }
 
@@ -21472,11 +21568,11 @@
           this.triggerFX("joker",
             `🃏 ${getSeatName(seat).toUpperCase()} PLAYED JOKER!`,
             "No hands to swap — pile resets!",
-            "#ffd966", "rgba(38, 24, 48, 0.95)", "#fff0b8", 1.45
+            "#ffd966", "rgba(38, 24, 48, 0.95)", "#fff0b8", 1.75
           );
           this.refillHand(seat);
           const nextSeat = this.getNextActiveSeat(seat);
-          this.scheduleNext(0.58, () => this.startTurn(nextSeat));
+          this.scheduleNext(0.95, () => this.startTurn(nextSeat));
           return;
         }
 
@@ -21498,7 +21594,7 @@
               return this.getTotalCardsLeft(a) - this.getTotalCardsLeft(b);
             })[0];
           }
-          this.scheduleNext(0.45, () => this.executeJokerSwap(seat, pick));
+          this.scheduleNext(0.75, () => this.executeJokerSwap(seat, pick));
         }
       }
 
@@ -21539,14 +21635,14 @@
         this.triggerFX("joker",
           `🃏 JOKER HAND SWAP!`,
           `${getSeatName(actor)} & ${getSeatName(targetSeat)} swapped hands!`,
-          "#ffd966", "rgba(42, 20, 56, 0.96)", "#fff2b8", 1.85,
+          "#ffd966", "rgba(42, 20, 56, 0.96)", "#fff2b8", 2.15,
           [{ from: sA, to: sB, color: "#ffd966" }, { from: sB, to: sA, color: "#c084fc" }]
         );
 
         this.refillHand(actor);
         this.layout(false);
         const nextSeat = this.getNextActiveSeat(actor);
-        this.scheduleNext(0.78, () => this.startTurn(nextSeat));
+        this.scheduleNext(1.45, () => this.startTurn(nextSeat));
       }
 
       startDoubleJokerPass(seat) {
@@ -21556,11 +21652,11 @@
           this.triggerFX("joker",
             `🃏🃏 DOUBLE JOKER!`,
             "No hands to pass — pile resets!",
-            "#c084fc", "rgba(42, 20, 56, 0.95)", "#f3dcff", 1.45
+            "#c084fc", "rgba(42, 20, 56, 0.95)", "#f3dcff", 1.75
           );
           this.refillHand(seat);
           const nextSeat = this.getNextActiveSeat(seat);
-          this.scheduleNext(0.58, () => this.startTurn(nextSeat));
+          this.scheduleNext(0.95, () => this.startTurn(nextSeat));
           return;
         }
 
@@ -21578,7 +21674,7 @@
           const fromRightPass = active[(idx + 1) % active.length];
           const scoreHand = (h) => h.length * 10 - h.reduce((acc, c) => acc + palacePowerScore(c, !!settings.palaceSevens) * 0.08, 0);
           const dir = scoreHand(this.hands[fromLeftPass]) <= scoreHand(this.hands[fromRightPass]) ? 1 : -1;
-          this.scheduleNext(0.50, () => this.executeJokerPassAll(seat, dir));
+          this.scheduleNext(0.80, () => this.executeJokerPassAll(seat, dir));
         }
       }
 
@@ -21620,13 +21716,13 @@
         this.triggerFX("joker",
           `🃏🃏 DOUBLE JOKER — PASS ${dirWord}!`,
           `${getSeatName(actor)} passed every hand 1 seat ${dirWord.toLowerCase()}!`,
-          "#d8b4fe", "rgba(42, 18, 58, 0.96)", "#f5e3ff", 1.95, arcs
+          "#d8b4fe", "rgba(42, 18, 58, 0.96)", "#f5e3ff", 2.25, arcs
         );
 
         this.refillHand(actor);
         this.layout(false);
         const nextSeat = this.getNextActiveSeat(actor);
-        this.scheduleNext(0.88, () => this.startTurn(nextSeat));
+        this.scheduleNext(1.60, () => this.startTurn(nextSeat));
       }
 
       handlePlayerFinished(seat) {
@@ -23349,7 +23445,7 @@
         return 3;
       }
 
-      triggerFX(headline, subline, color, bg, textHi, dur = 1.55) {
+      triggerFX(headline, subline, color, bg, textHi, dur = 1.90) {
         this.scoundrelFX = { headline, subline, color, bg, textHi, t: 0, dur };
       }
 
@@ -23454,7 +23550,7 @@
               sfx.win();
               haptic([6, 10, 6]);
               spawnSpark(discP.x, discP.y, 16, "#6ef5c6");
-              this.triggerFX(`♥ FINAL POTION +${val} BONUS!`, "Already at 20 HP — added to your final score!", "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 1.6);
+              this.triggerFX(`♥ FINAL POTION +${val} BONUS!`, "Already at 20 HP — added to your final score!", "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 2.0);
             } else {
               const prev = this.hp;
               this.hp = Math.min(this.maxHp, this.hp + val);
@@ -23467,7 +23563,7 @@
               this.triggerFX(
                 gained > 0 ? `♥ HEALED +${gained} HP` : `♥ AT MAX HP (20/20)`,
                 gained < val && gained > 0 ? `Capped at 20 HP (${cardLabel(card)})` : `Drank ${cardLabel(card)} (1/1 potion used this room)`,
-                "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 1.45
+                "#6ef5c6", "rgba(12, 38, 28, 0.95)", "#caffec", 1.85
               );
             }
           } else {
@@ -23477,7 +23573,7 @@
             this.triggerFX(
               `♥ POTION LIMIT REACHED`,
               `${cardLabel(card)} discarded with no effect (1 per Room)`,
-              "#c8beaa", "rgba(28, 26, 22, 0.94)", "#ebe2cc", 1.45
+              "#c8beaa", "rgba(28, 26, 22, 0.94)", "#ebe2cc", 1.85
             );
           }
           if (!(flickVel && flickVel.speed >= 200)) {
@@ -23506,7 +23602,7 @@
           this.triggerFX(
             `⚔ EQUIPPED ${cardLabel(card)}!`,
             `Blocks up to ${val} damage — fresh durability (any monster)`,
-            "#ffd966", "rgba(42, 32, 10, 0.95)", "#fff3be", 1.45
+            "#ffd966", "rgba(42, 32, 10, 0.95)", "#fff3be", 1.85
           );
           if (!(flickVel && flickVel.speed >= 200)) {
             this.launchCardFlight(card, ox, oy, { dur: 0.36, arcY: -16, lift: 1.25 });
@@ -23540,7 +23636,7 @@
               dmg === 0 ? "#6ef5c6" : "#ffbe55",
               dmg === 0 ? "rgba(12, 38, 28, 0.95)" : "rgba(48, 28, 10, 0.95)",
               dmg === 0 ? "#caffec" : "#ffe7b5",
-              1.5
+              1.90
             );
             if (!(flickVel && flickVel.speed >= 200)) {
               this.launchCardFlight(card, ox, oy, { dur: 0.36, arcY: -18, lift: 1.3 });
@@ -23560,7 +23656,7 @@
             this.triggerFX(
               `👊 BAREHANDED ${cardLabel(card)} (−${dmg} HP)`,
               this.weapon ? `Saved ${cardLabel(this.weapon)} durability!` : "Took full damage barehanded",
-              "#ff7b7b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 1.5
+              "#ff7b7b", "rgba(56, 13, 18, 0.96)", "#ffd6d6", 1.90
             );
             if (!(flickVel && flickVel.speed >= 200)) {
               this.launchCardFlight(card, ox, oy, { dur: 0.36, arcY: -18, lift: 1.25 });
