@@ -17546,6 +17546,8 @@
         this.finalTurnsLeft = 0;
         this.turnsPlayed = 0;
         this.flippedThisTurn = false;
+        this.roundOwnFlipOuts = 0;
+        this.roundMistakes = 0;
         this.pendingGift = null; // { toSeat, label, t }
         this.wrongFlipReveal = null; // { seat, slot, card, timer }
         this.flipFX = null; // visual callout & trajectory effect for flip-outs
@@ -18772,6 +18774,9 @@
           const isHumanFlipper = flipper === 0;
           if (flipper === 0 && targetSeat === 0) {
             this.roundOwnFlipOuts = (this.roundOwnFlipOuts || 0) + 1;
+            if (this.roundOwnFlipOuts >= 3 && (this.roundMistakes || 0) === 0) {
+              awardChallenge("flippy_1");
+            }
           }
 
           sfx.snap(this.layoutInfo.discardPos.x, 7, 18);
@@ -30055,9 +30060,19 @@
 
           const info = document.createElement("div");
           info.className = "flex-1 min-w-0 space-y-1";
-          const streakExtra = (ch.id === "klondike_3" && !done)
-            ? `<div class="text-[10px] font-bold text-amber-200 tabular-nums">Current Draw-3 Win Streak: ${challengeMeta.klondikeDraw3Streak || 0}/3</div>`
-            : "";
+          let progressExtra = "";
+          if (ch.id === "klondike_3" && !done) {
+            progressExtra = `<div class="text-[10px] font-bold text-amber-200 tabular-nums">Current Draw-3 Win Streak: ${challengeMeta.klondikeDraw3Streak || 0}/3</div>`;
+          } else if (ch.id === "flippy_1" && !done) {
+            const fg = (activeGame && activeGame.id === "flippy") ? activeGame : savedGames.flippy;
+            if (fg && fg.phase === "turn") {
+              const flips = fg.roundOwnFlipOuts || 0;
+              const errs = fg.roundMistakes || 0;
+              progressExtra = errs > 0
+                ? `<div class="text-[10px] font-bold text-rose-200 tabular-nums">This round: ${flips}/3 own flip-outs · Mistake penalty taken (resets next round)</div>`
+                : `<div class="text-[10px] font-bold text-amber-200 tabular-nums">This round: ${flips}/3 own flip-outs (0 mistakes)</div>`;
+            }
+          }
           info.innerHTML = `
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-1.5 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider ${diffBadgeClass}">${ch.diff}</span>
@@ -30065,7 +30080,7 @@
               ${done ? `<span class="text-[10px] font-bold text-emerald-300">✓ Done</span>` : ""}
             </div>
             <div class="text-[11px] text-[#d6cbb2] leading-snug">${ch.desc}</div>
-            ${streakExtra}
+            ${progressExtra}
             ${backDef ? `<div class="text-[10px] text-amber-200/90 font-bold">Reward: ${backDef.name}</div>` : ""}
           `;
           row.appendChild(info);
