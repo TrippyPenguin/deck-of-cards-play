@@ -8646,7 +8646,7 @@
             c.rot += (c.trot - c.rot) * kk;
           }
         }
-        c.scale += (c.tscale - c.scale) * kf;
+        if (!c.flight || c.flight.t >= 0) c.scale += (c.tscale - c.scale) * kf;
         if (!c.flight && !c.springFlick) c.lift += (c.tlift - c.lift) * kf;
         const flipSlow = (c.flight && c.flight.flipSlow) || (c.springFlick && c.springFlick.flipSlow);
         const flipRate = flipSlow ? 10.5 : 16;
@@ -8829,49 +8829,109 @@
     class FlickTracker {
       constructor() {
         this.samples = [];
+        this.startPt = null;
+        this.lastMoveT = 0;
       }
 
       reset(x, y) {
-        this.samples = [{ x, y, t: performance.now() }];
+        const now = performance.now();
+        this.samples = [{ x, y, t: now }];
+        this.startPt = { x, y, t: now };
+        this.lastMoveT = now;
       }
 
       push(x, y) {
         const now = performance.now();
+        const prev = this.samples.length ? this.samples[this.samples.length - 1] : null;
+        if (!prev || Math.hypot(x - prev.x, y - prev.y) >= 1.5) {
+          this.lastMoveT = now;
+        }
         this.samples.push({ x, y, t: now });
-        // Keep a crisp ~130ms rolling gesture window (at least 2 samples)
-        while (this.samples.length > 8 || (this.samples.length > 2 && now - this.samples[0].t > 135)) {
+        // Keep a crisp ~155ms rolling gesture window (at least 2 samples)
+        while (this.samples.length > 12 || (this.samples.length > 2 && now - this.samples[0].t > 155)) {
           this.samples.shift();
+        }
+      }
+
+      finish(x, y) {
+        if (!this.samples.length) return;
+        const now = performance.now();
+        const last = this.samples[this.samples.length - 1];
+        if (now - last.t <= 80 && Math.hypot(x - last.x, y - last.y) >= 1.5) {
+          this.push(x, y);
         }
       }
 
       clear() {
         this.samples = [];
+        this.startPt = null;
+        this.lastMoveT = 0;
       }
 
       getVelocity() {
-        if (this.samples.length < 2) {
-          const p = this.samples[0] || { x: 0, y: 0 };
-          return { vx: 0, vy: 0, speed: 0, ux: 0, uy: 0, ox: p.x, oy: p.y };
+        const n = this.samples.length;
+        if (n < 2) {
+          const p = this.samples[0] || this.startPt || { x: 0, y: 0 };
+          return { vx: 0, vy: 0, speed: 0, peakSpeed: 0, flickSpeed: 0, travel: 0, ux: 0, uy: 0, ox: p.x, oy: p.y, lx: p.x, ly: p.y };
         }
-        const first = this.samples[0];
-        const last = this.samples[this.samples.length - 1];
+        const rawFirst = this.samples[0];
+        const lastRaw = this.samples[n - 1];
+        const totalStart = this.startPt || rawFirst;
+        const travel = Math.max(
+          Math.hypot(lastRaw.x - rawFirst.x, lastRaw.y - rawFirst.y),
+          Math.hypot(lastRaw.x - totalStart.x, lastRaw.y - totalStart.y)
+        );
+        // Deliberate pause-and-hold before lifting cancels flick momentum
+        if (this.lastMoveT && (performance.now() - this.lastMoveT) > 145) {
+          return { vx: 0, vy: 0, speed: 0, peakSpeed: 0, flickSpeed: 0, travel, ux: 0, uy: 0, ox: rawFirst.x, oy: rawFirst.y, lx: lastRaw.x, ly: lastRaw.y };
+        }
+        // Trim stationary initial grip pause samples so pausing before flicking doesn't halve velocity
+        let startIdx = 0;
+        while (startIdx < n - 2 && Math.hypot(this.samples[startIdx + 1].x - this.samples[startIdx].x, this.samples[startIdx + 1].y - this.samples[startIdx].y) < 2.2) {
+          startIdx++;
+        }
+        // Trim a single trailing peel-off micro-sample caused by finger lift deceleration
+        let endIdx = n - 1;
+        if (endIdx - startIdx >= 2) {
+          const prev = this.samples[endIdx - 1];
+          const cur = this.samples[endIdx];
+          if (Math.hypot(cur.x - prev.x, cur.y - prev.y) < 1.5 && (cur.t - prev.t) >= 12) {
+            endIdx--;
+          }
+        }
+        const first = this.samples[startIdx];
+        const last = this.samples[endIdx];
         const dt = Math.max(0.012, (last.t - first.t) / 1000);
         const vx = (last.x - first.x) / dt;
         const vy = (last.y - first.y) / dt;
         const speed = Math.hypot(vx, vy);
+        // Smoothed peak velocity over 2-sample spans in the last ~95ms catches light flicks that decelerate at lift-off
+        let peakSpeed = speed;
+        for (let i = startIdx; i < endIdx; i++) {
+          const j = Math.min(endIdx, i + 2);
+          if (lastRaw.t - this.samples[j].t > 95) continue;
+          const segDt = (this.samples[j].t - this.samples[i].t) / 1000;
+          if (segDt < 0.010) continue;
+          const segSpd = Math.hypot(this.samples[j].x - this.samples[i].x, this.samples[j].y - this.samples[i].y) / segDt;
+          if (segSpd > peakSpeed) peakSpeed = segSpd;
+        }
+        const flickSpeed = Math.max(speed, Math.min(peakSpeed * 0.85, Math.max(speed * 1.9, speed + 160)));
         return {
-          vx, vy, speed,
+          vx, vy, speed, peakSpeed, flickSpeed, travel,
           ux: speed > 0.001 ? vx / speed : 0,
           uy: speed > 0.001 ? vy / speed : 0,
-          ox: first.x, oy: first.y
+          ox: first.x, oy: first.y,
+          lx: lastRaw.x, ly: lastRaw.y
         };
       }
 
       isAimedAt(tx, ty, opts = {}) {
-        const minSpeed = opts.minSpeed ?? 165;
+        const minSpeed = opts.minSpeed ?? 120;
         const minDot = opts.minDot ?? 0.22;
+        const minTravel = opts.minTravel ?? Math.max(14, cardW * 0.22);
         const v = this.getVelocity();
-        if (v.speed < minSpeed) return false;
+        const effSpeed = v.flickSpeed || v.speed;
+        if (effSpeed < minSpeed || v.travel < minTravel) return false;
         const dx = tx - v.ox;
         const dy = ty - v.oy;
         const dist = Math.max(1, Math.hypot(dx, dy));
@@ -8880,16 +8940,18 @@
 
       pickTarget(targets, opts = {}) {
         if (!targets || !targets.length) return null;
-        const minSpeed = opts.minSpeed ?? 185;
-        const minDot = opts.minDot ?? 0.34;
-        const minScore = opts.minScore ?? 0.36;
+        const minSpeed = opts.minSpeed ?? 130;
+        const minDot = opts.minDot ?? 0.30;
+        const minScore = opts.minScore ?? 0.24;
         const minDist = opts.minDist ?? cardW * 0.25;
+        const minTravel = opts.minTravel ?? Math.max(18, cardW * 0.28);
         const enforceReach = opts.enforceReach !== false;
         const v = this.getVelocity();
-        if (v.speed < minSpeed) return null;
+        const effSpeed = v.flickSpeed || v.speed;
+        if (effSpeed < minSpeed || v.travel < minTravel) return null;
 
-        // Flick power scales reach: gentle flick reaches nearby piles, strong flick crosses the whole table!
-        const maxReach = enforceReach ? Math.max(cardW * 2.6, v.speed * 0.72) : Infinity;
+        // Flick power scales reach generously so deliberate light-to-medium flicks cross the table smoothly
+        const maxReach = enforceReach ? Math.max(cardW * 5.2, Math.min(viewW, viewH) * 0.78, effSpeed * 1.55) : Infinity;
         let best = null;
         let bestScore = minScore;
 
@@ -8897,11 +8959,13 @@
           const t = targets[i];
           const dx = t.x - v.ox;
           const dy = t.y - v.oy;
-          const dist = Math.hypot(dx, dy);
-          if (dist < minDist || dist > maxReach) continue;
-          const dot = (v.ux * dx + v.uy * dy) / dist;
+          const distFromStart = Math.hypot(dx, dy);
+          const checkDist = Math.min(distFromStart, Math.hypot(t.x - v.lx, t.y - v.ly));
+          if (distFromStart < minDist || checkDist > maxReach) continue;
+          const dot = (v.ux * dx + v.uy * dy) / distFromStart;
           if (dot < minDot) continue;
-          const score = dot * 1.15 - Math.min(0.32, dist / (Math.max(viewW, viewH) * 2.2)) + (t.bonus || 0);
+          const distPenalty = Math.min(0.28, checkDist / (Math.max(viewW, viewH) * 2.4));
+          const score = dot * 1.15 - distPenalty + (t.bonus || 0);
           if (score > bestScore) {
             bestScore = score;
             best = t;
@@ -8918,7 +8982,7 @@
       if (!cards || !vel) return;
       const list = Array.isArray(cards) ? cards : [cards];
       const isMiss = !!opts.isMiss;
-      const minSpeed = opts.minSpeed ?? (isMiss ? 300 : 260);
+      const minSpeed = opts.minSpeed ?? (isMiss ? 300 : 190);
       if (vel.speed < minSpeed) return;
       const overrideFlight = !!opts.overrideFlight;
       const p = Math.max(0, Math.min(1, (vel.speed - minSpeed) / 1600));
@@ -9024,15 +9088,16 @@
       }
 
       // On a fast directional flick, check aimed flick targets FIRST so passing near a neighbor doesn't hijack the shot!
-      const vel = tracker ? tracker.getVelocity() : { vx: 0, vy: 0, speed: 0, ux: 0, uy: 0, ox: rx, oy: ry };
+      const vel = tracker ? tracker.getVelocity() : { vx: 0, vy: 0, speed: 0, flickSpeed: 0, travel: 0, ux: 0, uy: 0, ox: rx, oy: ry };
+      const effSpeed = vel.flickSpeed || vel.speed;
       const applyTargetFlick = (data, isFlick) => {
-        if (isFlick || vel.speed >= 360) {
+        if (isFlick || effSpeed >= 320) {
           const movedCards = (data && Array.isArray(data.stack)) ? data.stack : (cards || [lead]);
-          launchSpringFlick(movedCards, vel, { overrideFlight: isFlick || vel.speed >= 400 });
+          launchSpringFlick(movedCards, vel, { overrideFlight: isFlick || effSpeed >= 360 });
         }
       };
 
-      const fastFlick = vel.speed >= (flickOpts.fastThreshold ?? 260);
+      const fastFlick = effSpeed >= (flickOpts.fastThreshold ?? 210);
       if (fastFlick && bestDist > cardW * 0.45) {
         const bestFlick = tracker.pickTarget(flickTargets || directTargets, flickOpts);
         if (bestFlick) {
@@ -13131,7 +13196,7 @@
           directTargets: targets,
           flickTargets: targets,
           directRadius: cardW * 1.15,
-          flickOpts: { minSpeed: 165, minDot: 0.30, minScore: 0.28 },
+          flickOpts: { minSpeed: 125, minDot: 0.28, minScore: 0.22 },
           onTap: () => this.handleTapCard(c),
           onTarget: (m) => {
             if (m.kind === "king") this.clearCards([c]);
@@ -13140,7 +13205,7 @@
           onMiss: () => {
             // Friendly flick-off for Kings in any fast direction
             const v = deckFlick.getVelocity();
-            if (c.rank === 13 && v.speed >= 220) {
+            if (c.rank === 13 && (v.flickSpeed || v.speed) >= 180) {
               this.clearCards([c]);
               return;
             }
@@ -13924,7 +13989,7 @@
             directTargets: centerTarget,
             flickTargets: centerTarget,
             directRadius: Math.max(cardW * 1.9, viewH * 0.19),
-            flickOpts: { minSpeed: 165, minDot: 0.28, minScore: 0.25 },
+            flickOpts: { minSpeed: 120, minDot: 0.26, minScore: 0.20, enforceReach: false },
             onTap: tryPlay,
             onTarget: tryPlay,
             onMiss: () => {
@@ -15706,7 +15771,7 @@
 
         const dist = Math.hypot(x - tgt.x, y - tgt.y);
         const vel = deckFlick.getVelocity();
-        const aimedFlick = deckFlick.isAimedAt(tgt.x, tgt.y, { minSpeed: 165, minDot: 0.22 });
+        const aimedFlick = deckFlick.isAimedAt(tgt.x, tgt.y, { minSpeed: 125, minDot: 0.22 });
         deckFlick.clear();
         if (dist < cardW * 1.9 || aimedFlick) {
           this.executeNextDeal(true);
@@ -17243,13 +17308,13 @@
           directTargets: centerTargets,
           flickTargets: centerTargets,
           directRadius: cardW * 1.05,
-          flickOpts: { minSpeed: 170, minDot: 0.30, minScore: 0.28 },
+          flickOpts: { minSpeed: 125, minDot: 0.28, minScore: 0.22 },
           onTap: () => this.smartPlayHuman(c, from),
           onTarget: (ci) => this.executeCenterPlay(0, c, from, ci),
           onMiss: () => {
             // Friendly upward-flick / center-drop fallback for fast mobile play
             const v = deckFlick.getVelocity();
-            const aimedUp = v.speed >= 170 && v.uy < -0.45;
+            const aimedUp = (v.flickSpeed || v.speed) >= 135 && v.uy < -0.45;
             if ((c.y < L.dividerY || aimedUp) && this.findCenterSlot(c) !== -1) {
               this.executeCenterPlay(0, c, from, this.findCenterSlot(c));
             } else {
@@ -18878,7 +18943,7 @@
 
           // Give a generous readable beat after an AI flip-out so the player never blinks and misses it!
           if (flipper !== 0) {
-            const minBeat = isHumanVictim ? 2.15 : (isCross ? 1.90 : 1.35);
+            const minBeat = isHumanVictim ? 2.85 : (isCross ? 2.15 : 1.35);
             if (this.turn !== 0) this.aiTimer = Math.max(this.aiTimer, minBeat);
             if (this.turnSub === "aiPause") this.pauseTimer = Math.max(this.pauseTimer, minBeat * 0.85);
           }
@@ -18888,6 +18953,9 @@
           let victimBadge = "";
           let giftFromPos = null;
           let giftToPos = null;
+          let drawFromPos = null;
+          let drawToPos = null;
+          const incomingCards = [];
           const wildTag = isWildGuess ? " (Lucky guess!)" : "";
 
           if (flipper === targetSeat) {
@@ -18901,72 +18969,177 @@
             headline = `${isHumanFlipper ? "★" : "⚡"} ${getSeatName(flipper).toUpperCase()} FLIPPED ${possCap} ${lbl}!`;
 
             if (flipperCards.length === 0) {
-              // Flipper has 0 cards left -> target simply draws 2 face-down cards from Draw Pile!
+              // Flipper has 0 cards left -> target draws 2 face-down cards from Draw Pile, staggered clearly!
+              drawFromPos = { x: this.layoutInfo.drawPos.x, y: this.layoutInfo.drawPos.y };
+              const drawnItems = [];
               for (let k = 0; k < 2; k++) {
                 const extra = this.ensureDrawCard();
                 if (extra) {
-                  this.addCardToGrid(targetSeat, extra);
-                  this.launchCardFlight(extra, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
-                    delay: 0.08 + k * 0.10,
-                    dur: 0.36,
-                    arcY: -18,
-                    lift: 0.95,
-                    z: topZ + 50 + k
-                  });
+                  const destSlot = this.addCardToGrid(targetSeat, extra);
+                  drawnItems.push({ card: extra, slot: destSlot });
                 }
               }
+              drawnItems.forEach((item, k) => {
+                const toPos = this.getSlotPos(targetSeat, item.slot);
+                if (!drawToPos) drawToPos = toPos;
+                const dDelay = (isHumanVictim ? 0.46 : 0.34) + k * (isHumanVictim ? 0.42 : 0.32);
+                const dDur = isHumanVictim ? 0.54 : 0.46;
+                item.card.scale = this.layoutInfo.centerScale;
+                this.launchCardFlight(item.card, drawFromPos.x, drawFromPos.y, {
+                  delay: dDelay,
+                  dur: dDur,
+                  arcY: k === 0 ? -28 : -18,
+                  lift: 1.25,
+                  spin: k === 0 ? 0.12 : -0.10,
+                  z: topZ + 66 + k * 4
+                });
+                incomingCards.push({
+                  cardUid: item.card.uid,
+                  cardRef: item.card,
+                  fromPos: drawFromPos,
+                  toPos,
+                  launchAt: dDelay,
+                  dur: dDur,
+                  color: "#5eead4",
+                  bg: "rgba(10, 36, 40, 0.96)",
+                  textCol: "#c8fff7",
+                  label: "FROM DRAW",
+                  curveLift: k === 0 ? 28 : -22,
+                  isDraw: true,
+                  sounded: false,
+                  landedSparked: false
+                });
+              });
               setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl}! ${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2!${wildTag}`);
-              subline = `${getSeatName(targetSeat)} ${seatVerb(targetSeat, "draw", "draws")} 2 penalty cards!${wildTag}`;
+              subline = `${targetSeat === 0 ? "You draw" : getSeatName(targetSeat) + " draws"} 2 cards from Draw Pile!${wildTag}`;
               victimBadge = "+2 CARDS!";
-            } else {
-              // Target draws 1 face-down card AND flipper gives 1 of their own face-down cards!
+            } else if (flipper === 0) {
+              // Human flipped an AI: AI draws 1 from Draw Pile now, then human picks 1 card to give!
               const extra = this.ensureDrawCard();
               if (extra) {
-                this.addCardToGrid(targetSeat, extra);
-                this.launchCardFlight(extra, this.layoutInfo.drawPos.x, this.layoutInfo.drawPos.y, {
-                  delay: 0.08,
-                  dur: 0.36,
-                  arcY: -18,
-                  lift: 0.95,
-                  z: topZ + 50
+                drawFromPos = { x: this.layoutInfo.drawPos.x, y: this.layoutInfo.drawPos.y };
+                const drawSlot = this.addCardToGrid(targetSeat, extra);
+                drawToPos = this.getSlotPos(targetSeat, drawSlot);
+                extra.scale = this.layoutInfo.centerScale;
+                const dDelay = 0.34;
+                const dDur = 0.48;
+                this.launchCardFlight(extra, drawFromPos.x, drawFromPos.y, {
+                  delay: dDelay,
+                  dur: dDur,
+                  arcY: -24,
+                  lift: 1.2,
+                  spin: 0.11,
+                  z: topZ + 66
+                });
+                incomingCards.push({
+                  cardUid: extra.uid,
+                  cardRef: extra,
+                  fromPos: drawFromPos,
+                  toPos: drawToPos,
+                  launchAt: dDelay,
+                  dur: dDur,
+                  color: "#5eead4",
+                  bg: "rgba(10, 36, 40, 0.96)",
+                  textCol: "#c8fff7",
+                  label: "FROM DRAW",
+                  curveLift: -24,
+                  isDraw: true,
+                  sounded: false,
+                  landedSparked: false
+                });
+              }
+              this.pendingGift = { toSeat: targetSeat, label: lbl, t: 0 };
+              setStatus(`Nice flip on ${seatPoss(targetSeat)} ${lbl}! Tap 1 of YOUR glowing cards to give them!`);
+              subline = `Tap 1 of YOUR cards below to give to ${getSeatName(targetSeat)} (+1 draw)!`;
+              victimBadge = "+1 DRAW";
+            } else {
+              // AI flips player or another AI: Beat 2 = AI gift card, Beat 3 = Draw Pile card!
+              flipperCards.sort((a, b) => {
+                const pa = this.aiMem[flipper].has(a.card.uid) ? flippyCardPoints(a.card) : 5;
+                const pb = this.aiMem[flipper].has(b.card.uid) ? flippyCardPoints(b.card) : 5;
+                return pb - pa;
+              });
+              const gift = flipperCards[0];
+              giftFromPos = { x: gift.card.x, y: gift.card.y };
+              this.removeCardFromGrid(flipper, gift.slot);
+              const giftSlot = this.addCardToGrid(targetSeat, gift.card);
+
+              const extra = this.ensureDrawCard();
+              drawFromPos = { x: this.layoutInfo.drawPos.x, y: this.layoutInfo.drawPos.y };
+              const drawSlot = extra ? this.addCardToGrid(targetSeat, extra) : -1;
+
+              // Compute BOTH final target positions AFTER both cards are added (handles 4->5+ expansion!)
+              giftToPos = this.getSlotPos(targetSeat, giftSlot);
+              drawToPos = extra ? this.getSlotPos(targetSeat, drawSlot) : null;
+
+              const giftDelay = isHumanVictim ? 0.46 : 0.34;
+              const giftDur = isHumanVictim ? 0.64 : 0.52;
+              this.launchCardFlight(gift.card, giftFromPos.x, giftFromPos.y, {
+                delay: giftDelay,
+                dur: giftDur,
+                arcY: -34,
+                lift: 1.35,
+                spin: flipper === 1 ? 0.16 : -0.16,
+                z: topZ + 66
+              });
+              incomingCards.push({
+                cardUid: gift.card.uid,
+                cardRef: gift.card,
+                fromPos: giftFromPos,
+                toPos: giftToPos,
+                launchAt: giftDelay,
+                dur: giftDur,
+                color: "#ffbe55",
+                bg: "rgba(46, 28, 8, 0.96)",
+                textCol: "#fff0c2",
+                label: `FROM ${getSeatName(flipper).toUpperCase()}`,
+                curveLift: 28,
+                isDraw: false,
+                sounded: false,
+                landedSparked: false
+              });
+
+              if (extra) {
+                const drawDelay = isHumanVictim ? 0.92 : 0.68;
+                const drawDur = isHumanVictim ? 0.54 : 0.46;
+                extra.scale = this.layoutInfo.centerScale;
+                this.launchCardFlight(extra, drawFromPos.x, drawFromPos.y, {
+                  delay: drawDelay,
+                  dur: drawDur,
+                  arcY: -26,
+                  lift: 1.25,
+                  spin: 0.12,
+                  z: topZ + 70
+                });
+                incomingCards.push({
+                  cardUid: extra.uid,
+                  cardRef: extra,
+                  fromPos: drawFromPos,
+                  toPos: drawToPos,
+                  launchAt: drawDelay,
+                  dur: drawDur,
+                  color: "#5eead4",
+                  bg: "rgba(10, 36, 40, 0.96)",
+                  textCol: "#c8fff7",
+                  label: "FROM DRAW",
+                  curveLift: -24,
+                  isDraw: true,
+                  sounded: false,
+                  landedSparked: false
                 });
               }
 
-              if (flipper === 0) {
-                this.pendingGift = { toSeat: targetSeat, label: lbl, t: 0 };
-                setStatus(`Nice flip on ${seatPoss(targetSeat)} ${lbl}! Tap 1 of YOUR glowing cards to give them!`);
-                subline = `Tap 1 of YOUR cards below to give to ${getSeatName(targetSeat)} (+1 draw)!`;
-                victimBadge = "+1 DRAW";
-              } else {
-                // AI gives away its worst known card (or unknown if all known are <= 2)
-                flipperCards.sort((a, b) => {
-                  const pa = this.aiMem[flipper].has(a.card.uid) ? flippyCardPoints(a.card) : 5;
-                  const pb = this.aiMem[flipper].has(b.card.uid) ? flippyCardPoints(b.card) : 5;
-                  return pb - pa;
-                });
-                const gift = flipperCards[0];
-                giftFromPos = { x: gift.card.x, y: gift.card.y };
-                this.removeCardFromGrid(flipper, gift.slot);
-                const destSlot = this.addCardToGrid(targetSeat, gift.card);
-                giftToPos = this.getSlotPos(targetSeat, destSlot);
-                this.launchCardFlight(gift.card, giftFromPos.x, giftFromPos.y, {
-                  delay: 0.06,
-                  dur: 0.44,
-                  arcY: -26,
-                  lift: 1.15,
-                  spin: 0.13,
-                  z: topZ + 56
-                });
-                setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!${wildTag}`);
-                subline = `${getSeatName(flipper)} gave ${targetSeat === 0 ? "you" : getSeatName(targetSeat)} a card + 1 draw!${wildTag}`;
-                victimBadge = "+2 CARDS!";
-              }
+              setStatus(`★ ${getSeatName(flipper)} flipped ${seatPoss(targetSeat)} ${lbl} & gave ${targetSeat === 0 ? "you" : "them"} a card (+1 draw)!${wildTag}`);
+              subline = targetSeat === 0
+                ? `${getSeatName(flipper)} sent you 1 card + 1 from Draw Pile!${wildTag}`
+                : `${getSeatName(flipper)} sent ${getSeatName(targetSeat)} 1 card + 1 from Draw!${wildTag}`;
+              victimBadge = "+2 CARDS!";
             }
           }
 
           this.flipFX = {
             t: 0,
-            dur: isCross ? 2.5 : 1.7,
+            dur: isHumanVictim ? 3.15 : (isCross ? 2.55 : 1.7),
             flipper,
             targetSeat,
             targetSlot,
@@ -18974,6 +19147,9 @@
             fromPos,
             giftFromPos,
             giftToPos,
+            drawFromPos,
+            drawToPos,
+            incomingCards,
             isCross,
             isHumanVictim,
             isHumanFlipper,
@@ -19017,6 +19193,9 @@
           fromPos,
           giftFromPos: null,
           giftToPos: null,
+          drawFromPos: null,
+          drawToPos: null,
+          incomingCards: [],
           isCross: flipper !== targetSeat,
           isHumanVictim: flipper === 0,
           isHumanFlipper: flipper === 0,
@@ -19046,23 +19225,40 @@
         const destSlot = this.addCardToGrid(toSeat, card);
         const gTo = this.getSlotPos(toSeat, destSlot);
         this.launchCardFlight(card, gFrom.x, gFrom.y, {
-          dur: 0.42,
-          arcY: -24,
-          lift: 1.15,
+          dur: 0.48,
+          arcY: -28,
+          lift: 1.25,
           spin: -0.12,
-          z: topZ + 56
+          z: topZ + 66
         });
+        this.layout(false);
         if (this.flipFX && this.flipFX.flipper === 0 && this.flipFX.targetSeat === toSeat) {
-          this.flipFX.t = Math.min(this.flipFX.t, 0.4);
           this.flipFX.giftFromPos = gFrom;
           this.flipFX.giftToPos = gTo;
+          if (!Array.isArray(this.flipFX.incomingCards)) this.flipFX.incomingCards = [];
+          this.flipFX.incomingCards.push({
+            cardUid: card.uid,
+            cardRef: card,
+            fromPos: gFrom,
+            toPos: gTo,
+            launchAt: this.flipFX.t,
+            dur: 0.48,
+            color: "#ffbe55",
+            bg: "rgba(46, 28, 8, 0.96)",
+            textCol: "#fff0c2",
+            label: "FROM YOU",
+            curveLift: 28,
+            isDraw: false,
+            sounded: true,
+            landedSparked: false
+          });
+          this.flipFX.dur = Math.max(this.flipFX.dur, this.flipFX.t + 1.65);
           this.flipFX.subline = `Gave a card to ${getSeatName(toSeat)} (+1 draw = +2 cards)!`;
           this.flipFX.victimBadge = "+2 CARDS!";
         }
         sfx.deal(this.layoutInfo.seats[toSeat].x, 3);
         haptic(6);
         setStatus(`Gave a card to ${getSeatName(toSeat)} after flipping ${flippedLbl}!`);
-        this.layout(false);
         refreshActionBar();
       }
 
@@ -19844,6 +20040,7 @@
             directTargets: targets,
             flickTargets: targets,
             directRadius: cardW * 1.1,
+            flickOpts: { minSpeed: 120, minDot: 0.28, minScore: 0.22, minTravel: Math.max(20, cardW * 0.32) },
             onTap: () => { this.layout(false); },
             onTarget: (m) => {
               if (m.kind === "discard") {
@@ -19872,8 +20069,8 @@
           moved,
           directTargets: flipTargets,
           flickTargets: flipTargets,
-          directRadius: cardW * 1.25,
-          flickOpts: { minSpeed: 165, minDot: 0.28, minScore: 0.25 },
+          directRadius: cardW * 1.35,
+          flickOpts: { minSpeed: 110, minDot: 0.28, minScore: 0.18, minTravel: Math.max(22, cardW * 0.35), enforceReach: false },
           onTap: () => {
             if (this.turn === 0 && this.turnSub === "drawn" && liveLoc.seat === 0) {
               this.actionReplace(0, liveLoc.slot);
@@ -19921,6 +20118,22 @@
         }
         if (this.flipFX) {
           this.flipFX.t += dt;
+          if (Array.isArray(this.flipFX.incomingCards)) {
+            for (const inc of this.flipFX.incomingCards) {
+              if (!inc.sounded && this.flipFX.t >= inc.launchAt) {
+                inc.sounded = true;
+                sfx.deal(inc.toPos.x, inc.isDraw ? 5 : 3);
+                spawnSpark(inc.fromPos.x, inc.fromPos.y, 8, inc.color);
+                haptic(5);
+              }
+              if (!inc.landedSparked && this.flipFX.t >= inc.launchAt + inc.dur) {
+                inc.landedSparked = true;
+                const lp = (inc.cardRef && Number.isFinite(inc.cardRef.tx)) ? { x: inc.cardRef.tx, y: inc.cardRef.ty } : inc.toPos;
+                spawnSpark(lp.x, lp.y, 10, inc.color);
+                sfx.drop(lp.x, 0.55);
+              }
+            }
+          }
           if (!this.pendingGift && this.flipFX.t >= this.flipFX.dur) {
             this.flipFX = null;
           }
@@ -20221,9 +20434,10 @@
               ? "#ffdada"
               : (fx.isHumanFlipper ? "#caffec" : "#fff3be");
 
-            // Vacated / target slot pulsing outline + tag
+            // Vacated / target slot pulsing outline + tag (yields cleanly once incoming penalty cards launch)
+            const hasIncoming = !!(fx.incomingCards && fx.incomingCards.length > 0 && !fx.isWrong);
             const Mtgt = this.getSeatGridMetrics(fx.targetSeat);
-            const slotAlpha = alpha * Math.max(0.25, 1 - fx.t / 1.85);
+            const slotAlpha = alpha * (hasIncoming ? Math.max(0, 1 - fx.t / 0.48) : Math.max(0.25, 1 - fx.t / 1.85));
             if (slotAlpha > 0.04) {
               const sw = Math.round(Mtgt.cw + 6);
               const sh = Math.round(Mtgt.ch + 6);
@@ -20246,8 +20460,8 @@
               ctx.restore();
             }
 
-            // Trajectory arcs showing WHO reached WHERE -> DISCARD (+ Gift transfer arc!)
-            const arcAlpha = alpha * Math.max(0, 1 - fx.t / 1.55);
+            // Trajectory arcs showing WHO reached WHERE -> DISCARD (fades softly when incoming card arcs take focus)
+            const arcAlpha = alpha * Math.max(0, 1 - fx.t / (hasIncoming ? 1.25 : 1.55));
             if (arcAlpha > 0.04) {
               if (fx.isCross) {
                 drawCurvedArc(fx.fromPos, fx.slotPos, accent, 2.2, [5, 4], arcAlpha * 0.9, 22);
@@ -20255,8 +20469,69 @@
               if (!fx.isWrong) {
                 drawCurvedArc(fx.slotPos, L.discardPos, accent, 1.8, [4, 4], arcAlpha * 0.72, 16);
               }
-              if (fx.giftFromPos && fx.giftToPos) {
+              if (!hasIncoming && fx.giftFromPos && fx.giftToPos) {
                 drawCurvedArc(fx.giftFromPos, fx.giftToPos, "#ffbe55", 2.2, [3, 3], arcAlpha * 0.92, -22);
+              }
+            }
+
+            // Staged incoming card visuals: pre-launch origin highlight, distinct curved trail, border & source pill!
+            if (hasIncoming) {
+              for (const inc of fx.incomingCards) {
+                const leadIn = inc.launchAt - 0.18;
+                if (fx.t >= leadIn && fx.t < inc.launchAt) {
+                  const pFrac = Math.max(0, Math.min(1, (fx.t - leadIn) / 0.18));
+                  const pulsePad = Math.round(4 + Math.sin(pFrac * Math.PI) * 5);
+                  const ow = Math.round((inc.isDraw ? L.cW : Mtgt.cw) + pulsePad * 2);
+                  const oh = Math.round((inc.isDraw ? L.cH : Mtgt.ch) + pulsePad * 2);
+                  ctx.save();
+                  ctx.globalAlpha = alpha * (0.55 + 0.45 * Math.sin(pFrac * Math.PI));
+                  ctx.strokeStyle = inc.color;
+                  ctx.lineWidth = 2.6;
+                  ctx.strokeRect(Math.round(inc.fromPos.x - ow * 0.5) + 0.5, Math.round(inc.fromPos.y - oh * 0.5) + 0.5, ow - 1, oh - 1);
+                  ctx.restore();
+                } else if (fx.t >= inc.launchAt) {
+                  const destPos = (inc.cardRef && Number.isFinite(inc.cardRef.tx)) ? { x: inc.cardRef.tx, y: inc.cardRef.ty } : inc.toPos;
+                  const curPos = (inc.cardRef && Number.isFinite(inc.cardRef.x)) ? { x: inc.cardRef.x, y: inc.cardRef.y } : destPos;
+                  const incAlpha = Math.min(1, (fx.t - inc.launchAt) / 0.10) * fadeOut;
+                  if (incAlpha <= 0.03) continue;
+
+                  // Origin ring + curved dashed trajectory trail from source (opponent slot or Draw Pile) to target slot
+                  ctx.save();
+                  ctx.globalAlpha = incAlpha * 0.90;
+                  ctx.strokeStyle = inc.color;
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.arc(inc.fromPos.x, inc.fromPos.y, inc.isDraw ? 9 : 7, 0, Math.PI * 2);
+                  ctx.stroke();
+                  ctx.restore();
+                  drawCurvedArc(inc.fromPos, destPos, inc.color, 2.3, [4, 3], incAlpha * 0.90, inc.curveLift || 24);
+
+                  // Crisp glowing border tracking the flying/landed card
+                  const cw = Math.round(Mtgt.cw + 6);
+                  const ch = Math.round(Mtgt.ch + 6);
+                  ctx.save();
+                  ctx.globalAlpha = incAlpha;
+                  ctx.strokeStyle = inc.color;
+                  ctx.lineWidth = 2.3;
+                  ctx.strokeRect(Math.round(curPos.x - cw * 0.5) + 0.5, Math.round(curPos.y - ch * 0.5) + 0.5, cw - 1, ch - 1);
+
+                  // Crisp source micro-pill ("FROM BRAM", "FROM DRAW", "FROM YOU") riding the card and lingering on landing
+                  ctx.font = "bold 8px ui-monospace, monospace";
+                  const tw = Math.round(ctx.measureText(inc.label).width + 8);
+                  const th = 14;
+                  const px = Math.round(Math.max(4, Math.min(viewW - tw - 4, curPos.x - tw * 0.5)));
+                  const py = Math.round(Math.max(4, Math.min(viewH - th - 4, curPos.y - th * 0.5)));
+                  ctx.fillStyle = inc.bg;
+                  ctx.fillRect(px, py, tw, th);
+                  ctx.strokeStyle = inc.color;
+                  ctx.lineWidth = 1.3;
+                  ctx.strokeRect(px + 0.5, py + 0.5, tw - 1, th - 1);
+                  ctx.fillStyle = inc.textCol;
+                  ctx.textAlign = "center";
+                  ctx.textBaseline = "middle";
+                  ctx.fillText(inc.label, px + tw * 0.5, py + th * 0.5 + 0.5);
+                  ctx.restore();
+                }
               }
             }
 
@@ -22651,7 +22926,7 @@
         // Stage 3 Face-Down card tap or flick toward discard
         if (meta.zone === "faceDown") {
           const dp = this.layoutInfo.discardPos;
-          const aimed = moved && (this.hitDiscardPile(x, y) || deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 170, minDot: 0.25 }));
+          const aimed = moved && (this.hitDiscardPile(x, y) || deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 130, minDot: 0.25 }));
           if (!moved || aimed) {
             this.doFaceDownFlip(0, meta.slot);
           } else {
@@ -22675,7 +22950,7 @@
         const aimedAtDiscard = moved && (
           this.hitDiscardPile(x, y)
           || Math.hypot(x - dp.x, y - dp.y) < this.layoutInfo.centerCH * 1.05
-          || deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 175, minDot: 0.25 })
+          || deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 130, minDot: 0.25 })
         );
 
         if (moved) {
@@ -24118,9 +24393,9 @@
           const hitWeap = this.hitWeaponArea(x, y);
           const hitDisc = this.hitDiscard(x, y);
           const hitHud = (y <= hud.y + hud.h + 16);
-          const flickWeap = deckFlick.isAimedAt(wa.cx, wa.y, { minSpeed: 185, minDot: 0.35 });
-          const flickDisc = deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 185, minDot: 0.35 });
-          const flickHud = deckFlick.isAimedAt(this.layoutInfo.cx, hud.y + hud.h * 0.5, { minSpeed: 185, minDot: 0.45 });
+          const flickWeap = deckFlick.isAimedAt(wa.cx, wa.y, { minSpeed: 140, minDot: 0.35 });
+          const flickDisc = deckFlick.isAimedAt(dp.x, dp.y, { minSpeed: 140, minDot: 0.35 });
+          const flickHud = deckFlick.isAimedAt(this.layoutInfo.cx, hud.y + hud.h * 0.5, { minSpeed: 140, minDot: 0.45 });
 
           if (type === "weapon") {
             if (hitWeap || flickWeap || y > this.layoutInfo.roomY + cardH * 0.55) {
@@ -24146,11 +24421,11 @@
               return;
             }
             // Flick disambiguation between Weapon (down-center) and Discard (down-right)
-            if (vel.speed >= 185) {
+            if ((vel.flickSpeed || vel.speed) >= 140) {
               const target = deckFlick.pickTarget([
                 { id: "weapon", x: wa.cx, y: wa.y, bonus: this.canUseWeaponOn(card) ? 0.08 : -0.15 },
                 { id: "bare", x: dp.x, y: dp.y, bonus: 0 }
-              ], { minSpeed: 185, minDot: 0.35 });
+              ], { minSpeed: 140, minDot: 0.35 });
               if (target) {
                 if (!this.resolveCard(slot, target.id, vel)) {
                   this.layout(false);
@@ -32471,6 +32746,7 @@
       pointerDown = false;
       activePointerId = null;
       canvas.classList.remove("dragging");
+      if (pointerMoved && deckFlick.samples.length) deckFlick.finish(x, y);
       if (activeGame && activeGame.onPointerUp) activeGame.onPointerUp(x, y, pointerMoved);
       statsDirty = true;
       if (appView === "game" && activeGame) scheduleTableSave();
