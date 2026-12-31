@@ -26976,6 +26976,7 @@
         suit: "♠",
         suitColor: "#e8e0cc",
         tagline: "The classic solitaire — build all four suits from Ace to King.",
+        menuBlurb: "Build all 4 suits from Ace to King.",
         rules: [
           { h: "Goal", p: "Move all 52 cards into the four foundation piles at the top right, ordered A → 2 → 3 → … → K by matching suit." },
           { h: "Setup", items: [
@@ -27005,6 +27006,7 @@
         suit: "♣",
         suitColor: "#e8e0cc",
         tagline: "All 52 cards face-up — plan ahead using 4 Free Cells to solve every deal.",
+        menuBlurb: "All 52 face-up · 4 open Free Cells.",
         rules: [
           { h: "Goal", p: "Move all 52 cards into the four Foundation piles at the top right, building each suit up from Ace to King (A → 2 → … → K)." },
           { h: "Setup", items: [
@@ -27034,6 +27036,7 @@
         suit: "♠",
         suitColor: "#e8e0cc",
         tagline: "Weave 8 full K→A runs across 10 columns — playable in 1, 2, or 4 suits.",
+        menuBlurb: "Weave 8 K→A runs in 1, 2, or 4 suits.",
         rules: [
           { h: "Goal", p: "Build 8 complete descending sequences from King down to Ace (K → Q → … → A) in the same suit. Completed runs sweep cleanly off the board!" },
           { h: "Setup", items: [
@@ -27063,6 +27066,7 @@
         suit: "▲",
         suitColor: "#ffd966",
         tagline: "Pair exposed cards summing to 13 to dismantle the 7-row pyramid.",
+        menuBlurb: "Pair exposed cards that add to 13.",
         rules: [
           { h: "Goal", p: "Clear all 28 cards in the 7-row pyramid by pairing exposed cards whose values add up to 13." },
           { h: "Card Values (Sum to 13)", items: [
@@ -27090,6 +27094,7 @@
         suit: "⚔",
         suitColor: "#ffd966",
         tagline: "Survive a 44-card dungeon with 20 HP, degrading weapons, and tactical fleeing.",
+        menuBlurb: "44-card dungeon · 20 HP to survive.",
         rules: [
           { h: "Goal & Setup (Zach Gage & Kurt Bieg)", items: [
             "Survive all 44 cards of the Dungeon deck without letting your Health (HP) drop to 0!",
@@ -27126,6 +27131,7 @@
         suit: "♦",
         suitColor: "#f87171",
         tagline: "Shuffle, flick, flip, and play with a full deck — no rules.",
+        menuBlurb: "Full deck, zero rules — pure play.",
         rules: [
           { h: "Goal", p: "There are no winners or rules here — it's just you and a crisp deck of cards." },
           { h: "What You Can Do", items: [
@@ -27144,6 +27150,7 @@
         suit: "♥",
         suitColor: "#f87171",
         tagline: "Dodge every Heart and the dreaded Queen of Spades.",
+        menuBlurb: "Dodge Hearts & the Queen of Spades.",
         rules: [
           { h: "Goal", p: "Finish with the LOWEST score when any player hits the target limit (50 or 100 pts in Settings)." },
           { h: "Passing Cards", items: [
@@ -27172,6 +27179,7 @@
         suit: "♣",
         suitColor: "#e8e0cc",
         tagline: "Bluff, raise, deal the board, and take everyone's chips.",
+        menuBlurb: "Bluff, bet & win the table's chips.",
         rules: [
           { h: "Goal", p: "Win pots by making the best 5-card poker hand (or bluffing everyone out) and collect all the chips at the table." },
           { h: "Blinds & Dealing", items: [
@@ -27197,6 +27205,7 @@
         suit: "★",
         suitColor: "#ffd966",
         tagline: "Fast-paced race to empty your Nertz pile before anyone else!",
+        menuBlurb: "Frantic race to empty your Nertz pile!",
         rules: [
           { h: "Goal", p: "Be the first player to reach 500 points (or the last player left above −100)." },
           { h: "Setup & 30+ Point Reshuffle", items: [
@@ -27229,6 +27238,7 @@
         suit: "⚡",
         suitColor: "#ffd966",
         tagline: "Memorize hidden cards, trigger special powers, and flick out matches fast!",
+        menuBlurb: "Memorize, swap & flick out matches!",
         rules: [
           { h: "Goal & Winning (3 Rounds)", items: [
             "Lowest score wins! Add up the points of all cards remaining in your grid at the end of each round. Lowest total across 3 rounds wins the match.",
@@ -27270,6 +27280,7 @@
         suit: "♛",
         suitColor: "#ffd966",
         tagline: "Clear your Hand, 3 Face-Up, and 3 Face-Down cards — dodge picking up the pile!",
+        menuBlurb: "Clear hand, face-up & blind cards.",
         rules: [
           { h: "Goal & Rank Order", items: [
             "Be the first player to clear ALL your cards: your Hand, your 3 Face-Up table cards, and your 3 Face-Down blind cards! (Or toggle Game Ends → Last in Settings to play until only one Palace Loser remains.)",
@@ -29197,8 +29208,9 @@
 
         if (opts.blurb) {
           const bl = document.createElement("div");
-          bl.className = "text-[10px] leading-snug line-clamp-1";
+          bl.className = "text-[10px] leading-tight";
           bl.style.color = pal.blurb;
+          bl.style.textWrap = "balance";
           bl.textContent = opts.blurb;
           botBar.appendChild(bl);
         }
@@ -29235,13 +29247,14 @@
 
         // Sleek bottom vignette footer holding blurb, footer stat & matching corner index
         const footerWrap = document.createElement("div");
-        footerWrap.className = "relative z-10 -mx-[7px] -mb-[7px] px-2 pt-3 pb-1.5 space-y-1";
+        footerWrap.className = "relative z-10 -mx-[7px] -mb-[7px] px-1.5 pt-3 pb-1.5 space-y-1";
         footerWrap.style.background = pal.footerBg;
 
         if (opts.blurb) {
           const blurb = document.createElement("p");
-          blurb.className = "text-[10px] leading-snug line-clamp-2 text-center";
+          blurb.className = "text-[10px] leading-tight text-center";
           blurb.style.color = pal.blurb;
+          blurb.style.textWrap = "balance";
           blurb.textContent = opts.blurb;
           footerWrap.appendChild(blurb);
         }
@@ -29308,7 +29321,7 @@
             dataAttr: { k: "category", v: "single" },
             rank: "A", suit: "♠",
             title: "Solitaire",
-            blurb: "6 solo classics — FreeCell, Klondike, Pyramid, Sandbox, Scoundrel & Spider.",
+            blurb: "6 solo classics & freeplay deck.",
             badge: soloPaused > 0 ? `${soloPaused} Paused` : "6 Games",
             footer: "1 Player",
             onClick: () => { sfx.unlock(); sfx.snap(viewW * 0.5, 3); haptic(5); openHome("single"); }
@@ -29318,7 +29331,7 @@
             dataAttr: { k: "category", v: "multi" },
             rank: "K", suit: "♥",
             title: "Table Games",
-            blurb: "5 lively 4-player tables against customizable AI rivals.",
+            blurb: "5 lively 4-player AI tables.",
             badge: multiPaused > 0 ? `${multiPaused} Paused` : "5 Games",
             footer: "4 Players vs AI",
             onClick: () => { sfx.unlock(); sfx.snap(viewW * 0.5, 3); haptic(5); openHome("multi"); }
@@ -29328,7 +29341,7 @@
             id: "home-btn-custom",
             rank: "Q", suit: "♦",
             title: "Customization",
-            blurb: "Equip your unlocked card backs, card faces & felt tables.",
+            blurb: "Equip backs, faces & felt tables.",
             badge: newCount > 0 ? `${newCount} NEW` : `${mastery.backs} Backs`,
             badgeHighlight: newCount > 0,
             badgePulse: newCount > 0,
@@ -29340,7 +29353,7 @@
             id: "home-btn-challenges",
             rank: "J", suit: "♣",
             title: "Challenges",
-            blurb: "30 game challenges, 9 career card backs & hidden secrets.",
+            blurb: "30 challenges & secret unlocks.",
             badge: `${doneChallenges}/${CHALLENGE_DEFS.length}`,
             footer: `${mastery.backs}/${mastery.totalBacks} Backs`,
             onClick: () => { sfx.unlock(); sfx.snap(viewW * 0.5, 5); haptic(5); openChallenges(false); }
@@ -29350,7 +29363,7 @@
             id: "home-btn-stats",
             rank: "10", suit: "♠",
             title: "Stats",
-            blurb: "Career overview, solitaire & table records, streaks & bests.",
+            blurb: "Records, win rates & best streaks.",
             badge: totalPlayed > 0 ? `${totalPlayed} Played` : "Records",
             footer: winPct,
             onClick: () => { sfx.unlock(); sfx.snap(viewW * 0.5, 4); haptic(5); openStats(); }
@@ -29360,7 +29373,7 @@
             id: "home-btn-store",
             rank: "★", suit: "♦",
             title: "Store",
-            blurb: storeState.removeAds ? "Ad-free VIP active! Browse boutique faces, backs & felts." : "Remove ads + VIP Pack ($5.99) & $0.99 luxury themes.",
+            blurb: storeState.removeAds ? "VIP active! Browse luxury themes." : "No-ads VIP ($5.99) & $0.99 themes.",
             badge: storeState.removeAds ? "VIP Owned" : "$5.99 VIP",
             badgeHighlight: storeState.removeAds,
             footer: storeState.removeAds ? "Ad-Free Active" : "Boutique",
@@ -29409,7 +29422,7 @@
           rank: rankPool[idx] || "A",
           suit: cardSuit,
           title: g.title,
-          blurb: g.tagline,
+          blurb: g.menuBlurb || g.tagline,
           badge: hasSave ? "Resume" : (g.category === "single" ? "Solo" : "4P AI"),
           badgeHighlight: hasSave,
           footer: footTxt,
@@ -29438,7 +29451,7 @@
           suit: "♠",
           title: "Personalize AI",
           subtitle: aiSummary,
-          blurb: "Edit opponent names & playstyles across all 5 Table Games",
+          blurb: "Edit rival names & playstyles for Table Games",
           cta: "Edit AI →",
           onClick: () => {
             sfx.unlock();
