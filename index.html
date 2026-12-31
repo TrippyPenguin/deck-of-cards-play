@@ -18455,10 +18455,31 @@
         c.tflip = 1;
         this.discard.push(c);
         this.scheduleAIFlipScan();
-        this.launchCardFlight(c, cStart.x, cStart.y, { dur: 0.32, arcY: -18, lift: 1.10, spin: 0.10, flipSlow: true, z: topZ + 52 });
+        const isAI = seat !== 0;
+        this.launchCardFlight(c, cStart.x, cStart.y, {
+          dur: isAI ? 0.34 : 0.32,
+          arcY: isAI ? -22 : -18,
+          lift: isAI ? 1.20 : 1.10,
+          spin: 0.10,
+          flipSlow: true,
+          z: isAI ? (topZ + 56) : (topZ + 52)
+        });
         sfx.snap(this.layoutInfo.discardPos.x, 4);
         if (seat === 0) haptic(8);
-        this.startPowerResolution(seat, power, c);
+        if (isAI) {
+          setStatus(`${getSeatName(seat)} drew ${cardLabel(c)} (${FLIPPY_POWER_LABEL[power]})...`);
+          this.turnSub = "aiPause";
+          this.pauseTimer = 0.40;
+          this.pendingNext = () => {
+            if (this.phase === "turn" && this.turn === seat) {
+              this.resolveAIPower(seat, power, c, false);
+            }
+          };
+          this.layout(false);
+          refreshActionBar();
+          return;
+        }
+        this.startPowerResolution(seat, power, c, false);
       }
 
       actionUseDiscardPower(seat) {
@@ -18471,7 +18492,7 @@
         sfx.snap(this.layoutInfo.discardPos.x, 5);
         if (seat === 0) haptic(8);
         spawnSpark(this.layoutInfo.discardPos.x, this.layoutInfo.discardPos.y, 10, "#74f2c9");
-        this.startPowerResolution(seat, power, top);
+        this.startPowerResolution(seat, power, top, true);
       }
 
       actionStartTakeDiscard() {
@@ -18594,9 +18615,9 @@
 
       // ---- POWER RESOLUTION (Human interactive & AI smart) ----
 
-      startPowerResolution(seat, power, sourceCard) {
+      startPowerResolution(seat, power, sourceCard, fromDiscard = false) {
         if (seat !== 0) {
-          this.resolveAIPower(seat, power, sourceCard);
+          this.resolveAIPower(seat, power, sourceCard, fromDiscard);
           return;
         }
         // Human power flow
@@ -18688,10 +18709,12 @@
         }
       }
 
-      resolveAIPower(seat, power, sourceCard) {
+      resolveAIPower(seat, power, sourceCard, fromDiscard = false) {
         const name = getSeatName(seat);
         const nameUp = name.toUpperCase();
         const lbl = cardLabel(sourceCard);
+        const srcSub = fromDiscard ? `Used discard ${lbl}` : `Drew & played ${lbl}`;
+        const srcStatus = fromDiscard ? `used discard ${lbl}` : `drew & played ${lbl}`;
         const bumpPause = (minSec) => {
           if (this.turnSub === "aiPause") this.pauseTimer = Math.max(this.pauseTimer, minSec);
         };
@@ -18708,9 +18731,9 @@
               targets: [{ seat, slot: pick.slot, cardUid: pick.card.uid, tag: "PEEK" }],
               swapPair: null,
               headline: `👀 ${nameUp} PEEKED OWN CARD`,
-              subline: `Used ${lbl} (Peek Own)`
+              subline: `${srcSub} (Peek Own)`
             };
-            this.endTurn(`${name} used ${lbl} to peek at one of their own cards`);
+            this.endTurn(`${name} ${srcStatus} to peek at one of their own cards`);
             bumpPause(1.55);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
@@ -18733,9 +18756,9 @@
               headline: isHumanTarget
                 ? `👀 ${nameUp} PEEKED YOUR CARD!`
                 : `👀 ${nameUp} PEEKED ${getSeatName(pick.seat).toUpperCase()}'S CARD`,
-              subline: `Used ${lbl} (Peek Foe)`
+              subline: `${srcSub} (Peek Foe)`
             };
-            this.endTurn(`${name} used ${lbl} to peek at ${seatPoss(pick.seat)} card`);
+            this.endTurn(`${name} ${srcStatus} to peek at ${seatPoss(pick.seat)} card`);
             bumpPause(isHumanTarget ? 1.90 : 1.60);
           } else {
             this.endTurn(`${name} discarded ${lbl}`);
@@ -18770,9 +18793,9 @@
               headline: isHumanTarget
                 ? `⇄ ${nameUp} SWAPPED WITH YOU!`
                 : `⇄ ${nameUp} SWAPPED WITH ${getSeatName(b.seat).toUpperCase()}!`,
-              subline: `Used ${lbl} (Blind Swap)`
+              subline: `${srcSub} (Blind Swap)`
             };
-            this.endTurn(`${name} used ${lbl} (Blind Swap) with ${seatObj(b.seat)}!`);
+            this.endTurn(`${name} ${srcStatus} (Blind Swap) with ${seatObj(b.seat)}!`);
             bumpPause(isHumanTarget ? 1.95 : 1.65);
           } else {
             const all = this.allEligibleTableSlots(-1);
@@ -18788,9 +18811,9 @@
                 ],
                 swapPair: [this.getSlotPos(a.seat, a.slot), this.getSlotPos(b.seat, b.slot)],
                 headline: `⇄ ${nameUp} SWAPPED 2 CARDS!`,
-                subline: `Used ${lbl} (Blind Swap)`
+                subline: `${srcSub} (Blind Swap)`
               };
-              this.endTurn(`${name} used ${lbl} to swap two cards!`);
+              this.endTurn(`${name} ${srcStatus} to swap two cards!`);
               bumpPause(1.60);
             } else {
               this.endTurn(`${name} discarded ${lbl}`);
@@ -18823,9 +18846,9 @@
                 headline: isHumanTarget
                   ? `♛ ${nameUp} PEEKED & SWAPPED WITH YOU!`
                   : `♛ ${nameUp} PEEKED & SWAPPED WITH ${getSeatName(b.seat).toUpperCase()}!`,
-                subline: `Used ${lbl} (Black King) · Cards swapped!`
+                subline: `${srcSub} (Black King) · Cards swapped!`
               };
-              this.endTurn(`${name} used ${lbl} (Black K) & swapped with ${seatObj(b.seat)}!`);
+              this.endTurn(`${name} ${srcStatus} (Black K) & swapped with ${seatObj(b.seat)}!`);
               bumpPause(isHumanTarget ? 2.00 : 1.70);
             } else {
               a.card.pulse = 0.8; b.card.pulse = 0.8;
@@ -18840,9 +18863,9 @@
                 headline: isHumanTarget
                   ? `👀 ${nameUp} PEEKED YOUR CARD — NO SWAP`
                   : `👀 ${nameUp} PEEKED 2 CARDS — NO SWAP`,
-                subline: `Used ${lbl} (Black King) · Left cards in place`
+                subline: `${srcSub} (Black King) · Left cards in place`
               };
-              this.endTurn(`${name} used ${lbl} (Black K) to peek at 2 cards — no swap`);
+              this.endTurn(`${name} ${srcStatus} (Black K) to peek at 2 cards — no swap`);
               bumpPause(isHumanTarget ? 2.00 : 1.70);
             }
           } else {
