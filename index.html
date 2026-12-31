@@ -798,6 +798,11 @@
             <button data-fmem="2" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">High</button>
             <button data-fmem="3" class="fmem-btn pixel-btn py-1 rounded text-xs font-bold">Max</button>
           </div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[#d6cbb2]">Chain Flip-Outs <span class="text-[10px] text-[#a89d85]">(resets)</span></span>
+            <button id="toggle-flippy-chain" class="pixel-btn px-2.5 py-1 rounded text-xs font-bold">OFF</button>
+          </div>
+          <div id="flippy-chain-warn" class="text-[10px] leading-snug text-amber-300/90">⚠ Enabling Chain Flip-Outs disables Flippy Card challenges.</div>
         </div>
 
         <div data-modes="palace" class="settings-mode-row space-y-2 text-xs">
@@ -1179,6 +1184,7 @@
       nertzHighlight: false,
       flippySpeed: 1,  // 0=Easy, 1=Norm, 2=Hard, 3=Blitz
       flippyMemory: 1, // 0=Low, 1=Norm, 2=High, 3=Max
+      flippyChainFlip: false,
       palaceJokers: true,
       palaceSevens: true,
       palaceBlindFlip: true,
@@ -1560,6 +1566,7 @@
           settings.flippySpeed = Math.max(0, Math.min(3, Number.isFinite(fs) ? fs : 1));
           const fm = Number(settings.flippyMemory);
           settings.flippyMemory = Math.max(0, Math.min(3, Number.isFinite(fm) ? fm : 1));
+          settings.flippyChainFlip = !!settings.flippyChainFlip;
           settings.palaceJokers = settings.palaceJokers !== false;
           settings.palaceSevens = settings.palaceSevens !== false;
           settings.palaceBlindFlip = settings.palaceBlindFlip !== false;
@@ -17703,6 +17710,7 @@
         this.finalTurnsLeft = 0;
         this.turnsPlayed = 0;
         this.flippedThisTurn = false;
+        this.chainFlipEnabledInMatch = !!settings.flippyChainFlip;
         this.roundOwnFlipOuts = 0;
         this.roundMistakes = 0;
         this.pendingGift = null; // { toSeat, label, t }
@@ -18077,6 +18085,7 @@
       newMatch() {
         hideOverlay();
         this.statRecorded = false;
+        this.chainFlipEnabledInMatch = !!settings.flippyChainFlip;
         this.totalScores = [0, 0, 0, 0];
         this.roundNum = 0;
         this.startSeat = 0;
@@ -18913,7 +18922,7 @@
           }
           return false;
         }
-        if (this.flippedThisTurn) {
+        if (this.flippedThisTurn && !settings.flippyChainFlip) {
           if (flipper === 0) {
             sfx.invalid(this.layoutInfo.discardPos.x);
             haptic(8);
@@ -18959,7 +18968,7 @@
           const isHumanFlipper = flipper === 0;
           if (flipper === 0 && targetSeat === 0) {
             this.roundOwnFlipOuts = (this.roundOwnFlipOuts || 0) + 1;
-            if (this.roundOwnFlipOuts >= 3 && (this.roundMistakes || 0) === 0) {
+            if (!this.chainFlipEnabledInMatch && !settings.flippyChainFlip && this.roundOwnFlipOuts >= 3 && (this.roundMistakes || 0) === 0) {
               awardChallenge("flippy_1");
             }
           }
@@ -19194,6 +19203,14 @@
             victimBadge
           };
 
+          if (settings.flippyChainFlip) {
+            this.scheduleAIFlipScan();
+            if (isCross && flipper !== 0) {
+              const minCd = isHumanVictim ? 1.55 : 1.15;
+              for (let s = 1; s < 4; s++) this.aiFlipCooldown[s] = Math.max(this.aiFlipCooldown[s], minCd);
+            }
+          }
+
           this.layout(false);
           refreshActionBar();
           return true;
@@ -19298,7 +19315,7 @@
       }
 
       runAIFlipScan(seat) {
-        if (this.phase !== "turn" || !this.discard.length || this.flippedThisTurn || this.pendingGift || this.wrongFlipReveal) return;
+        if (this.phase !== "turn" || !this.discard.length || (this.flippedThisTurn && !settings.flippyChainFlip) || this.pendingGift || this.wrongFlipReveal) return;
         if (this.aiPendingFlip) return;
         // Pause AI flip interruptions while human is mid-power choice or placing a taken discard card
         if (this.turn === 0 && (this.turnSub.startsWith("power_") || this.turnSub === "takeDiscard")) return;
@@ -19489,8 +19506,10 @@
         this.lastKnockerPen = knockerPen;
 
         // Flippy Card Round Challenges: Easy (3+ own flip-outs in a round w/ 0 mistakes), Hard (win round by knocking with -6)
-        if ((this.roundOwnFlipOuts || 0) >= 3 && (this.roundMistakes || 0) === 0) awardChallenge("flippy_1");
-        if (k === 0 && !knockerPen && base[0] === -6) awardChallenge("flippy_3");
+        if (!this.chainFlipEnabledInMatch && !settings.flippyChainFlip) {
+          if ((this.roundOwnFlipOuts || 0) >= 3 && (this.roundMistakes || 0) === 0) awardChallenge("flippy_1");
+          if (k === 0 && !knockerPen && base[0] === -6) awardChallenge("flippy_3");
+        }
 
         sfx.flip(this.layoutInfo.cx);
         haptic([12, 16, 12], 2.0);
@@ -19540,7 +19559,7 @@
           if (!this.statRecorded) {
             this.statRecorded = true;
             recordGameOutcome("flippy", champs.includes(0), { score: this.totalScores[0] });
-            if (champs.includes(0) && this.totalScores[0] < 0) awardChallenge("flippy_2");
+            if (!this.chainFlipEnabledInMatch && !settings.flippyChainFlip && champs.includes(0) && this.totalScores[0] < 0) awardChallenge("flippy_2");
           }
           sfx.win();
           if (champs.length > 1) {
@@ -19629,7 +19648,7 @@
               setStatus(`Black King: ${cardLabel(c1)} (${flippyCardPoints(c1)}) & ${cardLabel(c2)} (${flippyCardPoints(c2)}) — Swap or Leave?`);
             }
           } else if (this.turnSub !== "aiPause") {
-            const flipHint = this.discard.length && !this.flippedThisTurn ? " · Flick any match to Flip Out!" : "";
+            const flipHint = this.discard.length && (!this.flippedThisTurn || settings.flippyChainFlip) ? " · Flick any match to Flip Out!" : "";
             setStatus(`${seatPoss(this.turn, true)} turn...${flipHint}`);
           }
         }
@@ -20111,7 +20130,7 @@
               this.actionReplace(0, liveLoc.slot);
             } else {
               // Gentle hint on tap when discard exists
-              if (this.discard.length && !this.flippedThisTurn) {
+              if (this.discard.length && (!this.flippedThisTurn || settings.flippyChainFlip)) {
                 setStatus("Flick a card toward Discard to Flip Out!");
               }
               this.layout(false);
@@ -20224,7 +20243,7 @@
           }
 
           // 4) Independent AI speed-scanning for flip-outs
-          if (this.discard.length && !this.flippedThisTurn && !this.aiPendingFlip) {
+          if (this.discard.length && (!this.flippedThisTurn || settings.flippyChainFlip) && !this.aiPendingFlip) {
             const spd = this.getAISpeedPreset();
             for (let s = 1; s < 4; s++) {
               this.aiFlipCooldown[s] -= dt;
@@ -27267,7 +27286,7 @@
             "Flipping your own card removes it from your grid (1 fewer card!).",
             "Flipping an opponent's card: choose 1 of your own face-down cards to give them AND they draw 1 extra card (if you have 0 cards left, they simply draw 2 cards!).",
             "Wrong Rank Penalty: The card flashes face-up so everyone sees it, stays in its spot, and the player who missed draws 1 extra penalty card!",
-            "Simultaneous flips favor you over AIs — if you spot a glowing reach beam heading for a card, flick it fast to beat them! Frozen cards cannot be flipped, and no chain flipping (max 1 flip-out per turn).",
+            "Simultaneous flips favor you over AIs — if you spot a glowing reach beam heading for a card, flick it fast to beat them! Frozen cards cannot be flipped, and no chain flipping by default (max 1 flip-out per turn — optional Chain Flip-Outs toggle in Settings disables challenges).",
             "Tuning: Adjust AI Speed (Easy → Blitz) and AI Memory (Low → Max) anytime in Settings!"
           ]}
         ]
@@ -30474,6 +30493,12 @@
           warn.textContent = "⚠ Highlight Playable is ON in Settings — turn it OFF to unlock Nertz challenges.";
           gCard.appendChild(warn);
         }
+        if (g.id === "flippy" && settings.flippyChainFlip) {
+          const warn = document.createElement("div");
+          warn.className = "rounded border border-amber-300/40 bg-amber-950/50 px-2.5 py-1.5 text-[10px] text-amber-200";
+          warn.textContent = "⚠ Chain Flip-Outs is ON in Settings — turn it OFF to unlock Flippy Card challenges.";
+          gCard.appendChild(warn);
+        }
 
         chs.forEach(ch => {
           const done = isChallengeCompleted(ch.id);
@@ -30495,7 +30520,7 @@
             progressExtra = `<div class="text-[10px] font-bold text-amber-200 tabular-nums">Current Draw-3 Win Streak: ${challengeMeta.klondikeDraw3Streak || 0}/3</div>`;
           } else if (ch.id === "flippy_1" && !done) {
             const fg = (activeGame && activeGame.id === "flippy") ? activeGame : savedGames.flippy;
-            if (fg && fg.phase === "turn") {
+            if (fg && fg.phase === "turn" && !settings.flippyChainFlip && !fg.chainFlipEnabledInMatch) {
               const flips = fg.roundOwnFlipOuts || 0;
               const errs = fg.roundMistakes || 0;
               progressExtra = errs > 0
@@ -31810,6 +31835,7 @@
               finalTurnsLeft: g.finalTurnsLeft, turnsPlayed: g.turnsPlayed, flippedThisTurn: !!g.flippedThisTurn,
               roundOwnFlipOuts: g.roundOwnFlipOuts || 0,
               roundMistakes: g.roundMistakes || 0,
+              chainFlipEnabledInMatch: !!g.chainFlipEnabledInMatch,
               aiMem: g.aiMem.map(s => [...s]),
               aiForgotThisRound: [...g.aiForgotThisRound],
               aiMatchGambles: [...g.aiMatchGambles],
@@ -31821,6 +31847,7 @@
             return {
               full: 0, totalScores: [...g.totalScores],
               roundNum: Math.max(0, g.roundNum - 1), startSeat: g.startSeat,
+              chainFlipEnabledInMatch: !!g.chainFlipEnabledInMatch,
               aiMatchGambles: [...g.aiMatchGambles], statRecorded: !!g.statRecorded
             };
           }
@@ -31830,6 +31857,7 @@
           if (!Array.isArray(d.totalScores) || d.totalScores.length !== 4) return false;
           g.totalScores = d.totalScores.map(x => Number(x) || 0);
           g.startSeat = Math.max(0, Math.min(3, Number(d.startSeat) || 0));
+          g.chainFlipEnabledInMatch = !!d.chainFlipEnabledInMatch || !!settings.flippyChainFlip;
           g.aiMatchGambles = Array.isArray(d.aiMatchGambles) && d.aiMatchGambles.length === 4 ? d.aiMatchGambles.map(x => Number(x) || 0) : [0, 0, 0, 0];
           g.statRecorded = !!d.statRecorded;
           if (!d.full) {
@@ -32186,6 +32214,12 @@
       if (nhBtn) {
         nhBtn.textContent = settings.nertzHighlight ? "ON" : "OFF";
         nhBtn.classList.toggle("active", settings.nertzHighlight);
+      }
+
+      const fcBtn = document.getElementById("toggle-flippy-chain");
+      if (fcBtn) {
+        fcBtn.textContent = settings.flippyChainFlip ? "ON" : "OFF";
+        fcBtn.classList.toggle("active", settings.flippyChainFlip);
       }
 
       const pjBtn = document.getElementById("toggle-palace-jokers");
@@ -32637,6 +32671,32 @@
         haptic(5);
       });
     });
+
+    const fcToggle = document.getElementById("toggle-flippy-chain");
+    if (fcToggle) {
+      fcToggle.addEventListener("click", () => {
+        sfx.unlock();
+        settings.flippyChainFlip = !settings.flippyChainFlip;
+        savePrefs();
+        syncSettingsUI();
+        sfx.shuffleBridge();
+        haptic(6);
+        if (activeGame && activeGame.id === "flippy") {
+          hideCoach(false);
+          hideOverlay();
+          activeGame.newMatch();
+          if (settings.flippyChainFlip) {
+            setStatus("Chain Flip-Outs ON — Flippy Card challenges disabled!");
+          }
+        } else {
+          clearSavedTable("flippy");
+          saveAllTableStates();
+        }
+        if (settings.flippyChainFlip) {
+          showUnlockToast("⚠ FLIPPY CHALLENGES DISABLED", "Turn Chain Flip-Outs OFF to earn Flippy Card challenges.", true, 3200);
+        }
+      });
+    }
 
     const pjToggle = document.getElementById("toggle-palace-jokers");
     if (pjToggle) {
