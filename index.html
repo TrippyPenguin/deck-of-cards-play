@@ -9175,6 +9175,7 @@
         this.explodeFlips = [];
         this.silverSeq = 0;
         this.goldSeq = 0;
+        this.hasInteracted = false;
         this.onResize(viewW, viewH);
         if (!skipInit) this.resetDeck();
       }
@@ -9194,6 +9195,7 @@
         this.explodeFlips = [];
         this.silverSeq = 0;
         this.goldSeq = 0;
+        this.hasInteracted = false;
         this.cards = createDeck(settings.jokers);
         shuffleArray(this.cards);
         const cx = viewW * 0.5;
@@ -9231,6 +9233,7 @@
 
       straighten() {
         if (this.shuffling) return;
+        this.hasInteracted = true;
         this.explodeFlips = [];
         this.cards.forEach(c => {
           c.freeMode = false;
@@ -9256,6 +9259,7 @@
 
       startRiffle() {
         if (this.shuffling) return;
+        this.hasInteracted = true;
         recordSandboxAction("riffles");
         this.fanned = false;
         this.explodeFlips = [];
@@ -9307,6 +9311,7 @@
 
       cutDeck() {
         if (this.shuffling) return;
+        this.hasInteracted = true;
         this.fanned = false;
         this.explodeFlips = [];
         const ordered = this.sorted();
@@ -9340,6 +9345,7 @@
 
       fanCards() {
         if (this.shuffling) return;
+        this.hasInteracted = true;
         this.fanned = true;
         this.explodeFlips = [];
         const ordered = this.sorted();
@@ -9370,6 +9376,7 @@
 
       dealFour() {
         if (this.shuffling) return;
+        this.hasInteracted = true;
         this.fanned = false;
         this.explodeFlips = [];
         const ordered = this.sorted().reverse(); // top first
@@ -9419,6 +9426,7 @@
 
       flipTopOrAll() {
         if (this.shuffling) return;
+        this.hasInteracted = true;
         recordSandboxAction("flips");
         this.explodeFlips = [];
         const ordered = this.sorted();
@@ -9434,6 +9442,7 @@
       }
 
       explodeCards() {
+        this.hasInteracted = true;
         this.shuffling = false;
         this.fanned = false;
         this.dragCard = null;
@@ -9507,6 +9516,7 @@
       }
 
       gather() {
+        this.hasInteracted = true;
         this.shuffling = false;
         this.fanned = false;
         this.explodeFlips = [];
@@ -9594,6 +9604,7 @@
         if (this.shuffling) return;
         const hit = hitTestCard(this.cards, x, y);
         if (!hit) return;
+        this.hasInteracted = true;
         this.trackSilverTouch(hit);
         hit.freeMode = false;
         hit.dragging = true;
@@ -18316,6 +18327,7 @@
         this.phase = "turn";
         this.turn = this.startSeat;
         this.turnSub = "choose";
+        this.peekedList = [];
         this.flippedThisTurn = false;
         this.aiTimerMax = 0.95;
         this.aiTimer = this.aiTimerMax;
@@ -21091,6 +21103,7 @@
       newMatch() {
         hideOverlay();
         this.statRecorded = false;
+        this.didSwap = false;
         this.playerBurns = 0;
         this.playerPickups = 0;
         this.enteredStage3 = false;
@@ -21257,6 +21270,7 @@
 
       humanAutoBestSwap() {
         if (this.phase !== "swap") return;
+        this.didSwap = true;
         const pool = [...this.hands[0], ...this.faceUp[0].filter(Boolean)];
         const sevensOn = !!settings.palaceSevens;
         const ranked = [...pool].sort((a, b) => palacePowerScore(b, sevensOn) - palacePowerScore(a, sevensOn));
@@ -21284,6 +21298,7 @@
         const hCard = this.hands[0][handIdx];
         const uCard = this.faceUp[0][upSlot];
         if (!hCard || !uCard) return;
+        this.didSwap = true;
         const hx = hCard.x, hy = hCard.y;
         const ux = uCard.x, uy = uCard.y;
         this.hands[0][handIdx] = uCard;
@@ -29594,7 +29609,15 @@
       resetPointerState();
       pendingOverlayUnlocks = [];
       if (appView === "game" && activeGame) {
-        snapshotCurrentGameUI();
+        const leavingId = activeGame.id;
+        if (isGameActiveForPause(leavingId, activeGame)) {
+          snapshotCurrentGameUI();
+        } else {
+          delete savedGames[leavingId];
+          delete savedUI[leavingId];
+          delete persistedTables[leavingId];
+          activeGame = null;
+        }
         saveAllTableStates();
       }
       settingsSheet.classList.add("hidden");
@@ -31129,8 +31152,74 @@
     let persistedTables = {};
     let _tableSaveTimer = null;
 
+    function isGameActiveForPause(mode, g) {
+      if (!g) return false;
+      if (mode === "sandbox") return !!(g.hasInteracted && g.cards && g.cards.length);
+      if (mode === "klondike" || mode === "freecell" || mode === "spider" || mode === "pyramid") {
+        return !g.won && (g.moves > 0 || (Array.isArray(g.history) && g.history.length > 0));
+      }
+      if (mode === "scoundrel") {
+        return g.phase === "play" && (g.roomNum > 1 || g.roomResolved > 0 || g.fleeCount > 0 || !!g.weapon || (Array.isArray(g.discard) && g.discard.length > 0) || (Array.isArray(g.slain) && g.slain.length > 0));
+      }
+      if (mode === "hearts") {
+        return g.phase !== "gameOver" && (g.handNum > 1 || (Array.isArray(g.scores) && g.scores.some(s => s > 0)) || g.trickNum > 0 || (Array.isArray(g.trick) && g.trick.length > 0) || (Array.isArray(g.selectedPass) && g.selectedPass.length > 0) || (g.phase === "play" && g.passDir !== 0));
+      }
+      if (mode === "holdem") {
+        return g.phase !== "gameOver" && (g.handNum > 1 || (Array.isArray(g.busted) && g.busted.some(Boolean)) || g.street > 0 || (Array.isArray(g.acted) && !!g.acted[0]) || (Array.isArray(g.folded) && !!g.folded[0]) || (Array.isArray(g.allIn) && !!g.allIn[0]));
+      }
+      if (mode === "nertz") {
+        return g.phase !== "gameOver" && (g.roundNum > 1 || (Array.isArray(g.scores) && g.scores.some(s => s !== 0)) || (Array.isArray(g.eliminated) && g.eliminated.some(Boolean)) || g.phase === "play");
+      }
+      if (mode === "flippy") {
+        return g.phase !== "gameOver" && (g.roundNum > 1 || (Array.isArray(g.totalScores) && g.totalScores.some(s => s !== 0)) || g.phase === "turn");
+      }
+      if (mode === "palace") {
+        return g.phase !== "gameOver" && (g.phase === "turn" || !!g.didSwap);
+      }
+      return false;
+    }
+
+    function isPersistedSnapshotActive(mode, d) {
+      if (!d || typeof d !== "object") return false;
+      if (mode === "sandbox") {
+        return !!d.hasInteracted || !!d.fanned || (Array.isArray(d.cards) && d.cards.some(c => c.f === 1));
+      }
+      if (mode === "klondike" || mode === "freecell" || mode === "spider" || mode === "pyramid") {
+        return (Number(d.moves) || 0) > 0 || (Array.isArray(d.history) && d.history.length > 0);
+      }
+      if (mode === "scoundrel") {
+        return (Number(d.roomNum) || 1) > 1 || (Number(d.roomResolved) || 0) > 0 || (Number(d.fleeCount) || 0) > 0 || d.weapon != null || (Array.isArray(d.discard) && d.discard.length > 0) || (Array.isArray(d.slain) && d.slain.length > 0);
+      }
+      if (mode === "hearts") {
+        return (Number(d.handNum) || 1) > 1 || (Array.isArray(d.scores) && d.scores.some(s => s > 0)) || (Number(d.trickNum) || 0) > 0 || (Array.isArray(d.trick) && d.trick.length > 0) || (Array.isArray(d.selectedPass) && d.selectedPass.length > 0) || (d.phase === "play" && (Number(d.passDir) || 0) !== 0);
+      }
+      if (mode === "holdem") {
+        return (Number(d.handNum) || 1) > 1 || (Array.isArray(d.busted) && d.busted.some(Boolean)) || (Number(d.street) || 0) > 0 || (Array.isArray(d.acted) && !!d.acted[0]) || (Array.isArray(d.folded) && !!d.folded[0]) || (Array.isArray(d.allIn) && !!d.allIn[0]);
+      }
+      if (mode === "nertz") {
+        return (Number(d.roundNum) || 1) > 1 || (Array.isArray(d.scores) && d.scores.some(s => s !== 0)) || (Array.isArray(d.eliminated) && d.eliminated.some(Boolean)) || d.phase === "play";
+      }
+      if (mode === "flippy") {
+        return (Number(d.roundNum) || 1) > 1 || (Array.isArray(d.totalScores) && d.totalScores.some(s => s !== 0)) || d.phase === "turn";
+      }
+      if (mode === "palace") {
+        return d.phase === "turn" || !!d.didSwap;
+      }
+      return false;
+    }
+
+    function clearSavedTable(mode) {
+      delete savedGames[mode];
+      delete savedUI[mode];
+      delete persistedTables[mode];
+      if (activeGame && activeGame.id === mode && appView !== "game") {
+        activeGame = null;
+      }
+    }
+
     function hasSavedTable(mode) {
-      return !!(savedGames[mode] || persistedTables[mode]);
+      if (savedGames[mode]) return isGameActiveForPause(mode, savedGames[mode]);
+      return !!(persistedTables[mode] && isPersistedSnapshotActive(mode, persistedTables[mode]));
     }
 
     function createModeInstance(mode, skipInit = false) {
@@ -31213,6 +31302,7 @@
               z: c.z || 0
             })),
             fanned: !!g.fanned,
+            hasInteracted: !!g.hasInteracted,
             silverSeq: g.silverSeq || 0,
             goldSeq: g.goldSeq || 0
           };
@@ -31221,6 +31311,7 @@
           if (!Array.isArray(d.cards) || d.cards.length < 52 || d.cards.length > 54) return false;
           g.shuffling = false; g.shuffleQueue = []; g.explodeFlips = [];
           g.fanned = !!d.fanned;
+          g.hasInteracted = true;
           g.silverSeq = Math.max(0, Math.floor(Number(d.silverSeq) || 0));
           g.goldSeq = Math.max(0, Math.floor(Number(d.goldSeq) || 0));
           const minX = cardW * 0.5 + 4, maxX = Math.max(minX + 1, viewW - cardW * 0.5 - 4);
@@ -31765,7 +31856,7 @@
           if (g.phase === "peek") {
             FLIPPY_PEEK_SLOTS[0].forEach(slot => {
               const c = g.grids[0][slot];
-              if (c) { c.faceUp = true; c.flip = c.tflip = 1; g.peekedList.push({ seat: 0, slot, card: c }); }
+              if (c) { c.faceUp = true; c.flip = c.tflip = 1; }
             });
           }
           g.riffle = null; g.dealQueue = []; g.pendingGift = null; g.aiPendingFlip = null; g.pendingNext = null;
@@ -31790,6 +31881,7 @@
               dealer: g.dealer, turn: g.turn, phase: g.phase,
               turnSub: g.turnSub === "aiPause" ? "choose" : g.turnSub,
               statRecorded: !!g.statRecorded,
+              didSwap: !!g.didSwap,
               playerBurns: g.playerBurns || 0,
               playerPickups: g.playerPickups || 0,
               enteredStage3: !!g.enteredStage3,
@@ -31824,6 +31916,7 @@
           g.phase = d.phase === "swap" ? "swap" : "turn";
           g.turnSub = (d.turnSub === "pickupFaceUp" || d.turnSub === "jokerPick" || d.turnSub === "jokerDir") ? d.turnSub : "choose";
           g.statRecorded = !!d.statRecorded;
+          g.didSwap = !!d.didSwap;
           g.playerBurns = Math.max(0, Number(d.playerBurns) || 0);
           g.playerPickups = Math.max(0, Number(d.playerPickups) || 0);
           g.enteredStage3 = !!d.enteredStage3;
@@ -31846,7 +31939,9 @@
         const parsed = JSON.parse(raw);
         if (parsed && parsed.v === 1 && parsed.tables && typeof parsed.tables === "object") {
           for (const [k, v] of Object.entries(parsed.tables)) {
-            if (TABLE_SERIALIZERS[k] && v && typeof v === "object") persistedTables[k] = v;
+            if (TABLE_SERIALIZERS[k] && v && typeof v === "object" && isPersistedSnapshotActive(k, v)) {
+              persistedTables[k] = v;
+            }
           }
         }
       } catch (_) {}
@@ -31860,11 +31955,15 @@
       try {
         const out = {};
         for (const [k, v] of Object.entries(persistedTables)) {
-          if (TABLE_SERIALIZERS[k] && v) out[k] = v;
+          if (TABLE_SERIALIZERS[k] && v && isPersistedSnapshotActive(k, v)) out[k] = v;
         }
         for (const [mode, game] of Object.entries(savedGames)) {
           const ser = TABLE_SERIALIZERS[mode];
           if (!ser || !game) continue;
+          if (!isGameActiveForPause(mode, game)) {
+            delete out[mode];
+            continue;
+          }
           try {
             const data = ser.save(game);
             if (data) out[mode] = data;
@@ -31887,11 +31986,17 @@
       }, 1200);
     }
 
-    function switchMode(mode) {
+    function switchMode(mode, keepSameInstance = false) {
       resetPointerState();
       pendingOverlayUnlocks = [];
       if (appView === "game" && activeGame && activeGame.id !== mode) {
-        snapshotCurrentGameUI();
+        if (isGameActiveForPause(activeGame.id, activeGame)) {
+          snapshotCurrentGameUI();
+        } else {
+          delete savedGames[activeGame.id];
+          delete savedUI[activeGame.id];
+          delete persistedTables[activeGame.id];
+        }
         saveAllTableStates();
       }
       settingsSheet.classList.add("hidden");
@@ -31916,6 +32021,12 @@
       // Update ad banner slot BEFORE resize so canvas computes against exact visible viewport height!
       syncAdBannerUI();
       resize();
+
+      if (savedGames[mode] && !keepSameInstance && !isGameActiveForPause(mode, savedGames[mode])) {
+        delete savedGames[mode];
+        delete savedUI[mode];
+        delete persistedTables[mode];
+      }
 
       const resuming = !!savedGames[mode];
       if (resuming) {
@@ -32157,7 +32268,7 @@
         openHome("multi");
       } else if (appView === "rules" && returnViewAfterMeta === "game" && activeGame) {
         returnViewAfterMeta = null;
-        switchMode(activeGame.id);
+        switchMode(activeGame.id, true);
       } else if (appView === "rules") {
         const g = GAME_CATALOG.find(x => x.id === rulesGameId);
         openHome(g ? g.category : null);
@@ -32166,7 +32277,7 @@
         openCustomization(customTab || "backs", false);
       } else if ((appView === "custom" || appView === "store" || appView === "challenges") && returnViewAfterMeta === "game" && activeGame) {
         returnViewAfterMeta = null;
-        switchMode(activeGame.id);
+        switchMode(activeGame.id, true);
       } else if (appView === "custom" || appView === "stats" || appView === "challenges" || appView === "store") {
         returnViewAfterMeta = null;
         openHome(null);
@@ -32197,7 +32308,7 @@
       sfx.pickup(viewW * 0.2);
       if (returnViewAfterMeta === "game" && activeGame) {
         returnViewAfterMeta = null;
-        switchMode(activeGame.id);
+        switchMode(activeGame.id, true);
         return;
       }
       const g = GAME_CATALOG.find(x => x.id === rulesGameId);
@@ -32208,8 +32319,9 @@
       sfx.unlock();
       haptic(6);
       sfx.snap(viewW * 0.5, 4);
+      const returningFromMeta = (returnViewAfterMeta === "game" && activeGame && activeGame.id === rulesGameId);
       returnViewAfterMeta = null;
-      switchMode(rulesGameId);
+      switchMode(rulesGameId, returningFromMeta);
     });
 
     document.getElementById("btn-sound").addEventListener("click", () => {
@@ -32287,7 +32399,7 @@
         if (returnViewAfterMeta === "game" && activeGame) {
           returnViewAfterMeta = null;
           challengesFocusGame = null;
-          switchMode(activeGame.id);
+          switchMode(activeGame.id, true);
         } else {
           openHome(homeCategory);
         }
